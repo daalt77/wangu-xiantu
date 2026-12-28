@@ -1,0 +1,60 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$id": {
+        ".read": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && (data.child('owner').val() == auth.uid || data.child('guest').val() == auth.uid)",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && !data.exists() && $id.matches(/^[0-9]{6}$/) && newData.child('owner').val() == auth.uid && !newData.child('guest').exists() && newData.child('live/leaderId').val() == auth.uid && !newData.child('live/bank').exists()",
+        ".validate": "newData.hasChildren(['key','owner','live']) && (newData.child('guest').exists() == newData.child('joined').exists())",
+        "closed": {
+          ".write": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && (data.parent().child('owner').val() == auth.uid || data.parent().child('guest').val() == auth.uid) && !data.exists() && newData.val() == true"
+        },
+        "key": {
+          ".validate": "newData.isString() && newData.val().length == 36"
+        },
+        "owner": {
+          ".validate": "newData.isString()"
+        },
+        "guest": {
+          ".write": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && !data.exists() && !data.parent().child('closed').exists() && data.parent().child('owner').exists() && data.parent().child('owner').val() != auth.uid && newData.val() == auth.uid"
+        },
+        "joined": {
+          ".write": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && !data.exists() && newData.parent().child('guest').val() == auth.uid && newData.val() == now"
+        },
+        "presence": {
+          "$uid": {
+            "$session": {
+              ".write": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && (data.parent().parent().parent().child('owner').val() == auth.uid || data.parent().parent().parent().child('guest').val() == auth.uid) && $uid == auth.uid",
+              ".validate": "newData.val() == true && $session.matches(/^[a-z0-9-]{36}$/)"
+            }
+          }
+        },
+        "builds": {
+          "$uid": {
+            ".write": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && (data.parent().parent().child('owner').val() == auth.uid || data.parent().parent().child('guest').val() == auth.uid) && $uid == auth.uid",
+            ".validate": "newData.isString() && newData.val().length < 120000"
+          }
+        },
+        "acks": {
+          "$uid": {
+            ".write": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && (data.parent().parent().child('owner').val() == auth.uid || data.parent().parent().child('guest').val() == auth.uid) && $uid == auth.uid && newData.exists()",
+            ".validate": "newData.isNumber() && newData.val() >= 0 && (!data.exists() || newData.val() >= data.val()) && newData.val() <= data.parent().parent().child('live/bank').child($uid).child('seq').val()"
+          }
+        },
+        "live": {
+          ".write": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && (data.parent().child('owner').val() == auth.uid || data.parent().child('guest').val() == auth.uid) && !data.parent().child('closed').exists() && newData.exists() && newData.child('leaderId').val() == auth.uid && (data.child('paused').val() == true || data.child('at').val() + 15000 <= now || !data.parent().child('presence').child(data.child('leaderId').val()).child(data.child('session').val()).exists() || (data.child('leaderId').val() == auth.uid && newData.child('session').val() == data.child('session').val()))",
+          ".validate": "newData.hasChildren(['leaderId','session','paused','at','p','rate']) && newData.child('session').isString() && newData.child('session').val().matches(/^[a-z0-9-]{36}$/) && newData.child('at').val() == now && newData.child('paused').isBoolean() && newData.child('p/currentStage').isNumber() && newData.child('p/currentStage').val() >= 1 && newData.child('p/currentStage').val() <= 112 && newData.child('p/highestStage').val() >= newData.child('p/currentStage').val() && newData.child('p/highestStage').val() <= 112 && (!data.exists() || newData.child('p/highestStage').val() >= data.child('p/highestStage').val())",
+          "bank": {
+            "$uid": {
+              ".validate": "newData.hasChildren(['xp','g','sand','seq','n']) && newData.child('xp').isNumber() && newData.child('g').isNumber() && newData.child('n').isNumber() && newData.child('seq').isNumber() && (!data.exists() || (newData.child('xp').val() >= data.child('xp').val() && newData.child('g').val() >= data.child('g').val() && newData.child('seq').val() >= data.child('seq').val() && newData.child('n').val() >= data.child('n').val()))"
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

@@ -1,34 +1,28 @@
-# 同行修復的 Firebase 規則核對單
+# 同行用戶端與 Firebase 規則相容性
 
-此分支未取得正式規則，也未部署任何規則。先在測試專案比對既有規則，再以兩名成員、第三個非成員和舊版客戶端做允許及拒絕測試。保留其他集合的原則。以下是路徑需求，不應將整個資料庫設為可讀寫。
+本分支依照玩家提供的 Firestore 與 Realtime Database 畫面重建本機模擬器規則。測試檔只用於重現現況，請勿拿來覆蓋正式設定。沒有從 Firebase 下載正式規則，亦未讀寫正式玩家或房間。本次用戶端變更不要求放寬權限。
 
 ## Firestore
 
-僅允許本人 get 自己的 players/{uid}、建立首版、交易更新下一版。禁止 list 和 delete。若有舊版格式或其他後端寫入，先確認相容性。以下為該路徑的規則片段，需併入現有 rules_version 2 的 documents 區塊，檢查父層與萬用 match 沒有更寬的 allow。
+Google 登入者只應讀寫本人的 `players/{uid}`。遊戲繼續使用 `state`、`revision`、`roomId`、`schema` 和 `updatedAt`。交易會先比對前次讀到的版次、狀態和房號，再以合併寫入保留額外的頂層欄位。無法核實的舊版、同期修改與備份衝突需要人工核對。不要用寬鬆的版本條件或直接重寫 revision 處理。
 
-```
-match /players/{uid} {
-  function self() {
-    return request.auth != null && request.auth.uid == uid;
-  }
-  function valid() {
-    let p = request.resource.data;
-    return self() && p.schema == 248 && p.state is string &&
-      p.state.size() < 900000 && p.revision is int &&
-      p.updatedAt == request.time && p.roomId is string &&
-      (p.roomId == '' || p.roomId.matches('^[0-9]{6}$'));
-  }
-  allow get: if self();
-  allow create: if valid() && request.resource.data.revision == 1;
-  allow update: if valid() && request.resource.data.revision == resource.data.revision + 1 &&
-    request.resource.data.diff(resource.data).affectedKeys().hasOnly(['schema','state','revision','roomId','updatedAt']);
-}
-```
+截圖中的權限允許本人無條件更新和刪除。新用戶端的交易不能保護仍在舊分頁上執行的無條件寫入。後續若要調整正式規則，先盤點歷史欄位、其他版本和管理端寫入，再分別測試只讀本人、初版建立、嚴格遞增與拒絕刪除。Firestore 無法檢查 state 字串內的背包與經驗。
 
 ## Realtime Database
 
-- rooms/$id 限六位數。建立交易需要對空節點的讀取權，僅允許已登入者在不存在時建立 owner 為本人的房間。已存在的房間只供 owner 或 guest 讀取。禁止覆蓋、清空或更改 key、owner。加入使用 guest 和 joined 一次性原子更新，須在兩欄皆不存在、房間有效未關閉、加入者不是 owner 時才可寫入本人 UID 及伺服器時間。不得允許 guest 被替換或重寫加入時間。
-- presence/$uid/$session 只允許本人上線或移除自己的連線。builds/$uid、acks/$uid 交易限制本人，acks 必須為非遞減整數且不大於自己的 bank.seq。closed 只允許成員從未關閉轉為 true。
-- live 使用父節點交易。除了原本的 p、at、paused、leaderId、session、rate、samples、bank，需允許 clients/$uid、sent/$uid、receipts/$uid、advance、p/pilot 和 p/fight/foes/$i/pass74。保留既有資料，這些欄位在第一次交易前可能不存在。領隊切換要驗證舊租約已過期或已暫停，或同帳號更新登入版次。驗證交易時間與伺服器 now 偏差，拒絕時間倒退。
-- 非領隊也須能在不更動領隊及戰況下登記自己的 clients、提交已保存的送出序號、更新本人 receipts、清理已確認的本人 items、提出 advance。限制會員只能更新自己的收據與會話，不可降低累計值或移除未確認項目。RTDB 父層授權會涵蓋子層，須在父層限制刪除並配合 validate，不能只靠子層 write。
-- Firestore state 和 builds 是 JSON 字串，RTDB 無法跨庫驗證 Firestore 已提交。若要對不受信任或仍在使用舊版的客戶端強制執行所有結算規則，應以受信任後端處理領隊和獎勵交易，或在維護時段阻擋舊版寫入。切勿為了消除權限錯誤放寬為所有已登入者可寫整間房。
+| 位置 | 模擬器結果與分支處理 |
+|---|---|
+| rooms/$id | 不存在的房間不可讀，直接建立可成功。使用只允許新建的 set，碰到已存在的房間改抽房號。這依賴正式規則的 !data.exists() 保護，不要放寬根節點寫入。 |
+| guest、joined | 首次一併設定。重複加入遭拒時只讀回並確認原成員、房間與領取紀錄。既有房間有未能核對的收益時停止自動綁定。第三人無權讀取。 |
+| presence/$uid/$session | 每個裝置只操作自己的連線紀錄。離線移除 presence，保留成員和快照。 |
+| builds/$uid | 已提交的公開角色資料加上登入識別、版次、領取收據及必要時的領地請求與待送序號。僅由本人交易更新。無法解析時沿用已驗證的隊友快照。 |
+| live | 隊員直接寫入整份 live 會被拒。由有權持有戰鬥進度的裝置處理心跳、接管、核對請求與更新領地。以伺服器時間戳滿足 at == now，保留 15 秒接管判斷和最高進度不倒退。 |
+| bank、acks | 發獎方保留待送勝利直到交易成功。領取方完成個人存檔後才確認。隊長見到同房的收據與相同的確認序號後才清理已領物品。 |
+
+若發獎方在寫入 Firestore 後、提交 RTDB 前斷線，重連時會帶回待送序號。當前隊長看到在線的另一方有待送勝利時會讓出領隊，原發獎方帶著待送紀錄接管，依 live.sent 去重。另一方沒有重新上線時，只有該裝置或其個人雲端保存的勝利無法憑空重建。
+
+## 仍需留意的保護範圍
+
+33 項規則檢查顯示，經驗、靈石、掉落計數與序號有部分單調檢查，但凝靈砂減少、未確認物品消失、整筆個人帳本缺失仍有可能通過現有驗證。刪除節點時該節點的 .validate 不會執行。此分支保留原帳本並在發現缺號或倒退時停止寫入。若要在伺服器強制防護，需另行驗證父節點的資料保留條件、不可變的收益事件和權威結算。RTDB 規則無法跨庫查證 Firestore 已提交。
+
+本機測試的權限來自截圖，並未證明某次正式事故的唯一原因。上線前應讓兩端使用同一版，另測舊分頁與新版並存、真機網路及舊文件相容性。

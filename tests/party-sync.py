@@ -2,6 +2,8 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from uuid import uuid4
+from urllib.request import Request, urlopen
+import time
 import json, os, re
 RUN=uuid4().hex[:10]
 SDK=Path(os.environ.get('PARTY_SDK','/tmp/p0/bridge.bundle.js')).read_text()
@@ -22,7 +24,7 @@ class Game(BaseHTTPRequestHandler):
  def do_GET(self):
   path=self.path.split('?')[0]
   if path=='/':content,kind=html.encode(),'text/html; charset=utf-8'
-  elif path in ['/physiques-20526e.js','/release.json']:content,kind=Path(path[1:]).read_bytes(),'application/javascript' if path.endswith('js') else 'application/json'
+  elif path in ['/wangu.woff','/release.json']:content,kind=Path(path[1:]).read_bytes(),'font/woff' if path.endswith('woff') else 'application/json'
   else:self.send_response(204);self.end_headers();return
   self.send_response(200);self.send_header('Content-Type',kind);self.send_header('Content-Length',str(len(content)));self.end_headers();self.wfile.write(content)
 webserver=ThreadingHTTPServer(('127.0.0.1',0),Game)
@@ -82,10 +84,16 @@ wait(a,'v.liveReady && v.leader')
 room=state(a)['rid']
 print('room created',room)
 b=player(B,'道友乙',96)
+# Simulate a committed join whose response never reached the guest's UI.
+b.evaluate("id=>q.reserve(id)",room)
+before_retry=a.evaluate("id=>q.read(id)",room)
 b.evaluate("""async id=>{partnerMenu();document.querySelector('#room246').value=id;await Party246.open('join')}""",room)
 wait(b,'v.liveReady && v.team==="道友甲"')
 wait(a,'v.team==="道友乙"')
 report('joined',a,b)
+after_retry=b.evaluate("id=>q.read(id)",room)
+check(all(after_retry[k]==before_retry[k] for k in ['owner','guest','joined','key']) and after_retry['guest']==B,
+      'lost join response recovers without replacing either member or joined timestamp')
 checks=a.evaluate("""async id=>{
  const r=await q.read(id),p=Party246.test,x=p.local(),b=structuredClone(x)
  const codes=[]
@@ -160,8 +168,13 @@ check(snap['live']['paused'],'both paused')
 beforeA=values(a);beforeB=values(b)
 old_claims={player:page.evaluate('Party246.test.local().claim248') for page,player in [(a,A),(b,B)]}
 old_bank=snap['live']['bank']
-a.evaluate("""id=>q.write(id,'joined',Date.now()-90000)""",room)
-a.evaluate("""id=>q.write(id,'live/at',Date.now()-60000)""",room)
+# Backdate the fixture using only the local emulator's admin endpoint.
+# All gameplay writes below still use the two regular Google test identities.
+stamp=int(time.time()*1000)
+url='http://127.0.0.1:9900/rooms/'+room+'.json?ns=demo-party-default-rtdb'
+patch={'joined':stamp-90000,'live/at':stamp-60000}
+with urlopen(Request(url,method='PATCH',headers={'Authorization':'Bearer owner'},data=json.dumps(patch).encode()),timeout=5) as response:
+ assert response.status==200
 a.evaluate('Party246.resume()')
 wait(a,'v.liveReady && v.leader && !v.running')
 snap=roomdata(a)
@@ -179,6 +192,32 @@ check(diff(values(a),beforeA)[:2]==due(A) and diff(values(b),beforeB)[:2]==due(B
 stable=values(b)
 sync(b);sync(b)
 check(values(b)==stable,'heartbeat replay has no extra reward')
+# Fail only the RTDB step after Firestore committed a win. The old leader
+# must replay its durable outbox after a different player took over.
+before_cut=roomdata(a)
+old_seq=before_cut['live']['bank'][B]['seq']
+old_sent=before_cut['live']['sent'][A]
+old_items=state(b)['items']
+a.evaluate("""()=>{const m=testModules[3],original=m.runTransaction;
+ m.runTransaction=(path,...args)=>{
+  if(path.key==='live')throw Object.assign(Error('test interruption'),{code:'PERMISSION_DENIED'})
+  return original(path,...args)
+ }}""")
+victory(a)
+wait(a,'!!v.fault')
+check(len(server(a)['dispatch248']['rows'])==1 and roomdata(b)['live']['sent'][A]==old_sent,
+      'RTDB failure after Firestore commit preserves unsent victory')
+wait(b,'v.leader && !v.running',30000)
+reload(a)
+wait(a,'v.liveReady && !v.running')
+sync(b)
+wait(a,'v.leader && !v.running',26000)
+wait(b,'v.seq==='+str(old_seq+1)+' && !v.running')
+sync(a);sync(b)
+after_cut=roomdata(b)
+check(after_cut['live']['sent'][A]==old_sent+1 and state(b)['items']==old_items+1
+      and after_cut['live']['bank'][B]['seq']==old_seq+1 and not server(a)['dispatch248']['rows'],
+      'interrupted leader hands off and delivers one saved win exactly once')
 # The leader alone finishes the current territory. The follower never runs the battle.
 a.evaluate('''()=>{data.passes74??={};data.passes74[data.zone]=5;data.crowns.push(data.zone);save()}''')
 sync(a)
