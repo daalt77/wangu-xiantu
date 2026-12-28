@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・共用隊伍 2.0.8</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・共用隊伍 2.0.9</title><style>
 #foes.hasMiniD{position:relative}
 #foes.hasMiniD::before{content:"";position:absolute;inset:1% 16% 33.6%;background:var(--miniD) center bottom/contain no-repeat;pointer-events:none;z-index:1;filter:drop-shadow(0 4px 4px #080811cc) drop-shadow(0 0 6px #ffc46270);animation:miniBreathD 3.6s ease-in-out infinite;transform-origin:bottom center;transition:opacity .35s}
 #foes.hasMiniD.downMiniD::before{opacity:0}
@@ -1278,7 +1278,7 @@ const Party246=(()=>{
  setInterval(()=>{if(!document.hidden){checkpoint().catch(fail);if(bound())publish()}},300000)
  function menu(){
   if(!uid)return '<p>單機試玩可使用同機同行。</p>'+btn('返回 Google 登入','Party246.home()','gearline')
-  return '<section class="shape"><b>'+label()+'</b><p id="note248"></p>'+(bound()?btn('複製房號','Party246.copy()')+btn('重連','Party246.connect()')+btn('結束隊伍','Party246.leave()'):btn('建立隊伍房間',"Party246.open('create')",'gold action')+'<div class="add67"><input id="room246" placeholder="6 碼房號" inputmode="numeric" maxlength="6">'+btn('加入隊伍',"Party246.open('join')")+'</div>')+'</section>'
+  return '<section class="shape"><b>'+label()+'</b><p id="note248"></p>'+(bound()?btn('複製房號','Party246.copy()')+btn('重連','Party246.connect()'):btn('建立隊伍房間',"Party246.open('create')",'gold action')+'<div class="add67"><input id="room246" placeholder="6 碼房號" inputmode="numeric" maxlength="6">'+btn('加入隊伍',"Party246.open('join')")+'</div>')+'</section>'
  }
  async function copy(){try{await navigator.clipboard.writeText(rid);status('已複製房號')}catch{prompt('隊伍房號',rid)}}
  function progress(){
@@ -1464,7 +1464,7 @@ const Party246=(()=>{
     room=s.val()
     if(!room){until=0;status('房間已關閉，可解除本機連結。');return}
     if(room.live.session!==session){until=0;if(was)queue=[]}
-    status(room.closed?'隊伍已解散，請點結束隊伍取回最後收益。':label());apply()
+    status(room.closed?'隊伍已解散，請點退出隊伍取回最後收益。':label());apply()
     if(connected&&presence&&room.live.session!==session)beat()
    },e=>{room=null;until=0;fail(e)}))
    subs.push(R.onValue(R.ref(rt,'.info/connected'),s=>{
@@ -1494,7 +1494,7 @@ const Party246=(()=>{
   }catch(e){fail(e)}finally{open.busy=false}
  }
  async function leave(){
-  if(!rid||!confirm('確認結束隊伍？請先讓雙方上線領取獎勵。'))return
+  if(!rid||!confirm('退出將解散雙方隊伍。請先讓雙方上線領取獎勵，確定退出？'))return
   try{
    if(room){
     check(connected&&!busy&&!sending,'請等連線或戰鬥結算完成。')
@@ -1770,14 +1770,14 @@ function eraseConfirmed(n){
 }
 
 // Keep this release identifier in sync with release.json when publishing.
-const gameRelease={build:148,version:'2.0.8',title:'共用隊伍・Firestore'}
+const gameRelease={build:149,version:'2.0.9',title:'同行戰鬥修正'}
 let latestRelease=null,checkingRelease=false,lastReleaseCheck=0
 function releaseNotes(){
  const next=latestRelease
  show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
- '<h3>功法升品</h3><p>本次更新沿用 2.0 存檔。功法十重後可在功法詳情突破，升品保留修習進度。招式不再分品階。</p><h3>十二流派</h3><p>單欄招式詳情、屬性徽章與戰術提示。空手可用拳法。</p><h3>三擊蓄力</h3><p>普攻三下，第四下施放招式。蓄力減一效果仍可提前出招。</p><h3>三書鼎立</h3><p>點兩側典籍移到中央，點中央查看圓滿加成。裝備圖示依品階發光。</p><h3>方格背包</h3><p>每頁 20 件，點選比較與出售。底部可批次出售史詩及以下裝備。</p><h3>藏經秘攤</h3><p>仙途可切換已解鎖領地。每本功法 50 張殘頁合成，同品萬能殘頁可補足。重複功法自動升重。</p><h3>七界推圖</h3><p>過五關，戰領地王，解鎖下一圖。小關首通自動發獎。隊友登入後同步同行進度，掉落分開結算。</p>'+btn('備份與角色管理','slotMenu()','action'))
+ '<h3>同行戰鬥修正</h3><p>一人倒地後，存活隊友可繼續戰鬥。降低雙人敵方氣血，青石村第一關雙人巡邏最多三敵。同行選單可直接退隊，線上退隊會解散房間。</p><h3>功法升品</h3><p>本次更新沿用 2.0 存檔。功法十重後可在功法詳情突破，升品保留修習進度。招式不再分品階。</p><h3>十二流派</h3><p>單欄招式詳情、屬性徽章與戰術提示。空手可用拳法。</p><h3>三擊蓄力</h3><p>普攻三下，第四下施放招式。蓄力減一效果仍可提前出招。</p><h3>三書鼎立</h3><p>點兩側典籍移到中央，點中央查看圓滿加成。裝備圖示依品階發光。</p><h3>方格背包</h3><p>每頁 20 件，點選比較與出售。底部可批次出售史詩及以下裝備。</p><h3>藏經秘攤</h3><p>仙途可切換已解鎖領地。每本功法 50 張殘頁合成，同品萬能殘頁可補足。重複功法自動升重。</p><h3>七界推圖</h3><p>過五關，戰領地王，解鎖下一圖。小關首通自動發獎。隊友登入後同步同行進度，掉落分開結算。</p>'+btn('備份與角色管理','slotMenu()','action'))
 }
 function applyRelease(){
  if(!latestRelease||movingSlot)return
@@ -2857,6 +2857,10 @@ async function action89(key){
  else for(const play of petActions86(j))await play()
  if(!en[t]?.v)t=en.findIndex(x=>x.v)
 }
+// Only combatants simulated here can continue fighting. Pets cannot prevent a wipe.
+function partyAlive(){
+ return h>0 || !!(team[0]?.friend && team[0].hp>0)
+}
 async function advanceTime89(until,guest=false){
  const c=clock89,actors=actors89(guest)
  // Exchange damage on a separate clock. The guest runs its own attack queue.
@@ -2865,7 +2869,7 @@ async function advanceTime89(until,guest=false){
   c.due[key]??=key==='sync'?Math.min(actors.u3,1500):span
  }
  let changed=false
- while(h&&t>=0){
+ while(partyAlive()&&t>=0){
   let key=null
   for(const k of Object.keys(actors))if(c.due[k]<=until&&(!key||c.due[k]<c.due[key]||k==='sync'&&c.due[k]===c.due[key]))key=k
   if(!key)break
@@ -2875,7 +2879,7 @@ async function advanceTime89(until,guest=false){
    pending.tag?.remove();delete c.cast119[key]
    c.due[key]=pending.next
    const pick=()=>choose()
-   if(key==='u0'&&!team[0]?.hp)continue
+   if(key==='u3'&&!h||key==='u0'&&!team[0]?.hp)continue
    if((key==='u0'?withFriend86(team[0],pick):pick())!==pending.id)continue
   }else c.due[key]+=actors[key]
   if(key==='sync'){
@@ -2884,7 +2888,8 @@ async function advanceTime89(until,guest=false){
    if(clock89!==c||duo68!==r)return false
    if(!en[t]?.v)t=en.findIndex(x=>x.v)
   }else{
-   if(key==='u0'&&!team[0].hp||key[0]==='f'&&!team[0].hp)continue
+   if(key[0]==='u'&&key!=='u0'&&!h)continue
+   if((key==='u0'||key[0]==='f')&&!team[0].hp)continue
    if(!pending&&(key==='u3'||key==='u0')&&beginChant192(key,c)){changed=true;continue}
    c.fx=true;report=[]
    try{
@@ -2894,7 +2899,7 @@ async function advanceTime89(until,guest=false){
   checkBreak128();if(!en[t]?.v)t=en.findIndex(x=>x.v)
   changed=true
  }
- if(h&&t>=0)c.ms=until
+ if(partyAlive()&&t>=0)c.ms=until
  if(changed)draw()
  if(!changed&&c.shown!==Math.floor(c.ms/100)){const elapsed=$('elapsed89');if(elapsed)elapsed.textContent=(c.ms/1000).toFixed(1);if(battle===2)banner128()}
  if(c.shown!==Math.floor(c.ms/100))actionBarsG(c,actors)
@@ -2914,8 +2919,11 @@ async function tick89(delta){
   const limit=battle===2?240000:Infinity
   let changed=await advanceTime89(Math.min(limit,c.ms+delta))
   if(c===clock89&&c.ms>=limit&&t>=0){h=0;changed=true}
-  if(c!==clock89||r!==duo68||!changed)return
-  if(!h||t<0){
+  if(c!==clock89||r!==duo68)return
+  if(!changed&&partyAlive()&&t>=0)return
+  if(!partyAlive()||t<0||c.ms>=limit){
+   // Settlement uses the hero's HP as the victory flag.
+   if(t<0&&!h&&partyAlive())h=hpMax()
    if(r){await send68(r,h?'win':'loss',snapshot68(r));r.awaitAck=true}
    busy=false;finishBattle68();return
   }
@@ -2941,7 +2949,7 @@ function pulse89(){
 // Use actor deadlines so other actors can act during a chant.
 function beginChant192(key,c){
  const friend=key==='u0',f=team[0]
- if(t<0||!h||friend&&!f?.hp)return
+ if(t<0||!(friend?f?.hp:h))return
  const read=()=>{
   const id=choose()
   return id?{id,delay:chant119(id)?800:0,name:skills[id][0]}:null
@@ -4347,7 +4355,7 @@ function deploy(first){
  team=[duo68?buddy68(duo68):f?makeFriend86(f):localUnit()]
  team.push(summonUnit(1),summonUnit(2))
  const tutorial100=data.fromZero&&data.wins<6
- const size=tutorial100?(data.wins===2||data.wins===5?2:1):5+Math.floor(R()*3)
+ const size=tutorial100?(data.wins===2||data.wins===5?2:1):pair109()&&!battle&&data.zone===0&&teamStage80()===0?3:5+Math.floor(R()*3)
  while(en.length<size){
  let hp=180+en.length*8
  en.push({n:en.length===4?'寨主':en.length===6?'巡山弓手':'狼王',v:hp,max:hp})
@@ -4567,7 +4575,7 @@ function manaBar49(a,k){
 }
 async function enemy89(k,i){
  let total=0
- for(let once=1;once&&h&&t>=0;once--){
+ for(let once=1;once&&partyAlive()&&t>=0;once--){
  let a=en[k];if(!a.v)break
  dot56(a,k)
  burn124(a,k)
@@ -4591,7 +4599,7 @@ async function enemy89(k,i){
  if(name)a.skills89=(a.skills89||0)+1; a.charge84=name?0:Math.min(3,(a.charge84||0)+1);power=2*Math.round(power*state.scale*force101(k))
  total+=await volley128(k,i,name,power,count,-1,state.scale)
  // An instant follow-up is not a second turn. Do not tick ailments again.
- if(!name&&!state.bind&&!sealed196&&a.v&&h&&a.charge84>=3&&!(k===0&&lord128())&&!firstWolf194()){
+ if(!name&&!state.bind&&!sealed196&&a.v&&partyAlive()&&a.charge84>=3&&!(k===0&&lord128())&&!firstWolf194()){
   const [skill,base,hits]=plan(k)
   if(skill&&!counter196(a,k)){
    pay49(a,k,true);if(!(a.confuse188>clock89.ms))bossEffect94(a,skill);a.skills89=(a.skills89||0)+1
@@ -4635,7 +4643,7 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
   strike(k,loss,'混亂');damage120(a.cell,loss);return 0
  }
  shine($('foes').querySelector('[data-id="'+k+'"]'),'#fe9')
- for(let n=0;n<count&&a.v&&h;n++){
+ for(let n=0;n<count&&a.v&&partyAlive();n++){
  await wait(name&&!n?610:120)
  let j=(k+(a.acts89||0))%4
  if(targets){
@@ -4647,6 +4655,10 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  else if(!team[j]?.hp)j=3
  if(!b&&count===1&&a.taunt>clock89.ms&&(a.tank===3||team[0]?.hp))j=a.tank
  if(!targets&&b&&id!==30&&(id<0||rites128[id][3]))j=victim128(b,j,id)
+ if(j===3&&!h){
+  if(targets||wave||!team[0]?.hp)continue
+  j=0
+ }
  const power=b?Math.round(raw*boost128(b,j)):raw
  let target=j===3?$('self93'):j===0?$('peer93'):$('front').querySelector('[data-unit="'+j+'"]')
  if(!target)target=$('self93')
@@ -5148,7 +5160,6 @@ function veteran104(k){return k===1&&patrol104()}
 function pair109(){return !!(duo68||team[0]?.friend)}
 function patrolScale104(){
  if(!patrol104())return 1
- if(pair109())return 4
  return 1.15+.15*team.slice(1,3).filter(u=>u?.hp).length
 }
 function difficulty187(z=data.zone){
@@ -5157,22 +5168,20 @@ function difficulty187(z=data.zone){
  return Math.min(1,.42+.15*r+.09*(depth-r))*(rank()>=r+2?.6:1)
 }
 function health101(a,k){
- const paired=pair109(),multiplier=paired?4:1
- if(battle>=4)return Math.round(a.max*1.65)*multiplier
+ const multiplier=pair109()?1.5:1
+ if(battle>=4)return Math.round(a.max*1.65*multiplier)
  const depth=combatDepth206()
  const regular=210+20*k,highest=210+20*(en.length-1)
  const base=a.pass74||battle?a.max:(veteran104(k)?highest*1.3:regular)*patrolScale104()*Math.sqrt(6/Math.max(5,en.length))
  const growth=(1+.43*depth+.018*depth*depth)*Math.sqrt(difficulty187())
- const scaled=Math.round(base*growth)*(a.pass74||battle?multiplier:1)
+ const scaled=Math.round(base*growth*multiplier)
  const elite=veteran104(k)
  const lord=k===0&&battle===2
  const minor=a.pass74||k===0&&(battle===1||battle===3)
  if(!elite&&!lord&&!minor)return scaled
- // Grow the former flat party bonus with the map, without multiplying it by four twice.
- const bonus=paired?(lord?7000:elite?2000:6000):0
  const early=Math.min(1,depth)
  const pressure=lord?1.15+.30*early:elite?1.05+.10*early:1.10+.20*early
- return Math.round((scaled+bonus*growth)*pressure*(lord?1.25*1.033**routeIndex101(data.zone):1))
+ return Math.round(scaled*pressure*(lord?1.25*1.033**routeIndex101(data.zone):1))
 }
 function force101(k){
  if(battle>=4)return .73
@@ -9041,10 +9050,10 @@ async function lordStep128(b){
  if(!a.v)return
  if(b.cast==null){
   badTick128(b)
-  if(!h)return
+  if(!partyAlive())return
   const acts=a.charge84||0
   await enemy89(0,clock89.move)
-  if(!a.v||!h)return
+  if(!a.v||!partyAlive())return
   if(a.charge84>acts&&b.traits.includes(18))b.rush=Math.min(10,b.rush+1)
   clock89.due.e0=now+interval128(b)
   if(!(a.bound177>now)&&pool49(a,0)>=cost49(0)&&a.charge84>=needLord128(b)&&!(b.silence>now)){
@@ -9878,7 +9887,7 @@ function useGift188(i){
 }
 function heal188(){
  const b=buffs188()
- if(!b.heal)return
+ if(!h||!b.heal)return
  while(b.last+1000<=Math.min(clock89.ms,b.heal)){b.last+=1000;h=Math.min(hpMax(),h+Math.ceil(hpMax()*b.rate))}
  if(clock89.ms>=b.heal){if(b.rate===.04&&R()<.6&&lord128())lord128().bad={};delete b.heal}
 }
@@ -10021,7 +10030,14 @@ function sameDevice242(){
  const p=parseSlot(readSlot(slotKey(n)))
  return p?.created?btn(p.name+' ・ '+species[p.race]+' ・ '+levels[savedRealm(p)],'joinLocal('+n+')','gearline'):''
  }).join('')
- show(''+tabs242(true)+'<p>借用本機另一角色的裝備與招式助陣。下一場生效，只結算目前角色，不會寫入對方存檔。</p>'+(choices||'先在其他角色欄完成降生，即可邀請同行。')+(localPartner?.owner===data?btn('下場起離隊','joinLocal(0)','gearline'):''))
+ show(''+tabs242(true)+'<p>借用本機另一角色的裝備與招式助陣。下一場生效，只結算目前角色，不會寫入對方存檔。</p>'+(choices||'先在其他角色欄完成降生，即可邀請同行。'))
+}
+function leaveLocalTeam(){
+ if(Party246.bound()||localPartner?.owner!==data)return
+ if(busy)return show('戰鬥結算中，請稍後再試。'+btn('返回同行','partnerMenu()'))
+ localPartner=null
+ D.close()
+ if(team[0]?.local)start(false)
 }
 function joinLocal(n){if(Party246.bound())return show('請先結束共用隊伍。'+btn('隊伍','partnerMenu()'))
  const build=n?parseSlot(readSlot(slotKey(n))):null
@@ -10045,7 +10061,9 @@ function mapB(){
 function chapterB(base){return '<div class="chapterB">'+areas.slice(base,base+16).map((a,i)=>btn('<small>'+String(base+i+1).padStart(2,'0')+'　'+routeStatus(base+i)+'</small>'+a[1],'zone='+(base+i)+';panel(4,true)',zone===base+i?'litUI':'')).join('')+'</div>'}
 
 function tabs242(local=false){
- return '<h2>道友同行</h2><div class="switchbar">'+btn('線上好友','partnerMenu()',local?'':'picked')+btn('同機同行','sameDevice242()',local?'picked':'')+'</div>'
+ const exit=Party246.bound()?btn('退出隊伍（解散房間）','Party246.leave()','gearline'):
+  localPartner?.owner===data?btn('退出隊伍','leaveLocalTeam()','gearline'):''
+ return '<h2>道友同行</h2>'+exit+'<div class="switchbar">'+btn('線上好友','partnerMenu()',local?'':'picked')+btn('同機同行','sameDevice242()',local?'picked':'')+'</div>'
 }
 const fields242=('name race gender188 form49 body forms legacy49 xp realmIndex realmSchema worn moves slots sequence knownBooks master bookRanks trainingGrades promoted2 practice support artBranches moveRanks points188 passiveD gifts pet pet2 pets bones boneLevels destiny217 eq thunderV2 study45 zone wins fromZero').split(' ')
 function public242(){
