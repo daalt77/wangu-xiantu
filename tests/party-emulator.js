@@ -9,7 +9,9 @@ const options={mockUserToken:{sub:user.uid,user_id:user.uid}}
 fs.connectFirestoreEmulator(db,'127.0.0.1',8808,options)
 rt.connectDatabaseEmulator(r,'127.0.0.1',9900,options)
 const auth={currentUser:user,authStateReady:()=>Promise.resolve()}
-window.testModules=[{initializeApp:()=>app},{getAuth:()=>auth},{...fs,getFirestore:()=>db},{...rt,getDatabase:()=>r}]
+window.testModules=[{initializeApp:()=>app},{getAuth:()=>auth,browserLocalPersistence:'local',setPersistence:async(a,m)=>{
+ if(a!==auth||m!=='local')throw Error('Expected browserLocalPersistence')
+}},{...fs,getFirestore:()=>db},{...rt,getDatabase:()=>r}]
 window.q={
  async seed(a){const ref=fs.doc(db,'players',user.uid);await fs.setDoc(ref,{state:JSON.stringify(a),revision:a.base248,roomId:a.room248||'',schema:248})},
  async get(id=user.uid){let x=(await fs.getDocFromServer(fs.doc(db,'players',id))).data();return {...x,state:JSON.parse(x.state)}},

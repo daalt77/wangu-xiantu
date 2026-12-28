@@ -6,7 +6,7 @@ import json, os, re
 RUN=uuid4().hex[:10]
 SDK=Path(os.environ.get('PARTY_SDK','/tmp/p0/bridge.bundle.js')).read_text()
 html=Path('index.html').read_text()
-html=re.sub(r'const mod=await Promise.all\(.*firebasejs.*','const mod=window.testModules',html)
+html=re.sub(r'const mod=await waitFor\(.*firebasejs.*','const mod=window.testModules',html)
 assert 'const mod=window.testModules' in html
 html=html.replace("return {summary:label,", """return {
  test:{cursor,verifyPersonal,verifyRoom,noRollback,evolve,get:()=>({rid,rev,connected,liveReady,ready,dirty,written,fault,warning,leader:leader(),peer:peer(),running:!!running,was,paused,session,ui:diagnostic(),xp:data.xp,team:team[0]?.state?.data?.name,hero:data.name,items:data.items.length,g:data.g,mat:data.mat,seq:data.claim248?.seq}),
@@ -158,6 +158,8 @@ for p in (a,b):p.evaluate('Party246.pause()')
 snap=roomdata(a)
 check(snap['live']['paused'],'both paused')
 beforeA=values(a);beforeB=values(b)
+old_claims={player:page.evaluate('Party246.test.local().claim248') for page,player in [(a,A),(b,B)]}
+old_bank=snap['live']['bank']
 a.evaluate("""id=>q.write(id,'joined',Date.now()-90000)""",room)
 a.evaluate("""id=>q.write(id,'live/at',Date.now()-60000)""",room)
 a.evaluate('Party246.resume()')
@@ -165,11 +167,15 @@ wait(a,'v.liveReady && v.leader && !v.running')
 snap=roomdata(a)
 bank=snap['live']['bank']
 print('bank',bank[A]['xp'],bank[B]['xp'],state(a)['ui'])
-check(4.79<=bank[A]['xp']-9<6 and 4.79<=bank[B]['xp']-27<6,'first reconnect settles two offline balances')
+# Preserve fractional earnings from previous short interruptions and actual emulator latency.
+delta=lambda player,k:bank[player][k]-old_bank[player][k]
+check(all(4.8<=delta(i,'xp')<6 and 8<=delta(i,'g')<10 for i in (A,B)) and
+      abs(delta(A,'xp')-delta(B,'xp'))<1e-6,'first reconnect settles two offline balances')
 b.evaluate('Party246.resume()')
 wait(b,'v.liveReady && !v.running')
 sync(a);sync(b)
-check(diff(values(a),beforeA)[:2]==diff(values(b),beforeB)[:2]==[4,8],'second player collects once')
+due=lambda i:[int(bank[i][k])-old_claims[i][k] for k in ('xp','g')]
+check(diff(values(a),beforeA)[:2]==due(A) and diff(values(b),beforeB)[:2]==due(B),'second player collects once')
 stable=values(b)
 sync(b);sync(b)
 check(values(b)==stable,'heartbeat replay has no extra reward')

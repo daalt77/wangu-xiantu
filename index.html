@@ -1171,7 +1171,11 @@ function unpack241(t,size){
 // Firebase Web 公開設定
 const FIREBASE_CONFIG={"apiKey": "AIzaSyBZ7nlTHWlqN5AX8w_pYi3m26i7qNKuQGY", "authDomain": "immortal-path-7e7e8.firebaseapp.com", "databaseURL": "https://immortal-path-7e7e8-default-rtdb.asia-southeast1.firebasedatabase.app", "projectId": "immortal-path-7e7e8", "storageBucket": "immortal-path-7e7e8.firebasestorage.app", "messagingSenderId": "285632519465", "appId": "1:285632519465:web:56be0cbce0c086ded0eb38", "measurementId": "G-2CC7LHK2KX"}
 const Party246=(()=>{
- const scope=sessionStorage.getItem('cloud248')||'',prefix=scope?'g248.'+scope+'.':''
+ let storageBlocked=false
+ function sessionLoginKey(key){
+  try{return sessionStorage.getItem(key)||''}catch{storageBlocked=true;return ''}
+ }
+ const scope=sessionLoginKey('cloud248'),prefix=scope?'g248.'+scope+'.':''
  let uid='',F,R,A,auth,db,rt,doc,rev=0,dirty=0,written=0,writing,choosing=false,msg=''
  let rid='',room,session='',presence,connected=false,offset=0,until=0,was=false,subs=[],prize,paused=false
  let ready=false,fault='',warning='',lastOK=0,baseline,epoch=0,opening=false,liveReady=false,actorKey='',rawSeen='',published='',wire='',pendingAck=0
@@ -1277,49 +1281,111 @@ const Party246=(()=>{
  function trial(){choosing=true;if(scope){sessionStorage.setItem('trial248','1');sessionStorage.removeItem('cloud248');location.reload()}else openGate()}
  function home(){sessionStorage.removeItem('trial248');location.reload()}
  async function boot(){
-  if(!scope&&sessionStorage.getItem('trial248')){sessionStorage.removeItem('trial248');return trial()}
+  if(!scope&&sessionLoginKey('trial248')){sessionStorage.removeItem('trial248');return trial()}
   atGate=true;document.body.classList.add('atGate');$('gate').hidden=false
-  $('gate').innerHTML=gateTitle220()+'<h2>◇　踏入仙途　◇</h2><div style="display:grid;gap:16px;width:88%;margin:2em auto"><button id="login248" class="gold action" style="min-height:60px" onclick="Party246.google()" disabled>使用 Google 帳號登入</button>'+btn('本機單機試玩','Party246.trial()','manage')+'<p id="auth248" style="text-align:center;color:#f3d078" role="status"></p></div></div>'
+  $('gate').innerHTML=gateTitle220()+'<h2>◇　踏入仙途　◇</h2><div style="display:grid;gap:16px;width:88%;margin:2em auto"><button id="login248" class="gold action" style="min-height:60px" onclick="Party246.google()" disabled>使用 Google 帳號登入</button>'+btn('本機單機試玩','Party246.trial()','manage')+'<p id="auth248" style="text-align:center;color:#f3d078;overflow-wrap:anywhere" role="status"></p></div></div>'
+  if(storageBlocked){
+   $('login248').textContent='重試登入';$('login248').disabled=false
+   return status('登入狀態 [auth/web-storage-unsupported] 瀏覽器無法存取網站資料，請檢查隱私設定後重試。')
+  }
   if(!Object.values(FIREBASE_CONFIG).every(Boolean))return status('尚未設定 Firebase，可先單機試玩。')
   if(/Line\/|FBAN|FBAV|Instagram/i.test(navigator.userAgent||'')){
    status('請複製下方遊戲網址，貼到 Safari 或 Chrome 的一般分頁，再按 Google 登入。')
    const link=document.createElement('input');link.readOnly=true;link.value=location.origin+location.pathname;link.onclick=()=>link.select();link.style.cssText='width:100%;color:#f3d078;background:#141b24;border:1px solid #bc964b;padding:8px;box-sizing:border-box'
    $('auth248').after(link);return
   }
-  status('連線準備中…')
-  try{
-   const mod=await Promise.all(['app','auth','firestore','database'].map(k=>import('https://www.gstatic.com/firebasejs/13.5.1/firebase-'+k+'.js')))
-   if(choosing)return
-   const app=mod[0].initializeApp(FIREBASE_CONFIG)
-   A=mod[1];F=mod[2];R=mod[3];auth=A.getAuth(app);db=F.getFirestore(app);rt=R.getDatabase(app)
-   await auth.authStateReady()
-   if(choosing)return
-   if(auth.currentUser)await enter(auth.currentUser)
-   else status('請在 Safari 或 Chrome 直接登入，勿從 LINE 內開啟。')
-  }catch(e){fail(e)}finally{if(auth&&$('login248'))$('login248').disabled=false}
+  await loginAttempt(true)
  }
- async function google(){
-  if(!auth||choosing)return
-  $('login248').disabled=true
+ // Keep the native click stack for Safari. Only the awaited result may advance a login.
+ let signingIn=false,authReady=false,retryRead=false
+ async function loginAttempt(init){
+  if(signingIn||choosing||uid)return
+  const button=$('login248')
+  if(!button)return
+  signingIn=true;button.disabled=true
+  const deadline=Date.now()+10000
+  let phase='Firebase 初始化',reading=false
+  const timeout=()=>({code:'auth/timeout'})
+  async function waitFor(label,start){
+   phase=label;status(label+'…')
+   const left=deadline-Date.now()
+   if(left<=0)throw timeout()
+   let timer
+   try{
+    const limit=new Promise((_,reject)=>{timer=setTimeout(()=>reject(timeout()),left)})
+    const value=await Promise.race([start(),limit])
+    // iOS can suspend timers while a popup is frontmost.
+    if(choosing||Date.now()>=deadline)throw timeout()
+    return value
+   }finally{clearTimeout(timer)}
+  }
   try{
-   const p=new A.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'})
-   let user
-   try{user=(await A.signInWithPopup(auth,p)).user}
-   catch(e){
-    if(!['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/web-storage-unsupported','auth/cancelled-popup-request'].includes(e.code))throw e
-    return status('登入視窗無法開啟。請用 Safari 或 Chrome 一般分頁開啟遊戲，允許本站彈出視窗後重試。')
+   if(init){
+    const mod=await waitFor('載入 Firebase SDK',()=>Promise.all(['app','auth','firestore','database'].map(k=>import('https://www.gstatic.com/firebasejs/13.5.1/firebase-'+k+'.js'))))
+    phase='Firebase 初始化'
+    const app=mod[0].initializeApp(FIREBASE_CONFIG)
+    A=mod[1];F=mod[2];R=mod[3];auth=A.getAuth(app);db=F.getFirestore(app);rt=R.getDatabase(app)
+    await waitFor('保存登入狀態',()=>A.setPersistence(auth,A.browserLocalPersistence))
+    await waitFor('還原登入狀態',()=>auth.authStateReady())
+    authReady=true
    }
-   if(!choosing)await enter(user)
-  }catch(e){fail(e)}finally{if($('login248'))$('login248').disabled=false}
+   let user=auth.currentUser
+   if(!init&&!(retryRead&&user)){
+    const provider=new A.GoogleAuthProvider()
+    provider.setCustomParameters({prompt:'select_account'})
+    user=(await waitFor('Google 登入視窗',()=>A.signInWithPopup(auth,provider))).user
+   }
+   if(!user){status('請按上方按鈕，以 Google 帳號登入。');return}
+   reading=true
+   const read=async(label,start)=>{
+    const value=await waitFor(label,start)
+    if(auth.currentUser?.uid!==user.uid)throw {code:'auth/user-mismatch'}
+    return value
+   }
+   await enter(user,read)
+  }catch(e){
+   if(choosing)return
+   if(uid){fail(e);return}
+   const known={
+    'auth/timeout':'超過 10 秒未完成。若登入視窗仍開著，請關閉後重試。',
+    'auth/popup-blocked':'瀏覽器阻擋了登入視窗，請允許本站彈出視窗後重試。',
+    'auth/popup-closed-by-user':'已關閉登入視窗。',
+    'auth/cancelled-popup-request':'登入視窗已取消。',
+    'auth/network-request-failed':'無法連線至登入服務，請確認網路後重試。',
+    'auth/web-storage-unsupported':'瀏覽器無法儲存登入狀態，請確認允許網站資料。',
+    'auth/operation-not-supported-in-this-environment':'此瀏覽器無法開啟登入視窗，請使用 Safari 或 Chrome 一般分頁。',
+    'auth/unauthorized-domain':'目前網域未獲 Firebase Auth 授權。',
+    'auth/operation-not-allowed':'請確認 Firebase 已啟用 Google 登入。',
+    'auth/user-mismatch':'登入帳號已變更，已停止讀取。',
+    'permission-denied':'個人存檔讀取遭拒，請核對 Firestore 權限。',
+    'PERMISSION_DENIED':'隊伍讀取遭拒，請核對 Realtime Database 權限。',
+    'SecurityError':'瀏覽器禁止存取網站資料，請確認隱私設定。'
+   }
+   const code=String(e?.code||e?.name||'unknown')
+   const safe=/^[a-zA-Z0-9_./-]{1,60}$/.test(code)?code:'unknown'
+   if(reading&&e?.hint){fail(e);return}
+   status(phase+' ['+safe+'] '+(known[safe]||'無法完成，請確認連線後重試。'))
+   retryRead=reading&&safe!=='auth/user-mismatch'
+   button.textContent='重試登入'
+  }finally{
+   signingIn=false
+   if(!choosing&&!uid)button.disabled=false
+  }
  }
- async function enter(u){
+ function google(){
+  if(signingIn||choosing||uid)return
+  // A failed module import can stay cached until the user explicitly reloads.
+  if(!authReady){location.reload();return}
+  return loginAttempt(false)
+ }
+ async function enter(u,read){
   check(u&&!u.isAnonymous&&u.providerData.some(x=>x.providerId==='google.com'),'請使用 Google 登入。')
   if(joining||uid)return
   joining=true
   try{
    status('正在核對永久存檔與隊伍帳本…')
    doc=F.doc(db,'players',u.uid)
-   const v=await step('enter / Firestore 讀取',async()=>(await F.getDocFromServer(doc)).data())
+   const v=await read('Firestore 讀取永久存檔',async()=>(await F.getDocFromServer(doc)).data())
    if(choosing)return
    const k='wangu_xiantu_v2.g248.'+u.uid+'.ink2',raw=localStorage.getItem(k)
    const local=parseSlot(raw),cloud=v&&parseSlot(v.state)
@@ -1346,7 +1412,7 @@ const Party246=(()=>{
    if(pending&&id!==roomId(v?.roomId))check(local.linkChange248===rev,'房間關係存在衝突','link-conflict')
    let verified
    if(id){
-    verified=await step('enter / RTDB 房間讀取',async()=>(await R.get(R.ref(rt,'rooms/'+id))).val())
+    verified=await read('RTDB 核對房間',async()=>(await R.get(R.ref(rt,'rooms/'+id))).val())
     verifyRoom(verified,id,u.uid);verifyPersonal(verified,u.uid,chosen)
    }
    for(const suffix of ['.bak','.conflict','.before248']){
