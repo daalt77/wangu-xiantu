@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・共用隊伍 2.0.9</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・共用隊伍 2.0.10</title><style>
 #foes.hasMiniD{position:relative}
 #foes.hasMiniD::before{content:"";position:absolute;inset:1% 16% 33.6%;background:var(--miniD) center bottom/contain no-repeat;pointer-events:none;z-index:1;filter:drop-shadow(0 4px 4px #080811cc) drop-shadow(0 0 6px #ffc46270);animation:miniBreathD 3.6s ease-in-out infinite;transform-origin:bottom center;transition:opacity .35s}
 #foes.hasMiniD.downMiniD::before{opacity:0}
@@ -1179,7 +1179,7 @@ const Party246=(()=>{
  const bound=()=>!!(uid&&rid),peer=()=>room?.owner===uid?room.guest:room?.owner
  const leader=()=>bound()&&!room?.closed&&connected&&!document.hidden&&!atGate&&!paused&&room?.live?.session===session&&room.live.leaderId===uid&&until>now()
  const blocked=()=>bound()&&!leader()
- const label=()=>bound()?'房號 '+rid+' ・ '+(leader()?'隊長':!connected?'重連中':'隊員')+' ・ '+(peer()?room.presence?.[peer()]?'道友在線':'道友離線':'等待道友'):'單機'
+ const label=()=>room?.closed?'隊伍已解散，請退出隊伍。':bound()?'房號 '+rid+' ・ '+(leader()?'隊長':!connected?'重連中':'隊員')+' ・ '+(peer()?room.presence?.[peer()]?'道友在線':'道友離線':'等待道友'):'單機'
  function status(t){msg=t;for(const k of ['auth248','note248'])if($(k))$(k).textContent=t}
  function fail(e){status(e.hint||({'auth/unauthorized-domain':'請授權目前網站網域。','auth/popup-closed-by-user':'已取消登入。','auth/operation-not-allowed':'請啟用 Google 登入。','permission-denied':'存檔版本衝突或權限不足，請重新登入。','PERMISSION_DENIED':'請檢查房號、成員及資料庫權限。'})[e.code]||'無法同步，請檢查 Firebase 設定及網路。'+(e.code||''))}
  function check(x,hint){if(!x)throw Object.assign(Error(),{hint})}
@@ -1518,7 +1518,7 @@ const Party246=(()=>{
  document.addEventListener('visibilitychange',()=>document.hidden?pause():resume())
  window.addEventListener('pagehide',pause);window.addEventListener('pageshow',resume)
  setInterval(()=>{if(!document.hidden&&!paused&&bound()){beat();if(!buildText)publish()}},4000)
- return {prefix,boot,trial,home,google,account,paint,setting,logout,menu,note:paint,open,connect,copy,leave,leader,bound,blocked,win,lord,urgent,touch,pause,resume}
+ return {summary:label,prefix,boot,trial,home,google,account,paint,setting,logout,menu,note:paint,open,connect,copy,leave,leader,bound,blocked,win,lord,urgent,touch,pause,resume}
 })()
 
 const cloudMode=typeof inkCloud!=='undefined'
@@ -1770,7 +1770,7 @@ function eraseConfirmed(n){
 }
 
 // Keep this release identifier in sync with release.json when publishing.
-const gameRelease={build:149,version:'2.0.9',title:'同行戰鬥修正'}
+const gameRelease={build:150,version:'2.0.10',title:'同行戰鬥修正'}
 let latestRelease=null,checkingRelease=false,lastReleaseCheck=0
 function releaseNotes(){
  const next=latestRelease
@@ -2728,18 +2728,20 @@ function friendCard86(){
  const a=team[0]
  if(!a||a.empty)return ''
  const b=a.duo?duo68?.build86:a.state?.data
- const title='<div class="box sheet"><h3>'+plain73(a.name.replace(/・(助陣|同行)$/,''))+(a.duo?'・雙人同行':earning178(a)?'・離線同行':friend66?.paired84?'・待同步':'・暫停同行')+'</h3>'
+ const shared=a.local&&Party246.bound()
+ const status=a.local?(shared?'共用隊伍':'同機同行'):null
+ const title='<div class="box sheet"><h3>'+plain73(a.name.replace(/・(助陣|同行)$/,''))+(status?'・'+status:a.duo?'・雙人同行':earning178(a)?'・離線同行':friend66?.paired84?'・待同步':'・暫停同行')+'</h3>'
  if(!b)return title+'同步仙友配置中…</div>'
  const ids=[...b.moves,...b.slots],order=order176(b.sequence).map(k=>ids[k]).filter(i=>i>0&&i!==5&&i!==7&&skills[i])
  const pets=[b.pet2,b.pet].filter(i=>b.pets?.[i]).map(petName)
- const body=b.body.map(i=>forms[i]?.[0]).filter(Boolean)
+
  const equipment=b.items.map(x=>'<div class="wear86">'+slotTitle(x.slot)+'　<b style="color:'+tint84({...x,color:'#514934'})+'">'+plain73(x.q)+'・'+plain73(x.name)+'</b> ＋'+value10(x)+gearUnit10(x.slot)+'</div>').join('')
  const xp=a.duo?duo68?.stats93?.xp??b.xp:earning178(a)?friend66.trust73.xp94:b.xp
  const r=savedRealm({realmIndex:b.realmIndex,xp})
- const note=a.duo||earning178(a)?'雙方各自結算經驗。':friend66?.paired84?'尚未計入隊友經驗。'+plain73(friend66.sync180||'正在重連。'):'同行已暫停，請到仙友錄確認隊伍。'
+ const note=a.local?(shared?Party246.summary():'同機助陣，只結算目前角色的收益。'):a.duo||earning178(a)?'雙方各自結算經驗。':friend66?.paired84?'尚未計入隊友經驗。'+plain73(friend66.sync180||'正在重連。'):'同行已暫停，請到仙友錄確認隊伍。'
  const c=earning178(a)?friend66.trust73:null
- return title+(c?'<p>同行 '+c.count+' 勝・巡遊 '+(c.patrol185||0)+' 場（巡遊經驗 ＋'+(c.patrolXP185||0)+'）<br>'+progress63(r,xp).label+'</p>':'')+'<p>'+note+'</p><p>累積經驗 '+(xp??'同步中')+(r<10&&Number.isFinite(xp)?'・距'+levels[r+1]+' 尚需 '+(gates[r+1]-xp):'')+'</p><p>'+levels[r]+'・'+species[b.race]+'</p>'+bar('氣血',a.hp,a.max)+(a.maxMP?bar('靈力',a.mp,a.maxMP,'#1576bf'):'')+
- '<p>主修　'+(books[b.master]||'未配置')+'<br>輔修　'+(b.support.map(i=>books[i]).filter(Boolean).join('、')||'未配置')+(body.length?'<br>體魄　'+body.join('、'):'')+(pets.length?'<br>召喚獸　'+pets.join('、'):'')+'</p>'+
+ return title+(c?'<p>同行 '+c.count+' 勝・巡遊 '+(c.patrol185||0)+' 場（巡遊經驗 ＋'+(c.patrolXP185||0)+'）<br>'+progress63(r,xp).label+'</p>':'')+'<p>'+note+'</p><p>累積經驗 '+(xp??'同步中')+(r<10&&Number.isFinite(xp)?'・距'+levels[r+1]+' 尚需 '+(gates[r+1]-xp):'')+'</p><p>'+levels[r]+'・'+species[b.race]+'</p>'+'<p>氣血 '+points10(a.hp)+' / '+points10(a.max)+(a.maxMP?'<br>靈力 '+a.mp+' / '+a.maxMP:'')+'</p>'+
+ '<p>主修　'+(books[b.master]||'未配置')+'<br>輔修　'+(b.support.map(i=>books[i]).filter(Boolean).join('、')||'未配置')+(pets.length?'<br>召喚獸　'+pets.join('、'):'')+'</p>'+
  '<b>出招順序</b><p>'+(order.map(i=>skills[i][0]).join(' → ')||'普攻')+'</p>'+
  (equipment?'<details><summary>隨身裝備・'+b.items.length+' 件</summary>'+equipment+'</details>':'')+
  '</div>'
@@ -4397,14 +4399,14 @@ function renderTeam(){
  const info=other?{realmIndex:build.realmIndex,xp:build.xp,mp:f.mp,maxMP:f.maxMP,pets:other.team.slice(1,3)}:duo68?.stats93
  if(pair){
   const name=duo68?.title||circle67.list.find(x=>x.id===party?.peer)?.title||party?.title||friend66?.title||f?.name||'仙友'
-  const title=f?.local?f.state.data.name:(duo68?'':f?.friend?(earning178(f)?'同行・':'待同步・'):'')+plain73(name)
+  const title=f?.local?plain73(f.state.data.name):(duo68?'':f?.friend?(earning178(f)?'同行・':'待同步・'):'')+plain73(name)
   const xp=earning178(f)?(friend66.trust73.xp94??info?.xp):(info?.xp??build?.xp),r=savedRealm({realmIndex:info?.realmIndex??build?.realmIndex,xp})
   const known=Number.isFinite(xp)&&levels[r],level=known?levels[r]+'・第 '+(floor73(r,xp)+1)+' 層':''
   const progress=known?progress63(r,xp):null
   const vitals=f?.empty?'<span>連線中…</span>':meter93('氣血',f.hp,f.max,'#14845b')+(info?.maxMP?meter93('靈力',info.mp,info.maxMP,'#1576bf'):'<span>靈力同步中…</span>')
   const vitalBox=peer.querySelector('.vitals109')||document.createElement('div')
   if(!vitalBox.parentNode){vitalBox.className='vitals109';vitalBox.style.display='contents';peer.replaceChildren(vitalBox)}
-  vitalBox.innerHTML='<span class="identity93"><span>'+title+'</span><small>'+level+(cards49[build?.form49]?'・'+cards49[build.form49].name:'')+'</small></span>'+vitals+(progress?'<i class="xp93"><b style="width:'+progress.pct+'%"></b><small>'+(earning178(f)?(Math.floor(progress.pct*10)/10).toFixed(1)+'%'+(friend66.trust73.lastGain180?' ＋'+friend66.trust73.lastGain180:'・'+xp):forms[info?.body102??build?.body?.[0]]?compact113(progress):progress.label.replace('・前往任務',''))+'</small></i>':'')
+  vitalBox.innerHTML='<span class="identity93"><span>'+title+'</span><small>'+level+'</small></span>'+vitals+(progress?'<i class="xp93"><b style="width:'+progress.pct+'%"></b><small>'+(earning178(f)?(Math.floor(progress.pct*10)/10).toFixed(1)+'%'+(friend66.trust73.lastGain180?' ＋'+friend66.trust73.lastGain180:'・'+xp):forms[info?.body102??build?.body?.[0]]?compact113(progress):progress.label.replace('・前往任務',''))+'</small></i>':'')
  }
  const self49=$('self93')
  artTeamB(self49,data);if(pair)artTeamB(peer,build||{})
@@ -12969,4 +12971,13 @@ function apply63(){
  if(current===1)panel(1,true);else draw()
 }
 
-</script><script>setInterval(()=>{pulse89()},60)</script></html>
+</script><script>setInterval(()=>{pulse89()},60)</script><style>
+body main #battleB #party93.paired93 :is(#self93,#peer93) .identity93 {
+ display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;
+ height:auto!important;min-height:28px!important;gap:1px!important;padding:1px 0!important
+}
+body main #battleB #party93.paired93 :is(#self93,#peer93) .identity93 :is(span,small) {
+ width:100%!important;flex:none;text-align:center;line-height:1.1!important
+}
+body main #battleB #party93.paired93 :is(#self93,#peer93) .identity93 span {font-size:clamp(12px,3.4vw,15px)!important}
+</style></html>
