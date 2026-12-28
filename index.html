@@ -1173,16 +1173,107 @@ const FIREBASE_CONFIG={"apiKey": "AIzaSyBZ7nlTHWlqN5AX8w_pYi3m26i7qNKuQGY", "aut
 const Party246=(()=>{
  const scope=sessionStorage.getItem('cloud248')||'',prefix=scope?'g248.'+scope+'.':''
  let uid='',F,R,A,auth,db,rt,doc,rev=0,dirty=0,written=0,writing,choosing=false,msg=''
- let rid='',room,session='',presence,connected=false,offset=0,until=0,was=false,subs=[],queue=[],sending=false,prize,buildText='',paused=false
+ let rid='',room,session='',presence,connected=false,offset=0,until=0,was=false,subs=[],prize,paused=false
+ let ready=false,fault='',warning='',lastOK=0,baseline,epoch=0,opening=false,liveReady=false,actorKey='',rawSeen='',published='',wire='',pendingAck=0
+ let deferred=false,running,again=false,closing=false,roomKey='',joining=false
  const num=n=>Number.isSafeInteger(n)&&n>=0?n:0,clone=x=>JSON.parse(JSON.stringify(x))
  const now=()=>Date.now()+offset,path=(k='')=>R.ref(rt,'rooms/'+rid+(k?'/'+k:''))
  const bound=()=>!!(uid&&rid),peer=()=>room?.owner===uid?room.guest:room?.owner
- const leader=()=>bound()&&!room?.closed&&connected&&!document.hidden&&!atGate&&!paused&&room?.live?.session===session&&room.live.leaderId===uid&&until>now()
- const blocked=()=>bound()&&!leader()
- const label=()=>room?.closed?'隊伍已解散，請退出隊伍。':bound()?'房號 '+rid+' ・ '+(leader()?'隊長':!connected?'重連中':'隊員')+' ・ '+(peer()?room.presence?.[peer()]?'道友在線':'道友離線':'等待道友'):'單機'
- function status(t){msg=t;for(const k of ['auth248','note248'])if($(k))$(k).textContent=t}
- function fail(e){status(e.hint||({'auth/unauthorized-domain':'請授權目前網站網域。','auth/popup-closed-by-user':'已取消登入。','auth/operation-not-allowed':'請啟用 Google 登入。','permission-denied':'存檔版本衝突或權限不足，請重新登入。','PERMISSION_DENIED':'請檢查房號、成員及資料庫權限。'})[e.code]||'無法同步，請檢查 Firebase 設定及網路。'+(e.code||''))}
- function check(x,hint){if(!x)throw Object.assign(Error(),{hint})}
+ const owns=l=>!!session&&l?.session===session&&l.leaderId===uid
+ const leader=()=>bound()&&ready&&!fault&&liveReady&&!room?.closed&&connected&&!document.hidden&&!atGate&&!paused&&owns(room?.live)&&until>now()
+ const blocked=()=>!!fault||bound()&&(!leader()||!was||!!peer()&&actorKey==='')
+ const label=()=>room?.closed?'隊伍已解散，請退出隊伍。':bound()?'房號 '+rid+' ・ '+(fault?'寫入暫停':leader()?'隊長':!connected||!liveReady?'核對中':'隊員')+' ・ '+(peer()?room.presence?.[peer()]?'道友在線':'道友離線・保留同行':'等待道友'):'單機'
+ function diagnostic(){
+  const b=room?.live?.bank?.[uid],c=room&&data.claim248?.key===room.key?data.claim248:null
+  const pending=b?Math.floor(b.xp)-(c?.xp||0):room?.live?0:null
+  return [label(),'最後同步 '+(lastOK?new Date(lastOK).toLocaleString('zh-TW'):'尚未完成')+' ・ 存檔版次 '+rev,
+   '待領經驗 '+(pending==null||pending<0?'待核對':pending)+' ・ 掉落序號 '+(c?.seq||0)+' / '+(b?.seq||0)+' ・ 已確認 '+(room?.acks?.[uid]||0),
+   fault||warning||msg].filter(Boolean).join('｜')
+ }
+ function status(t){
+  msg=t
+  if($('auth248'))$('auth248').textContent=t
+  if($('note248'))$('note248').textContent=diagnostic()
+  if($('roomStatus248'))$('roomStatus248').textContent=label()
+ }
+ function check(x,hint,code='invalid-data'){if(!x)throw Object.assign(Error(),{hint,code})}
+ function reason(e,fn,stage){
+  const raw=String(e?.code||e?.name||'unknown')
+  const code=/^[a-zA-Z0-9_./-]{1,60}$/.test(raw)?raw:'unknown'
+  const hint=e?.hint||({'auth/unauthorized-domain':'網站未獲授權','auth/operation-not-allowed':'Google 登入未啟用','auth/popup-closed-by-user':'登入視窗已關閉','permission-denied':'請核對存檔權限','PERMISSION_DENIED':'請核對房間權限'})[code]||'請確認連線後安全重連'
+  return (e?.where||fn+' / '+stage)+' ['+code+'] '+hint
+ }
+ async function step(where,f){
+  let timer
+  try{
+   const pending=f()
+   if(!pending?.then)return pending
+   const limit=new Promise((_,reject)=>{timer=setTimeout(()=>reject({code:'deadline-exceeded',hint:'同步逾時，保留原檔，請安全重連'}),25000)})
+   return await Promise.race([pending,limit])
+  }catch(e){if(!e?.where)throw {where,code:e?.code||e?.name,hint:e?.hint};throw e}
+  finally{clearTimeout(timer)}
+ }
+ function fail(e,fn='enter',stage='登入核對'){
+  const text=reason(e,fn,stage)
+  if(!uid&&(!doc||String(e?.code).startsWith('auth/'))){status(text);return}
+  if(!fault)fault=text
+  if(presence&&connected){const ref=presence;presence=null;R.remove(ref).catch(()=>{})}
+  until=0;liveReady=false
+  status(fault)
+  if($('msg'))$('msg').textContent=fault
+  if($('auth248')&&!$('retry248'))$('auth248').insertAdjacentHTML('afterend','<button id="retry248" onclick="Party246.retry()">安全重連</button>')
+ }
+ function retry(){
+  if(echo86||busy||writing||running)return status('正在核對，請稍候再試。')
+  if(uid&&dirty!==written&&!slotCheck())return status('本機版本衝突，保留此頁等待核對。')
+  sessionStorage.removeItem('syncReload248')
+  location.reload()
+ }
+ const keys=['xp','g','n','sand','seq']
+ const counters=c=>keys.every(k=>Number.isSafeInteger(c?.[k])&&c[k]>=0)
+ const roomId=s=>typeof s==='string'&&/^\d{6}$/.test(s)?s:''
+ function validateSave(a){
+  check(a?.created&&Array.isArray(a.moves)&&Number.isSafeInteger(a.xp)&&a.xp>=0&&Number.isFinite(a.g)&&a.g>=0&&Array.isArray(a.items)&&(!a.claim248||counters(a.claim248)),'角色或領取紀錄不完整','save-invalid')
+ }
+ function noRollback(a,b){
+  if(!b?.created)return
+  check(a.xp>=b.xp&&savedRealm(a)>=savedRealm(b)&&
+   (b.crowns||[]).every(n=>a.crowns?.includes(n))&&Object.entries(b.passes74||{}).every(([z,n])=>num(a.passes74?.[z])>=n)&&
+   (a.highest248||0)>=(b.highest248||0),'發現較高的歷史進度，已保留原檔','progress-regression')
+  if(b.claim248&&a.room248&&a.room248===b.room248)
+   check(a.claim248?.key===b.claim248.key&&keys.every(k=>a.claim248[k]>=b.claim248[k]),'領取紀錄有落差','cursor-regression')
+ }
+ function verifyRoom(r,id,player){
+  check(r?.key&&r.owner&&(r.owner===player||r.guest===player)&&r.owner!==r.guest&&(!roomKey||r.key===roomKey),'房間或成員身分不符','membership')
+  check(r.live?.p&&Number.isFinite(r.live.at)&&trail[r.live.p.currentStage-1]!=null,'共用進度不完整','room-invalid')
+  check(!r.guest||Number.isFinite(r.joined),'缺少加入時間','joined-missing')
+  check(roomId(id),'房號格式不符','room-id')
+ }
+ function cursor(l,r,player,a){
+  const b=l.bank?.[player],ack=r.acks?.[player]??0,receipt=l.receipts?.[player]
+  const c=a.claim248||{key:r.key,xp:0,g:0,n:0,sand:0,seq:0}
+  check(c.key===r.key&&counters(c)&&num(ack)===ack&&ack<=c.seq,'已確認序號超前或房間識別不符','ack-conflict')
+  if(receipt)check(receipt.key===r.key&&counters(receipt)&&keys.every(k=>receipt[k]<=c[k]),'永久存檔落後已入帳收益','receipt-ahead')
+  if(!b){check(keys.every(k=>!c[k]),'找不到既有帳本','bank-missing');return {c}}
+  check(keys.every(k=>Number.isFinite(b[k])&&b[k]>=c[k]&&Number.isSafeInteger(Math.floor(b[k])))&&num(b.seq)===b.seq,'帳本累計數異常','bank-regression')
+  const next={key:r.key,...Object.fromEntries(keys.map(k=>[k,Math.floor(b[k])]))}
+  check(next.n-c.n<=10000&&next.seq-c.seq<=10000,'累積掉落過多，待分批核對','bank-limit')
+  for(let i=c.seq+1;i<=next.seq;i++)check(typeof b.items?.['i'+i]==='string','缺少尚未確認的掉落','item-gap')
+  return {c,b,next}
+ }
+ function verifyPersonal(r,player,a){
+  check(!a.roomKey248||a.roomKey248===r.key,'房號已指向不同隊伍','room-key')
+  const {next,c}=cursor(r.live,r,player,a)
+  const sent=num(r.live.sent?.[player]),out=a.dispatch248
+  check(!out||out.key===r.key&&num(out.last)===out.last&&Array.isArray(out.rows)&&out.rows.every((row,i)=>row.no===out.last-out.rows.length+i+1),'送出佇列格式錯誤','outbox-invalid')
+  check(sent<=(out?.last||0)&&(!out||out.last-out.rows.length<=sent),'送出紀錄不連續','outbox-regression')
+  const raw=r.builds?.[player]
+  if(!raw)return
+  let snap
+  try{snap=JSON.parse(raw)}catch{return}
+  // A public build can stop a regression but is never a source of save data.
+  check(!(snap?.xp>a.xp+(next?next.xp-c.xp:0))&&!(snap?.rev248>num(a.base248)),'房內有較新角色，請核對備份','snapshot-ahead')
+ }
  function trial(){choosing=true;if(scope){sessionStorage.setItem('trial248','1');sessionStorage.removeItem('cloud248');location.reload()}else openGate()}
  function home(){sessionStorage.removeItem('trial248');location.reload()}
  async function boot(){
@@ -1223,74 +1314,151 @@ const Party246=(()=>{
  }
  async function enter(u){
   check(u&&!u.isAnonymous&&u.providerData.some(x=>x.providerId==='google.com'),'請使用 Google 登入。')
-  status('正在讀取永久存檔…')
-  doc=F.doc(db,'players',u.uid)
-  const v=(await F.getDocFromServer(doc)).data()
-  if(choosing)return
-  const k='wangu_xiantu_v2.g248.'+u.uid+'.ink2',local=parseSlot(localStorage.getItem(k)),cloud=v&&parseSlot(v.state)
-  check(!v||cloud?.created&&Array.isArray(cloud.moves),'雲端資料不完整，已停止覆寫。')
-  rev=num(v?.revision)
-  const pending=local?.dirty248&&local.base248===rev
-  let reload=scope!==u.uid
-  if(cloud&&!pending&&(!local||local.base248!==rev||reload)){
-   if(local?.dirty248)localStorage.setItem(k+'.conflict',JSON.stringify(local))
-   cloud.base248=rev;cloud.dirty248=false;cloud.room248=v.schema===248&&/^\d{6}$/.test(v.roomId)?v.roomId:''
-   localStorage.setItem(k,JSON.stringify(cloud));reload=true
-  }
-  if(reload){sessionStorage.setItem('cloud248',u.uid);location.reload();return}
-  uid=u.uid;rid=/^\d{6}$/.test(data.room248)?data.room248:'';dirty=pending?1:0
-  await loginSlot(1)
-  if(v&&v.schema!==248&&v.roomId)show('<h2>角色已取回</h2>舊房間使用不同資料庫，請至冒險・同行重新建房。'+btn('知道了','D.close()'))
+  if(joining||uid)return
+  joining=true
+  try{
+   status('正在核對永久存檔與隊伍帳本…')
+   doc=F.doc(db,'players',u.uid)
+   const v=await step('enter / Firestore 讀取',async()=>(await F.getDocFromServer(doc)).data())
+   if(choosing)return
+   const k='wangu_xiantu_v2.g248.'+u.uid+'.ink2',raw=localStorage.getItem(k)
+   const local=parseSlot(raw),cloud=v&&parseSlot(v.state)
+   if(v){
+    validateSave(cloud)
+    check(num(v.revision)===v.revision&&(!v.schema||v.schema<=248)&&(!cloud.base248||cloud.base248===v.revision),'存檔版本不相容','revision-invalid')
+    check(!v.roomId||v.schema===248&&roomId(v.roomId),'房間版本需人工核對','schema-conflict')
+    check(!cloud.room248||cloud.room248===v.roomId,'雲端房間欄位不一致','room-conflict')
+   }
+   check(!raw||local,'本機角色無法解讀，請保留備份','local-invalid')
+   rev=num(v?.revision);baseline=v
+   const pending=!!local?.dirty248
+   if(pending){
+    validateSave(local)
+    check(local.base248===rev&&local.commit248===cloud?.commit248,'本機有未送出進度，請核對另一裝置','revision-conflict')
+    noRollback(local,cloud)
+   }else if(local?.created){
+    check(cloud&&num(local.base248)<=rev,'本機存檔比雲端新，已保留','cloud-older')
+    noRollback(cloud,local)
+   }
+   const chosen=pending?local:cloud
+   if(!chosen&&local?.created)check(false,'找不到永久存檔','cloud-missing')
+   const id=roomId(pending?local.room248:v?.roomId)
+   if(pending&&id!==roomId(v?.roomId))check(local.linkChange248===rev,'房間關係存在衝突','link-conflict')
+   let verified
+   if(id){
+    verified=await step('enter / RTDB 房間讀取',async()=>(await R.get(R.ref(rt,'rooms/'+id))).val())
+    verifyRoom(verified,id,u.uid);verifyPersonal(verified,u.uid,chosen)
+   }
+   for(const suffix of ['.bak','.conflict','.before248']){
+    const old=parseSlot(localStorage.getItem(k+suffix))
+    if(old?.created){
+     check(chosen,'僅找到本機備份，已停止初始化','backup-only')
+     noRollback(chosen,old)
+    }
+   }
+   if(choosing)return
+   check(localStorage.getItem(k)===raw,'核對期間另一分頁修改存檔','tab-conflict')
+   let reload=scope!==u.uid||raw!==expectedSave
+   const repeated=sessionStorage.getItem('syncReload248')===u.uid
+   if(cloud&&!pending){
+    const next=JSON.stringify({...cloud,base248:rev,dirty248:false,room248:id})
+    if(next!==raw){
+     check(!repeated,'登入期間版本持續改變，請確認其他裝置已停止操作','reload-conflict')
+     if(raw)localStorage.setItem(k+'.before248',raw)
+     localStorage.setItem(k,next);reload=true
+    }
+   }
+   if(reload){
+    check(!repeated,'瀏覽器無法切換帳號快取，請安全重連','reload-conflict')
+    sessionStorage.setItem('syncReload248',u.uid);sessionStorage.setItem('cloud248',u.uid);location.reload();return
+   }
+   sessionStorage.removeItem('syncReload248')
+   uid=u.uid;rid=id;room=verified;roomKey=verified?.key||'';dirty=pending?1:0
+   if(roomKey)data.roomKey248=roomKey
+   if(chosen){validateSave(data);noRollback(data,chosen)}
+   ready=!rid;lastOK=Date.now();status('')
+   await loginSlot(1)
+  }finally{joining=false}
  }
- function setting(){return uid?'<section class="shape">Google ・ <span id="user248"></span>'+btn('登出','Party246.logout()','gearline')+'<small id="note248"></small></section>':btn('使用 Google 帳號登入','Party246.home()','gearline')}
- function paint(){if(uid&&$('user248'))$('user248').textContent=auth.currentUser.displayName||auth.currentUser.email||'Google';status(msg||label())}
+ function setting(){return uid?'<section class="shape">Google ・ <span id="user248"></span>'+btn('登出','Party246.logout()','gearline')+btn('安全重連','Party246.retry()','gearline')+'<small id="note248"></small></section>':btn('使用 Google 帳號登入','Party246.home()','gearline')}
+ function paint(){if(uid&&$('user248'))$('user248').textContent=auth.currentUser.displayName||auth.currentUser.email||'Google';status(msg)}
  function account(){show('<h2>帳號設定</h2>'+setting());paint()}
  async function logout(){
   try{
    if(!uid)return home()
-   await beat(true);await checkpoint(true);await disconnect();await A.signOut(auth)
+   await pause();await checkpoint(true)
+   check(!fault&&dirty===written,'請先完成存檔核對','logout-pending')
+   await disconnect();await A.signOut(auth)
    uid='';sessionStorage.removeItem('cloud248');home()
-  }catch(e){fail(e);alert(msg)}
+  }catch(e){fail(e,'logout','永久存檔');alert(fault||msg)}
  }
  function touch(){
   if(!uid||echo86||!data.created)return
   dirty++;data.base248=rev;data.room248=rid;data.dirty248=true
  }
+ function authOK(){
+  check(auth?.currentUser?.uid===uid,'登入帳號已切換','auth-changed')
+  check(slotCheck(),'另一分頁已更新角色','tab-conflict')
+ }
+ function sameBase(v){
+  check((!baseline&&!v)||v&&baseline&&v.revision===rev&&v.state===baseline.state&&v.roomId===baseline.roomId,'永久存檔已變更，拒絕過期寫入','revision-conflict')
+ }
  async function checkpoint(force=false){
-  if(!uid||!data.created||echo86||!slotCheck())return
+  if(!ready||fault||!uid||!data.created||echo86)return
   if(writing){await writing;if(force&&written!==dirty)return checkpoint(true);return}
   if(!force&&written===dirty)return
-  const stamp=dirty,n=rev+1,o={...data,base248:n,dirty248:false,room248:rid},id=rid,ack=o.claim248?.seq||0
-  for(const k of ['link245','contact242','ledger','trip','pending245','notice188'])delete o[k]
-  const state=JSON.stringify(o)
-  check(new TextEncoder().encode(state).length<900000,'存檔過大，請先整理背包。')
-  writing=(async()=>{
-   await F.setDoc(doc,{state,revision:n,roomId:id,schema:248,updatedAt:F.serverTimestamp()})
-   rev=n;written=stamp;data.base248=n;data.dirty248=stamp!==dirty;cache245()
-   if(connected&&id&&id===rid&&ack>(room?.acks?.[uid]||0))R.set(path('acks/'+uid),ack).catch(fail)
-  })()
-  try{await writing}finally{writing=null}
+  authOK()
+  const stamp=dirty,n=rev+1,id=rid,commit=crypto.randomUUID()
+  const o={...data,base248:n,dirty248:false,room248:id,commit248:commit}
+  for(const k of ['link245','contact242','ledger','trip','pending245','notice188','linkChange248'])delete o[k]
+  validateSave(o)
+  if(baseline)noRollback(o,parseSlot(baseline.state))
+  if(id){check(room?.key===roomKey,'房間未核對','room-not-ready');verifyPersonal(room,uid,o)}
+  const state=JSON.stringify(o),snapshot=id?JSON.stringify({...public242(),rev248:n}):''
+  check(new TextEncoder().encode(state).length<900000,'永久存檔過大，已停止覆寫','save-size')
+  if(snapshot)clean242(JSON.parse(snapshot))
+  const record={state,revision:n,roomId:id,schema:248,updatedAt:F.serverTimestamp()}
+  writing=step('checkpoint / Firestore 交易',async()=>{
+   await F.runTransaction(db,async tx=>{
+    const current=(await tx.get(doc)).data()
+    authOK();sameBase(current)
+    check(!fault&&ready&&id===rid,'寫入已暫停','write-paused')
+    tx.set(doc,record,{merge:true})
+   })
+   rev=n;baseline=record;written=stamp
+   authOK()
+   data.base248=n;data.commit248=commit;data.dirty248=stamp!==dirty;delete data.linkChange248
+   check(cache245(),'存檔後本機版本不同','cache-conflict')
+   lastOK=Date.now()
+   if(id===rid&&snapshot){wire=snapshot;pendingAck=o.claim248?.seq||0}
+  })
+  try{await writing}catch(e){fail(e,'checkpoint','交易');throw e}finally{writing=null}
  }
  function urgent(){
-  if(!uid||echo86||urgent.pending)return
-  urgent.pending=true;queueMicrotask(()=>{urgent.pending=false;touch();checkpoint(true).catch(fail);if(bound()){publish();beat()}})
+  if(!uid||echo86||urgent.pending||fault)return
+  urgent.pending=true;queueMicrotask(()=>{
+   urgent.pending=false
+   if(!ready||fault||echo86||!data.created)return
+   if(!save())return fail({code:'cache-failed'},'urgent','本機儲存')
+   if(bound())pump();else checkpoint().catch(e=>fail(e,'checkpoint','立即保存'))
+  })
  }
- setInterval(()=>{if(!document.hidden){checkpoint().catch(fail);if(bound())publish()}},300000)
+ setInterval(()=>{if(!document.hidden&&!bound()&&!fault)checkpoint().catch(e=>fail(e,'checkpoint','定期保存'))},30000)
  function menu(){
   if(!uid)return '<p>單機試玩可使用同機同行。</p>'+btn('返回 Google 登入','Party246.home()','gearline')
-  return '<section class="shape"><b>'+label()+'</b><p id="note248"></p>'+(bound()?btn('複製房號','Party246.copy()')+btn('重連','Party246.connect()'):btn('建立隊伍房間',"Party246.open('create')",'gold action')+'<div class="add67"><input id="room246" placeholder="6 碼房號" inputmode="numeric" maxlength="6">'+btn('加入隊伍',"Party246.open('join')")+'</div>')+'</section>'
+  return '<section class="shape"><b id="roomStatus248">'+label()+'</b><p style="overflow-wrap:anywhere" id="note248" role="status"></p>'+(bound()?btn('複製房號','Party246.copy()')+btn('安全重連','Party246.retry()'):btn('建立隊伍房間',"Party246.open('create')",'gold action')+'<div class="add67"><input id="room246" placeholder="6 碼房號" inputmode="numeric" maxlength="6">'+btn('加入隊伍',"Party246.open('join')")+'</div>')+'</section>'
  }
  async function copy(){try{await navigator.clipboard.writeText(rid);status('已複製房號')}catch{prompt('隊伍房號',rid)}}
  function progress(){
   const currentStage=routeIndex101(data.zone)+1
-  return {currentStage,highestStage:Math.max(currentStage,room?.live?.p?.highestStage||1,...data.crowns.map(z=>routeIndex101(z)+1)),
+  return {pilot:uid,currentStage,highestStage:Math.max(currentStage,data.highest248||1,room?.live?.p?.highestStage||1,...data.crowns.map(z=>routeIndex101(z)+1)),
    passes:JSON.stringify(data.passes74||{}),crowns:data.crowns.slice(0,112),
-   fight:{mode:battle,ms:Math.round(clock89.ms),hp:Math.round(h),mp:Math.round(m),mate:Math.round(team[0]?.hp||0),
+   fight:{paired:!!team[0]?.friend,mode:battle,ms:Math.round(clock89.ms),hp:Math.round(h),mp:Math.round(m),mate:Math.round(team[0]?.hp||0),
     foes:en.slice(0,9).map(x=>({n:String(x.n),v:Math.round(x.v||0),max:Math.round(x.max||1),pass74:x.pass74||0,cell:x.cell??7}))}}
  }
  function showFight(p){
   const f=p.fight
-  if(!f||!Array.isArray(f.foes)||!f.foes.length)return
+  if(!f||!Array.isArray(f.foes)||!f.foes.length||f.paired===false&&peer())return
   battle=[0,1,2,3].includes(f.mode)?f.mode:0
   en=f.foes.slice(0,9).map(x=>({n:String(x.n).replace(/[^一-鿿a-zA-Z0-9・]/g,'').slice(0,20),v:num(x.v),max:num(x.max)||1,pass74:Math.min(5,num(x.pass74)),cell:Math.min(8,num(x.cell))}))
   h=num(f.mate);if(team[0]?.friend)team[0].hp=num(f.hp)
@@ -1298,9 +1466,9 @@ const Party246=(()=>{
   if(!current){draw();$('round').textContent='隊友帶隊・'+Math.floor(clock89.ms/1000)+' 秒'}
  }
  function safeItem(x){
-  if(!x||typeof x.name!=='string'||!Number.isInteger(x.slot)||x.slot<0||x.slot>7||!Number.isFinite(x.v))throw Error('item')
+  if(!x||typeof x.name!=='string'||!Number.isInteger(x.slot)||x.slot<0||x.slot>7||!Number.isFinite(x.v))check(false,'掉落內容不完整','item-invalid')
   const obj=JSON.parse(JSON.stringify(x),(k,v)=>{
-   if(['__proto__','constructor','prototype'].includes(k)||/[<>"'\\`]/.test(k)||typeof v==='string'&&/[<>"'\\`]/.test(v))throw Error('item')
+   if(['__proto__','constructor','prototype'].includes(k)||/[<>"'\\`]/.test(k)||typeof v==='string'&&/[<>"'\\`]/.test(v))check(false,'掉落內容不完整','item-invalid')
    return v
   })
   delete obj.sale;obj.id='party-'+crypto.randomUUID();return obj
@@ -1308,8 +1476,13 @@ const Party246=(()=>{
  function lord(o){prize=o}
  function win(item,xp,payout){
   if(!leader()||battle>=4)return
-  queue.push({xp:num(xp),g:num(payout.coins),sand:num(payout.sand),item:item?clone(item):null,bonus:battle===2?prize:null,to:peer()||'',ms:Math.max(1000,num(Math.round(clock89.ms)))})
-  prize=null;if(battle===2)urgent()
+  if(peer()){
+   const out=data.dispatch248??={key:roomKey,last:num(room.live.sent?.[uid]),rows:[]}
+   check(out.key===roomKey,'待送收益房間不符','outbox-room')
+   out.rows.push({no:++out.last,xp:num(xp),g:num(payout.coins),sand:num(payout.sand),item:item?clone(item):null,
+    bonus:battle===2?prize||null:null,to:peer(),ms:Math.max(1000,num(Math.round(clock89.ms)))})
+  }
+  prize=null;urgent()
  }
  // Use the shared map snapshot, including for rooms created before 2.0.12.
  function baseRate(state=room?.live?.p){
@@ -1329,240 +1502,477 @@ const Party246=(()=>{
    if(open?.end!==Infinity)breaks.push({start:now(),end:Infinity})
   }else if(open?.end===Infinity)open.end=now()
  }
- function idleSeconds(x,start,t){
+ function idleSeconds(x,start,t,sid,spans){
   if(x.paused)return (t-start)/1000
   // An unclean exit has no pause timestamp. Exclude the previous leader's lease.
-  if(x.session!==session)return Math.max(0,t-Math.max(start,x.at+15000))/1000
+  if(x.session!==sid)return Math.max(0,t-Math.max(start,x.at+15000))/1000
   let ms=0
-  for(const span of breaks)ms+=Math.max(0,Math.min(t,span.end)-Math.max(start,span.start))
+  for(const span of spans)ms+=Math.max(0,Math.min(t,span.end)-Math.max(start,span.start))
   return ms/1000
  }
- // Re-executed on RTDB transaction conflicts. Never mutate the local inventory here.
- function evolve(prev,ids,acks,t,rows,p,final){
+ // Pure RTDB retry. Identity, clock, idle intervals and rewards are frozen by the caller.
+ function evolve(prev,ctx){
+  const {ids,t,rows,p,final,sendOnly,joined,actor,sid,spans}=ctx
   const x=clone(prev),start=Math.max(x.at,t-86400000)
   x.bank??={}
   function grant(id,xp,g,n,sand=0,item=null,bonus=null){
    const b=x.bank[id]??={xp:0,g:0,sand:0,n:0,seq:0}
-   b.xp+=xp;b.g+=g;b.n+=n;b.sand+=sand
+   for(const [k,v] of Object.entries({xp,g,n,sand})){
+    check(Number.isFinite(b[k])&&b[k]>=0&&Number.isFinite(v)&&v>=0,'帳本數值錯誤','bank-invalid')
+    b[k]+=v
+   }
    if(item||bonus){
+    check(num(b.seq)===b.seq,'掉落序號錯誤','seq-invalid')
     const a=b.items??={}
     a['i'+(++b.seq)]=JSON.stringify({item,bonus})
    }
   }
-  for(const id of ids){
-   const b=x.bank[id]
-   if(b?.items)for(const k of Object.keys(b.items))if(+k.slice(1)<=num(acks?.[id]))delete b.items[k]
+  if(!sendOnly){
+   const rate=baseRate(x.p),dropRate=x.rate?.d??rate.d
+   for(const id of ids){
+    const from=id===ids[1]?Math.max(start,joined):start
+    if(from>=t)continue
+    const elapsed=idleSeconds(x,from,t,sid,spans)
+    if(elapsed>0)grant(id,elapsed*rate.xp,elapsed*rate.g,Math.min(120,elapsed*dropRate))
+   }
+   x.rate={...baseRate(p||x.p),d:dropRate}
+   if(p){
+    p.highestStage=Math.max(x.p?.highestStage||1,p.highestStage)
+    const seen=JSON.parse(x.p.passes||'{}'),incoming=JSON.parse(p.passes)
+    for(const z of trail)if(num(seen[z])>num(incoming[z]))incoming[z]=seen[z]
+    p.passes=JSON.stringify(incoming)
+    p.crowns=[...new Set([...(p.crowns||[]),...(x.p.crowns||[])])]
+    if(x.advance&&x.advance.from!==p.currentStage)delete x.advance
+    x.p=p
+   }
+   x.at=t;x.session=sid;x.leaderId=actor;x.paused=final
   }
-  const rate=baseRate(x.p)
-  const dropRate=x.rate?.d??rate.d
-  for(const id of ids){
-   const from=id===ids[1]?Math.max(start,room.joined||0):start
-   if(from>=t)continue
-   const elapsed=idleSeconds(x,from,t)
-   if(!elapsed)continue
-   const drops=x.paused||t-x.at>12000?Math.min(120,elapsed*dropRate):0
-   grant(id,elapsed*rate.xp,elapsed*rate.g,drops)
-  }
-  // Keep item-drop sampling separate from XP and spirit stones.
-  x.rate={...baseRate(p||x.p),d:dropRate}
   for(const row of rows){
-   if(ids.includes(row.to))grant(row.to,row.xp,row.g,0,row.sand,row.item,row.bonus)
+   const sent=x.sent??={}
+   if(row.no<=num(sent[actor]))continue
+   check(row.no===num(sent[actor])+1&&ids.includes(row.to)&&row.to!==actor,'勝利序號或收件人不符','outbox-gap')
+   grant(row.to,row.xp,row.g,0,row.sand,row.item,row.bonus)
+   sent[actor]=row.no
    const s=x.samples??={xp:0,g:0,d:0,ms:0}
    if(s.ms>600000)for(const k of Object.keys(s))s[k]*=.5
    s.xp+=row.xp;s.g+=row.g;s.d+=row.item?1:0;s.ms+=row.ms
-   x.rate.d=s.d*1000/s.ms
+   if(x.rate)x.rate.d=s.d*1000/s.ms
   }
-  if(p)x.p=p
-  x.at=t;x.session=session;x.leaderId=uid;x.paused=final
   return x
  }
  function collect(l){
-  const b=l.bank?.[uid];if(!b)return
-  const c=data.claim248?.key===room.key?data.claim248:{key:room.key,xp:0,g:0,n:0,sand:0,seq:0}
-  const next={key:room.key,seq:num(b.seq)}
-  for(const k of ['xp','g','n','sand'])next[k]=num(Math.floor(b[k]))
-  if(Object.keys(next).every(k=>next[k]===c[k]))return
-  check(['xp','g','n','sand','seq'].every(k=>next[k]>=c[k])&&next.n-c.n<=10000,'獎勵紀錄不同步，請重新登入。')
+  const {b,c,next}=cursor(l,room,uid,data)
+  if(!next||keys.every(k=>next[k]===c[k]))return false
   const items=[],bonuses=[]
   for(let i=c.seq+1;i<=next.seq;i++){
    const r=JSON.parse(b.items['i'+i])
+   check(r?.item||r?.bonus,'空白獎勵紀錄','item-empty')
    if(r.item)items.push(safeItem(r.item))
    if(r.bonus){
     const o=r.bonus
-    check(Array.isArray(o.books)&&o.books.length<=5&&o.books.every(j=>Number.isInteger(j)&&library[j])&&[0,1].includes(o.earth)&&[0,1].includes(o.sky),'掉落資料異常')
+    check(Array.isArray(o.books)&&o.books.length<=5&&o.books.every(j=>Number.isInteger(j)&&library[j])&&[0,1].includes(o.earth)&&[0,1].includes(o.sky),'掉落資料異常','bonus-invalid')
     bonuses.push(o)
    }
   }
-  const before=rank()
-  for(let i=c.n;i<next.n;i++)items.push(weapon(false,data.zone))
-  data.claim248=next;data.xp+=next.xp-c.xp;data.g+=next.g-c.g;data.mat+=next.sand-c.sand
-  for(const x of items)receive(x)
-  for(const o of bonuses){
-   const bank=data.lord187??={earth:0,sky:0,pity:0}
-   bank.earth=(bank.earth||0)+o.earth;bank.sky=(bank.sky||0)+o.sky
-   for(const j of o.books)gainBook(j,[])
-  }
-  advance188(before);data.lastTickAt=Date.now();save();drawXP63()
+  const before=rank(),original=data
+  // Stage all mutations on a copy. The inventory and cursor share one local write and one cloud transaction.
+  data=clone(original)
+  try{
+   for(let i=c.n;i<next.n;i++){
+    const item=weapon(false,data.zone);item.id='party-'+crypto.randomUUID();items.push(item)
+   }
+   data.claim248=next;data.xp+=next.xp-c.xp;data.g+=next.g-c.g;data.mat+=next.sand-c.sand
+   for(const x of items)receive(x)
+   for(const o of bonuses){
+    const bank=data.lord187??={earth:0,sky:0,pity:0}
+    bank.earth=(bank.earth||0)+o.earth;bank.sky=(bank.sky||0)+o.sky
+    for(const j of o.books)gainBook(j,[])
+   }
+   advance188(before);data.lastTickAt=Date.now()
+   validateSave(data)
+   check(save(),'無法保存領取紀錄','local-write')
+  }catch(e){data=original;throw e}
+  Object.assign(original,data);data=original
+  drawXP63()
   const text='同行所得・經驗 ＋'+(next.xp-c.xp)+'　靈石 ＋'+(next.g-c.g)+'　裝備 '+items.length+' 件'
   status(text);if($('msg'))$('msg').textContent=text
   if(current&&!D.open)panel(current,true)
+  return true
+ }
+ function restoreActor(){
+  const other=peer()
+  if(!other)return true
+  const raw=room.builds?.[other],key='wangu_xiantu_v2.'+prefix+'peer.'+roomKey+'.'+other
+  if(raw&&raw===rawSeen&&actorKey===key&&team[0]?.friend){warning='';return true}
+  const old=localPartner,unit=team[0]
+  let cached
+  try{cached=localStorage.getItem(key)}catch{}
+  const accept=text=>{
+   const input=JSON.parse(text),build=clean242(input)
+   const prior=actorKey===key?old?.build:null
+   check(!prior||(build.xp>=prior.xp&&num(input.rev248)>=num(prior.rev248)),'略過過期隊友快照','peer-stale')
+   localPartner={owner:data,code:'party',build}
+   const next=localUnit()
+   check(next?.friend,'隊友配置無法載入','peer-build')
+   if(prior&&unit?.friend){next.hp=Math.min(next.max,unit.hp);next.mp=Math.min(next.maxMP,unit.mp)}
+   team[0]=next;actorKey=key;rawSeen=text
+  }
+  if(cached&&actorKey!==key){
+   try{accept(cached)}catch{localPartner=old}
+  }
+  const fallback=localPartner
+  try{
+   check(raw,'等待道友發布角色','peer-pending')
+   accept(raw);warning=''
+   if(cached!==raw)try{localStorage.setItem(key,raw)}catch{warning='apply / 隊友備份 [storage-full]'}
+  }catch(e){
+   localPartner=fallback
+   warning=reason(e,'apply','clean242 隊友快照')
+   status('')
+  }
+  return actorKey===key&&!!team[0]?.friend
+ }
+ // The member requests a single shared move. Only the active lease holder starts a wave.
+ function canTravel(z){
+  return bound()&&room?.live&&trail.includes(z)&&
+   (room.live.p.currentStage===routeIndex101(z)+1||
+    (trail.indexOf(z)===trail.indexOf(data.zone)+1&&data.crowns.includes(data.zone)&&
+     localPartner?.code==='party'&&savedRealm(localPartner.build)>=tier(z)))
+ }
+ async function requestNext(){
+  if(!bound()||fault||!liveReady||!connected||!done186())return show('等待隊伍同步完成。')
+  const sid=session,from=routeIndex101(data.zone)+1
+  try{
+   const result=await transact(sid,'requestNext / 共用領地',x=>{
+    if(x.p.currentStage!==from||!x.p.crowns?.includes(trail[from-1])||trail[from]==null)return
+    x.advance={from,member:uid,session:sid,at:now()}
+    return x
+   })
+   if(result){D.close();$('msg').textContent='已要求隊伍前往下一領地'}
+  }catch(e){fail(e,'requestNext','共用領地')}
+ }
+ function advanceShared(){
+  const a=room.live.advance
+  if(!a||a.member!==peer()||room.live.clients?.[a.member]?.session!==a.session||
+    a.from!==routeIndex101(data.zone)+1||a.from!==room.live.p.currentStage||
+    now()-a.at>30000||!done186()||!routeOpen(trail[a.from])||busy||battle>=4)return
+  zone=trail[a.from];world=zone>>4;depart(0)
  }
  function apply(){
-  if(!room?.live||!connected||document.hidden||atGate||!slotCheck())return
-  if(busy||echo86){clearTimeout(apply.timer);apply.timer=setTimeout(apply,180);return}
+  authOK()
+  const l=room.live,p=l.p,mine=leader()
+  if(!mine||!was){
+   const z=trail[p.currentStage-1];check(z!=null,'領地資料異常','stage')
+   const passes=JSON.parse(p.passes||'{}')
+   const state=JSON.stringify([p.currentStage,p.passes,p.crowns,p.highestStage])
+   data.zone=zone=z;world=z>>4
+   data.passes74??={}
+   for(const n of p.crowns||[])if(trail.includes(n)){
+    if(!data.crowns.includes(n))data.crowns.push(n)
+    if(!data.passes74[n]||data.passes74[n]<5)data.passes74[n]=5
+    if(data.plots&&!(data.plots[n]>=6))data.plots[n]=6
+   }
+   for(const n of trail)if(num(passes[n])>num(data.passes74[n]))data.passes74[n]=Math.min(5,passes[n])
+   data.highest248=Math.max(data.highest248||0,p.currentStage,num(p.highestStage))
+   if(state!==data.sync248){data.sync248=state;check(save(),'無法儲存推圖進度','local-write')}
+  }
+  try{collect(l)}catch(e){throw {where:'collect / 收益核對',code:e?.code||e.name,hint:e.hint}}
+  const valid=restoreActor()
+  if(mine&&!was&&valid){
+   const f=p.fight
+   // A takeover must not restart a living wave or award an already completed fight.
+   if(f?.mode===0&&Array.isArray(f.foes)&&f.foes.some(x=>x.v>0)&&f.mate>0&&f.hp>0&&peer()){
+    const same=p.pilot===uid
+    start(false,f.foes[0]?.pass74?-1:0)
+    showFight(p)
+    if(same){h=Math.min(hpMax(),num(f.hp));team[0].hp=Math.min(team[0].max,num(f.mate))}
+    for(const a of en){a.locked=0;a.bleed=0}
+    draw()
+   }else start(false)
+   clock89.wall=Date.now()
+  }
+  was=mine&&valid
+  if(mine&&was)advanceShared()
+  if(!mine&&apply.fight!==JSON.stringify(p.fight)){showFight(p);apply.fight=JSON.stringify(p.fight)}
+  if(!current)renderTeam()
+  return valid
+ }
+ // Fence every live transaction with the current device's committed login revision.
+ function sessionOK(sid){
+  return !fault&&connected&&session===sid&&auth.currentUser?.uid===uid&&!!room&&slotCheck()
+ }
+ async function transact(sid,stage,update){
+  const result=await step(stage,()=>R.runTransaction(path('live'),x=>{
+   if(!x||!sessionOK(sid))return
+   if(x.clients?.[uid]?.session!==sid&&stage!=='connect / 登入序號')return
+   return update(x)
+  },{applyLocally:false}))
+  if(!sessionOK(sid))return
+  const x=result.snapshot.val()
+  check(x?.clients?.[uid]?.session===sid,'另一裝置已接管此角色','session-replaced')
+  if(!result.committed)return
+  if(room.live.at<=x.at)room.live=x
+  return x
+ }
+ async function publish(sid){
+  if(!wire||!sessionOK(sid)||!liveReady||room.closed||wire===published)return
+  const raw=wire,snap=JSON.parse(raw)
+  if(published&&room.builds?.[uid]===published){
+   const prev=JSON.parse(published)
+   if(JSON.stringify({...prev,rev248:snap.rev248})===raw)return
+  }
+  const result=await R.runTransaction(path('builds/'+uid),old=>{
+   if(!sessionOK(sid)||!liveReady)return
+   let prior
+   try{prior=old&&JSON.parse(old)}catch{}
+   if(prior&&(prior.rev248>snap.rev248||prior.xp>snap.xp||prior.rev248===snap.rev248&&old!==raw))return
+   return raw
+  },{applyLocally:false})
+  if(!sessionOK(sid))return
+  check(result.committed,'禁止舊版本覆蓋角色','publish-stale')
+  published=raw
+ }
+ async function acknowledge(sid){
+  const ack=pendingAck
+  if(!sessionOK(sid)||!liveReady)return
+  const c=parseSlot(baseline.state)?.claim248
+  if(!c||c.key!==roomKey)return
+  if(ack>num(room.acks?.[uid])){
+   const result=await R.runTransaction(path('acks/'+uid),prev=>sessionOK(sid)&&num(prev)<=ack?ack:undefined,{applyLocally:false})
+   if(!sessionOK(sid))return
+   check(result.committed,'確認序號異常','ack-conflict')
+  }
+  // Only prune this player's own items after both durable writes. Never trust another device's ack as a delete command.
+  if(keys.every(k=>room.live.receipts?.[uid]?.[k]===c[k])&&!Object.keys(room.live.bank?.[uid]?.items||{}).some(k=>/^i\d+$/.test(k)&&+k.slice(1)<=ack))return
+  await transact(sid,'collect / 已領掉落歸檔',x=>{
+   const b=x.bank?.[uid]
+   if(!b||keys.some(k=>b[k]<c[k]||(x.receipts?.[uid]?.[k]||0)>c[k]))return
+   x.receipts??={};x.receipts[uid]=c
+   for(const k of Object.keys(b.items||{}))if(/^i\d+$/.test(k)&&+k.slice(1)<=ack)delete b.items[k]
+   return x
+  })
+ }
+ async function beat(sid,final){
+  const l=room.live,own=owns(l),out=data.dispatch248
+  const saved=baseline&&parseSlot(baseline.state)?.dispatch248
+  if(out)check(out.key===roomKey&&Array.isArray(out.rows)&&out.last>=num(l.sent?.[uid]),'待送紀錄與帳本不符','outbox-conflict')
+  const rows=saved?.key===roomKey?saved.rows:[]
+  const ids=[room.owner,room.guest].filter(Boolean)
+  if(!own&&!rows.length&&(final||!l.paused&&l.leaderId!==uid&&now()-l.at<15000))return
+  const p=own&&was?progress():null
+  const spans=breaks.map(b=>({...b})),joined=room.joined||0,actor=uid
+  const result=await transact(sid,'beat / 心跳與收益交易',x=>{
+   if(room.closed||(!final&&(paused||document.hidden)))return
+   const t=Math.max(now(),x.at),same=x.session===sid&&x.leaderId===actor
+   if(own&&!same)return
+   const sendOnly=!same&&(final||!x.paused&&x.leaderId!==uid&&t-x.at<15000)
+   if(sendOnly&&!rows.length)return
+   return evolve(x,{ids,t,rows,p:same&&p?clone(p):null,final,sendOnly,joined,actor,sid,spans})
+  })
+  if(!result)return
+  if(owns(result)){
+   breaks=breaks.filter(span=>span.end>result.at)
+   until=final?0:result.at+13500
+   if(!final)markIdle()
+  }
+  if(out?.rows.length&&num(result.sent?.[uid])>=out.rows[0].no){
+   out.rows=out.rows.filter(row=>row.no>result.sent[uid])
+   check(save(),'無法儲存送出序號','outbox-cache')
+  }
+  lastOK=Date.now()
+ }
+ async function cycle(sid,final,heartbeat){
+  if(!sessionOK(sid)||!liveReady||!ready||(!final&&(document.hidden||paused)))return
+  if(busy||echo86){
+   if(!final){deferred=true;return}
+   if(echo86)return
+  }
+  const valid=final&&owns(room.live)&&was?true:await step('apply / 共用進度',apply)
+  if(dirty!==written)await checkpoint()
+  if(!sessionOK(sid)||!liveReady)return
+  if(!room.closed&&(heartbeat||final||data.dispatch248?.rows?.length)&&valid){
+   await step('beat / 領隊核對',()=>beat(sid,final))
+   if(!sessionOK(sid)||!liveReady)return
+   if(!final&&!busy&&!echo86){
+    await step('apply / 心跳結算',apply)
+    if(written!==dirty)await checkpoint()
+   }
+  }
+  await step('collect / 確認領取',()=>acknowledge(sid))
+  if(!final&&!paused)await step('publish / 角色快照',()=>publish(sid))
+  status(msg)
+ }
+ function afterAction(){
+  if(deferred&&!busy&&!echo86){deferred=false;queueMicrotask(()=>pump())}
+ }
+ function pump(heartbeat=true){
+  if(!bound()||!liveReady||fault||paused||document.hidden||atGate)return
+  if(running){again=again||heartbeat;return running}
+  const sid=session
+  running=cycle(sid,false,heartbeat).catch(e=>fail(e,'apply','同步')).finally(()=>{
+   running=null
+   if(again){again=false;queueMicrotask(()=>pump())}
+  })
+  return running
+ }
+ async function announce(gen){
+  if(!bound()||document.hidden||atGate||!connected||paused||fault||opening)return
+  opening=true
+  const sid=session
   try{
-   const l=room.live,p=l.p,mine=leader()
-   if(!mine||!was){
-    const z=trail[p.currentStage-1];check(z!=null,'領地資料異常')
-    data.zone=zone=z;world=z>>4
-    for(const n of p.crowns||[])if(trail.includes(n)&&!data.crowns.includes(n))data.crowns.push(n)
-    const passes=JSON.parse(p.passes)
-    data.passes74??={}
-    for(const n of trail)data.passes74[n]=Math.max(data.passes74[n]||0,Math.min(5,num(passes[n])))
-    const key=JSON.stringify([p.currentStage,p.passes,p.crowns])
-    if(key!==data.sync248){const had=data.sync248;data.sync248=key;save();if(had)urgent()}
-   }
-   const raw=room.builds?.[peer()]
-   if(raw&&raw!==apply.raw){
-    const build=clean242(JSON.parse(raw));localPartner={owner:data,code:'party',build}
-    const old=team[0];team[0]=localUnit()
-    if(old?.friend)team[0].hp=Math.min(team[0].hp,old.hp)
-    apply.raw=raw
-   }
-   if(mine&&!was){start(false);clock89.wall=Date.now()}
-   was=mine
-   if(!mine)showFight(p);else if(peer()&&!current)renderTeam()
-   collect(l)
-  }catch(e){fail(e)}
- }
- async function publish(){
-  if(!room||room.closed||!connected||echo86||busy)return
-  const raw=JSON.stringify(public242())
-  if(raw===buildText)return
-  try{await R.set(path('builds/'+uid),raw);buildText=raw}catch(e){fail(e)}
- }
- async function beat(final=false){
-  if(!bound()||room?.closed||!connected||!room?.live||atGate||echo86||(!final&&(document.hidden||paused))||!slotCheck())return
-  if(sending){if(final)sending.final=true;return}
-  const id=rid,sid=session,l=room.live
-  const own=l.session===sid&&l.leaderId===uid
-  if(!own&&(final||(!l.paused&&now()-l.at<15000&&room.presence?.[l.leaderId]?.[l.session])))return
-  const rows=own?queue.slice():[],p=own&&was?progress():null
-  sending={}
-  try{
-   const result=await R.runTransaction(path('live'),x=>{
-    if(!x||id!==rid||sid!==session||!connected)return
-    const same=x.session===sid&&x.leaderId===uid
-    if(own&&!same)return
-    if(!same&&!x.paused&&now()-x.at<15000&&room.presence?.[x.leaderId]?.[x.session])return
-    const next=evolve(x,[room.owner,room.guest].filter(Boolean),room.acks,now(),rows,p,final)
-    next.at=R.serverTimestamp()
-    return next
-   },{applyLocally:false})
-   if(result.committed&&id===rid&&sid===session){
-    const through=result.snapshot.val().at
-    breaks=breaks.filter(span=>span.end>through)
-    queue.splice(0,rows.length);until=final?0:now()+14000;markIdle();apply()
-   }
-  }catch(e){fail(e)}
-  finally{const again=sending.final;sending=false;if(again)beat(true)}
- }
- async function announce(){
-  if(!rid||document.hidden||atGate||!connected||paused)return
-  const ref=path('presence/'+uid+'/'+session);presence=ref
-  await R.onDisconnect(ref).remove()
-  if(presence!==ref||paused)return
-  await R.set(ref,true)
-  if(presence!==ref||paused){await R.remove(ref);return}
-  publish();apply();beat()
+   authOK()
+   const v=await step('connect / Firestore 重讀',async()=>(await F.getDocFromServer(doc)).data())
+   if(gen!==epoch||!connected||paused)return
+   sameBase(v)
+   apply.fight=null
+   const snapshot=await step('connect / RTDB 核對',()=>R.get(path()))
+   if(gen!==epoch||!connected||paused)return
+   const r=snapshot.val()
+   verifyRoom(r,rid,uid);verifyPersonal(r,uid,data)
+   room=r;roomKey=r.key;data.roomKey248=r.key
+   if(busy||echo86){setTimeout(()=>announce(gen),250);return}
+   await step('apply / 登入核對',apply)
+   ready=true
+   await checkpoint(true)
+   if(!sessionOK(sid)||gen!==epoch||paused)return
+   const ticket=rev
+   const assigned=await transact(sid,'connect / 登入序號',x=>{
+    const clients=x.clients??={}
+    if(num(clients[uid]?.revision)>=ticket&&clients[uid]?.session!==sid)return
+    clients[uid]={session:sid,revision:ticket}
+    return x
+   })
+   if(!assigned||gen!==epoch||paused)return
+   const ref=path('presence/'+uid+'/'+sid);presence=ref
+   await step('connect / 離線登記',()=>R.onDisconnect(ref).remove())
+   if(presence!==ref||paused||gen!==epoch)return
+   await step('connect / 上線',()=>R.set(ref,true))
+   if(presence!==ref||paused||gen!==epoch){await R.remove(ref);return}
+   liveReady=true;markIdle()
+   await pump()
+  }catch(e){if(gen===epoch&&connected)fail(e,'connect','啟動')}
+  finally{opening=false;if(!fault&&connected&&!paused&&!liveReady&&gen!==epoch)announce(epoch)}
  }
  async function disconnect(){
-  connected=false;until=0;was=false;room=null;apply.raw='';buildText='';breaks=[]
+  epoch++;connected=false;ready=false;liveReady=false;until=0;was=false
+  deferred=false
   subs.splice(0).forEach(f=>f())
   const ref=presence;presence=null
-  if(ref)await R.remove(ref).catch(fail)
+  if(ref)await R.remove(ref)
  }
- async function connect(){
-  if(!bound()||connect.busy)return
-  connect.busy=true
-  try{
-   await disconnect();session=crypto.randomUUID();paused=false
-   const id=rid
-   subs.push(R.onValue(R.ref(rt,'.info/serverTimeOffset'),s=>offset=s.val()||0))
-   subs.push(R.onValue(path(),s=>{
-    if(rid!==id)return
-    room=s.val()
-    if(!room){until=0;status('房間已關閉，可解除本機連結。');return}
-    if(room.live.session!==session){breaks=[];until=0;if(was)queue=[]}
-    status(room.closed?'隊伍已解散，請點退出隊伍取回最後收益。':label());apply()
-    if(connected&&presence&&room.live.session!==session)beat()
-   },e=>{room=null;until=0;fail(e)}))
-   subs.push(R.onValue(R.ref(rt,'.info/connected'),s=>{
-    connected=!!s.val();markIdle()
-    if(connected)announce().catch(fail)
-    else{until=0;presence=null;status('連線中斷，隊伍戰鬥暫停。')}
-   }))
-  }finally{connect.busy=false}
+ function connect(){
+  if(!bound()||subs.length||fault)return
+  session=crypto.randomUUID();paused=false;ready=false
+  const sid=session
+  subs.push(R.onValue(R.ref(rt,'.info/serverTimeOffset'),s=>offset=s.val()||0))
+  subs.push(R.onValue(path(),s=>{
+   if(sid!==session||fault)return
+   try{
+    const r=s.val();verifyRoom(r,rid,uid)
+    if(liveReady&&r.live.clients?.[uid]?.session!==sid)check(false,'另一裝置已接管此角色','session-replaced')
+    if(liveReady&&room?.live?.at>r.live.at)return
+    const prev=room
+    room=r
+    if(!owns(r.live)){until=0;was=false;breaks=[]}
+    if(!liveReady||!connected)return
+    status(msg)
+    if(prev?.live.advance?.at!==r.live.advance?.at||prev?.live.at!==r.live.at||prev?.builds?.[peer()]!==r.builds?.[peer()]||prev?.guest!==r.guest||prev?.closed!==r.closed||JSON.stringify(prev?.live.bank?.[uid])!==JSON.stringify(r.live.bank?.[uid])){
+     if(!owns(r.live)&&r.live.paused||owns(r.live)&&prev?.live.advance?.at!==r.live.advance?.at)pump()
+     else if(!running)pump(false)
+    }
+   }catch(e){fail(e,'connect','房間監聽')}
+  },e=>{if(sid===session)fail(e,'connect','RTDB 監聽')}))
+  subs.push(R.onValue(R.ref(rt,'.info/connected'),s=>{
+   if(sid!==session||fault)return
+   connected=!!s.val();markIdle()
+   if(connected)announce(++epoch)
+   else{epoch++;liveReady=false;ready=false;until=0;presence=null;status('connect / RTDB [offline] 保留隊伍，等待重連。')}
+  }))
  }
  async function open(mode){
-  if(!uid||!data.created||rid||open.busy||atGate||navigator.onLine===false)return status('請先連線並完成創角。')
+  if(!uid||!data.created||rid||open.busy||atGate||fault||navigator.onLine===false)return status('請先連線並完成創角。')
   open.busy=true
   try{
+   await checkpoint(true)
    let id=$('room246')?.value?.trim()
    if(mode==='create'){
     for(let i=0;i<5;i++){
      id=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000)
      const obj={key:crypto.randomUUID(),owner:uid,live:{leaderId:uid,session:crypto.randomUUID(),at:R.serverTimestamp(),paused:true,p:progress(),rate:baseRate()}}
-     try{await R.set(R.ref(rt,'rooms/'+id),obj);break}catch(e){if(i===4||e.code!=='PERMISSION_DENIED')throw e}
+     // RTDB rules permit create-only on a missing room and an atomic guest+joined pair.
+     try{
+      const result=await R.runTransaction(R.ref(rt,'rooms/'+id),old=>old?undefined:obj,{applyLocally:false})
+      if(result.committed)break
+      check(i<4,'房號已存在','room-exists')
+     }
+     catch(e){if(i===4||e.code!=='PERMISSION_DENIED')throw e}
     }
    }else{
-    check(/^\d{6}$/.test(id),'請輸入 6 碼房號。')
+    check(/^\d{6}$/.test(id),'請輸入 6 碼房號。','room-id')
     await R.update(R.ref(rt,'rooms/'+id),{guest:uid,joined:R.serverTimestamp()})
    }
-   rid=id;data.claim248=null;delete data.sync248;localPartner=null;queue=[];save()
-   await connect();partnerMenu();await checkpoint(true)
-  }catch(e){fail(e)}finally{open.busy=false}
+   const r=(await R.get(R.ref(rt,'rooms/'+id))).val()
+   verifyRoom(r,id,uid)
+   check(!r.closed,'已解散的房間不可重用','room-closed')
+   ready=false;rid=id;room=r;roomKey=r.key;data.roomKey248=r.key;data.linkChange248=rev
+   if(data.claim248?.key!==roomKey){check(!r.live.bank?.[uid]&&!r.acks?.[uid],'既有收益需核對','existing-bank');delete data.claim248}
+   delete data.sync248;localPartner=null;actorKey='';rawSeen='';published='';wire='';pendingAck=0
+   check(save(),'本機無法保存隊伍連結','link-cache')
+   connect();partnerMenu()
+  }catch(e){
+   if(!rid&&['room-id','join-rejected','room-exists','PERMISSION_DENIED'].includes(e.code))status(reason(e,'open','房間交易'))
+   else fail(e,'open','加入隊伍')
+  }finally{open.busy=false}
  }
  async function leave(){
-  if(!rid||!confirm('退出將解散雙方隊伍。請先讓雙方上線領取獎勵，確定退出？'))return
+  if(!rid||closing||!confirm('退出將解散雙方隊伍。請先讓雙方上線領取獎勵，確定退出？'))return
+  closing=true
   try{
-   if(room){
-    check(connected&&!busy&&!sending,'請等連線或戰鬥結算完成。')
-    if(!room.closed){await beat();await R.set(path('closed'),true)}
-    collect(room.live);await checkpoint(true)
-   }
-   await disconnect();rid='';queue=[];localPartner=null;data.lastTickAt=Date.now();save();await checkpoint(true);D.close();start(false);draw()
-  }catch(e){fail(e)}
+   check(liveReady&&!fault&&connected&&!busy&&room,'請等同步核對完成','not-ready')
+   await pump()
+   check(!fault&&!data.dispatch248?.rows?.length,'尚有未送達的獎勵','pending-outbox')
+   await pause()
+   ready=true
+   if(!room.closed)await R.set(path('closed'),true)
+   const r=(await R.get(path())).val();verifyRoom(r,rid,uid)
+   room=r;collect(r.live);await checkpoint(true)
+   check(!fault&&written===dirty,'永久存檔尚未完成','not-saved')
+   await disconnect()
+   rid='';roomKey='';room=null;localPartner=null;ready=true
+   data.linkChange248=rev;delete data.roomKey248;delete data.dispatch248
+   data.lastTickAt=Date.now();check(save(),'本機儲存失敗','leave-cache');await checkpoint(true)
+   D.close();start(false);draw()
+  }catch(e){fail(e,'leave','隊伍結算')}finally{closing=false}
  }
+ let pausing
  async function pause(){
+  if(pausing)return pausing
   if(!bound()||paused)return
-  paused=true;until=0;markIdle()
-  const ref=presence;presence=null
-  await beat(true);if(ref)await R.remove(ref).catch(fail)
+  paused=true;until=0;markIdle();epoch++
+  const sid=session,ref=presence;presence=null
+  pausing=(async()=>{
+   if(running)await running
+   if(connected&&liveReady&&!fault)await cycle(sid,true,true)
+   if(ref&&connected)await R.remove(ref)
+  })().catch(e=>fail(e,'pause','交接')).finally(()=>{pausing=null;liveReady=false;ready=false;was=false})
+  return pausing
  }
- function resume(){
-  if(!bound()||atGate||document.hidden)return
+ async function resume(){
+  if(!bound()||atGate||document.hidden||fault||closing)return
+  if(pausing)await pausing
+  if(document.hidden||fault||closing)return
   paused=false;markIdle()
-  if(!subs.length)connect();else if(connected&&!presence)announce().catch(fail)
+  if(!subs.length)connect()
+  else if(connected&&!presence)announce(++epoch)
  }
  document.addEventListener('visibilitychange',()=>document.hidden?pause():resume())
  window.addEventListener('pagehide',pause);window.addEventListener('pageshow',resume)
- setInterval(()=>{if(!document.hidden&&!paused&&bound()){beat();if(!buildText)publish()}},4000)
- return {summary:label,markIdle,baseRate,prefix,boot,trial,home,google,account,paint,setting,logout,menu,note:paint,open,connect,copy,leave,leader,bound,blocked,win,lord,urgent,touch,pause,resume}
+ setInterval(()=>{if(!document.hidden&&!paused&&bound()&&!fault)pump()},4000)
+ return {summary:label,afterAction,canTravel,requestNext,markIdle,baseRate,prefix,boot,trial,home,google,account,paint,setting,logout,menu,note:()=>status(msg),open,connect:retry,retry,copy,leave,leader,bound,blocked,win,lord,urgent,touch,pause,resume,diagnostic,hasPeer:()=>!!peer(),canCache:()=>!scope||!!uid&&!fault}
 })()
 
 const cloudMode=typeof inkCloud!=='undefined'
-// Retire only this game's legacy records on the first v2 visit.
-try{
- if(!localStorage.getItem('wangu_xiantu_v2.reset')){
-  for(let n=localStorage.length-1;n>=0;n--){
-   const k=localStorage.key(n)
-   if(/^mobile188[.]|^ink2(?:[.]|$)|^ink[.]active$|^wangu_xiantu_v1(?:[._]|$)/.test(k))localStorage.removeItem(k)
-  }
-  sessionStorage.removeItem('ink.enter');sessionStorage.removeItem('ink.cloud.enter')
-  localStorage.setItem('wangu_xiantu_v2.reset','1')
- }
-}catch{}
+// Leave older slots intact for recovery. V2 uses a separate namespace.
 const inkStore=cloudMode?{getItem:k=>inkCloud.storage.getItem('wangu_xiantu_v2.'+Party246.prefix+k),setItem:(k,v)=>inkCloud.storage.setItem('wangu_xiantu_v2.'+Party246.prefix+k,v),removeItem:k=>inkCloud.storage.removeItem('wangu_xiantu_v2.'+Party246.prefix+k)}:{getItem:k=>localStorage.getItem('wangu_xiantu_v2.'+Party246.prefix+k),setItem:(k,v)=>localStorage.setItem('wangu_xiantu_v2.'+Party246.prefix+k,v),removeItem:k=>localStorage.removeItem('wangu_xiantu_v2.'+Party246.prefix+k)}
 const slotKey=n=>n===1?'ink2':'ink2.slot'+n
 let movingSlot=false,storageWarned=false
@@ -1574,7 +1984,7 @@ function storageWarning(){
 function readSlot(key){
  try{return inkStore.getItem(key)}catch{storageWarning();return null}
 }
-const slotNo=[1,2,3].find(i=>String(i)===readSlot('ink.active'))||1,saveKey=slotKey(slotNo)
+const slotNo=Party246.prefix?1:[1,2,3].find(i=>String(i)===readSlot('ink.active'))||1,saveKey=slotKey(slotNo)
 let expectedSave=readSlot(saveKey)
 const gates=[0,18000,72000,198000,450000,900000,1710000,3060000,5220000,8676000,14400000]
 const REALMS=Object.freeze(["練皮","健體","鍛骨","練神","金丹","元嬰","大成","洞虛","合道","渡劫","至尊"])
@@ -1621,6 +2031,7 @@ function slotCheck(){
  return true
 }
 function storeSlot(){
+ if(!Party246.canCache()||echo86)return false
  data.realmSchema=11;data.realmIndex=savedRealm(data)
  if(typeof fresh==='undefined'||fresh&&!data.created||!slotCheck())return false
  if(expectedSave&&!parseSlot(expectedSave)&&!parseSlot(readSlot(saveKey+'.bak')))return false
@@ -2961,7 +3372,7 @@ async function tick89(delta){
   console.error(e);busy=false
   if(r&&duo68===r)sleep84(r)
   else{auto=false;$('msg').textContent='戰鬥中斷，請重新進入冒險'}
- }finally{busy=false;if(pendingPage!==null&&!D.open&&!atGate)openPendingPage()}
+ }finally{busy=false;Party246.afterAction();if(pendingPage!==null&&!D.open&&!atGate)openPendingPage()}
 }
 function pulse89(){
  if(Party246.blocked()){clock89.wall=Date.now();return}
@@ -4391,7 +4802,7 @@ function summonUnit(slot=2){
 }
 function deploy(first){
  ward=false;report=[]
- const f=activeFriend66()
+ const f=Party246.bound()?null:activeFriend66()
  team=[duo68?buddy68(duo68):f?makeFriend86(f):localUnit()]
  team.push(summonUnit(1),summonUnit(2))
  const tutorial100=data.fromZero&&data.wins<6
@@ -4423,7 +4834,7 @@ function meter93(label,n,max,color){
 function renderTeam(){
  const f=team[0],pending=circle67.party?.phase!=='invite'?circle67.party:null
  const party=duo68||(f?.empty||friend66?.paired84?pending:null)
- const pair=!!party||!!f&&!f.empty,reverse=!!party&&!party.host
+ const pair=!!party||!!f&&!f.empty||Party246.hasPeer(),reverse=!!party&&!party.host
  const root=$('party93'),peer=$('peer93'),front=$('front')
  root.className=pair?'paired93'+(reverse?' reverse93':''):''
  peer.hidden=!pair
@@ -5269,7 +5680,7 @@ function depart(mode){
  if(duo68&&zone!==data.zone)return moveTogether81(zone,mode)
  if(!data.visited45.includes(zone>>4))data.visited45.push(zone>>4);data.zone=zone
  if(circle67.party&&circle67.party.phase!=='invite'&&friend66?.paired84)data.travel186=circle67.party.id
- save();start(false,mode);panel(0)
+ save();start(false,mode);panel(0);if(Party246.bound())Party246.urgent()
  if(cloudMode&&data.travel186&&circle67.party?.id===data.travel186)act67('roster')
 }
 function formation(){
@@ -5638,7 +6049,7 @@ function stageLoot186(z,p){
  if(!x.done)rewardSide65(z,j,x)
  }
 }
-function done186(){return teamStage80()>=5&&data.crowns.includes(data.zone)}
+function done186(){return (Party246.bound()||teamStage80()>=5)&&data.crowns.includes(data.zone)}
 function tasks(){
  const z=data.zone,i=teamStage80(),a=areas[z],n=trail[trail.indexOf(z)+1],done=done186()
  const title=done?n==null?'七界已通關':'前往'+areas[n][1]:i>=5?'挑戰・'+a[4]:'挑戰第 '+(i+1)+' 關・'+guardian74()
@@ -5646,6 +6057,7 @@ function tasks(){
  show('<h2>'+a[2]+'・'+a[1]+'</h2><div class="shape"><b>'+Array.from({length:5},(_,j)=>j<i?'●':j===i?'◆':'○').join('　')+'</b><p>已破小關 '+i+' / 5　每勝基礎經驗 ＋'+mapXP73(z)+'</p>領地王・'+a[4]+(done?'　已擊敗':i>=5?'　可挑戰':'　五關後開放')+'</div><p>'+tip+'</p>'+(duo68&&!duo68.host?'等待隊長帶隊':done&&(n==null||!routeOpen(n))?'':battle||end||en[0]?.pass74?'本場結束後可繼續推圖':btn(title,'push186()','gold action'))+(i<5&&(!duo68||duo68.host)?btn(data.chain186?'關閉小關連戰':'開啟小關連戰','chain186()','gearline'):'')+btn('領地王攻略','guide128('+z+')','gearline')+(done&&(!duo68||duo68.host)?btn('重刷領地王','zone=data.zone;travel(2)'):'')+bounty69(z)+btn('返回戰鬥','D.close()'))
 }
 function push186(){
+ if(Party246.bound()&&!Party246.leader()&&done186())return Party246.requestNext()
  if(Party246.blocked())return show("由目前隊長推圖。")
 
  if(duo68&&!duo68.host||battle||end||en[0]?.pass74)return
@@ -6772,7 +7184,9 @@ const pagesOfLife=[
 ].flatMap(s=>s.split('|')).concat('天裂深處，黑潮化成你一百零七世的模樣。它們問：「這一回，誰留下？」你抬手解開第一把小鎖。身後，千家萬戶同時響起開鎖聲。')
 function station(){return trail.find(z=>!data.crowns.includes(z))??-1}
 function routeOpen(z){
- if(!areas[z]||tier(z)>rank())return false
+ if(!areas[z])return false
+ if(Party246.canTravel(z))return true
+ if(tier(z)>rank())return false
  if(data.allRoutes221||data.crowns.includes(z))return true
  if(data.path186!=null&&trail.indexOf(z)>=0&&trail.indexOf(z)<=trail.indexOf(data.path186.z))return true
  const i=trail.indexOf(z)
@@ -7371,7 +7785,7 @@ function weave(){
  if(crossings[z])pagesOfLife[i]=crossings[z][2][0]
  })
 }
-function levelOk(z){return rank()>=tier(z)}
+function levelOk(z){return rank()>=tier(z)||Party246.canTravel(z)}
 function arcText(z,n){
  const i=trail.indexOf(z),[first,second]=thread116[i],a=areas[z],w=z>>4
  const old=crossings[z]?.[2]||opening45[z]
@@ -10189,7 +10603,7 @@ function localUnit(){
  if(!localPartner||localPartner.owner!==data)return vacant()
  const a=makeFriend86({id:localPartner.code||'local',title:localPartner.build.name,trust73:{zone:data.zone,id:'practice',count:0,build86:localPartner.build}})
  delete a.careId
- a.local=true
+ if(a.friend)a.local=true
  return a
 }
 function sameDevice242(){
@@ -10232,9 +10646,9 @@ function tabs242(local=false){
   localPartner?.owner===data?btn('退出隊伍','leaveLocalTeam()','gearline'):''
  return '<h2>道友同行</h2>'+exit+'<div class="switchbar">'+btn('線上好友','partnerMenu()',local?'':'picked')+btn('同機同行','sameDevice242()',local?'picked':'')+'</div>'
 }
-const fields242=('name race gender188 form49 body forms legacy49 xp realmIndex realmSchema worn moves slots sequence knownBooks master bookRanks trainingGrades promoted2 practice support artBranches moveRanks points188 passiveD gifts pet pet2 pets bones boneLevels destiny217 eq thunderV2 study45 zone wins fromZero').split(' ')
+const fields242=('name race gender188 form49 body forms legacy49 xp realmIndex realmSchema rev248 worn moves slots sequence knownBooks master bookRanks trainingGrades promoted2 practice support artBranches moveRanks points188 passiveD gifts pet pet2 pets bones boneLevels destiny217 eq thunderV2 study45 zone wins fromZero').split(' ')
 function public242(){
- const build=Object.fromEntries(fields242.map(k=>[k,data[k]]))
+ const build=Object.fromEntries(fields242.filter(k=>data[k]!==undefined).map(k=>[k,data[k]]))
  build.items=data.items.filter(x=>Object.values(data.worn).includes(x.id))
  build.power=Math.round(hpMax()/5+offense188(1)*2+build.items.reduce((n,x)=>n+score184(x),0))
  return build
@@ -10252,7 +10666,8 @@ function clean242(b){
   }))
  }
  const a=check(Object.fromEntries([...fields242,'items','power'].filter(k=>Object.hasOwn(b,k)).map(k=>[k,b[k]])),0)
- if(!/^[一-鿿A-Za-z0-9]{1,6}$/.test(a.name)||!Number.isInteger(a.race)||!species[a.race]||!Number.isFinite(a.xp)||!Number.isFinite(a.power)||!['items','slots','moves','knownBooks','body','sequence','support'].every(k=>Array.isArray(a[k]))||a.items.length>8||!a.worn||!a.points188?.every(v=>Number.isInteger(v)&&v>=0&&v<10000))throw Error()
+ a.sequence??=order176();a.support??=[];a.points188??=Array(6).fill(0)
+ if(!/^[一-鿿A-Za-z0-9]{1,6}$/.test(a.name)||!Number.isInteger(a.race)||!species[a.race]||!Number.isSafeInteger(a.xp)||a.xp<0||!Number.isFinite(a.power)||!['items','slots','moves','knownBooks','body','sequence','support'].every(k=>Array.isArray(a[k]))||a.items.length>8||!a.worn||!a.points188?.every(v=>Number.isInteger(v)&&v>=0&&v<10000))throw Error()
  return {...a,created:true,curve73:true,curve179:true,stash:[],crowns:[],jewels:[],found:[],mat:0,g:0}
 }
 let event245=null
@@ -12667,7 +13082,7 @@ function travel221(z){
  zone=z;world=z>>4
  if(duo68)return moveTogether81(z,0)
  if(!data.visited45.includes(world))data.visited45.push(world)
- data.zone=z;start(false,0);save();panel(5,true)
+ data.zone=z;start(false,0);save();panel(5,true);if(Party246.bound())Party246.urgent()
 }
 function fragments208(){
  const s=ledger221()

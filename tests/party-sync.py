@@ -1,0 +1,243 @@
+"""Run only against the demo-party loopback emulators. See docs/party-sync.md."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from uuid import uuid4
+import json, os, re
+RUN=uuid4().hex[:10]
+SDK=Path(os.environ.get('PARTY_SDK','/tmp/p0/bridge.bundle.js')).read_text()
+html=Path('index.html').read_text()
+html=re.sub(r'const mod=await Promise.all\(.*firebasejs.*','const mod=window.testModules',html)
+assert 'const mod=window.testModules' in html
+html=html.replace("return {summary:label,", """return {
+ test:{cursor,verifyPersonal,verifyRoom,noRollback,evolve,get:()=>({rid,rev,connected,liveReady,ready,dirty,written,fault,warning,leader:leader(),peer:peer(),running:!!running,was,paused,session,ui:diagnostic(),xp:data.xp,team:team[0]?.state?.data?.name,hero:data.name,items:data.items.length,g:data.g,mat:data.mat,seq:data.claim248?.seq}),
+ pump,apply,collect,checkpoint,progress,local:()=>clone(data),setPaused:v=>paused=v},summary:label,""")
+html=html.replace('Party246.boot()','window.gameLoaded=true')
+html=html.replace('function pulse89(){','function pulse89(){if(window.freezeFight)return')
+
+fixture=Path('tests/party-character.json')
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
+class Game(BaseHTTPRequestHandler):
+ def log_message(self,*args): pass
+ def do_GET(self):
+  path=self.path.split('?')[0]
+  if path=='/':content,kind=html.encode(),'text/html; charset=utf-8'
+  elif path in ['/physiques-20526e.js','/release.json']:content,kind=Path(path[1:]).read_bytes(),'application/javascript' if path.endswith('js') else 'application/json'
+  else:self.send_response(204);self.end_headers();return
+  self.send_response(200);self.send_header('Content-Type',kind);self.send_header('Content-Length',str(len(content)));self.end_headers();self.wfile.write(content)
+webserver=ThreadingHTTPServer(('127.0.0.1',0),Game)
+Thread(target=webserver.serve_forever,daemon=True).start()
+s=sync_playwright().start()
+browser=s.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-background-timer-throttling'])
+errors=[]
+def state(page):
+ return page.evaluate('Party246.test.get()')
+def wait(page,expr,timeout=20000):
+ try:page.wait_for_function('()=>{const v=Party246.test.get();return '+expr+'}',timeout=timeout)
+ except:
+  print('TIMEOUT',expr,state(page),page.evaluate("document.getElementById('auth248')?.innerText"))
+  raise
+def load(id,initial=None):
+ p=browser.new_page(viewport={'width':390,'height':844})
+ def error(e):
+  print(id,'ERR',str(e)[:300]);errors.append(str(e))
+ p.on('pageerror',error)
+ p.on('console',lambda msg:print(id,msg.text[:650]) if msg.type in ['error','warning'] and 'WebGL' not in msg.text else None)
+ p.on('dialog',lambda d:(print('dialog',d.message[:80]),d.dismiss()))
+ p.add_init_script('window.freezeFight=true;window.testID='+json.dumps(id)+';sessionStorage.setItem("cloud248",window.testID)')
+ if initial:p.add_init_script("if(!localStorage.length)localStorage.setItem('wangu_xiantu_v2.g248.'+window.testID+'.ink2',JSON.stringify("+json.dumps(initial)+"))")
+ p.goto('http://127.0.0.1:'+str(webserver.server_port)+'/',wait_until='domcontentloaded')
+ p.add_script_tag(content=SDK)
+ return p
+def fixture_for(name,xp):
+ a=json.loads(fixture.read_text())
+ a.update(name=name,xp=xp,base248=1,dirty248=False,room248='',realmIndex=0)
+ return a
+def boot(p):
+ p.evaluate('Party246.boot()')
+ wait(p,'v.ready || !!v.fault || !!document.getElementById("retry248")')
+def player(id,name,xp):
+ a=fixture_for(name,xp)
+ p=load(id,a)
+ p.evaluate("""async a=>{await q.seed(a);localStorage.setItem('wangu_xiantu_v2.g248.'+window.testID+'.ink2',JSON.stringify(a))}""",a)
+ boot(p)
+ return p
+def reload(p):
+ p.reload(wait_until='domcontentloaded')
+ p.add_script_tag(content=SDK)
+ boot(p)
+def sync(p):
+ p.evaluate('Party246.test.pump()')
+ wait(p,'!v.running')
+def report(title,*pages):
+ print(title, [state(p) for p in pages])
+def check(cond,title):
+ assert cond,title
+ print('PASS',title)
+A='A'+RUN;B='B'+RUN
+a=player(A,'道友甲',606)
+print('a',state(a))
+a.evaluate("Party246.open('create')")
+wait(a,'v.liveReady && v.leader')
+room=state(a)['rid']
+print('room created',room)
+b=player(B,'道友乙',96)
+b.evaluate("""async id=>{partnerMenu();document.querySelector('#room246').value=id;await Party246.open('join')}""",room)
+wait(b,'v.liveReady && v.team==="道友甲"')
+wait(a,'v.team==="道友乙"')
+report('joined',a,b)
+checks=a.evaluate("""async id=>{
+ const r=await q.read(id),p=Party246.test,x=p.local(),b=structuredClone(x)
+ const codes=[]
+ function expect(code,fn){try{fn()}catch(e){if(e.code===code){codes.push(code);return}throw e}throw Error('expected '+code)}
+ b.xp=96;expect('progress-regression',()=>p.noRollback(b,x))
+ b.xp=x.xp;expect('progress-regression',()=>p.noRollback(b,{...x,crowns:[0]}))
+ const low={...x,xp:96}
+ expect('snapshot-ahead',()=>p.verifyPersonal(r,testID,low))
+ const key=r.key,c={key,xp:8,g:3,n:0,sand:0,seq:1}
+ const l={bank:{[testID]:{...c,seq:2}}}
+ expect('item-gap',()=>p.cursor(l,r,testID,{claim248:c}))
+ expect('ack-conflict',()=>p.cursor(l,{...r,acks:{[testID]:2}},testID,{claim248:c}))
+ expect('receipt-ahead',()=>p.cursor({...l,receipts:{[testID]:{...c,xp:9}}},r,testID,{claim248:c}))
+ const ctx={ids:[r.owner,r.guest],t:r.live.at+1000,rows:[{no:1,to:r.guest,xp:11,g:3,sand:1,ms:9000,item:{name:'甲'}}],final:false,sendOnly:true,actor:r.owner,sid:'test',spans:[]}
+ const once=p.evolve(r.live,ctx),twice=p.evolve(once,ctx)
+ if(JSON.stringify(once)!==JSON.stringify(twice))throw Error('duplicate outbox')
+ return codes
+}""",room)
+check(len(checks)==6,'old save, lower stage, newer snapshot, missing item, ack/receipt conflicts and outbox replay')
+check(state(a)['leader']!=state(b)['leader'],'single leader and both characters')
+def victory(p):
+ p.evaluate("""()=>{if(!Party246.leader())throw Error('no leader')
+  battle=0;clock89.ms=36000;end=false;en.forEach(x=>x.v=0);h=hpMax()
+  const item={id:'sim-'+crypto.randomUUID(),name:'試煉劍',slot:0,v:5,q:'普通',mods:[]}
+  receive(item);data.xp+=9;data.g+=8;data.mat+=2;data.wins++
+  Party246.win(item,9,{coins:8,sand:2});save()
+ }""")
+ sync(p)
+def values(p):
+ v=state(p);return [v[k] for k in ['xp','g','mat','items']]
+def diff(x,y):
+ return [i-j for i,j in zip(x,y)]
+def roomdata(p):
+ return p.evaluate('id=>q.read(id)',room)
+def server(p):
+ return p.evaluate('q.get()')['state']
+firstA=values(a);firstB=values(b)
+victory(a)
+wait(b,'v.seq===1 && !v.running')
+sync(b)
+check(diff(values(a),firstA)==diff(values(b),firstB)==[9,8,2,1],'two online players each receive 100%')
+check(server(b)['claim248']['seq']==roomdata(a)['acks'][B]==1,'durable save before ack')
+b.evaluate('Party246.pause()')
+wait(a,"v.ui.includes('道友離線') && !!v.team")
+victory(a)
+victory(a)
+r=roomdata(a)
+check(r['live']['bank'][B]['seq']==3 and len(r['live']['bank'][B]['items'])==2,'offline member and two pending drops retained')
+b.evaluate('Party246.resume()')
+wait(b,'v.liveReady && v.seq===3 && !v.running')
+sync(b)
+check(diff(values(b),firstB)==[27,24,6,3],'background return gets each pending item once')
+a.evaluate('Party246.pause()')
+wait(b,'v.leader && !v.running')
+check(not state(a)['leader'],'leader handoff')
+victory(b)
+a.evaluate('Party246.resume()')
+wait(a,'v.liveReady && v.seq===1 && !v.running')
+check(diff(values(a),firstA)==[36,32,8,4],'former leader collects after handoff')
+b.evaluate('q.offline()')
+wait(b,'!v.connected')
+check(not state(b)['leader'] and state(a)['team']=='道友乙','network partition keeps last valid member')
+b.evaluate('q.online()')
+wait(b,'v.liveReady && !v.running')
+sync(b)
+check(state(a)['leader']!=state(b)['leader'],'reconnect no dual leader')
+report('state',a,b)
+# Both offline. Move only the emulator's last paused timestamp back one minute.
+for p in (a,b):p.evaluate('Party246.pause()')
+snap=roomdata(a)
+check(snap['live']['paused'],'both paused')
+beforeA=values(a);beforeB=values(b)
+a.evaluate("""id=>q.write(id,'joined',Date.now()-90000)""",room)
+a.evaluate("""id=>q.write(id,'live/at',Date.now()-60000)""",room)
+a.evaluate('Party246.resume()')
+wait(a,'v.liveReady && v.leader && !v.running')
+snap=roomdata(a)
+bank=snap['live']['bank']
+print('bank',bank[A]['xp'],bank[B]['xp'],state(a)['ui'])
+check(4.79<=bank[A]['xp']-9<6 and 4.79<=bank[B]['xp']-27<6,'first reconnect settles two offline balances')
+b.evaluate('Party246.resume()')
+wait(b,'v.liveReady && !v.running')
+sync(a);sync(b)
+check(diff(values(a),beforeA)[:2]==diff(values(b),beforeB)[:2]==[4,8],'second player collects once')
+stable=values(b)
+sync(b);sync(b)
+check(values(b)==stable,'heartbeat replay has no extra reward')
+# The leader alone finishes the current territory. The follower never runs the battle.
+a.evaluate('''()=>{data.passes74??={};data.passes74[data.zone]=5;data.crowns.push(data.zone);save()}''')
+sync(a)
+wait(b,"v.liveReady && done186() && !v.running")
+b.evaluate('Party246.requestNext()')
+wait(a,'data.zone===trail[1] && !v.running')
+wait(b,'data.zone===trail[1] && !v.running')
+check(all(p.evaluate('cleared74(trail[0])===5 && data.crowns.includes(trail[0])') for p in (a,b)), 'one clear unlocks next territory and follower can advance both')
+valid=roomdata(a)['builds'][B]
+b.evaluate("id=>q.write(id,'builds/'+testID,'broken-json')",room)
+wait(a,'!!v.warning')
+check(state(a)['team']=='道友乙' and state(a)['peer']==B,'malformed snapshot retains member')
+b.evaluate("([id,s])=>q.write(id,'builds/'+testID,s)",[room,valid])
+b.evaluate('Party246.pause()')
+saved=server(b)
+b.close()
+a.evaluate('window.freezeFight=false')
+b=load(B)
+with b.expect_navigation(wait_until='domcontentloaded',timeout=28000):
+ b.evaluate('()=>{void Party246.boot()}')
+b.add_script_tag(content=SDK)
+boot(b)
+wait(b,'v.liveReady && !!v.team && !v.running')
+a.evaluate('window.freezeFight=true')
+wait(a,'!busy')
+sync(a);sync(b)
+bank=roomdata(a)['live']['bank'][B]
+growth=int(bank['xp'])-saved['claim248']['xp']
+print('live join',stable,values(b),'bank xp delta',growth)
+check(state(b)['rid']==room and state(b)['xp']==saved['xp']+growth and state(b)['seq']==bank['seq'] and state(b)['items']>=len(saved['items']),'new browser restores same room without invitation')
+check(b.evaluate('data.zone===trail[1] && routeOpen(data.zone) && document.querySelector("#peer93").hidden===false'),'relogin during active leadership retains map and peer')
+# Another device with the same account takes over using Firestore's latest revision.
+new=load(B,server(b))
+boot(new)
+wait(new,'v.liveReady && !v.running')
+wait(b,'!!v.fault')
+check('session-replaced' in state(b)['fault'] and not state(b)['leader'],'older online session fenced')
+b.close();b=new
+# Permanent-save failure after collection must not advance the acknowledgement.
+sync(b)
+old=server(b);before=roomdata(a)['acks'][B]
+b.evaluate("""()=>{const f=testModules[2];f.runTransaction=async()=>{throw Object.assign(Error('PRIVATE_TOKEN_DO_NOT_LOG'),{code:'permission-denied'})}}""")
+victory(a)
+wait(b,'!!v.fault')
+raw=roomdata(a)
+check(raw['acks'][B]==before and 'i'+str(before+1) in raw['live']['bank'][B]['items'] and server(b)['xp']==old['xp'],'failed checkpoint leaves item in bank and old save untouched')
+check('permission-denied' in state(b)['ui'] and 'checkpoint' in state(b)['ui'] and 'PRIVATE_TOKEN' not in state(b)['ui'],'actionable redacted error')
+reload(b)
+wait(b,'v.liveReady && !v.running')
+sync(b)
+check(server(b)['xp']==old['xp']+9 and state(b)['seq']==before+1 and state(b)['items']==len(old['items'])+1,'reload reconciles dirty cache once')
+sync(a);sync(b)
+# A stale Firestore writer is rejected even before the room reports a new session.
+future=server(b)
+future.update(base248=future['base248']+1,xp=future['xp']+7,commit248='newer')
+b.evaluate('a=>q.seed(a)',future)
+b.evaluate('()=>{data.xp++;save()}')
+sync(b)
+check('revision-conflict' in state(b)['fault'] and server(b)['xp']==future['xp'],'stale transaction cannot overwrite permanent save')
+reload(b)
+check('revision-conflict' in state(b)['fault'] and server(b)['xp']==future['xp'],'stale dirty login preserved for recovery')
+check(server(b)['items']==future['items'],'rejected device never removes equipment')
+a.evaluate('Party246.pause()')
+a.evaluate("()=>{testModules[2].getDocFromServer=()=>new Promise(()=>{});Party246.resume()}")
+wait(a,"v.fault.includes('deadline-exceeded')",32000)
+check(not state(a)['leader'] and state(a)['team']=='道友乙','timeout suspends writes and retains teammate')
+check(not errors,'no uncaught script errors')
+browser.close();s.stop();webserver.shutdown()
