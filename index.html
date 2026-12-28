@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・共用隊伍 2.0.10</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・共用隊伍 2.0.11</title><style>
 #foes.hasMiniD{position:relative}
 #foes.hasMiniD::before{content:"";position:absolute;inset:1% 16% 33.6%;background:var(--miniD) center bottom/contain no-repeat;pointer-events:none;z-index:1;filter:drop-shadow(0 4px 4px #080811cc) drop-shadow(0 0 6px #ffc46270);animation:miniBreathD 3.6s ease-in-out infinite;transform-origin:bottom center;transition:opacity .35s}
 #foes.hasMiniD.downMiniD::before{opacity:0}
@@ -1770,7 +1770,7 @@ function eraseConfirmed(n){
 }
 
 // Keep this release identifier in sync with release.json when publishing.
-const gameRelease={build:150,version:'2.0.10',title:'同行戰鬥修正'}
+const gameRelease={build:151,version:'2.0.11',title:'同行戰鬥修正'}
 let latestRelease=null,checkingRelease=false,lastReleaseCheck=0
 function releaseNotes(){
  const next=latestRelease
@@ -4392,16 +4392,15 @@ function renderTeam(){
  $('inviteG').hidden=!!pair
  $('self93').classList.toggle('captain171',!!party&&!reverse)
  peer.classList.toggle('captain171',reverse)
- const role=pair&&!party?'我・':''
- $('myName93').textContent=role+data.name
- $('myRank93').textContent='・ '+layer().replaceAll(' ','')
+ $('myName93').textContent=data.name
+ $('myRank93').textContent=layer().replaceAll(' ','')
  const other=f?.state,build=other?.data||duo68?.build86
  const info=other?{realmIndex:build.realmIndex,xp:build.xp,mp:f.mp,maxMP:f.maxMP,pets:other.team.slice(1,3)}:duo68?.stats93
  if(pair){
   const name=duo68?.title||circle67.list.find(x=>x.id===party?.peer)?.title||party?.title||friend66?.title||f?.name||'仙友'
   const title=f?.local?plain73(f.state.data.name):(duo68?'':f?.friend?(earning178(f)?'同行・':'待同步・'):'')+plain73(name)
   const xp=earning178(f)?(friend66.trust73.xp94??info?.xp):(info?.xp??build?.xp),r=savedRealm({realmIndex:info?.realmIndex??build?.realmIndex,xp})
-  const known=Number.isFinite(xp)&&levels[r],level=known?levels[r]+'・第 '+(floor73(r,xp)+1)+' 層':''
+  const known=Number.isFinite(xp)&&levels[r],level=known?levels[r]+'・第'+(floor73(r,xp)+1)+'層':''
   const progress=known?progress63(r,xp):null
   const vitals=f?.empty?'<span>連線中…</span>':meter93('氣血',f.hp,f.max,'#14845b')+(info?.maxMP?meter93('靈力',info.mp,info.maxMP,'#1576bf'):'<span>靈力同步中…</span>')
   const vitalBox=peer.querySelector('.vitals109')||document.createElement('div')
