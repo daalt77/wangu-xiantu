@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端優先 2.0.24</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端同行 2.0.25</title><style>
 #foes.hasMiniD{position:relative}
 #foes.hasMiniD::before{content:"";position:absolute;inset:1% 16% 33.6%;background:var(--miniD) center bottom/contain no-repeat;pointer-events:none;z-index:1;filter:drop-shadow(0 4px 4px #080811cc) drop-shadow(0 0 6px #ffc46270);animation:miniBreathD 3.6s ease-in-out infinite;transform-origin:bottom center;transition:opacity .35s}
 #foes.hasMiniD.downMiniD::before{opacity:0}
@@ -1104,9 +1104,10 @@ const Party246=(()=>{
  const num=n=>Number.isSafeInteger(n)&&n>=0?n:0,clone=x=>JSON.parse(JSON.stringify(x))
  const now=()=>Date.now()+offset,path=(k='')=>R.ref(rt,'rooms/'+rid+(k?'/'+k:''))
  const bound=()=>!!(uid&&rid),peer=()=>room?.owner===uid?room.guest:room?.owner
+ function active25(){return !!(uid&&data.adventure25?.session)}
  const owns=l=>!!session&&l?.session===session&&l.leaderId===uid
  const leader=()=>bound()&&ready&&!fault&&liveReady&&!room?.closed&&connected&&!document.hidden&&!atGate&&!paused&&owns(room?.live)&&until>now()
- const blocked=()=>soloStart||!!fault&&!(uid&&!rid&&Array.isArray(data.pendingSettlement))||bound()&&(!leader()||!was||!!peer()&&actorKey==='')
+ const blocked=()=>active25()||soloStart||!!fault&&!(uid&&!rid&&Array.isArray(data.pendingSettlement))||bound()&&(!leader()||!was||!!peer()&&actorKey==='')
  const label=()=>room?.closed?'隊伍已解散，請退出隊伍。':bound()?'房號 '+rid+' ・ '+(fault?'寫入暫停':leader()?'隊長':!connected||!liveReady?'核對中':!peer()?'房主':remotePilot(room?.live?.p)?'隊員':'同步中')+' ・ '+(peer()?room.presence?.[peer()]?'道友在線':'道友離線・保留同行':'等待道友'):'單機'
  function diagnostic(){
   const b=room?.live?.bank?.[uid],c=room&&data.claim248?.key===room.key?data.claim248:null
@@ -1490,7 +1491,8 @@ const Party246=(()=>{
    if(chosen){validateSave(data);noRollback(data,chosen)}
    ready=!rid;lastOK=Date.now();status('')
    if(await loginSlot(1)===false)throw {code:'save/slot-conflict'}
-   if(fieldActive())void fieldOpen(false)
+   if(active25())void serverOpen23()
+   else if(fieldActive())void fieldOpen(false)
    if(ended(verified))await leave(false,true)
    else if(data.pendingSettlement?.length)queueMicrotask(settleExits)
   }finally{joining=false}
@@ -1503,7 +1505,7 @@ const Party246=(()=>{
    if(!uid)return home()
    await pause();await checkpoint(true)
    check(!fault&&dirty===written,'請先完成存檔核對','logout-pending')
-   await disconnect();await A.signOut(auth)
+   stop25?.();$('live25')?.remove();await disconnect();await A.signOut(auth)
    uid='';sessionStorage.removeItem('cloud248');home()
   }catch(e){fail(e,'logout','永久存檔');alert(fault||msg)}
  }
@@ -1628,25 +1630,83 @@ const Party246=(()=>{
    unlocked:b.skills.map(x=>x[0]),bloodLevel:b.skills.find(x=>x[0]>=14&&x[0]<=21)?.[1]||1,
    stages:Object.fromEntries(books.map(i=>[i,bookStage(i)])),mods:Object.fromEntries(keys.map(k=>[k,Math.max(0,mod(k))]))}
  }
- async function serverOpen23(){
-  if(!server23||!uid||atGate||!data.created)return
-  const who=uid
+ let stop25,loadingAdventure=false
+ async function apply25(v,delta){
+  authOK()
+  if(fault||!ready||rid||gearSaving||busy||echo86||!active25()||v.session!==data.adventure25.session)throw Error('save')
+  const a=data.adventure25
+  const rewards=v.empty?null:delta(a,v)
+  if(!v.closed&&!rewards.xp&&!rewards.stones&&!rewards.items.length&&a.zone===v.zone&&JSON.stringify(a.progress)===JSON.stringify(v.progress))return
+  const before=rank(),previous=data
+  // Stage the inventory and cursor together. A lost commit acknowledgement
+  // leaves either the old receipt or the new receipt with all its rewards.
+  data=clone(previous)
   try{
-   const [client,health]=await Promise.all([import('./party-lab/cloud-client.mjs?v=23'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
+   if(rewards){
+    data.xp+=rewards.xp;data.g+=rewards.stones
+    const crowns=Object.keys(v.progress).filter(z=>v.progress[z]===6).map(Number)
+    importProgress({passes:JSON.stringify(v.progress),crowns,currentStage:v.zone},data)
+    if(v.zone>trail.indexOf(data.zone)+1)data.zone=trail[v.zone-1]
+    for(const {zone:z,type,n} of rewards.items){
+     for(let i=0;i<n;i++)receive(weapon(type===2,trail[z-1],type===2?rates181.lord:type===1?.0005:rareRate))
+    }
+    data.realmIndex=savedRealm(data)
+    Object.assign(data.adventure25,{xp:v.xp,stones:v.stones,drops:v.drops,loot:v.loot,zone:v.zone,progress:v.progress})
+    advance188(before)
+   }
+   data.lastTickAt=now245()
+   if(v.closed)delete data.adventure25
+   if(!storeSlot())throw Error('save')
+  }catch(e){data=previous;throw e}
+  if(v.closed||v.zone!==a.zone||rewards?.items.length){
+   await checkpoint(true)
+   if(fault)throw Error('save')
+  }
+ }
+ async function serverOpen23(){
+  if(!uid||atGate||!data.created||loadingAdventure)return
+  if(bound()||fieldActive()||data.pendingSettlement?.length||localPartner?.owner===data||duo68||echo86||gearSaving||busy||fault||!ready)
+   return show('請先完成目前的戰鬥、退出舊隊伍並結算，再加入雲端同行。')
+  const who=uid
+  if(D.open)D.close()
+  if(current)panel(0)
+  if($('live25'))return
+  loadingAdventure=true
+  try{
+   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=25'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
    const info=await health.json()
-   if(!health.ok||info.service!=='wangu-beta'||info.version!==23)throw Error('server')
-   if(uid!==who||atGate||!D.open||!D.querySelector('[onclick*="serverOpen23"]'))return
-   client.open({url:server23,show,dialog:D,portrait:portraitB,project:project23,credentials:async()=>{
-    if(uid!==who||auth.currentUser?.uid!==who||closing||fault||atGate)throw Error('auth')
-    const token=await auth.currentUser.getIdToken()
-    if(uid!==who||auth.currentUser?.uid!==who)throw Error('auth')
-    return token
-   }})
-  }catch{show('試戰暫時無法載入，正式隊伍不受影響。')}
+   if(!health.ok||info.service!=='wangu-beta'||info.version!==25)throw Error('server')
+   if(uid!==who||atGate||rid||fieldActive())return
+   const root=document.createElement('div')
+   root.id='live25'
+   root.style.cssText='position:absolute;inset:0;z-index:100;overflow:auto;background:linear-gradient(#101b29,#131117);padding:10px;box-sizing:border-box;pointer-events:auto'
+   $('battleB').append(root)
+   stop25=client.connect({root,url:server23,portrait:portraitB,project:project23,load:()=>uid===who?data.adventure25:null,apply:apply25,
+    back:()=>{
+     stop25?.();stop25=null;root.remove()
+     if(uid===who&&!atGate){clock89.wall=Date.now();start(false);if(!current)draw()}
+    },
+    prepare:async()=>{
+     authOK()
+     if(uid!==who||atGate||fault||!ready||busy||echo86||gearSaving||rid||active25()||fieldActive()||localPartner?.owner===data||data.pendingSettlement?.length)throw Error('save')
+     data.adventure25={session:crypto.randomUUID(),xp:0,stones:0,drops:0,loot:{}}
+     if(!save()){delete data.adventure25;throw Error('save')}
+     await checkpoint(true)
+     if(fault||!ready)throw Error('save')
+    },
+    credentials:async()=>{
+     if(uid!==who||auth.currentUser?.uid!==who||closing||fault||atGate)throw Error('auth')
+     const token=await auth.currentUser.getIdToken()
+     authOK()
+     return token
+    }})
+  }catch{ $('live25')?.remove();show('雲端戰場尚未連線，請稍後再試。'+btn('重連','Party246.serverOpen23()'))}
+  finally{loadingAdventure=false}
  }
  let field25,loading25
  function fieldActive(){return !!(uid&&!rid&&/^\d{6}$/.test(data.field25?.id))}
  async function fieldOpen(view=true){
+  if(active25())return
   if(!uid||rid||!data.created||atGate)return
   try{
    loading25??=import('./party-lab/field25.mjs?v=25')
@@ -1662,7 +1722,8 @@ const Party246=(()=>{
  }
  function menu(){
   if(!uid)return '<p>單機試玩可使用同機同行。</p>'+btn('返回 Google 登入','Party246.home()','gearline')
-  const serverButton=server23?btn('伺服器試戰 ・ 正式角色','Party246.serverOpen23()','gold action gearline'):''
+  if(!bound()&&!fieldActive())return btn(active25()?'返回雲端同行':'雲端同行 ・ 建立或加入','Party246.serverOpen23()','gold action gearline')+'<p>正式收益直接存入角色，離線好友可繼續同行。</p>'
+  const serverButton=''
   const field=btn(fieldActive()?'返回雲端戰場 ・ '+data.field25.id:'雲端共用戰場 ・ 獨立掛機','Party246.fieldOpen()','gold action gearline')
   if(fieldActive())return serverButton+field+'<p>個人掛機中，切換畫面不會中斷。</p>'
   return serverButton+(!bound()?field+'<small>以下為舊版隊伍</small>':'')+(bound()?btn('雙人試戰・新版引擎','Party246.trialOpen()','gold action gearline'):'')+'<section class="shape"><b id="roomStatus248">'+label()+'</b><p style="overflow-wrap:anywhere" id="note248" role="status"></p>'+(bound()?btn('複製房號','Party246.copy()')+(room?.owner===uid?btn('解散房間','Party246.leave(true)'):'')+btn('安全重連','Party246.retry()'):btn('建立隊伍房間',"Party246.open('create')",'gold action')+'<div class="add67"><input id="room246" placeholder="6 碼房號" inputmode="numeric" maxlength="6">'+btn('加入隊伍',"Party246.open('join')")+'</div>')+'</section>'
@@ -2249,7 +2310,7 @@ const Party246=(()=>{
   }))
  }
  async function open(mode){
-  if(fieldActive()||field25?.busy||!uid||!data.created||rid||open.busy||atGate||fault||navigator.onLine===false)return status('請先連線並完成創角。')
+  if(active25()||fieldActive()||field25?.busy||!uid||!data.created||rid||open.busy||atGate||fault||navigator.onLine===false)return status('請先連線並完成創角。')
   open.busy=true
   try{
    await checkpoint(true)
@@ -2490,7 +2551,7 @@ const Party246=(()=>{
   canGear:()=>!gearBackupFailed&&(!scope||!!uid&&ready&&!fault&&!writing&&!running&&(!rid||liveReady)),
   gearPoint:()=>dirty,undoGear:n=>{dirty=n},
   gearFlush:async()=>{try{await checkpoint(true)}catch(e){fail(e,'gear','永久存檔');throw e}},
-  battleLabel,preview19,fieldOpen,trialOpen,serverOpen23,download24,recordFX,refreshGear:()=>{if(bound())pump(false)},afterAction,canTravel,requestNext,markIdle,baseRate,prefix,boot,trial,home,google,account,paint,setting,logout,menu,note:()=>status(msg),open,connect:retry,retry,copy,leave,leaveFromLogin,leader,bound,blocked,win,lord,urgent,touch,pause,resume,diagnostic,hasPeer:()=>!!peer(),canCache:()=>!scope||!!uid&&(!fault||!rid&&Array.isArray(data.pendingSettlement))}
+  battleLabel,preview19,fieldOpen,trialOpen,active25,serverOpen23,download24,recordFX,refreshGear:()=>{if(bound())pump(false)},afterAction,canTravel,requestNext,markIdle,baseRate,prefix,boot,trial,home,google,account,paint,setting,logout,menu,note:()=>status(msg),open,connect:retry,retry,copy,leave,leaveFromLogin,leader,bound,blocked,win,lord,urgent,touch,pause,resume,diagnostic,hasPeer:()=>!!peer(),canCache:()=>!scope||!!uid&&(!fault||!rid&&Array.isArray(data.pendingSettlement))}
 })()
 
 const cloudMode=typeof inkCloud!=='undefined'
@@ -2742,14 +2803,14 @@ function eraseConfirmed(n){
 }
 
 // Keep this release identifier in sync with release.json when publishing.
-const gameRelease={build:164,version:'2.0.24',title:'雲端優先'}
+const gameRelease={build:165,version:'2.0.25',title:'雲端同行'}
 let latestRelease=null,checkingRelease=false,lastReleaseCheck=0
 function releaseNotes(){
  const next=latestRelease
  show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
- '<h3>雲端伺服器試戰</h3><p>冒險 → 同行 → 伺服器試戰。建房後分享 W- 邀請碼。入場時讀取角色，試戰收益不入帳，原隊伍照常運作。</p><h3>雲端優先</h3><p>雲端版次較新且核對通過時，自動備份手機未同步的存檔，再載入雲端。未同步物品不合併。帳號設定可下載最近一次衝突備份。</p><h3>背包整理</h3><p>一鍵出售可查看保留原因。核對通過的舊裝需手動納入，再確認件數與靈石。鎖定和自訂保護仍有效。</p><h3>同行與打寶</h3><p>雙方在線時加快隊友帶隊畫面更新。巡邏掉裝基礎 8%，菁英傳說基礎 0.05%，小關王傳說基礎 1%。領地王傳說 5%、史詩 25%，每勝獨立抽取，無裝備保底。天運石及功法機率維持原設定。</p><h3>背包出售明細</h3><p>自動出售頁列出各品質可售件數和保留原因。現有裝備仍須確認才出售。</p><h3>雲端戰場測試</h3><p>沒有舊隊伍時，到同行建立雲端戰場，分享 X 開頭的邀請碼。兩人的個人冒險獨立結算。共戰使用入場配裝，另計戰績，不重複發獎。</p><h3>舊版隊伍</h3><p>若顯示「寫入暫停」，請保留本機資料，記下錯誤碼並使用「安全重連」。請勿清除網站資料或退出隊伍。</p><h3>啟動畫面與存檔讀取</h3><p>開啟遊戲時先顯示載入狀態。登入或讀取存檔失敗時，可重試登入或選擇本機單機試玩。本機角色與 Google 角色分開保存。</p><h3>Google 登入與重試</h3><p>Google 登入會保存登入狀態。等待超過 10 秒時，遊戲頁會顯示卡住的步驟和錯誤代碼。若登入視窗仍開著，請先關閉，再回遊戲按「重試登入」。</p><h3>破擋與總能力明細</h3><p>角色頁可查看傷害、命中、八系增傷和防禦。武器、指環與拳掌型功法可破擋。攻擊與法術格擋上限改為 75%，煉體型功法與檮杌斬可提高上限。青石村小關不新增敵方格擋。</p><h3>掛機收益修正</h3><p>組隊掛機經驗與靈石改按右上角的每分鐘數值計算。戰鬥期間不再因同步延遲補發掛機收益。點選收益欄可查看規則。</p><h3>同行戰鬥修正</h3><p>一人倒地後，存活隊友可繼續戰鬥。降低雙人敵方氣血，青石村第一關雙人巡邏最多三敵。同行選單可直接退隊，線上退隊會解散房間。</p><h3>功法升品</h3><p>本次更新沿用 2.0 存檔。功法十重後可在功法詳情突破，升品保留修習進度。招式不再分品階。</p><h3>十二流派</h3><p>單欄招式詳情、屬性徽章與戰術提示。空手可用拳法。</p><h3>三擊蓄力</h3><p>普攻三下，第四下施放招式。蓄力減一效果仍可提前出招。</p><h3>三書鼎立</h3><p>點兩側典籍移到中央，點中央查看圓滿加成。裝備圖示依品階發光。</p><h3>方格背包</h3><p>每頁 20 件，點選比較與出售。底部可批次出售史詩及以下裝備。</p><h3>藏經秘攤</h3><p>仙途可切換已解鎖領地。每本功法 50 張殘頁合成，同品萬能殘頁可補足。重複功法自動升重。</p><h3>七界推圖</h3><p>過五關，戰領地王，解鎖下一圖。小關首通自動發獎。隊友登入後同步同行進度，掉落分開結算。</p>'+btn('備份與角色管理','slotMenu()','action'))
+ '<h3>雲端同行</h3><p>冒險 → 同行 → 雲端同行。建房即開始掛機，分享新 W- 邀請碼給好友。每人獨立結算經驗、靈石與裝備。入隊時固定配置，退隊後重新建房才套用新配置。雙方離線時依時間補算，最多 24 小時。</p><h3>雲端優先</h3><p>雲端版次較新且核對通過時，自動備份手機未同步的存檔，再載入雲端。未同步物品不合併。帳號設定可下載最近一次衝突備份。</p><h3>背包整理</h3><p>一鍵出售可查看保留原因。核對通過的舊裝需手動納入，再確認件數與靈石。鎖定和自訂保護仍有效。</p><h3>同行與打寶</h3><p>雙方在線時加快隊友帶隊畫面更新。巡邏掉裝基礎 8%，菁英傳說基礎 0.05%，小關王傳說基礎 1%。領地王傳說 5%、史詩 25%，每勝獨立抽取，無裝備保底。天運石及功法機率維持原設定。</p><h3>背包出售明細</h3><p>自動出售頁列出各品質可售件數和保留原因。現有裝備仍須確認才出售。</p><h3>雲端戰場測試</h3><p>沒有舊隊伍時，到同行建立雲端戰場，分享 X 開頭的邀請碼。兩人的個人冒險獨立結算。共戰使用入場配裝，另計戰績，不重複發獎。</p><h3>舊版隊伍</h3><p>若顯示「寫入暫停」，請保留本機資料，記下錯誤碼並使用「安全重連」。請勿清除網站資料或退出隊伍。</p><h3>啟動畫面與存檔讀取</h3><p>開啟遊戲時先顯示載入狀態。登入或讀取存檔失敗時，可重試登入或選擇本機單機試玩。本機角色與 Google 角色分開保存。</p><h3>Google 登入與重試</h3><p>Google 登入會保存登入狀態。等待超過 10 秒時，遊戲頁會顯示卡住的步驟和錯誤代碼。若登入視窗仍開著，請先關閉，再回遊戲按「重試登入」。</p><h3>破擋與總能力明細</h3><p>角色頁可查看傷害、命中、八系增傷和防禦。武器、指環與拳掌型功法可破擋。攻擊與法術格擋上限改為 75%，煉體型功法與檮杌斬可提高上限。青石村小關不新增敵方格擋。</p><h3>掛機收益修正</h3><p>組隊掛機經驗與靈石改按右上角的每分鐘數值計算。戰鬥期間不再因同步延遲補發掛機收益。點選收益欄可查看規則。</p><h3>同行戰鬥修正</h3><p>一人倒地後，存活隊友可繼續戰鬥。降低雙人敵方氣血，青石村第一關雙人巡邏最多三敵。同行選單可直接退隊，線上退隊會解散房間。</p><h3>功法升品</h3><p>本次更新沿用 2.0 存檔。功法十重後可在功法詳情突破，升品保留修習進度。招式不再分品階。</p><h3>十二流派</h3><p>單欄招式詳情、屬性徽章與戰術提示。空手可用拳法。</p><h3>三擊蓄力</h3><p>普攻三下，第四下施放招式。蓄力減一效果仍可提前出招。</p><h3>三書鼎立</h3><p>點兩側典籍移到中央，點中央查看圓滿加成。裝備圖示依品階發光。</p><h3>方格背包</h3><p>每頁 20 件，點選比較與出售。底部可批次出售史詩及以下裝備。</p><h3>藏經秘攤</h3><p>仙途可切換已解鎖領地。每本功法 50 張殘頁合成，同品萬能殘頁可補足。重複功法自動升重。</p><h3>七界推圖</h3><p>過五關，戰領地王，解鎖下一圖。小關首通自動發獎。隊友登入後同步同行進度，掉落分開結算。</p>'+btn('備份與角色管理','slotMenu()','action'))
 }
 function applyRelease(){
  if(!latestRelease||movingSlot)return
@@ -6949,7 +7010,7 @@ partyRoster.push(['夜照','冥燈引魂','單體 46，易傷兩回合',46,7],['
 function tick242(credit,now=now245()){
  const before=rank(),start=Number(data.lastTickAt??data.away??now)
  data.lastTickAt=Number.isFinite(start)?Math.max(start,now):now
- if(Party246.bound()||!credit||!data.created||cloudMode||duo68||!Number.isFinite(start)||start>=now)return false
+ if(Party246.active25()||Party246.bound()||!credit||!data.created||cloudMode||duo68||!Number.isFinite(start)||start>=now)return false
  const seconds=Math.min(86400,(now-start)/1000)
  const elapsed=(data.forgeSeconds||0)+seconds
  if(elapsed>=900)grantMaterials(rollMaterials(Math.floor(elapsed/900)))
@@ -11893,7 +11954,7 @@ function leaveLocalTeam(){
  D.close()
  if(team[0]?.local)start(false)
 }
-function joinLocal(n){if(Party246.bound())return show('請先結束共用隊伍。'+btn('隊伍','partnerMenu()'))
+function joinLocal(n){if(Party246.active25()||Party246.bound())return show('請先結束共用隊伍。'+btn('隊伍','partnerMenu()'))
  const build=n?parseSlot(readSlot(slotKey(n))):null
  if(n&&(!build?.created||n===slotNo))return
  localPartner=build?{owner:data,build}:null
