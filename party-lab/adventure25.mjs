@@ -79,7 +79,7 @@ function draw26(root,arena,v,api){
   if(!arena.isConnected||arena.dataset.match!==key||document.hidden||!arena.offsetWidth)return
   const p=v.party[e.actor],card=arena.children[2].children[order.indexOf(p)]
   const name=e.name||arts.get(e.id)?.name
-  if(p&&card&&name)arena.firstChild.textContent=p.identity.name+' ・ '+name
+  if(p&&card&&name&&e.id&&e.pet==null&&!e.hits?.some(h=>h.damage))api.cast?.(card,name)
   for(const hit of e.hits||[]){
    const target=arena.querySelector('[data-cell="'+hit.cell+'"]')
    if(p&&target&&card&&hit.damage){
