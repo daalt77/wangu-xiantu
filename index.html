@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・登入核對 2.0.21</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・精簡登入 2.0.22</title><style>
 #foes.hasMiniD{position:relative}
 #foes.hasMiniD::before{content:"";position:absolute;inset:1% 16% 33.6%;background:var(--miniD) center bottom/contain no-repeat;pointer-events:none;z-index:1;filter:drop-shadow(0 4px 4px #080811cc) drop-shadow(0 0 6px #ffc46270);animation:miniBreathD 3.6s ease-in-out infinite;transform-origin:bottom center;transition:opacity .35s}
 #foes.hasMiniD.downMiniD::before{opacity:0}
@@ -1298,7 +1298,10 @@ const Party246=(()=>{
    }
    const code=String(e?.code||e?.name||'unknown')
    const safe=/^[a-zA-Z0-9_./-]{1,60}$/.test(code)?code:'unknown'
-   if(reading&&e?.hint&&safe!=='save-invalid'){needsReload=true;fail(e)}
+   if(reading&&safe==='revision-conflict'&&$('compare21')){
+    needsReload=true
+    status('手機與雲端進度不同，請展開核對後再繼續。')
+   }else if(reading&&e?.hint&&safe!=='save-invalid'){needsReload=true;fail(e)}
    else status(phase+' ['+(safe==='save-invalid'?'save/invalid':safe)+'] '+(known[safe]||e?.hint||'無法完成，請確認連線後重試。'))
    retryRead=reading&&safe!=='auth/user-mismatch'
    button.textContent='重試登入'
@@ -1320,14 +1323,17 @@ const Party246=(()=>{
   const payload=a=>{
    const copy={...a,room248:a.room248||''}
    for(const k of ['base248','dirty248','commit248','sending21','link245','contact242','ledger','trip','pending245','notice188','linkChange248'])delete copy[k]
-   return JSON.stringify(copy)
+   delete copy.backupAt;delete copy.stamp84
+   return JSON.stringify(copy,(_,value)=>value&&typeof value==='object'&&!Array.isArray(value)
+    ?Object.fromEntries(Object.keys(value).sort().map(k=>[k,value[k]])):value)
   }
   return !!cloud&&payload(local)===payload(cloud)
  }
  function reconcile21(local,cloud,n){
-  if(!local?.dirty248||!cloud||local.base248+1!==n||!cloud.commit248)return
-  if(local.room248!==cloud.room248)return
+  if(!local?.dirty248||!cloud||!Number.isSafeInteger(local.base248)||local.base248<0||local.base248>n)return
+  if(local.room248!==cloud.room248||local.base248===n&&local.commit248===cloud.commit248)return
   if(samePayload21(local,cloud)){local.dirty248=false;return}
+  if(local.base248+1!==n||!cloud.commit248)return
   // Only a receipt for this exact write can advance the base of later edits.
   if(local.sending21===cloud.commit248){
    noRollback(local,cloud)
@@ -1336,7 +1342,11 @@ const Party246=(()=>{
  }
  function conflict21(k,raw,u,v,local,cloud){
   const panel=document.createElement('div')
-  panel.id='compare21';panel.style.cssText='display:grid;gap:10px;text-align:center;color:#f3d078'
+  const fold=document.createElement('details'),toggle=document.createElement('summary')
+  fold.id='compare21';toggle.textContent='核對存檔與備份'
+  toggle.style.cssText='cursor:pointer;text-align:center;color:#f3d078;padding:12px;border:1px solid #ae8849;border-radius:10px;background:#101925dd'
+  fold.append(toggle);fold.append(panel)
+  panel.style.cssText='display:grid;gap:10px;text-align:center;color:#f3d078'
   const summary=a=>(a.name||'角色')+' ・ 經驗 '+a.xp+' ・ 靈石 '+a.g+' ・ 裝備 '+a.items.length+' 件'
   const lines=['手機　'+summary(local),'雲端　'+summary(cloud)]
   for(const t of lines){const p=document.createElement('div');p.textContent=t;panel.append(p)}
@@ -1365,7 +1375,7 @@ const Party246=(()=>{
     location.reload()
    }catch(e){use.disabled=false;status(e.name==='QuotaExceededError'?'空間不足，請先下載備份。原檔未更動。':reason(e,'登入','核對存檔'))}
   })
-  $('auth248').after(panel)
+  $('auth248').after(fold)
  }
  async function enter(u,read){
   if(!u||u.isAnonymous||!u.providerData?.some(x=>x.providerId==='google.com'))throw {code:'auth/invalid-user'}
@@ -2676,14 +2686,14 @@ function eraseConfirmed(n){
 }
 
 // Keep this release identifier in sync with release.json when publishing.
-const gameRelease={build:161,version:'2.0.21',title:'登入存檔核對'}
+const gameRelease={build:162,version:'2.0.22',title:'精簡登入核對'}
 let latestRelease=null,checkingRelease=false,lastReleaseCheck=0
 function releaseNotes(){
  const next=latestRelease
  show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
- '<h3>登入存檔核對</h3><p>辨識已送達的存檔。若兩份進度不同，可先下載手機備份再核對雲端。</p><h3>背包整理</h3><p>一鍵出售可查看保留原因。核對通過的舊裝需手動納入，再確認件數與靈石。鎖定和自訂保護仍有效。</p><h3>同行與打寶</h3><p>雙方在線時加快隊友帶隊畫面更新。巡邏掉裝基礎 8%，菁英傳說基礎 0.05%，小關王傳說基礎 1%。領地王傳說 5%、史詩 25%，每勝獨立抽取，無裝備保底。天運石及功法機率維持原設定。</p><h3>背包出售明細</h3><p>自動出售頁列出各品質可售件數和保留原因。現有裝備仍須確認才出售。</p><h3>雲端戰場測試</h3><p>沒有舊隊伍時，到同行建立雲端戰場，分享 X 開頭的邀請碼。兩人的個人冒險獨立結算。共戰使用入場配裝，另計戰績，不重複發獎。</p><h3>舊版隊伍</h3><p>若顯示「寫入暫停」，請保留本機資料，記下錯誤碼並使用「安全重連」。請勿清除網站資料或退出隊伍。</p><h3>啟動畫面與存檔讀取</h3><p>開啟遊戲時先顯示載入狀態。登入或讀取存檔失敗時，可重試登入或選擇本機單機試玩。本機角色與 Google 角色分開保存。</p><h3>Google 登入與重試</h3><p>Google 登入會保存登入狀態。等待超過 10 秒時，遊戲頁會顯示卡住的步驟和錯誤代碼。若登入視窗仍開著，請先關閉，再回遊戲按「重試登入」。</p><h3>破擋與總能力明細</h3><p>角色頁可查看傷害、命中、八系增傷和防禦。武器、指環與拳掌型功法可破擋。攻擊與法術格擋上限改為 75%，煉體型功法與檮杌斬可提高上限。青石村小關不新增敵方格擋。</p><h3>掛機收益修正</h3><p>組隊掛機經驗與靈石改按右上角的每分鐘數值計算。戰鬥期間不再因同步延遲補發掛機收益。點選收益欄可查看規則。</p><h3>同行戰鬥修正</h3><p>一人倒地後，存活隊友可繼續戰鬥。降低雙人敵方氣血，青石村第一關雙人巡邏最多三敵。同行選單可直接退隊，線上退隊會解散房間。</p><h3>功法升品</h3><p>本次更新沿用 2.0 存檔。功法十重後可在功法詳情突破，升品保留修習進度。招式不再分品階。</p><h3>十二流派</h3><p>單欄招式詳情、屬性徽章與戰術提示。空手可用拳法。</p><h3>三擊蓄力</h3><p>普攻三下，第四下施放招式。蓄力減一效果仍可提前出招。</p><h3>三書鼎立</h3><p>點兩側典籍移到中央，點中央查看圓滿加成。裝備圖示依品階發光。</p><h3>方格背包</h3><p>每頁 20 件，點選比較與出售。底部可批次出售史詩及以下裝備。</p><h3>藏經秘攤</h3><p>仙途可切換已解鎖領地。每本功法 50 張殘頁合成，同品萬能殘頁可補足。重複功法自動升重。</p><h3>七界推圖</h3><p>過五關，戰領地王，解鎖下一圖。小關首通自動發獎。隊友登入後同步同行進度，掉落分開結算。</p>'+btn('備份與角色管理','slotMenu()','action'))
+ '<h3>精簡登入</h3><p>相同進度自動核對。存檔有差異時，點「核對存檔」查看詳情與備份選項。</p><h3>登入存檔核對</h3><p>辨識已送達的存檔。若兩份進度不同，可先下載手機備份再核對雲端。</p><h3>背包整理</h3><p>一鍵出售可查看保留原因。核對通過的舊裝需手動納入，再確認件數與靈石。鎖定和自訂保護仍有效。</p><h3>同行與打寶</h3><p>雙方在線時加快隊友帶隊畫面更新。巡邏掉裝基礎 8%，菁英傳說基礎 0.05%，小關王傳說基礎 1%。領地王傳說 5%、史詩 25%，每勝獨立抽取，無裝備保底。天運石及功法機率維持原設定。</p><h3>背包出售明細</h3><p>自動出售頁列出各品質可售件數和保留原因。現有裝備仍須確認才出售。</p><h3>雲端戰場測試</h3><p>沒有舊隊伍時，到同行建立雲端戰場，分享 X 開頭的邀請碼。兩人的個人冒險獨立結算。共戰使用入場配裝，另計戰績，不重複發獎。</p><h3>舊版隊伍</h3><p>若顯示「寫入暫停」，請保留本機資料，記下錯誤碼並使用「安全重連」。請勿清除網站資料或退出隊伍。</p><h3>啟動畫面與存檔讀取</h3><p>開啟遊戲時先顯示載入狀態。登入或讀取存檔失敗時，可重試登入或選擇本機單機試玩。本機角色與 Google 角色分開保存。</p><h3>Google 登入與重試</h3><p>Google 登入會保存登入狀態。等待超過 10 秒時，遊戲頁會顯示卡住的步驟和錯誤代碼。若登入視窗仍開著，請先關閉，再回遊戲按「重試登入」。</p><h3>破擋與總能力明細</h3><p>角色頁可查看傷害、命中、八系增傷和防禦。武器、指環與拳掌型功法可破擋。攻擊與法術格擋上限改為 75%，煉體型功法與檮杌斬可提高上限。青石村小關不新增敵方格擋。</p><h3>掛機收益修正</h3><p>組隊掛機經驗與靈石改按右上角的每分鐘數值計算。戰鬥期間不再因同步延遲補發掛機收益。點選收益欄可查看規則。</p><h3>同行戰鬥修正</h3><p>一人倒地後，存活隊友可繼續戰鬥。降低雙人敵方氣血，青石村第一關雙人巡邏最多三敵。同行選單可直接退隊，線上退隊會解散房間。</p><h3>功法升品</h3><p>本次更新沿用 2.0 存檔。功法十重後可在功法詳情突破，升品保留修習進度。招式不再分品階。</p><h3>十二流派</h3><p>單欄招式詳情、屬性徽章與戰術提示。空手可用拳法。</p><h3>三擊蓄力</h3><p>普攻三下，第四下施放招式。蓄力減一效果仍可提前出招。</p><h3>三書鼎立</h3><p>點兩側典籍移到中央，點中央查看圓滿加成。裝備圖示依品階發光。</p><h3>方格背包</h3><p>每頁 20 件，點選比較與出售。底部可批次出售史詩及以下裝備。</p><h3>藏經秘攤</h3><p>仙途可切換已解鎖領地。每本功法 50 張殘頁合成，同品萬能殘頁可補足。重複功法自動升重。</p><h3>七界推圖</h3><p>過五關，戰領地王，解鎖下一圖。小關首通自動發獎。隊友登入後同步同行進度，掉落分開結算。</p>'+btn('備份與角色管理','slotMenu()','action'))
 }
 function applyRelease(){
  if(!latestRelease||movingSlot)return
