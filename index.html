@@ -1472,11 +1472,44 @@ const Party246=(()=>{
   return '<section class="shape"><b id="roomStatus248">'+label()+'</b><p style="overflow-wrap:anywhere" id="note248" role="status"></p>'+(bound()?btn('複製房號','Party246.copy()')+(room?.owner===uid?btn('解散房間','Party246.leave(true)'):'')+btn('安全重連','Party246.retry()'):btn('建立隊伍房間',"Party246.open('create')",'gold action')+'<div class="add67"><input id="room246" placeholder="6 碼房號" inputmode="numeric" maxlength="6">'+btn('加入隊伍',"Party246.open('join')")+'</div>')+'</section>'
  }
  async function copy(){try{await navigator.clipboard.writeText(rid);status('已複製房號')}catch{prompt('隊伍房號',rid)}}
+ // Visual events only. Never apply damage or rewards from a replay.
+ let fxClock,fxSerial=0,fxCursor=0,fxSession='',fxRoom='',fxRows=[]
+ function recordFX(type,payload){
+  if(!was||!leader()||!peer()||offline45||!room)return
+  if(fxRoom!==room.key||fxSession!==session||fxClock!==clock89){
+   fxClock=clock89
+   fxRows=[];fxRoom=room.key;fxSession=session
+  }
+  fxRows.push([++fxSerial,Math.round(clock89.ms),echo86?1:0,type,payload.map(v=>v??0)])
+  if(fxRows.length>18)fxRows.shift()
+ }
+ let playbackKey=''
+ function replayFX(f){
+  if(!Array.isArray(f.fx)||!room?.live||leader()||!f.paired)return
+  const key=room.key+':'+room.live.session
+  if(key!==playbackKey){playbackKey=key;fxCursor=0}
+  for(const row of f.fx.slice(-18)){
+   if(!Array.isArray(row))continue
+   const [seq,ms,side,type,payload]=row
+   if(num(seq)<=fxCursor||!Array.isArray(payload))continue
+   fxCursor=seq
+   if(current||document.hidden||Math.abs(num(f.ms)-num(ms))>5500)continue
+   const other=side===0
+   const owner=clock89
+   setTimeout(()=>{
+    if(current||document.hidden||atGate||owner!==clock89||!bound()||leader()||key!==room?.key+':'+room?.live?.session)return
+    if(type===0)combat98.replayFX(other,payload)
+    if(type===1&&typeof payload[0]==='string'&&payload[0].length<=14&&Array.isArray(payload[2])&&payload[1]===0&&Number.isInteger(payload[3])&&payload[3]>0&&payload[3]<skills.length)
+     showCast102([payload[0],0,payload[2],payload[3],-1,payload[5],null],other)
+    if(type===2&&num(payload[1]))damage120(payload[0],payload[1],false,true,'靈獸')
+   },Math.min(1050,Math.max(0,1050-(num(f.ms)-num(ms))*.28)))
+  }
+ }
  function progress(){
   const currentStage=routeIndex101(data.zone)+1
   return {pilot:uid,currentStage,highestStage:Math.max(currentStage,data.highest248||1,room?.live?.p?.highestStage||1,...data.crowns.map(z=>routeIndex101(z)+1)),
    passes:JSON.stringify(data.passes74||{}),crowns:data.crowns.slice(0,112),
-   fight:{paired:!!team[0]?.friend,mode:battle,ms:Math.round(clock89.ms),hp:Math.round(h),mp:Math.round(m),mate:Math.round(team[0]?.hp||0),
+   fight:{fx:fxClock===clock89&&fxRoom===room?.key&&fxSession===session?fxRows.filter(r=>r[1]<=clock89.ms&&clock89.ms-r[1]<=5500):[],paired:!!team[0]?.friend,mode:battle,ms:Math.round(clock89.ms),hp:Math.round(h),mp:Math.round(m),mate:Math.round(team[0]?.hp||0),
     foes:en.slice(0,9).map(x=>({n:String(x.n),v:Math.round(x.v||0),max:Math.round(x.max||1),pass74:x.pass74||0,cell:x.cell??7}))}}
  }
  function showFight(p){
@@ -1724,7 +1757,7 @@ const Party246=(()=>{
   }
   was=mine&&valid
   if(mine&&was)advanceShared()
-  if(!mine&&apply.fight!==JSON.stringify(p.fight)){showFight(p);apply.fight=JSON.stringify(p.fight)}
+  if(!mine&&apply.fight!==JSON.stringify(p.fight)){showFight(p);if(p.fight)replayFX(p.fight);apply.fight=JSON.stringify(p.fight)}
   if(!current)renderTeam()
   return valid
  }
@@ -2190,7 +2223,7 @@ const Party246=(()=>{
   canGear:()=>!gearBackupFailed&&(!scope||!!uid&&ready&&!fault&&!writing&&!running&&(!rid||liveReady)),
   gearPoint:()=>dirty,undoGear:n=>{dirty=n},
   gearFlush:async()=>{try{await checkpoint(true)}catch(e){fail(e,'gear','永久存檔');throw e}},
-  refreshGear:()=>{if(bound())pump(false)},afterAction,canTravel,requestNext,markIdle,baseRate,prefix,boot,trial,home,google,account,paint,setting,logout,menu,note:()=>status(msg),open,connect:retry,retry,copy,leave,leaveFromLogin,leader,bound,blocked,win,lord,urgent,touch,pause,resume,diagnostic,hasPeer:()=>!!peer(),canCache:()=>!scope||!!uid&&(!fault||!rid&&Array.isArray(data.pendingSettlement))}
+  recordFX,refreshGear:()=>{if(bound())pump(false)},afterAction,canTravel,requestNext,markIdle,baseRate,prefix,boot,trial,home,google,account,paint,setting,logout,menu,note:()=>status(msg),open,connect:retry,retry,copy,leave,leaveFromLogin,leader,bound,blocked,win,lord,urgent,touch,pause,resume,diagnostic,hasPeer:()=>!!peer(),canCache:()=>!scope||!!uid&&(!fault||!rid&&Array.isArray(data.pendingSettlement))}
 })()
 
 const cloudMode=typeof inkCloud!=='undefined'
@@ -4922,6 +4955,7 @@ function hit(index,total){
   const q=clock89.shots98??=[]
   if(q.length<36)q.push(event)
  }
+ Party246.recordFX(0,event)
  emit(echo86,event)
 }
 function peer(events){
@@ -5102,7 +5136,7 @@ function render(now,shot){
 
  return true
 }
-return {render,timing,visualTiming,cast:(peer,cell,style)=>emit(peer,[cell,style[0],1,0,0],style),hit,peer,kind,enabled:()=>!!ctx,take:()=>clock89.shots98?.splice(0)||[]}
+return {render,timing,visualTiming,replayFX:(other,row)=>emit(other,row.slice(0,6)),cast:(peer,cell,style)=>emit(peer,[cell,style[0],1,0,0],style),hit,peer,kind,enabled:()=>!!ctx,take:()=>clock89.shots98?.splice(0)||[]}
 })()
 
 function weaponNote110(item){
@@ -5337,6 +5371,7 @@ function lesser119(i){
 function damage120(cell,value,crit=false,remote=false,status=''){
  if(!['','靈獸','流血','中毒','燃燒','冰凍','暈眩','失神','封招','麻痺','禁錮','衰弱','易傷','格擋','破擋'].includes(status))return
  if(!Number.isInteger(cell)||cell<0||cell>8||!Number.isFinite(value)||value<0||(!value&&!status))return
+ if(!remote&&status==='靈獸')Party246.recordFX(2,[cell,value])
  if(!remote&&duo68&&!echo86)(clock89.numbers120??=[]).push([cell,value,crit?1:0,status])
  if(!value&&mark197[status])return
  const target=(battle===2&&cell===en[0]?.cell&&$('beast201'))||$('foes').children[cell]
@@ -5515,6 +5550,7 @@ function gold192(label,peer,color){
 }
 function cast102(label,slot,cells,peer=false,move=0,art=-1,aim=-1){
  const event=[String(label).slice(0,14),slot,cells.slice(0,9),move,art,aim,!slot&&cells.length&&(move||label.endsWith("・靈相"))?elements189.profile(move):null]
+ if(!slot&&move&&cells.length)Party246.recordFX(1,event.slice(0,6))
  if(!peer&&duo68)(clock89.casts102??=[]).push(event)
  showCast102(event,peer)
 }
