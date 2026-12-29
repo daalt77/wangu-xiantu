@@ -15,7 +15,7 @@ function depth(n,slot){
 const patrolCells=[[],[7],[6,8],[7,3,5],[6,8,3,5],[6,7,3,5,1],[6,3,5,1,7,8],[6,3,5,1,7,8,0]]
 // zone is always a 1-based route number. slot 0 = patrol, 1..5 = pass, 6 = lord.
 export function encounter(zone,slot,rank,paired,pets,pass,size=6){
-  const r=realm(zone),[map,name,lord,minis]=route[zone-1]
+  const r=realm(zone),[map,name,lord,minis,rite]=route[zone-1]
   if(![slot,rank,pets,pass,size].every(Number.isInteger)||slot<0||slot>6||
      rank<0||rank>10||pets<0||pets>2||pass<0||pass>5||size<1||size>7)throw RangeError('wave')
   const d=depth(zone,slot||Math.min(5,pass+1))
@@ -48,5 +48,5 @@ export function encounter(zone,slot,rank,paired,pets,pass,size=6){
     return {title,cell,max,hp:max,force,basic}
   })
   const units=(boss?17:cells.length)+r
-  return {map,name,slot,enemies,realm:r,xp:7+zone+pass+Math.max(0,Math.min(6,units)-2),stones:6*units}
+  return {map,name,slot,rite,enemies,realm:r,xp:7+zone+pass+Math.max(0,Math.min(6,units)-2),stones:6*units}
 }

@@ -27,9 +27,9 @@ export function reference(file) {
  const originalRealm=getStageRealm,lookup=Array.from({length:113},(_,n)=>originalRealm(n))
  getStageRealm=n=>lookup[n]
  const trail=route206.map(x=>x[0]),areas=[], Party246={bound:()=>false}
- const catalog=TERRITORY_BOSSES.map(({zone,territory,name},i)=>{
+ const catalog=TERRITORY_BOSSES.map(({zone,territory,name,rite},i)=>{
    areas[zone]=[0,territory,0,0,name]
-   return [zone,territory,name,miniNamesD.slice(i*5,i*5+5)]
+   return [zone,territory,name,miniNamesD.slice(i*5,i*5+5),rite]
  })
    let data,mod,rank,battle,team,duo68,teamStage80,cleared74,lord128,pool49,cost49,en
  function check(n,slot,rankIndex,paired,pets,pass){
