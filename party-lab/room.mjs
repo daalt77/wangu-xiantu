@@ -20,7 +20,7 @@ function add(r, xp, stones, drops) {
     p.drops += drops
   }
 }
-function idle(r, ms) {
+export function idle(r, ms) {
   // Unmodified idleRate() expressed as integer fractions. Prototype loot only.
   for(const p of r.players) {
     p.xpDust+=ms*(12+r.zone-1+r.pass)
@@ -38,6 +38,7 @@ function idle(r, ms) {
 }
 // Only the server chooses wave inputs. Hero rank and output remain lab fixtures.
 export function nextWave(r) {
+  for(const p of r.players)if(p.nextBuild){p.build=p.nextBuild;delete p.nextBuild}
   const slot=r.push?r.pass+1:0
   const size=r.zone===1&&!r.pass&&r.players.length===2?3:6
   r.fight=encounter(r.zone,slot,r.advanced?r.players[0].build.rank:realm(r.zone),r.players.length===2,r.players[0].build.companions?.length||0,r.pass,size)
@@ -101,7 +102,10 @@ function attack(r) {
     const target=r.players.findIndex(p=>p.hp>0)
     if(target<0)break
     const handler=b&&e===chief?(...args)=>chiefTurn(r,rand,emit,...args):null
-    enemyTurn(e,r.players[target],rand,event=>emit(event,event.counter?target:null),handler,!!handler&&b.cast!==null)
+    const previousHP=r.players[target].hp
+    enemyTurn(e,r.players[target],rand,event=>emit(event.counter?event:{...event,victim:target},event.counter?target:null),handler,!!handler&&b.cast!==null)
+    if(!handler&&r.players[0].session&&previousHP>r.players[target].hp)
+     emit({enemy:e.cell,incoming:[{i:target,slot:-1,damage:previousHP-r.players[target].hp}]},null)
     checkPhase(r)
   }
   if(enemies.some(e=>e.hp)){
@@ -145,7 +149,7 @@ function advance(r, now) {
 // Commands are serialized per room. seq is per member, including retries.
 export function step(previous, uid, command, now,lab=false) {
   valid(typeof uid==='string' && uid.length>0 && Number.isSafeInteger(now) && now>=0)
-  const {action,seq}=command
+  let {action,seq}=command
   valid(Number.isSafeInteger(seq) && seq>0)
   let r=structuredClone(previous)
   if(!r) {
@@ -160,7 +164,14 @@ export function step(previous, uid, command, now,lab=false) {
   if(!me) valid(!r.closed && action==='join' && r.players.length===1)
   if(r.closed) valid(action==='claim'||action==='leave')
   else {
+    // Pin the requested objective, not the transient patrol wave.
+    const target={pass:r.pass,cleared:r.cleared,push:r.push}
     advance(r,now)
+    if(me?.session&&(action==='push'||action==='next')){
+      if(command.zone!==r.zone||command.pass!==target.pass||target.push||r.push||
+         target.pass!==r.pass||target.cleared!==r.cleared||r.cleared!==(action==='next')||
+         (action==='next'&&r.zone>=112))action='sync'
+    }
     if(!me) {
       // Do not let a late joiner inherit fractional rewards earned before joining.
       me=member(uid,now,1,lab)
@@ -182,7 +193,7 @@ export function step(previous, uid, command, now,lab=false) {
       if(action==='pause') me.until=now
       if(['sync','resume','next','push'].includes(action)) me.until=now+LEASE
       if(action==='push'||action==='next') {
-        valid(r.players[0]===me && command.zone===r.zone && command.wave===r.wave)
+        valid(me.session||(r.players[0]===me && command.zone===r.zone && command.wave===r.wave))
         if(action==='push') {
           valid(!r.cleared&&!r.push)
           r.push=true
@@ -208,7 +219,7 @@ export function view(r,uid) {
   const {zone,pass,wave,revision,at,closed,push,cleared}=r
   return {battleMs:r.battleMs,fight:structuredClone(r.fight),zone,pass,hp,wave,revision,at,closed,push,cleared,
     events:structuredClone(r.events),nextSequence:me.nextSequence?.slice(),
-    party:r.players.map(p=>({self:p===me,identity:structuredClone(p.build.identity),rank:p.build.rank,physique:p.build.physique,maxHP:p.build.maxHP,maxMP:p.build.maxMP,pets:structuredClone(p.pets),shield:p.shield,ward:p.ward,hp:p.hp,mp:p.mp,pos:p.pos,basicOnlyG:p.build.basicOnlyG,online:!closed&&p.until>at,swings:p.swings})),
+    party:r.players.map(p=>({self:p===me,weapon:p.build.weapon,identity:structuredClone(p.build.identity),rank:p.build.rank,physique:p.build.physique,maxHP:p.build.maxHP,maxMP:p.build.maxMP,pets:structuredClone(p.pets),shield:p.shield,ward:p.ward,hp:p.hp,mp:p.mp,pos:p.pos,basicOnlyG:p.build.basicOnlyG,online:!closed&&p.until>at,swings:p.swings})),
     leader:r.players[0]===me,seq:me.lastSeq,xp:me.xp,stones:me.stones,drops:me.drops}
 }
 
