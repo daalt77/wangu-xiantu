@@ -119,11 +119,104 @@ def victory(p):
   battle=0;clock89.ms=36000;end=false;en.forEach(x=>x.v=0);h=hpMax()
   const item={id:'sim-'+crypto.randomUUID(),name:'試煉劍',slot:0,v:5,q:'普通',mods:[]}
   receive(item);data.xp+=9;data.g+=8;data.mat+=2;data.wins++
-  Party246.win(item,9,{coins:8,sand:2});save()
+  const mats=[1,0,1,0,1,0]
+  grantMaterials(mats);Party246.win(item,9,{coins:8,sand:2},mats);save()
  }""")
  sync(p)
 def values(p):
  v=state(p);return [v[k] for k in ['xp','g','mat','items']]
+if os.getenv('EXIT_TESTS'):
+ def leave(p,dissolve=False):
+  return p.evaluate('d=>{window.confirm=()=>true;return Party246.leave(d)}',dissolve)
+ def server(p):return p.evaluate('q.get().then(x=>x.state)')
+ def joined():
+  a.evaluate("Party246.open('create')")
+  wait(a,'v.liveReady && v.leader')
+  rid=state(a)['rid']
+  b.evaluate("""async id=>{partnerMenu();document.querySelector('#room246').value=id;await Party246.open('join')}""",rid)
+  wait(b,'v.liveReady && !!v.team')
+  wait(a,'!!v.team')
+  return rid
+ def cleared(p):
+  wait(p,'!v.rid&&!v.team&&!v.fault&&!data.pendingSettlement?.length&&!data.dirty248',40000)
+ def testExit():
+  check(not leave(b,True),'guest cannot dissolve in UI')
+  check(b.evaluate("id=>q.write(id,'closed',true).then(()=>false,()=>true)",room),'RTDB denies guest close')
+  check(leave(b),'online guest left')
+  cleared(a);cleared(b)
+  # Craft on the detached player's save, check the Firestore record and simulate a failed transaction.
+  peer_before=server(a)
+  crafted=b.evaluate('''async ()=>{
+    const base=gearBases[0]
+    const item=bindBase(tagGear({name:base.baseName,slot:0,v:0,q:'普通',weaponSchool:base.weaponSchool}),base)
+    receive(item);data.forgeMaterials=[5,4,0,0,0,0];save()
+    await Party246.test.checkpoint()
+    panel(3);sel=item.id;forgeMenu()
+    const rev=(await q.get()).revision,serial=craftSerial
+    document.querySelector('#craftSteps').value='5'
+    const first=applyCraft(0,serial),next=applyCraft(0,serial)
+    const result=await first
+    const after=await q.get()
+    D.close();panel(0)
+    return result&&!next&&after.revision===rev+1&&after.state.items.some(x=>x.id===item.id&&x.craftProtected)&&
+      after.state.forgeMaterials[0]===data.forgeMaterials[0]&&after.state.forgeMaterials[0]<5
+  }''')
+  check(crafted and server(a)['items']==peer_before['items'],'one batch one revision, no peer inventory writes')
+  check(not server(a)['room248'] and not server(b)['room248'],'both solo without deleting either character')
+  r=a.evaluate("id=>q.read(id)",room)
+  check('closed' not in r and len(r['exits'])==2,'exit is independent of dissolution')
+  rid=joined()
+  b.evaluate('q.offline()')
+  wait(b,'!v.connected')
+  old=server(b)
+  victory(a)
+  check(leave(a),'owner leaves with guest offline')
+  wait(a,'!v.rid && data.pendingSettlement?.[0]?.confirmed',35000)
+  check(server(b)==old,'offline peer permanent save untouched')
+  b.evaluate('q.online()')
+  cleared(b);cleared(a)
+  after=server(b)
+  check(after['xp']>=old['xp']+9 and after['g']>=old['g']+8 and len(after['items'])==len(old['items'])+1,'offline rewards settled')
+  check(after['forgeMaterials'][0]==old['forgeMaterials'][0]+1,'offline material delivery')
+  reload(b)
+  check(not state(b)['rid'] and len(server(b)['items'])==len(after['items']),'reload solo without duplicate')
+  rid=joined()
+  b.evaluate("""()=>{const f=testModules[2];window.orig=f.runTransaction;f.runTransaction=async()=>{throw {code:'permission-denied'}}}""")
+  victory(a)
+  wait(b,'!!v.fault')
+  b.evaluate('q.offline();busy=true')
+  check(leave(b),'can exit during fault, offline and busy')
+  b.evaluate('busy=false;Party246.afterAction()')
+  check(b.evaluate("!Party246.bound()&&!Party246.blocked()&&!!data.pendingSettlement.length&&!team[0]?.friend"),'solo battle resumed with pending settlement')
+  reload(b)
+  cleared(a);cleared(b)
+  check(len(server(b)['items'])==len(after['items'])+1,'failure then login credits item once')
+  check(server(b)['forgeMaterials'][0]==after['forgeMaterials'][0]+1,'failed transaction then login credits materials once')
+  rid=joined()
+  check(leave(a,True),'owner dissolves')
+  cleared(a);cleared(b)
+  check(a.evaluate("id=>q.read(id).then(r=>!!r.closed)",rid),'owner close committed')
+  rolled=b.evaluate('''async ()=>{
+   panel(3)
+   const a=data.items.find(x=>x.craftProtected)
+   sel=a.id;data.forgeMaterials[5]=2;save()
+   await Party246.test.checkpoint()
+   const before=JSON.stringify([a,data.forgeMaterials]),old=await q.get()
+   const f=testModules[2],original=f.runTransaction
+   f.runTransaction=async()=>{throw {code:'permission-denied'}}
+   forgeMenu(5)
+   try{
+    const result=await applyCraft(5,craftSerial)
+    return !result&&JSON.stringify([selected(),data.forgeMaterials])===before&&(await q.get()).revision===old.revision
+   }finally{f.runTransaction=original}
+  }''')
+  check(rolled,'denied craft restores equipment and materials')
+  wait(b,'!v.fault && v.ready',35000)
+  check(not state(b)['rid'],'transient write failure auto recovers without rejoining')
+  check(not errors,'no uncaught exit errors')
+ testExit()
+ browser.close();s.stop();webserver.shutdown()
+ raise SystemExit()
 def diff(x,y):
  return [i-j for i,j in zip(x,y)]
 def roomdata(p):
@@ -135,6 +228,7 @@ victory(a)
 wait(b,'v.seq===1 && !v.running')
 sync(b)
 check(diff(values(a),firstA)==diff(values(b),firstB)==[9,8,2,1],'two online players each receive 100%')
+check(server(b)['forgeMaterials']==server(a)['forgeMaterials']==[1,0,1,0,1,0],'independent material grants')
 check(server(b)['claim248']['seq']==roomdata(a)['acks'][B]==1,'durable save before ack')
 b.evaluate('Party246.pause()')
 wait(a,"v.ui.includes('道友離線') && !!v.team")

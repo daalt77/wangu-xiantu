@@ -16,5 +16,5 @@ for attempt in {1..100}; do
  sleep 0.25
 done
 grep -q 'API endpoint' "$tmp/fs.log" && grep -q 'Listening at' "$tmp/rt.log" && kill -0 "$rt_pid" "$fs_pid" || { tail -n 5 "$tmp"/*.log; exit 1; }
-curl --fail-with-body -sS -X PUT -H "Authorization: Bearer owner" --data-binary @tests/party-rtdb.rules.json 'http://127.0.0.1:9900/.settings/rules.json?ns=demo-party-default-rtdb'
+curl --retry 6 --retry-connrefused --fail-with-body -sS -X PUT -H "Authorization: Bearer owner" --data-binary @tests/party-rtdb.rules.json 'http://127.0.0.1:9900/.settings/rules.json?ns=demo-party-default-rtdb'
 python -u tests/party-sync.py
