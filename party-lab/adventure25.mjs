@@ -59,10 +59,26 @@ function draw26(root,arena,v,api){
   }
   if(order.length===1)arena.children[2].insertAdjacentHTML('beforeend','<article style="display:grid;place-content:center;color:#f6d99c">＋ 等待同行</article>')
  }
+ const serial=arena.serial26??Infinity
+ arena.serial26=v.events.at(-1)?.serial??0
+ const events=v.events.filter(e=>e.serial>serial&&e.wave===v.wave).slice(-20)
+ const now=performance.now(),gap=Math.min(500,3600/Math.max(1,events.length))
+ const cells=new Map([...arena.querySelectorAll('[data-cell]')].map(n=>[+n.dataset.cell,n]))
+ const boss=arena.querySelector('.boss26'),chief=v.fight.enemies[0]?.cell
+ const dest=cell=>cell===chief&&boss||cells.get(cell)
+ events.forEach((e,i)=>{
+  for(const hit of e.hits||[]){
+   const n=cells.get(hit.cell)
+   if(n&&hit.damage)n.hold28=Math.max(n.hold28||0,now+i*gap+1550)
+  }
+ })
  arena.firstChild.textContent=title
  for(const e of v.fight.enemies){
-  const n=arena.querySelector('[data-cell="'+e.cell+'"]')
-  n.style.visibility=e.hp?'visible':'hidden'
+  const n=cells.get(e.cell)
+  clearTimeout(n.hide28)
+  const remaining=(n.hold28||0)-now
+  n.style.visibility=e.hp||remaining>0?'visible':'hidden'
+  if(!e.hp&&remaining>0)n.hide28=setTimeout(()=>n.style.visibility='hidden',remaining)
   n.querySelector('progress').value=e.hp/e.max;n.lastChild.textContent=api.points10(e.hp)+' / '+api.points10(e.max)
  }
  order.forEach((p,i)=>{
@@ -72,20 +88,19 @@ function draw26(root,arena,v,api){
   bars[0].value=p.hp/p.maxHP;bars[1].value=p.mp/p.maxMP
   n.querySelectorAll('.pet26 progress').forEach((bar,j)=>bar.value=p.pets[j].hp/p.pets[j].max)
  })
- const serial=arena.serial26??Infinity
- arena.serial26=v.events.at(-1)?.serial??0
- const events=v.events.filter(e=>e.serial>serial&&e.wave===v.wave).slice(-20)
  events.forEach((e,i)=>setTimeout(()=>{
   if(!arena.isConnected||arena.dataset.match!==key||document.hidden||!arena.offsetWidth)return
   const p=v.party[e.actor],card=arena.children[2].children[order.indexOf(p)]
   const name=e.name||arts.get(e.id)?.name
   if(p&&card&&name&&e.id&&e.pet==null&&!e.hits?.some(h=>h.damage))api.cast?.(card,name)
-  for(const hit of e.hits||[]){
-   const target=arena.querySelector('[data-cell="'+hit.cell+'"]')
-   if(p&&target&&card&&hit.damage){
+  const hits=(e.hits||[]).filter(h=>h.damage&&dest(h.cell))
+  const targets=[...new Set(hits.map(h=>dest(h.cell)))]
+  const view={...e}
+  for(const hit of hits){
+   if(e.dot)api.fx(null,dest(hit.cell),null,view,hit.damage)
+   else if(p&&card){
     const src=e.pet!=null?card.querySelectorAll('.pet26')[e.slot]||card:card
-    const dest=e.pet!=null&&hit.cell===v.fight.enemies[0].cell?arena.querySelector('.boss26')||target:target
-    api.fx(src,dest,p,e,hit.damage,name)
+    api.fx(src,dest(hit.cell),p,view,hit.damage,name,targets)
    }
   }
   for(const hit of e.incoming||[]){
@@ -93,7 +108,7 @@ function draw26(root,arena,v,api){
    const source=e.enemy===v.fight.enemies[0].cell&&arena.querySelector('.boss26')||arena.querySelector('[data-cell="'+e.enemy+'"]')
    if(victim)api.fx(source,(hit.slot>=0&&victim.querySelectorAll('.pet26')[hit.slot])||victim,null,e,hit.damage)
   }
- },i*Math.min(500,4000/events.length)))
+ },i*gap))
 }
 export function delta(a,v){
  if(!a?.session||v.session!==a.session)throw Error('session')
@@ -121,7 +136,7 @@ export function connect(api){
   const b=document.createElement('button');b.textContent=label;b.onclick=fn;actions.append(b)
  }
  function lobby(){
-  actions.replaceChildren();arena.replaceChildren()
+  delete actions.dataset.controls;delete arena.dataset.match;actions.replaceChildren();arena.replaceChildren()
   note.textContent='建房即可獨自掛機，好友可稍後加入。換裝於同步後下一場生效，取代原冒險，收益存入角色。'
   button('建立雲端隊伍',()=>send('create'))
   const input=document.createElement('input')
@@ -140,6 +155,9 @@ export function connect(api){
   note.textContent=v.party.length===1?'獨自掛機中 ・ 等待好友加入':v.party.some(p=>!p.self&&!p.online)?'好友離線 ・ 仍在同行':'雙方在線'
   draw26(root,arena,v,api)
   arena.lastChild.textContent=api.progress()+' ｜ 本隊經驗 '+v.xp+' ・ 靈石 '+v.stones+' ・ 掉落 '+v.drops
+  const controls=[v.code,v.party.length,v.push,v.cleared,v.zone,v.pass].join('/')
+  if(actions.childElementCount&&actions.dataset.controls===controls)return
+  actions.dataset.controls=controls
   actions.replaceChildren()
   if(v.party.length===1)button('複製邀請碼',async()=>{
    try{await navigator.clipboard.writeText('W-'+v.code);note.textContent='已複製邀請碼'}catch{prompt('邀請碼','W-'+v.code)}
@@ -183,7 +201,7 @@ export function connect(api){
    if(!res.ok||v.error)throw Error(v.error)
    if(v.empty&&!v.closed){
     note.textContent='尚未入隊，請取消後再建立或加入。'
-    actions.replaceChildren();button('取消入隊',()=>send('cancel'));return
+    delete actions.dataset.controls;actions.replaceChildren();button('取消入隊',()=>send('cancel'));return
    }
    if(body.calculated)lastBuild=signature
    await apply(v,delta)

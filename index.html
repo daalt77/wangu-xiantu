@@ -1681,7 +1681,7 @@ const Party246=(()=>{
   if($('live25'))return
   loadingAdventure=true
   try{
-   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=28report'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
+   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=28impact'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
    const info=await health.json()
    if(!health.ok||info.service!=='wangu-beta'||info.version!==25||info.adventure!==26)throw Error('server')
    if(uid!==who||atGate||rid||fieldActive())return
@@ -3821,10 +3821,10 @@ function exhibit(i,label,src){
 }
 function clearArt(){if(clock89.fx){clearTimeout(clock89.timer);clock89.timer=setTimeout(()=>{if(!clock89.fx)clearArt()},450);return}$('scene').classList.remove('painting','tide','divine');$('scene').replaceChildren()}
 async function flash(i,v,quick=false){
- const hero=document.querySelector('article'),box=M.getBoundingClientRect()
  if(i&&!quick)launch102(i);if(current||D.open||document.hidden)return
  await wait(quick?35:i===0?35:i===5?650:900)
  if([3,5,8,133].includes(i)){
+ const hero=document.querySelector('article'),box=M.getBoundingClientRect()
  shine(hero,i===5?'#63b5dd':'#44d590')
  if(i===3||i===133){
  let rect=hero.getBoundingClientRect(),n=fxNode('loss',box.width*.5,rect.top-box.top,'#005a3f')
@@ -3835,9 +3835,13 @@ async function flash(i,v,quick=false){
  for(let el of $('foes').querySelectorAll('[data-id]')){
  let k=+el.dataset.id
  if(!hit45(i,k)||(!i&&combat98.enabled()))continue
- let rect=el.getBoundingClientRect()
- shine(el,thunder(i)?'#ffc23c':skills[i][3])
- if(!reduced.matches&&i)el.animate([{translate:'0'},{translate:'-3px 2px'},{translate:'3px -2px'},{translate:'0'}],180/pace)
+ const cell=en[k]?.cell,flight=clock89.flights28?.['0:0:'+cell]
+ onContact28(i&&flight?.tick===clock89.ms?flight:null,()=>{
+  const target=foe27(cell)
+  if(!target?.isConnected||current||D.open)return
+  shine(target,thunder(i)?'#ffc23c':skills[i][3])
+  if(!reduced.matches&&i)target.animate([{translate:'0'},{translate:'-3px 2px'},{translate:'3px -2px'},{translate:'0'}],180/pace)
+ })
  }
  }
  await wait(quick?180:i===0?250:i===5?400:600)
@@ -4383,6 +4387,9 @@ function number212(b,text,color,crit=false,host=document.body,pet=false){
  const wide=b.width>185
  const size=pet?(wide?16:13):crit?(wide?27:20):(wide?23:19)
  node.style.cssText='position:fixed;pointer-events:none;z-index:510;white-space:nowrap;width:max-content;line-height:0.9;font-size:'+size+'px;color:'+color+';left:0;top:0;'+(crit?'text-shadow:0 2px 3px #630900,0 0 7px #ff9510;-webkit-text-stroke-color:#922907':'')
+ color=crit?'#ff963b':color
+ node.style.setProperty('color',color,'important')
+ node.style.setProperty('-webkit-text-fill-color',color,'important')
  if(pet)node.style.webkitTextStroke='1.5px #073b36'
  host.append(node)
  const max=Math.min(innerWidth-12,Math.max(58,b.width-8))
@@ -4395,16 +4402,17 @@ function number212(b,text,color,crit=false,host=document.body,pet=false){
  // Use final layout boxes rather than animated positions, so a burst within
  // one frame gets distinct rows before the browser paints the first number.
  const rows=[{left:x,right:x+width,top:y,bottom:y+height}]
+ node.box28={width,height}
  const previous=Array.from(host.querySelectorAll('.hit212')).reverse()
  for(const old of previous){
   if(old===node||old.parentElement!==host)continue
-  const left=parseFloat(old.style.left),right=left+old.offsetWidth,h=old.offsetHeight
+  const left=parseFloat(old.style.left),right=left+old.box28.width,h=old.box28.height
   let top=parseFloat(old.style.top)
-  for(const row of rows.sort((a,b)=>b.bottom-a.bottom)){
+  for(const row of rows){
    if(left<row.right+5&&right+5>row.left&&top<row.bottom&&top+h>row.top)top=row.top-h
   }
-  if(top<16){old.remove();continue}
-  old.style.top=top+'px'
+  if(top<16||top<y-height*4&&right>x&&left<x+width){old.remove();continue}
+  if(top!==parseFloat(old.style.top))old.style.top=top+'px'
   rows.push({left,right,top,bottom:top+h})
  }
  const lift=reduced.matches?'none':'translateY(-14px)'
@@ -4416,7 +4424,7 @@ function number212(b,text,color,crit=false,host=document.body,pet=false){
 // All deadlines are in scaled battle milliseconds, independent of animation length.
 let clock89
 function reset89(){
- document.querySelectorAll('.cast108,body > .hit212').forEach(node=>node.remove())
+ document.querySelectorAll('.cast108,body > .hit212,body > .received177,body > .flight27,body > .fx226').forEach(node=>node.remove())
  if(clock89?.timer){clearTimeout(clock89.timer);clock89.fx=false;clearArt()}
  clock89={ms:0,wall:Date.now(),due:{},fx:false,move:0}
 }
@@ -5310,7 +5318,7 @@ function frame(now){
  ctx.clearRect(0,0,innerWidth,innerHeight)
  for(let i=shots.length-1;i>=0;i--){
   const shot=shots[i]
-  if(document.hidden||atGate||!render(now,shot)){
+  if(document.hidden||atGate||shot.clock212!==clock89||!shot.target.isConnected&&shot.cloud28||!render(now,shot)){
    shots.splice(i,1)
    if(!shots.some(x=>x.actor===shot.actor))shot.actor.classList.remove('glow98')
   }
@@ -5326,7 +5334,7 @@ function emit(peer,event,style=null,from26,to26){
  if(!actor||!node||shots.length>=35)return
  const a=actor.getBoundingClientRect(),b=node.getBoundingClientRect(),origin=wing188(actor,true)
  if(!a.width||!b.width)return
- const d=Math.min(2,window.devicePixelRatio||1)
+ const d=Math.min(1.5,window.devicePixelRatio||1)
  if(canvas.width!==Math.round(innerWidth*d)||canvas.height!==Math.round(innerHeight*d)){
   canvas.width=Math.round(innerWidth*d);canvas.height=Math.round(innerHeight*d);ctx.setTransform(d,0,0,d,0,0)
  }
@@ -5348,7 +5356,7 @@ function emit(peer,event,style=null,from26,to26){
   if(k===7)actor.animate?.([{translate:'0 0'},{translate:((b.left+b.width/2-a.left-a.width/2)*.12)+'px '+((b.top+b.height/2-a.top-a.height/2)*.12)+'px',offset:.57},{translate:'0 0'}],{duration:470})
  }
  actor.style.setProperty('--weapon98',elements189.colors[root]||elements189.colors[style?.[1]]||colors[k]);actor.classList.add('glow98')
- shots.push({boss212:!from26&&battle===2&&cell===en[0]?.cell,clock212:clock89,target:node,mix:fusion200((peer?(team[0]?.state?.data||duo68?.build86):data)?.form49),origin,style,root,actor,a,b,time,k,total,crit,primary,lotus,peer})
+ shots.push({cloud28:!!from26,boss212:!from26&&battle===2&&cell===en[0]?.cell,clock212:clock89,target:node,mix:fusion200((peer?(team[0]?.state?.data||duo68?.build86):data)?.form49),origin,style,root,actor,a,b,time,k,total,crit,primary,lotus,peer})
  if(!raf)raf=requestAnimationFrame(frame)
 }
 function hit(index,total){
@@ -5532,7 +5540,7 @@ function render(now,shot){
   const value=Math.floor(total/n)+(j<total%n?1:0)
   if(value&&shot.boss212)impact201(value,crit)
   else if(value&&crit)impactFX.floating(b,value,0,0,peer)
-  else if(value)number212(b,'−'+points10(value),hue49(peer))
+  else if(value)number212(b,'−'+points10(value),'#ffffff')
  }
  }
  c.restore()
@@ -5775,6 +5783,32 @@ function lesser119(i){
 function foe27(cell){
  return battle===2&&cell===en[0]?.cell&&$('beast201')||$('foes').children[cell]
 }
+// Keep visual deadlines separate from the simulation and reward clock.
+const contact28={skill:1100,pet:560,enemy:355}
+const dots28={燃燒:'#ff6e29',流血:'#ff61ad',中毒:'#a6ff48',冰凍:'#78caff'}
+function flight28(ms,animation){
+ return {ms:reduced.matches?0:ms,animation,start:performance.now(),tick:clock89.ms}
+}
+function onContact28(f,show){
+ const owner=clock89
+ function check(){
+  if(owner!==clock89||current||D.open||document.hidden||atGate||offline45)return
+  const elapsed=performance.now()-f.start
+  if(elapsed>f.ms+900)return
+  if(f.animation&&f.animation.playState!=='idle'&&(f.animation.currentTime??0)<f.ms){
+   requestAnimationFrame(check);return
+  }
+  show()
+ }
+ if(!f?.ms){show();return}
+ setTimeout(()=>requestAnimationFrame(check),Math.ceil(Math.max(0,f.start+f.ms-performance.now())))
+}
+function markFlight28(cell,peer,pet,f){
+ const map=clock89.flights28??={}
+ map[Number(!!peer)+':'+Number(!!pet)+':'+cell]=f
+ const holds=clock89.castUntil106??={}
+ holds[cell]=Math.max(holds[cell]||0,f.start+f.ms)
+}
 function trail27(from,to,pet){
  if(!from?.offsetWidth||!to?.offsetWidth||current||D.open||document.hidden||atGate||offline45||reduced.matches)return
  const a=from.getBoundingClientRect(),b=to.getBoundingClientRect()
@@ -5789,38 +5823,51 @@ function trail27(from,to,pet){
   const node=document.createElement('span')
   node.className='flight27';node.setAttribute('aria-hidden','true')
   node.style.cssText='position:fixed;pointer-events:none;z-index:499;left:'+x+'px;top:'+y+'px;border-radius:100%;'+css
-  document.body.append(node);node.animate(frames,{duration,fill:'both'});setTimeout(()=>node.remove(),duration+20)
+  document.body.append(node);const a=node.animate(frames,{duration,fill:'both'});a.onfinish=()=>node.remove();return a
  }
- paint('width:54px;height:8px;margin:-4px 0 0 -54px;transform-origin:right center;background:linear-gradient(90deg,transparent,'+color+',white);filter:drop-shadow(0 0 4px '+color+')',frames,560)
+ const motion=paint('width:54px;height:8px;margin:-4px 0 0 -54px;transform-origin:right center;background:linear-gradient(90deg,transparent,'+color+',white);filter:drop-shadow(0 0 4px '+color+')',frames,contact28.pet)
  const end='translate('+dx+'px,'+dy+'px)'
  paint('width:24px;height:24px;margin:-12px;border:2px solid '+color+';box-shadow:0 0 10px '+color+',inset 0 0 7px white',[{opacity:0,transform:end+' scale(.2)'},{opacity:0,offset:.55},{opacity:1,offset:.65},{opacity:0,transform:end+' scale(1.8)'}],820)
+ return flight28(contact28.pet,motion)
 }
 function replay27(type,other,payload){
  const [cell,j,d]=payload
  if(!Number.isInteger(cell)||cell<0||cell>8||!Number.isInteger(j))return
  if(type===3&&(j===1||j===2)){
-  trail27($('front').querySelector('[data-unit="'+(other?'peer'+(j-1):j)+'"]'),foe27(cell),true)
+  const flight=trail27($('front').querySelector('[data-unit="'+(other?'peer'+(j-1):j)+'"]'),foe27(cell),true)
+  if(flight)markFlight28(cell,true,true,flight)
  }
  if(type===4&&j>=0&&j<=5&&Number.isSafeInteger(d)&&d>=0){
   const slot=[3,4,5,0,1,2][j],key=slot>=4?'peer'+(slot-4):null
   const victim=slot===3?$('self93'):slot===0?$('peer93'):$('front').querySelector('[data-unit="'+(key||slot)+'"]')
-  trail27(foe27(cell),victim,false)
-  if(d)incoming175(key?slot-3:slot,'−'+d,d,key)
+  const flight=trail27(foe27(cell),victim,false)
+  if(d)incoming175(key?slot-3:slot,'−'+d,d,key,flight)
  }
 }
-function cloudFx26(actor,target,p,event,damage,name){
+function cloudFx26(actor,target,p,event,damage,name,targets){
  if(current||D.open||atGate||document.hidden||!target.offsetWidth)return
- const b=target.getBoundingClientRect(),pet=event.pet!=null
- if(!p||pet){
-  trail27(actor,target,pet)
-  if(damage)number212(b,(pet?'靈獸 ':'')+'−'+points10(damage),pet?'#76ffde':'#ff8870',false,document.body,pet)
-  return
+ const pet=event.pet!=null
+ function float(f,text,color,crit=false){
+  if(!damage)return
+  onContact28(f,()=>{
+   if(target.isConnected&&target.offsetWidth)number212(target.getBoundingClientRect(),text+'−'+points10(damage),color,crit,document.body,pet)
+  })
  }
- const k=Math.max(0,gearSchools.indexOf(event.school||p.weapon))
- if(event.id&&skills[event.id]){
-  if(!event.played26){event.played26=true;cast226(event.id,actor,[target],name||skills[event.id][0],k)}
-  setTimeout(()=>{if(target.isConnected&&!current&&!document.hidden)number212(b,'−'+points10(damage),'#ffe79c')},500)
- }else combat98.cloud26(actor,target,k,damage,!p.self)
+ if(event.dot){
+  const label=({fire:'燃燒',poison:'中毒',bleed:'流血'})[event.dot]
+  if(label)float(null,label+' ',dots28[label])
+ }else if(!p||pet){
+  float(trail27(actor,target,pet),pet?'靈獸 ':'',pet?'#76ffde':'#ff8077')
+ }else{
+  const k=Math.max(0,gearSchools.indexOf(event.school||p.weapon))
+  if(event.id&&skills[event.id]){
+   if(!event.flight28){
+    event.flight28=flight28(contact28.skill)
+    cast226(event.id,actor,targets||[target],name||skills[event.id][0],k,document.body,'',event.flight28)
+   }
+   float(event.flight28,event.crit?'暴擊 ':'','#ffdb57',!!event.crit)
+  }else combat98.cloud26(actor,target,k,damage,!p.self)
+ }
 }
 function damage120(cell,value,crit=false,remote=false,status=''){
  if(!['','靈獸','流血','中毒','燃燒','冰凍','暈眩','失神','封招','麻痺','禁錮','衰弱','易傷','格擋','破擋'].includes(status))return
@@ -5828,14 +5875,28 @@ function damage120(cell,value,crit=false,remote=false,status=''){
  if(!remote&&status==='靈獸')Party246.recordFX(2,[cell,value])
  if(!remote&&duo68&&!echo86)(clock89.numbers120??=[]).push([cell,value,crit?1:0,status])
  if(!value&&mark197[status])return
- const target=(battle===2&&cell===en[0]?.cell&&$('beast201'))||$('foes').children[cell]
- if(current||D.open||!target?.offsetWidth||document.hidden)return
- if(status==='靈獸'){number212(target.getBoundingClientRect(),'靈獸 −'+points10(value),'#76ffde',false,document.body,true);return}
- if(battle===2&&cell===en[0]?.cell&&value){impact201(value,crit);return}
- const b=target.getBoundingClientRect()
- if(crit&&!status){impactFX.floating(b,value,cell,0,remote);return}
- const label=status?({燃燒:'燃燒·火',中毒:'中毒·真',流血:'流血·物'}[status]||status)+' ':''
- number212(b,label+(value?'−'+points10(value):''),status?({燃燒:'#ffb459',流血:'#ff9d9d',中毒:'#acff93'}[status]||'#fff'):hue49(remote),crit)
+ if(current||D.open||document.hidden||atGate||offline45)return
+ const pet=status==='靈獸',peer=!!(remote||echo86)
+ const f=clock89.flights28?.[Number(peer)+':'+Number(pet)+':'+cell]
+ const flight=(!status||pet)&&f&&(remote?performance.now()-f.start<350:f.tick===clock89.ms)?f:null
+ if(flight?.ms&&value&&!remote){
+  const due=flight.start+flight.ms
+  if(due>performance.now()){
+   ;(clock89.impacts99??=[]).push({cell,due,value})
+   refresh99(due-performance.now())
+  }
+ }
+ onContact28(flight,()=>{
+  const target=foe27(cell)
+  if(!target?.offsetWidth)return
+  const color=pet?'#76ffde':dots28[status]||(flight?'#ffdb57':'#ffffff')
+  if(!status&&battle===2&&cell===en[0]?.cell&&value){impact201(value,crit,1,color);return}
+  if(pet)shine(target,'#76ffde')
+  const b=target.getBoundingClientRect()
+  if(crit&&!status){impactFX.floating(b,value,cell,0,peer);return}
+  const label=status?({燃燒:'燃燒·火',中毒:'中毒·真',流血:'流血·物'}[status]||status)+' ':''
+  number212(b,label+(value?'−'+points10(value):''),color,crit,document.body,pet)
+ })
 }
 function peerNumbers120(batch){
  if(Array.isArray(batch))for(const x of batch.slice(-45))if(Array.isArray(x))damage120(x[0],x[1],x[2]===1,true,x[3])
@@ -6019,8 +6080,7 @@ function showCast102([label,slot,cells,move,art,aim,style],peer){if(current||D.o
  cells=cells.slice(0,9).filter(n=>Number.isInteger(n)&&n>=0&&n<9)
  const armed=!slot&&cells.length&&elements189.valid(style)
  const custom119=!slot&&!armed&&move<252?lesser119(move):null
- const holds=clock89.castUntil106??={}
- for(const cell of cells.slice(0,9))if(Number.isInteger(cell)&&cell>=0&&cell<9)holds[cell]=performance.now()+(armed?1020:((custom119||paths107[move])?830:470))
+
  const src=slot?$('front').querySelector('[data-unit="'+(peer?'peer'+(slot-1):slot)+'"]'):$(peer?'peer93':'self93')
  if(!src?.offsetWidth||!src.animate)return
  const r=src.getBoundingClientRect(),{x,y}=slot?{x:r.left+r.width/2,y:r.top+1}:wing188(src,true)
@@ -6034,12 +6094,19 @@ function showCast102([label,slot,cells,move,art,aim,style],peer){if(current||D.o
 
  if(slot){
   if(art>=0)portrait107(src,petSrc(art),label,color,true)
-  if(cells.length){for(const cell of cells)trail27(src,foe27(cell),true);return}
+  if(cells.length){
+   for(const cell of cells)markFlight28(cell,peer,true,trail27(src,foe27(cell),true)||flight28(0))
+   return
+  }
  }else if(move&&skills[move]){
-  const targets=cells.map(cell=>$('foes').children[cell]).filter(Boolean)
-  const loaded=cast226(move,src,targets,label,armed?style[0]:arm227(peer?team[0]?.state?.data||duo68?.build86:data))
+  const targets=cells.map(foe27).filter(Boolean),flight=flight28(contact28.skill)
+  const loaded=cast226(move,src,targets,label,armed?style[0]:arm227(peer?team[0]?.state?.data||duo68?.build86:data),document.body,'',flight)
+  for(const cell of cells)markFlight28(cell,peer,false,flight)
   if(loaded&&!fusion200((peer?team[0]?.state?.data:data)?.form49))return
- }else banner226(src,label,[],color,document.body)
+ }else{
+  banner226(src,label,[],color,document.body)
+  for(const cell of cells)markFlight28(cell,peer,false,flight28(armed?combat98.timing(style[0]).first*1000:460))
+ }
  if(reduced.matches)return
  if(armed){
   for(const cell of cells){
@@ -6118,8 +6185,7 @@ function renderTeam(){
  $('inviteG').hidden=!!pair
  $('self93').classList.toggle('captain171',!!party&&!reverse)
  peer.classList.toggle('captain171',reverse)
- $('myName93').textContent=data.name
- $('myRank93').textContent=layer().replaceAll(' ','')
+ for(const [el,text] of [[$('myName93'),data.name],[$('myRank93'),layer().replaceAll(' ','')]])if(el.textContent!==text)el.textContent=text
  const syncing=Party246.hasPeer()&&!f?.friend
  const other=f?.state,build=syncing?Party246.preview19():other?.data||duo68?.build86
  const info=other?{realmIndex:build.realmIndex,xp:build.xp,mp:f.mp,maxMP:f.maxMP,pets:other.team.slice(1,3)}:duo68?.stats93
@@ -6132,7 +6198,8 @@ function renderTeam(){
   const vitals=f?.empty?'<span>連線中…</span>':meter93('氣血',f.hp,f.max,'#14845b')+(info?.maxMP?meter93('靈力',info.mp,info.maxMP,'#1576bf'):'<span>靈力同步中…</span>')
   const vitalBox=peer.querySelector('.vitals109')||document.createElement('div')
   if(!vitalBox.parentNode){vitalBox.className='vitals109';vitalBox.style.display='contents';peer.replaceChildren(vitalBox)}
-  vitalBox.innerHTML='<span class="identity93"><span>'+title+'</span><small>'+level+'</small></span>'+vitals+(progress?'<i class="xp93"><b style="width:'+progress.pct+'%"></b><small>'+(earning178(f)?(Math.floor(progress.pct*10)/10).toFixed(1)+'%'+(friend66.trust73.lastGain180?' ＋'+friend66.trust73.lastGain180:'・'+xp):forms[info?.body102??build?.body?.[0]]?compact113(progress):progress.label.replace('・前往任務',''))+'</small></i>':'')
+ const html28='<span class="identity93"><span>'+title+'</span><small>'+level+'</small></span>'+vitals+(progress?'<i class="xp93"><b style="width:'+progress.pct+'%"></b><small>'+(earning178(f)?(Math.floor(progress.pct*10)/10).toFixed(1)+'%'+(friend66.trust73.lastGain180?' ＋'+friend66.trust73.lastGain180:'・'+xp):forms[info?.body102??build?.body?.[0]]?compact113(progress):progress.label.replace('・前往任務',''))+'</small></i>':'')
+ if(vitalBox.html28!==html28){vitalBox.innerHTML=html28;vitalBox.html28=html28}
  }
  const self49=$('self93')
  artTeamB(self49,data)
@@ -6147,7 +6214,8 @@ function renderTeam(){
  const mine=pets(team.slice(1,3),true),theirs=pets(info?.pets||[],false)
  front.hidden=false
  front.className=root.className
- front.innerHTML='<pet-pair class="mine93" aria-label="我的靈獸">'+mine+'</pet-pair>'+(pair?'<pet-pair class="theirs93" aria-label="同行靈獸">'+theirs+'</pet-pair>':'')
+ const html28='<pet-pair class="mine93" aria-label="我的靈獸">'+mine+'</pet-pair>'+(pair?'<pet-pair class="theirs93" aria-label="同行靈獸">'+theirs+'</pet-pair>':'')
+ if(front.html28!==html28){front.innerHTML=html28;front.html28=html28}
  front.querySelectorAll('.idleG').forEach(n=>n.setAttribute('aria-label','出戰靈獸'))
 }
 function refresh99(delay){
@@ -6278,7 +6346,7 @@ function* petActions86(only){
  $('msg').textContent=line
  $('msg').style.visibility='hidden';$('scene').classList.add('quick')
  shine($('front').querySelector('[data-unit="'+j+'"]'),'#ffcf41')
- if(dmg)shine($('foes').querySelector('[data-id="'+k+'"]'),'#f8bc58')
+
  }
  if(dmg)strike(k,dmg,skill,unit.name,true)
  yield async()=>{await wait(850);clearArt();$('msg').style.visibility='visible';draw()}
@@ -6431,7 +6499,7 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  total+=d
  const shown=label==='閃避'?'MISS':d&&label!=='−'+d?'−'+d+' '+label:label
  Party246.recordFX(4,[a.cell,j,d])
- incoming175(j,shown,d)
+ incoming175(j,shown,d,null,flight28(name?356:contact28.enemy))
  if(duo68?.host)(clock89.incoming175??=[]).push([j,shown,d])
  shine(target,d?'#de4a26':'#64eac4')
  await wait(evade?620:name?390:195);clearArt();draw()
@@ -6470,13 +6538,14 @@ function enemyShot109(cell,j,guest){
   const u=i/14,angle=Math.atan2(dy,dx+curve*Math.PI*Math.cos(Math.PI*u))
   return {transform:'translate('+(dx*u+curve*Math.sin(Math.PI*u))+'px,'+dy*u+'px) rotate('+angle+'rad)',opacity:i===14?0:1}
  })
- draw('width:54px;margin-left:-54px;height:'+(heavy?7:4)+'px;transform-origin:right center;border-radius:100%;background:linear-gradient(90deg,transparent,'+tint+' 65%,#fff9d3);filter:drop-shadow(0 0 3px '+tint+')',frames,355)
+ draw('width:54px;margin-left:-54px;height:'+(heavy?7:4)+'px;transform-origin:right center;border-radius:100%;background:linear-gradient(90deg,transparent,'+tint+' 65%,#fff9d3);filter:drop-shadow(0 0 3px '+tint+')',frames,contact28.enemy)
  const at='translate('+dx+'px,'+dy+'px)'
  draw('width:22px;height:22px;margin:-11px;border-radius:50%;border:2px solid '+tint+';box-shadow:0 0 6px #ffc862,inset 0 0 6px #fff',[
  {opacity:0},{opacity:0,offset:.56,transform:at+' scale(.3)'},{opacity:1,offset:.65,transform:at+' scale(1)'},{opacity:0,transform:at+' scale(1.65)'}],550)
 }
 
-function incoming175(j,label,d,remotePet=null){
+function incoming175(j,label,d,remotePet=null,flight=flight28(contact28.enemy)){
+ if(flight?.ms)return onContact28(flight,()=>incoming175(j,label,d,remotePet,null))
  if(document.hidden||offline45||!Number.isInteger(j)||j<0||j>3||typeof label!=='string'||label.length>32)return
  const el=remotePet?$('front').querySelector('[data-unit="'+remotePet+'"]'):j===3?$('self93'):j===0?$('peer93'):$('front').querySelector('[data-unit="'+j+'"]')
  if(!el?.offsetWidth)return
@@ -6489,6 +6558,7 @@ function incoming175(j,label,d,remotePet=null){
  const key=remotePet||String(j)
  node.textContent=label==='閃避'?'MISS':label.replace(/^−(\d+)/,(_,v)=>'−'+points10(+v))
  node.className='damage120 received177'+(d?'':' avoided177')
+ if(d)for(const prop of ['color','-webkit-text-fill-color'])node.style.setProperty(prop,'#ff8077','important')
  node.dataset.receiver188=key
  node.style.fontSize=font+'px'
  node.style.top=Math.round(anchor)+'px'
@@ -6545,8 +6615,8 @@ function hitPet177(j,k,raw,name){
  if(team[0]?.friend&&p.pet===22&&!p.hp&&!p.reborn){p.reborn=true;p.hp=Math.ceil(p.max*.3)}
  logHit(en[k].n,name||'普攻',p.name||'同行靈獸',d)
  Party246.recordFX(4,[en[k].cell,j,d])
- trail27(foe27(en[k].cell),$('front').querySelector('[data-unit="peer'+(j-4)+'"]'),false)
- incoming175(j-3,'−'+d,d,'peer'+(j-4))
+ const flight=trail27(foe27(en[k].cell),$('front').querySelector('[data-unit="peer'+(j-4)+'"]'),false)
+ incoming175(j-3,'−'+d,d,'peer'+(j-4),flight)
  if(duo68?.host)(clock89.incoming175??=[]).push([j,'−'+d,d])
 }
 
@@ -8955,10 +9025,10 @@ function deal45(k,d,skill,who=data.name,meta){
  if(b)d=hitLord128(b,a,d,skill,who,meta)
  const old=a.v;a.v=Math.max(0,old-d);if(battle===2)clock89.damage187=(clock89.damage187||0)+old-a.v
  logHit(who,skill,a.n,old-a.v)
- if(meta?.basic201&&!meta.peer&&d)combat98.hit(0,old-a.v)
+ if(meta?.basic201&&!meta.peer&&d&&combat98.enabled()&&!reduced.matches)combat98.hit(0,old-a.v)
  if(meta?.petFX&&old>a.v)damage120(a.cell,old-a.v,false,false,'靈獸')
  if(b&&d&&(!meta?.basic201||!combat98.enabled()||reduced.matches)&&!meta?.petFX&&!meta?.show&&!meta?.peer&&!/^(流血|中毒|燃燒|冰凍)( |$)/.test(skill))impact201(old-a.v,meta?.crit,meta?.basic201?combat98.timing(arm227()).n:1)
- if(meta?.show&&d)damage120(a.cell,old-a.v,meta.crit)
+ if(meta?.show&&d&&(!meta.basic201||!combat98.enabled()||reduced.matches))damage120(a.cell,old-a.v,meta.crit)
  if(b){
   if(!a.v&&!b.reborn&&b.traits.includes(13)){
    a.v=Math.ceil(a.max*.4);b.reborn=true;cancel128(b);tell128(b,'涅槃重生')
@@ -10299,7 +10369,7 @@ async function hit68(r){
   const [id,targets]=Array.isArray(entry)?entry:[entry,[0]]
   if(Number.isInteger(id)&&id>0&&skills[id]&&Array.isArray(targets))answer128(id,0,targets.slice(0,9).filter(k=>Number.isInteger(k)&&k>=0&&k<en.length))
  }
- peerNumbers120(a.numbers120);remote102(a.casts102);let shown96=combat98.peer(a.shots98)
+ remote102(a.casts102);peerNumbers120(a.numbers120);let shown96=combat98.peer(a.shots98)
  for(let k=0;k<en.length;k++){
  const x=en[k],y=a.hits?.[k]
  if(!x.v||!y)continue
@@ -10360,7 +10430,7 @@ async function guest68(r,a){
  }
  peerEnemy108(b.enemy108)
  if(Array.isArray(b.rush99))for(const hit of b.rush99.slice(0,12))if(Array.isArray(hit))lunge99(hit[0],!!hit[1],hit[2],true)
- peerNumbers120(b.numbers120);remote102(b.casts102);if(!combat98.peer(b.shots98)&&b.basic94&&Number.isInteger(b.basic94.target)&&clock89.peerBasic!==b.basic94.id){
+ remote102(b.casts102);peerNumbers120(b.numbers120);if(!combat98.peer(b.shots98)&&b.basic94&&Number.isInteger(b.basic94.target)&&clock89.peerBasic!==b.basic94.id){
   clock89.peerBasic=b.basic94.id
   slash84($('foes').querySelector('[data-id="'+b.basic94.target+'"]'),false,gearOwnerWeapon(r.build86))
  }
@@ -10376,7 +10446,7 @@ async function guest68(r,a){
  }else{
  if(!r.round||r.round!==b.round||b.battle!==battle)throw Error()
  clock89.ms=num68(b.time89??clock89.ms,0,1e8)
- peerNumbers120(b.numbers120);remote102(b.casts102);combat98.peer(b.shots98)
+ remote102(b.casts102);peerNumbers120(b.numbers120);combat98.peer(b.shots98)
  peerIncoming175(b.incoming175)
  peerEnemy108(b.enemy108)
  if(Array.isArray(b.rush99))for(const hit of b.rush99.slice(0,12))if(Array.isArray(hit))lunge99(hit[0],!!hit[1],hit[2],true)
@@ -13921,14 +13991,14 @@ function panel201(){
   bar.innerHTML=badges;bar.dataset.key=badges;bar.scrollLeft=x
  }
 }
-function impact201(value,crit,count=1){
+function impact201(value,crit,count=1,color='#ffffff'){
  const beast=$('beast201')
  if(!beast||current||!value)return
  if(!reduced.matches)beast.animate([0,-9,8,-5,3,0].map((x,i)=>({translate:x+'px',filter:'brightness('+(i===1?4:1)+')'})),{duration:260})
  const rect=beast.getBoundingClientRect()
  for(let j=0;j<count;j++){
   const part=Math.floor(value/count)+(j<value%count?1:0)
-  if(part)number212(rect,'−'+points10(part).toLocaleString('en-US')+(crit?' 暴擊！':''),crit?'#ffd36b':'#fff5cd',crit)
+  if(part)number212(rect,'−'+points10(part).toLocaleString('en-US')+(crit?' 暴擊！':''),color,crit)
  }
 }
 function unleash201(){
@@ -14146,7 +14216,7 @@ function layer226(host,cls,x,y,color,frames,ms,delay=0,element=null){
  node.className='fx226 '+cls
  node.style.cssText+=';left:'+x+'px;top:'+y+'px;--glow:'+color+';'
  host.append(node)
- if(node.animate)node.animate(frames,{duration:ms,delay,fill:'both',easing:cls==='weapon226'?'linear':'ease-out'})
+ if(node.animate)node.motion28=node.animate(frames,{duration:ms,delay,fill:'both',easing:cls==='weapon226'?'linear':'ease-out'})
  setTimeout(()=>node.remove(),ms+delay+40)
  return node
 }
@@ -14212,16 +14282,20 @@ function weapon226(host,school,src,target,c,hue,rain=false,lead=true){
   mid=[0,-6,1,0];end=[0,0,1,0];fade=[0,-12,.86,0,0]
  }
  if(['拳法','掌法','杖法','鎚法'].includes(school)&&!rain)fade=[dx,dy,1.4,end[3],0]
- frames.push(key(750,...mid),key(1100,...end),key(1500,...fade))
- layer226(host,'weapon226',x,y,c,frames,1500,0,img)
- layer226(host,'ring226',X,Y,c,[pose226(0,0,.08,0,0),pose226(0,0,.45),pose226(0,0,1.35,0,0)],400,1100)
+ frames.push(key(750,...mid),key(contact28.skill,...end),key(1500,...fade))
+ const weapon=layer226(host,'weapon226',x,y,c,frames,1500,0,img)
+ layer226(host,'ring226',X,Y,c,[pose226(0,0,.08,0,0),pose226(0,0,.45),pose226(0,0,1.35,0,0)],400,contact28.skill)
+ return weapon.motion28
 }
-function cast226(i,src,targets,label,k,host=document.body,override=''){
+function cast226(i,src,targets,label,k,host=document.body,override='',flight=null){
  const school=school226(i,k),scope=range226(i),element=override||moveElement(i),[c,hue]=palette226[element]||['#ffe6a5',42]
  banner226(src,label,[element,school,scope],c,host)
  if(reduced.matches)return
  const hits=targets.length?targets:[src]
- hits.forEach((el,j)=>weapon226(host,school,src,el,c,hue,scope==='全體',j===0))
+ hits.forEach((el,j)=>{
+  const motion=weapon226(host,school,src,el,c,hue,scope==='全體',j===0)
+  if(!j&&flight)flight.animation=motion
+ })
  const [x,y]=point226(hits[0])
  if(scope==='直排'||scope==='橫排'){
   const vertical=scope==='直排',r=(host===document.body?$('foes'):host.querySelector('.field')).getBoundingClientRect()
