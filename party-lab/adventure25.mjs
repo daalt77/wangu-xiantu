@@ -154,6 +154,7 @@ export function connect(api){
  function paint(v){
   room=v
   note.textContent=v.party.length===1?'獨自掛機中 ・ 等待好友加入':v.party.some(p=>!p.self&&!p.online)?'好友離線 ・ 仍在同行':'雙方在線'
+  note.textContent+=' ・ 已同步 '+new Date().toLocaleTimeString('zh-TW',{hour12:false})
   draw26(root,arena,v,api)
   arena.lastChild.textContent=api.progress()+' ｜ 本隊經驗 '+v.xp+' ・ 靈石 '+v.stones+' ・ 掉落 '+v.drops
   const controls=[v.code,v.party.length,v.push,v.cleared,v.zone,v.pass].join('/')
@@ -198,7 +199,7 @@ export function connect(api){
    const res=await fetch(url+'/adventure',{method:'POST',redirect:'error',signal:AbortSignal.timeout(14000),credentials:'omit',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)})
    const v=await res.json()
    if(stopped||load()?.session!==a.session)return
-   if(v.error==='reopen'){room=null;retry(350);return}
+   if(v.error==='reopen'){room=null;actions.replaceChildren();delete actions.dataset.controls;note.textContent='正在重新取得戰場…';retry(350);return}
    if(!res.ok||v.error)throw Error(v.error)
    if(v.empty&&!v.closed){
     note.textContent='尚未入隊，請取消後再建立或加入。'
@@ -206,10 +207,12 @@ export function connect(api){
    }
    if(body.calculated)lastBuild=signature
    await apply(v,delta)
+   if(stopped)return
    if(v.closed){stop();api.back();return}
    paint(v);retry(action==='open'?300:5000)
   }catch(e){
-   room=null
+   if(stopped)return
+   room=null;delete actions.dataset.controls
    note.textContent=({invite:'邀請碼無效、過期或隊伍已滿。',changed:'角色版次變動，請重新確認。',auth:'請重新登入 Google。',save:'儲存暫停，請重新登入核對。'})[e.message]||'連線暫停，尚未確認的收益保留在戰場。'
    actions.replaceChildren()
    button('重新連線',()=>send('open'))

@@ -23,7 +23,7 @@
     }
   ],
   "build": {
-    "command": "npm ci --prefix party-lab/cloud"
+    "command": "npm ci --prefix party-lab/cloud && node party-lab/cloud/check-party.mjs"
   },
   "previews": {
     "durable_objects": {
