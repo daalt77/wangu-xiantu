@@ -130,6 +130,16 @@ export function open(api){
   }
   if(last===proof)return
   last=proof
+  renderBattle(arena,portrait,s,id,v,result)
+ }
+
+ function tick(){try{paint()}catch{msg.textContent='試戰資料不完整，請結束試戰後重新邀請。'}}
+ function stopLocal(){clearInterval(timer)}
+ stop=stopLocal;timer=setInterval(tick,500);tick()
+}
+
+export {css}
+export function renderBattle(arena,portrait,s,id,v,result){
   const f=v.fight
   if(arena.dataset.match!==id){
    arena.dataset.match=id
@@ -158,8 +168,4 @@ export function open(api){
   const ev=v.events.at(-1)
   scene.nextSibling.textContent=ev?((v.party[ev.actor]?.identity.name||'敵方')+' ・ '+(ev.name||arts.get(ev.id)?.name||'持續傷害')+'　'+(ev.hits||ev.incoming||[]).reduce((n,h)=>n+h.damage,0)):'準備出戰'
   arena.lastChild.textContent='試算經驗 '+v.xp+' ・ 靈石 '+v.stones+' ・ 掉落 '+v.drops
- }
- function tick(){try{paint()}catch{msg.textContent='試戰資料不完整，請結束試戰後重新邀請。'}}
- function stopLocal(){clearInterval(timer)}
- stop=stopLocal;timer=setInterval(tick,500);tick()
 }
