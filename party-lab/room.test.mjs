@@ -1,0 +1,92 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {step,view} from './room.mjs'
+const send=(r,uid,action,now)=>step(r,uid,{action,seq:(r?.players.find(p=>p.uid===uid)?.lastSeq||0)+1,zone:r?.zone,wave:r?.wave},now)
+const solo=()=>send(null,'a','create',0)
+const pair=()=>send(solo(),'b','join',0)
+const paused=()=>send(send(pair(),'a','pause',0),'b','pause',0)
+const day=86400000
+
+test('cannot join a third player or read another room',()=>{
+  assert.throws(()=>send(pair(),'c','join',0))
+  assert.throws(()=>view(pair(),'c'))
+  assert.throws(()=>send(pair(),'b','push',1))
+})
+test('both members syncing at the same instant causes one attack',()=>{
+  let r=send(pair(),'a','sync',6000)
+  const hp=r.hp
+  r=send(r,'b','sync',6000)
+  assert.equal(r.hp,hp)
+  assert.equal(view(r,'a').party[1].swings,3)
+  r=send(JSON.parse(JSON.stringify(r)),'b','resume',8000)
+  assert.equal(r.hp,hp-90)
+})
+test('one phone can finish a wave for both',()=>{
+  let r=send(pair(),'a','push',0)
+  r=send(r,'a','pause',0)
+  r=send(r,'b','sync',10000)
+  assert.equal(r.pass,1)
+  assert.equal(view(r,'a').xp,8)
+  assert.equal(view(r,'b').xp,8)
+  assert.equal(view(r,'a').party[0].online,false)
+})
+test('idle cap and no offline advancement regardless of login order',()=>{
+  for(const first of ['a','b']) {
+    let r=send(pair(),'a','push',0)
+    r=send(send(r,'a','pause',0),'b','pause',0)
+    r=send(r,first,'resume',day*3)
+    r=send(r,first==='a'?'b':'a','resume',day*3)
+    assert.equal(r.pass,0)
+    assert.equal(r.wave,1)
+    for(const p of r.players) assert.deepEqual([p.xp,p.stones,p.drops],[6912,11520,96])
+  }
+})
+test('late join and duplicate or reordered command',()=>{
+  let r=send(solo(),'a','pause',0)
+  r=send(r,'b','join',900000)
+  assert.equal(view(r,'b').xp,0)
+  assert.equal(view(r,'a').xp,72)
+  assert.equal(step(r,'b',{action:'join',seq:1},910000),r)
+  assert.throws(()=>step(r,'b',{action:'sync',seq:3},910000))
+})
+test('leave does not wait for other device, closed totals remain available',()=>{
+  let r=send(paused(),'b','leave',900000)
+  const old=structuredClone(r.players[0])
+  r=send(r,'a','claim',day)
+  assert.equal(r.closed,true)
+  assert.equal(r.players[0].xp,old.xp)
+  assert.equal(r.players[0].drops,1)
+  assert.throws(()=>send(r,'b','resume',day))
+})
+test('automatic push stops before lord and requires a new command',()=>{
+  let r=send(pair(),'a','push',0)
+  for(let i=1;i<=12;i++) r=send(r,'b','sync',i*10000)
+  assert.equal(r.pass,5)
+  assert.equal(r.cleared,false)
+  assert.throws(()=>send(r,'a','next',120000))
+  r=send(r,'a','push',120000)
+  for(let i=13;i<=16;i++) r=send(r,'a','sync',i*10000)
+  assert.equal(r.cleared,true)
+  r=send(r,'a','next',160000)
+  assert.equal(r.zone,2)
+  assert.equal(r.pass,0)
+})
+test('unannounced disconnect has a bounded grace period',()=>{
+  let r=send(pair(),'a','push',0)
+  r=send(r,'b','resume',day*2)
+  assert.equal(r.pass,1)
+  assert.equal(r.players[1].xp,8+7488)
+})
+import {settle} from './room.mjs'
+test('per-user receipt rejects stale and duplicate totals after purchases',()=>{
+  const first=send(paused(),'b','resume',900000)
+  const second=send(first,'b','sync',910000)
+  const post=(save,r)=>settle(save,'unique-room-1',r,'a')
+  let save=post({uid:'a',xp:0,stones:0,drops:0},first)
+  save.stones-=100
+  save=post(save,second)
+  assert.equal(save.stones,32)
+  assert.equal(post(save,first),save)
+  assert.equal(post(save,second),save)
+  assert.throws(()=>post({...save,uid:'b'},second))
+})
