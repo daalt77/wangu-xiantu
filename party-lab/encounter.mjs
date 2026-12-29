@@ -36,7 +36,7 @@ export function encounter(zone,slot,rank,paired,pets,pass,size=6){
       base=(elite?(210+20*(size-1))*1.3:210+20*k)*(size>=5?1.15+.15*pets:1)*Math.sqrt(6/Math.max(5,size))
       title=name.slice(0,2)+['狼','影衛','狐','巡使','虎','鷹','蛇','靈猿'][(k+map)%8]
     }
-    let max=Math.round(base*growth*(paired?1.5:1))
+    let max=Math.round(base*growth*(paired?1.5:1)*(r>=1?1.25:1))
     const early=Math.min(1,d)
     if(chief||elite){
       const pressure=elite?1.05+.10*early:boss?1.15+.30*early:1.10+.20*early
