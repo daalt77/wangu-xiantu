@@ -19,7 +19,7 @@ function realm(a){
  const legacy=n===7&&text(raw)<0&&(a.realmSchema===8||!a.curve73&&!a.realmSchema)
  return Math.min(10,Math.max(legacy?10:n,gates.filter(v=>v<=a.xp).length-1))
 }
-const studyBooks=[119,2,null,0,112,102,null,108,114,133,133,80,37,51,54,79,103,89,88,40,49,71,95,131]
+import {contracts29 as studyBooks,level29} from './beast29.mjs'
 export function character(uid,{owner,record,calculated:c}){
  check(owner===uid&&record?.schema===248&&record.revision===c?.revision)
  const revision=integer(record.revision,1,Number.MAX_SAFE_INTEGER)
@@ -41,7 +41,7 @@ export function character(uid,{owner,record,calculated:c}){
  const active=[a.master,...(a.support||[])].filter(i=>Number.isInteger(i)&&a.knownBooks.includes(i))
  const stage=i=>i==null?0:integer(c.stages?.[i]??0,0,7)
  const has=i=>a.knownBooks.includes(i)&&stage(i)>0
- const companions=[...new Set([a.pet,a.pet2])].filter(id=>Number.isInteger(id)&&id>=0&&id<24&&a.pets?.[id]&&(![8,9,10].includes(id)||active.includes(studyBooks[id])))
+ const companions=[...new Set([a.pet,a.pet2])].filter(id=>Number.isInteger(id)&&id>=0&&id<26&&a.pets?.[id]&&(![9,10].includes(id)||active.includes(studyBooks[id])))
  const study=Object.fromEntries(companions.map(id=>[id,stage(studyBooks[id]??a.master)]))
  const books={},levels={}
  for(const i of unlocked){
@@ -55,7 +55,7 @@ export function character(uid,{owner,record,calculated:c}){
  const stats={}
  for(const k of ['strength','magic','root','wisdom','mind','agility'])stats[k]=integer(c[k],-40,1000000)
  return profile({...stats,revision,identity:{name:a.name,race:integer(a.race,0,15),gender:a.gender188==='女'?'女':'男'},
-   rank:realm(a),physique:integer(a.form49??-1,-1,48),moves,slots,sequence,unlocked,levels,books,companions,study,
+   rank:realm(a),physique:integer(a.form49??-1,-1,48),moves,slots,sequence,unlocked,levels,books,companions,study,evo29:Object.fromEntries(companions.map(i=>[i,level29(a,i)])),
    basicOnlyG:a.basicOnlyG===true,maxHP:integer(c.maxHP,1,100000000),maxMP:integer(c.maxMP,1,10000000),
    attack:integer(c.attack,0,10000000),gear:{attack:num(weapon?.v??0),school:weapon?.weaponSchool,mods},
    bow184:mods.bow184,thrift79:mods.thrift79,haste79:mods.haste79,

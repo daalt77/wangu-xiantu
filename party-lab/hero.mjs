@@ -1,4 +1,4 @@
-import {absorb,startPets,factor,onHit,after} from './battle-effects.mjs?pets=1'
+import {boost29,absorb,startPets,factor,onHit,after} from './battle-effects.mjs?pets=1'
 import rows from './arts.mjs'
 export const arts=new Map(rows.map(([id,name,cost,power,school,scope,book,grade,kind])=>
   [id,{id,name,cost,power,school,scope,book,grade,kind}]))
@@ -97,7 +97,7 @@ export function act(p,party,enemies,rand,mitigate){
       const live=enemies.filter(e=>e.hp>0)
       if(!live.length)break
       for(const foe of targets(live,scope,rand)){
-        const rawHit=Math.round(amount*factor(p,a,foe))
+        const rawHit=Math.round(amount*factor(p,a,foe)*(boost29(p,"crit")&&rand()<boost29(p,"crit")?1.5+boost29(p,"critical"):1))
         const damage=absorb(foe,mitigate?mitigate(foe,rawHit,p,a,event.hits):rawHit)
         foe.hp-=damage
         onHit(c,a,foe,damage,rand)

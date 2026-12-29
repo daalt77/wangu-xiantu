@@ -13,13 +13,13 @@ const layout=`
 #live25 .boss26{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #live25 .hero21{margin:0;grid-template-columns:repeat(2,minmax(0,1fr))}
 #live25 .hero21 article{position:relative;overflow:hidden;padding:2px;box-sizing:border-box;width:100%;min-width:0}
-#live25 .hero21 .paintingB{height:clamp(115px,24dvh,235px)!important}
+#live25 .hero21 .paintingB{margin-top:clamp(50px,14vw,86px)!important;height:clamp(80px,17dvh,170px)!important}
 #live25 .hero21 small{font-size:11px;color:#ffedc9}
 #live25 progress{height:9px}
 #live25 progress::-webkit-progress-value{transition:width .48s ease-out;background:#d14532}
 #live25 progress.mp26::-webkit-progress-value{background:#369ade}
-#live25 .pet26{position:absolute;top:37%;width:20%;background:#121727dd;border:1px solid #ae8949;border-radius:6px;font-size:10px;z-index:2}
-#live25 .pet26 img{display:block;width:100%;aspect-ratio:1;object-fit:contain}
+#live25 .pet26{position:absolute;top:0;width:48%;background:#121727dd;border:1px solid #ae8949;border-radius:6px;font-size:10px;z-index:2}
+#live25 .pet26 img{display:block;width:100%;aspect-ratio:714/456;object-fit:cover}
 #live25 .bank26{font:12px system-ui;background:#0f141fcc;border-radius:6px;padding:4px}
 `
 function draw26(root,arena,v,api){
@@ -53,7 +53,7 @@ function draw26(root,arena,v,api){
    card.querySelector('strong').textContent=p.identity.name
    for(const u of p.pets||[]){
     const pet=document.createElement('div');pet.className='pet26';pet.style[u.slot?'right':'left']='1px'
-    const img=document.createElement('img');img.src=api.petSrc(u.id);pet.append(img,u.name,document.createElement('progress'));card.append(pet)
+    const img=document.createElement('img');img.src=api.petSrc(u.id,u.stage29||0);img.alt=u.name;pet.append(img,document.createElement('progress'));card.append(pet)
    }
    arena.children[2].append(card)
   }
@@ -92,6 +92,7 @@ function draw26(root,arena,v,api){
   if(!arena.isConnected||arena.dataset.match!==key||document.hidden||!arena.offsetWidth)return
   const p=v.party[e.actor],card=arena.children[2].children[order.indexOf(p)]
   const name=e.name||arts.get(e.id)?.name
+  if(p&&card&&e.pet!=null&&name&&name!=='普攻')api.petLabel29?.(card.querySelectorAll('.pet26')[e.slot],name,p.pets[e.slot]?.stage29)
   if(p&&card&&name&&e.id&&e.pet==null&&!e.hits?.some(h=>h.damage))api.cast?.(card,name)
   const hits=(e.hits||[]).filter(h=>h.damage&&dest(h.cell))
   const targets=[...new Set(hits.map(h=>dest(h.cell)))]
@@ -153,6 +154,7 @@ export function connect(api){
  function paint(v){
   room=v
   note.textContent=v.party.length===1?'獨自掛機中 ・ 等待好友加入':v.party.some(p=>!p.self&&!p.online)?'好友離線 ・ 仍在同行':'雙方在線'
+  note.textContent+=' ・ 已同步 '+new Date().toLocaleTimeString('zh-TW',{hour12:false})
   draw26(root,arena,v,api)
   arena.lastChild.textContent=api.progress()+' ｜ 本隊經驗 '+v.xp+' ・ 靈石 '+v.stones+' ・ 掉落 '+v.drops
   const controls=[v.code,v.party.length,v.push,v.cleared,v.zone,v.pass].join('/')
@@ -197,7 +199,7 @@ export function connect(api){
    const res=await fetch(url+'/adventure',{method:'POST',redirect:'error',signal:AbortSignal.timeout(14000),credentials:'omit',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)})
    const v=await res.json()
    if(stopped||load()?.session!==a.session)return
-   if(v.error==='reopen'){room=null;retry(350);return}
+   if(v.error==='reopen'){room=null;actions.replaceChildren();delete actions.dataset.controls;note.textContent='正在重新取得戰場…';retry(350);return}
    if(!res.ok||v.error)throw Error(v.error)
    if(v.empty&&!v.closed){
     note.textContent='尚未入隊，請取消後再建立或加入。'
@@ -205,10 +207,12 @@ export function connect(api){
    }
    if(body.calculated)lastBuild=signature
    await apply(v,delta)
+   if(stopped)return
    if(v.closed){stop();api.back();return}
    paint(v);retry(action==='open'?300:5000)
   }catch(e){
-   room=null
+   if(stopped)return
+   room=null;delete actions.dataset.controls
    note.textContent=({invite:'邀請碼無效、過期或隊伍已滿。',changed:'角色版次變動，請重新確認。',auth:'請重新登入 Google。',save:'儲存暫停，請重新登入核對。'})[e.message]||'連線暫停，尚未確認的收益保留在戰場。'
    actions.replaceChildren()
    button('重新連線',()=>send('open'))

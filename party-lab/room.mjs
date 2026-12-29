@@ -1,5 +1,5 @@
 import {incoming,chiefState,chiefTurn,checkPhase,field,reply} from './bosses.mjs'
-import {enemyTurn,petAct,petTempo21} from './battle-effects.mjs?pets=1'
+import {boost29,enemyTurn,petAct,petTempo21} from './battle-effects.mjs?pets=1'
 // The adapter supplies authenticated identity and server time. No player save writes.
 const DAY = 86400000
 const LEASE = 15000
@@ -56,7 +56,7 @@ export function nextWave(r) {
       delete p.nextSequence
     }
     p.sealed=false
-    reset(p)
+    p.buff29={};p.revive29=p.rescued29=false;p.time29=0;reset(p)
   }
 }
 
@@ -76,21 +76,30 @@ function attack(r) {
     if(!b.wait)field(r,emit)
     if(r.battleMs>=240000){r.push=false;nextWave(r);return}
   }
-  const mitigate=(e,d,p,a,hits)=>incoming(r,e,d,p,a,rand,hits)
+  const mitigate=(e,d,p,a,hits)=>{
+   const now=r.battleMs
+   const raw=Math.round(d*(e.ice29>now&&e.frost29>now?1.3:1))
+   const shred=e.rage29>now?e.shred29:e.break29>now?.25:0
+   const def=.02*r.fight.realm
+   const adjusted=shred&&!b?.lord?Math.round(raw*(1+def)/(1+def*(1-shred))):raw
+   return incoming(r,e,adjusted,p,a,rand,hits)
+  }
+  for(const p of r.players)p.time29=r.battleMs
   for(const [index,p] of r.players.entries()){
     if(!p.wait){
-      p.sealed=!!(b?.bad.seal?.until>r.battleMs&&chief.hp)
+      if(p.hp)p.hp=Math.min(p.build.maxHP,p.hp+Math.round(p.build.maxHP*boost29(p,"regen")))
+      p.sealed=!(p.clean29>r.battleMs)&&!!(b?.bad.seal?.until>r.battleMs&&chief.hp)
       const event=act(p,r.players,enemies,rand,mitigate)
       if(event&&b)reply(r,index,arts.get(event.id),event)
       emit(event,index)
       checkPhase(r)
-      p.wait=Math.round(interval(p.build)*(b?.bad.slow?.until>r.battleMs&&chief.hp?1/.7:1))
+      p.wait=Math.round(interval(p.build)/(1+boost29(p,"wind"))*(b?.bad.slow?.until>r.battleMs&&chief.hp?1/.7:1))
     }
     for(const u of p.pets)if(u.hp&&!u.wait){
-      emit(petAct(p,u,enemies,rand,mitigate),index)
+      emit(petAct(p,u,enemies,rand,mitigate,r.players,r.battleMs),index)
       checkPhase(r)
       if(u.charge===4&&p.hp&&u.hp&&enemies.some(e=>e.hp)){
-        emit(petAct(p,u,enemies,rand,mitigate),index)
+        emit(petAct(p,u,enemies,rand,mitigate,r.players,r.battleMs),index)
         checkPhase(r)
       }
       u.wait=petTempo21(u.id)[0]
@@ -98,8 +107,8 @@ function attack(r) {
   }
   for(const e of enemies) {
     if(e.wait||!e.hp)continue
-    e.wait=e.period
-    const target=r.players.findIndex(p=>p.hp>0)
+    e.wait=Math.round(e.period/(e.coldEnd29>r.battleMs?1-.05*e.cold29:1))
+    const target=e.rage29>r.battleMs&&r.players[e.tank29]?.hp?e.tank29:r.players.findIndex(p=>p.hp>0)
     if(target<0)break
     const handler=b&&e===chief?(...args)=>chiefTurn(r,rand,emit,...args):null
     const previousHP=r.players[target].hp

@@ -1,19 +1,21 @@
+import {growth29,inherit29,cast29,routes29,titles29,level29} from './beast29.mjs'
 import {pets,effects} from './catalog.mjs'
 const mod=(c,k)=>c.gear?.mods?.[k]??0
 const petTuning21=[[2640,27],[2000,9],[2440,20],[1880,7],[2200,14],[2760,29],[2080,13],[1960,11],[2120,16],[2600,26],[2480,21],[2160,17],[2040,10],[1840,6],[2320,18],[2400,23],[2280,19],[2520,25],[1920,8],[2240,12],[2360,15],[2560,24],[2680,22],[2720,28]]
-export function petTempo21(id){return petTuning21[id]??[2300,18]}
+export function petTempo21(id){return petTuning21[id]??(id===24?[2820,32]:[1760,12])}
 const active=(p,id)=>p.pets?.find(u=>u.id===id&&u.hp>0)
 const clampHeal=(p,v)=>{if(p.hp)p.hp=Math.min(p.build.maxHP,p.hp+v)}
 const mana=(p,v)=>{p.mp=Math.min(p.build.maxMP,p.mp+v)}
 const proc=(c,rng)=>rng()<Math.min(.95,.45+.1*Number(!!c.focus)+(c.mind||0)/(300+(c.mind||0))*.35)
 export function startPets(p){
  const c=p.build,wis=42+(c.wisdom||0)
+ const own=inherit29(c.maxHP||0,(c.attack||0)+(c.gear?.attack||0),c.maxMP||0)
  p.pets=(c.companions||[]).map((id,slot)=>{
-   const scale=(1+(c.study?.[id]||0)*.05)*(c.petBoost?1.5:1)
-   const max=Math.round((360+Math.round(mod(c,'petLife79')+(102+(c.root||0))*.8+wis))*scale)
-   return {slot,id,name:pets[id][0],scale,max,hp:max,charge:0,wait:petTempo21(id)[0],
-    atk:Math.round(mod(c,'petAtk79')+(151+(c.strength||0)+(c.magic||0))*.06+wis*.18),
-    heal:Math.round(mod(c,'petHeal79')+(58+(c.mind||0))*.08+wis*.2)}
+   const scale=growth29(level29(c,id))*(1+(c.study?.[id]||0)*.05)*(c.petBoost?1.5:1)
+   const max=Math.round((360+own.hp+Math.round(mod(c,'petLife79')+(102+(c.root||0))*.8+wis))*scale)
+   return {slot,id,name:routes29[id][level29(c,id)],stage29:level29(c,id),scale,max,hp:max,charge:0,wait:petTempo21(id)[0],
+    atk:own.atk+Math.round(mod(c,'petAtk79')+(151+(c.strength||0)+(c.magic||0))*.06+wis*.18),
+    heal:own.heal+Math.round(mod(c,'petHeal79')+(58+(c.mind||0))*.08+wis*.2)}
  })
  p.shield=active(p,14)?60:0
  p.ward=false
@@ -76,13 +78,13 @@ export function after(p,a,foes,hits,rng){
    if(active(p,20))u.hp=Math.min(u.max,u.hp+petHeal(active(p,20),10))
  }
 }
-export function petAct(p,u,enemies,rng,mitigate){
+export function petAct(p,u,enemies,rng,mitigate,party=[p],now=0){
  const live=enemies.filter(e=>e.hp).sort((a,b)=>a.hp-b.hp)
  if(!u.hp||!live.length)return null
  const c=p.build,id=u.id,e=live[0],ready=u.charge===4
  u.charge=ready?0:u.charge+1
- let v=ready?pets[id][2]:petTempo21(id)[1]
- const event={pet:id,slot:u.slot,name:ready?pets[id][1]:'普攻',hits:[]}
+ let v=ready?(pets[id]?.[2]||40):petTempo21(id)[1]
+ const event={pet:id,slot:u.slot,name:ready?titles29[id][u.stage29||0]:'普攻',hits:[]}
  const power=(x,d,primary=false)=>{
    const boost=id===1&&x.hp<=x.max/2?1.2:id===4&&x.dots?.fire?1.25:id===7&&x.weak?1.3:id===13&&primary?1.5:id===16&&x.paralysis?1.4:id===19&&x.dots?.poison?1.35:1
    return Math.round((d+u.atk)*boost*u.scale*(1+.08*(c.petStyle||0)+(c.rank>=5?.1:0))*(c.petPower?1.09:1)*(1+(c.petRune||0)/100))
@@ -93,35 +95,30 @@ export function petAct(p,u,enemies,rng,mitigate){
    x.hp-=damage
    event.hits.push({cell:x.cell,damage})
  }
- if(ready){
-   if(id===0){v=19;event.name='浪擊'}
-   if(id===1&&e.hp<=e.max/2)v=90
-   if([2,10,20].includes(id)){
-    const heal=petHeal(u,id===2?32:id===10?48:40)
-    clampHeal(p,heal)
-    if(id!==10)for(const x of p.pets)if(x.hp)x.hp=Math.min(x.max,x.hp+heal)
-   }
-   if(id===3){for(const x of live.slice(1,3))hit(x,28);if(rng()<.2)e.paralysis=Math.max(1,e.paralysis||0)}
-   if(id===4)for(const x of live)stack(c,x,'bleed',rng,0,1,2)
-   if(id===5)p.ward=true
-   if(id===6)mana(p,14)
-   if(id===7)e.weak=2
-   if(id===9)p.shield+=petHeal(u,45)
-   if(id===11)e.daze=Math.max(1,e.daze||0)
-   if(id===12)e.frail=2
-   if(id===13&&live[1])hit(live[1],35)
-   if(id===14)for(const x of live.slice(1))hit(x,26)
-   if(id===15)e.paralysis=2
-   if(id===16)for(const x of live.slice(1))if(x.cell%3===e.cell%3)hit(x,35)
-   if(id===17)e.bind=2
-   if(id===18){stack(c,e,'bleed',rng);if(rng()<.25)stack(c,e,'bleed',rng,0,1,2)}
-   if(id===19)stack(c,e,'poison',rng)
-   if(id===21)e.ice=1
-   if(id===22)for(const x of live)stack(c,x,'fire',rng,power(x,v))
-   if(id===23)for(const x of live.slice(1))if(Math.max(Math.abs(x.cell%3-e.cell%3),Math.abs(Math.floor(x.cell/3)-Math.floor(e.cell/3)))===1)hit(x,30)
- }
- hit(e,v,ready)
+ if(!ready){hit(e,v,true);return event}
+ const l=u.stage29||0
+ const heal=(x,d,flat)=>{if(x.hp)x.hp=Math.min(x.build.maxHP,x.hp+(flat?Math.round(d):petHeal(u,d)))}
+ cast29({id,l,foes:live,p,party:party.filter(x=>x.hp),now,rng,
+  hit:(x,d)=>{if(!x.hp)return 0;const before=x.hp;hit(x,Math.round(d*(1+(u.growth29||0))),true);return before-x.hp},
+  heal,alive:x=>x.hp>0,boss:x=>x.chief,stunned:x=>x.shock29>now||x.paralysis,ratio:x=>x.hp/x.build.maxHP,
+  dot:(x,k,n)=>stack(c,x,k,()=>0,40+u.atk,n),layers:(x,k)=>x.dots?.[k]?.values.length||0,clear:(x,k)=>{if(x.dots)delete x.dots[k]},
+  mp:(x,f,fast)=>{x.mp=Math.min(x.build.maxMP,x.mp+Math.round(f*x.build.maxMP));if(fast)x.fast=true},
+  buff:(x,k,v,end)=>{if(k==='shield')x.shield+=Math.round(x.build.maxHP*v);else(x.buff29??={})[k]={v,end:Number.isFinite(end)?end:1e9}},
+  status:(x,k,d)=>{x[k+'29']=now+d;if(k==='frail'||k==='weak')x[k]=2},
+  taunt:(x,d,v)=>{x.rage29=now+d;x.tank29=party.indexOf(p);x.shred29=v},
+  clean:(x,all)=>{x.sealed=false;x.clean29=now+(all?3000:1000)},
+  revive:()=>{const y=party.find(x=>!x.hp);if(y&&!p.revive29){y.hp=Math.ceil(y.build.maxHP*.3);p.revive29=true}},
+  leech:d=>u.hp=Math.min(u.max,u.hp+Math.round(d)),grow:()=>u.growth29=Math.min(.3,(u.growth29||0)+.05),
+  steal:x=>{p.shield+=x.barrier||0;x.barrier=0}
+ })
  return event
+}
+export function boost29(p,k){const a=p.buff29?.[k];return a?.end>p.time29?a.v:0}
+export function protect29(e,p,d,rng){
+ const now=p.time29||0
+ const evade=boost29(p,'dodge')+boost29(p,'block')+(e.blind29>now?.15:0)
+ if(evade&&rng()<evade)return 0
+ return Math.round(d*(1-boost29(p,'armor'))*(e.rage29>now?1.1:1)*(e.age29>now?.85:1))
 }
 export function absorb(e,amount){
  const lost=Math.min(amount,e.barrier||0)
@@ -134,18 +131,18 @@ export function enemyTurn(e,p,rng,emit,chief=null,casting=false){
    const d=e.dots?.[key]
    if(!d||!e.hp)continue
    const loss=key==='bleed'?d.values.length*Math.max(1,Math.round(e.max*(e.chief?.0035:.01)*(e.weak?1.2:1))):d.values.reduce((v,x)=>v+x,0)
-   const damage=key==="poison"?Math.min(e.hp,loss):absorb(e,loss)
+   const damage=key==='poison'?Math.min(e.hp,loss):absorb(e,Math.round(loss*(key==='fire'&&e.flame29>p.time29?1.3:1)))
    e.hp-=damage
    emit({dot:key,hits:[{cell:e.cell,damage}]})
    if(!--d.left)delete e.dots[key]
  }
  if(!e.hp)return
- const blocked=e.daze||e.ice||e.paralysis&&rng()<.5
+ const blocked=e.ice29>p.time29||e.shock29>p.time29||e.daze29>p.time29||e.daze||e.ice||e.paralysis&&rng()<.5
  let d=Math.round(e.basic*(e.frail?.7:1))
- const bound=!!e.bind,scale=e.frail?.7:1
+ const bound=!!e.bind||e.bind29>p.time29,scale=e.frail?.7:1
  if(!casting)for(const k of ['daze','ice','paralysis','bind','frail','weak'])if(e[k])e[k]--
  if(chief)return chief(blocked,bound,scale)
- if(!blocked)receive(e,p,d,emit)
+ if(!blocked)receive(e,p,protect29(e,p,d,rng),emit)
 }
 export function receive(e,p,d,emit){
  if(p.ward){
@@ -163,5 +160,7 @@ export function receive(e,p,d,emit){
    const share=Math.min(u.hp,Math.round(d*(id===9?.30:.20)))
    u.hp-=share;d-=share
  }
+ if(boost29(p,'reflect'))e.hp=Math.max(0,e.hp-Math.round(d*.15))
+ if(p.hp&&p.hp<=d&&boost29(p,'rescue')&&!p.rescued29){d=p.hp-1;p.rescued29=true}
  p.hp=Math.max(0,p.hp-d)
 }
