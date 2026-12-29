@@ -125,3 +125,28 @@ test('online guest may advance and a simultaneous host action cannot skip a zone
   assert.equal(run('a','next',2,host.seq+1,target).zone,next.zone)
  }finally{delete a.passes74;delete a.crowns;Object.assign(a,saved)}
 })
+test('隔夜八小時只由隊友喚醒，離線者卡片與重登入帳一致',()=>{
+ const run=setup()
+ run('a','create',0)
+ const guest=run('b','join',1)
+ const now=8*3600000
+ const leader=run('a','open',now)
+ const other=leader.party.find(p=>!p.self)
+ assert.ok(other.earned32>0&&!other.online)
+ const back=run('b','open',now)
+ assert.equal(other.xp32,a.xp+back.xp)
+ assert.equal(delta(guest,back).xp,other.earned32)
+ assert.equal(delta(back,run('b','open',now)).xp,0)
+})
+test('僅一人連線八小時，兩張卡的收益與本人結算相符',()=>{
+ const run=setup()
+ let leader=run('a','create',0)
+ run('b','join',1)
+ for(let t=12000;t<=28800000;t+=12000)leader=run('a','sync',t,leader.seq+1)
+ const other=leader.party.find(p=>!p.self)
+ const back=run('b','open',28800000)
+ assert.ok(other.earned32>0)
+ assert.equal(other.earned32,back.xp)
+ assert.equal(other.xp32,a.xp+back.xp)
+ assert.equal(leader.party.find(p=>p.self).earned32,leader.xp)
+})

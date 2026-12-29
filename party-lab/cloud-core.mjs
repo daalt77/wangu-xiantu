@@ -7,6 +7,9 @@ export function buildFromRecord(uid,record,projection){
  requireOK(record.schema===248&&a.base248===record.revision&&c?.revision===record.revision,'changed')
  requireOK(c.unlocked?.length<=7&&Object.keys(c.stages||{}).length<=48&&Object.keys(c.mods||{}).length<=40)
  const build=character(uid,{owner:uid,record,calculated:c})
+ // Save XP already includes the acknowledged portion of this session.
+ const credited=a.adventure25?.xp??0
+ if(a.adventure25?.session&&Number.isSafeInteger(credited)&&credited>=0&&credited<=a.xp)build.baseXP32=a.xp-credited
  build.identity.gender188=build.identity.gender
  build.identity.form49=build.physique
  return {build,session:a.adventure25?.session,allowed:!record.roomId&&!a.pendingSettlement?.length&&!a.field25?.id,

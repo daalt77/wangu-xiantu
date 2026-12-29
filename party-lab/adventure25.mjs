@@ -49,7 +49,7 @@ function draw26(root,arena,v,api){
   }
   for(const p of order){
    const card=document.createElement('article')
-   card.innerHTML=api.portrait(p.identity)+'<strong></strong><small></small><progress></progress><small></small><progress class="mp26"></progress>'
+   card.innerHTML=api.portrait(p.identity)+'<strong></strong><small></small><progress></progress><small></small><progress class="mp26"></progress><small class="xp32"></small>'
    card.querySelector('strong').textContent=p.identity.name
    for(const u of p.pets||[]){
     const pet=document.createElement('div');pet.className='pet26';pet.style[u.slot?'right':'left']='1px'
@@ -86,6 +86,10 @@ function draw26(root,arena,v,api){
  order.forEach((p,i)=>{
   const n=arena.children[2].children[i],bars=n.querySelectorAll(':scope > progress'),labels=n.querySelectorAll(':scope > small')
   labels[0].textContent='練皮 健體 鍛骨 練神 金丹 元嬰 大成 洞虛 合道 渡劫 至尊'.split(' ')[p.rank]+'境 ・ 氣血 '+api.points10(p.hp)+'/'+api.points10(p.maxHP)
+  if(Number.isSafeInteger(p.xp32)&&api.xpLine32){
+   labels[0].textContent='氣血 '+api.points10(p.hp)+'/'+api.points10(p.maxHP)
+   labels[2].textContent=api.xpLine32(p.xp32,p.rank)
+  }else labels[2].textContent=Number.isSafeInteger(p.earned32)?'本次同行經驗 +'+p.earned32:'經驗同步中'
   labels[1].textContent='靈力 '+p.mp+'/'+p.maxMP+' ・ 蓄力 '+p.swings
   bars[0].value=p.hp/p.maxHP;bars[1].value=p.mp/p.maxMP
   n.querySelectorAll('.pet26 progress').forEach((bar,j)=>bar.value=p.pets[j].hp/p.pets[j].max)
@@ -133,7 +137,7 @@ export function connect(api){
  const {root,portrait,url,load,credentials,project,apply,prepare}=api
  if(!api.signature){root.textContent="請重新整理至 v2.0.26，您的隊伍會保留。";return ()=>{}}
  let busy=false,timer,room,stopped=false,queued=false,pending=null,lastBuild=null
- root.innerHTML='<style>'+css.replaceAll('#trial21','#live25')+layout+'</style><h2>雲端同行</h2><div class="notify21" role="status"></div><div class="screen"></div><section></section>'
+ root.innerHTML='<style>'+css.replaceAll('#trial21','#live25')+layout+'</style><h2>雲端戰場</h2><div class="notify21" role="status"></div><div class="screen"></div><section></section>'
  const note=root.querySelector('.notify21'),arena=root.querySelector('.screen'),actions=root.querySelector('section')
  function button(label,fn){
   const b=document.createElement('button');b.textContent=label;b.onclick=fn;actions.append(b)
@@ -158,7 +162,7 @@ export function connect(api){
   note.textContent=v.party.length===1?'獨自掛機中 ・ 等待好友加入':v.party.some(p=>!p.self&&!p.online)?'好友離線 ・ 仍在同行':'雙方在線'
   note.textContent+=' ・ 已同步 '+new Date().toLocaleTimeString('zh-TW',{hour12:false})
   draw26(root,arena,v,api)
-  arena.lastChild.textContent=api.progress()+' ｜ 本隊經驗 '+v.xp+' ・ 靈石 '+v.stones+' ・ 掉落 '+v.drops
+  arena.lastChild.textContent=api.progress()+' ｜ 本人同行經驗 '+v.xp+' ・ 靈石 '+v.stones+' ・ 掉落 '+v.drops
   const controls=[v.code,v.party.length,v.push,v.cleared,v.zone,v.pass].join('/')
   if(actions.childElementCount&&actions.dataset.controls===controls)return
   actions.dataset.controls=controls
