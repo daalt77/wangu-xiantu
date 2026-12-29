@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.17</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.18</title><style>
 #foes.hasMiniD{position:relative}
 #foes.hasMiniD::before{content:"";position:absolute;inset:1% 16% 33.6%;background:var(--miniD) center bottom/contain no-repeat;pointer-events:none;z-index:1;filter:drop-shadow(0 4px 4px #080811cc) drop-shadow(0 0 6px #ffc46270);animation:miniBreathD 3.6s ease-in-out infinite;transform-origin:bottom center;transition:opacity .35s}
 #foes.hasMiniD.downMiniD::before{opacity:0}
@@ -2568,14 +2568,14 @@ function eraseConfirmed(n){
 }
 
 // Keep this release identifier in sync with release.json when publishing.
-const gameRelease={build:157,version:'2.0.17',title:'角色獨立掛機與雲端戰場'}
+const gameRelease={build:158,version:'2.0.18',title:'背包出售明細與雲端戰場'}
 let latestRelease=null,checkingRelease=false,lastReleaseCheck=0
 function releaseNotes(){
  const next=latestRelease
  show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
- '<h3>雲端戰場測試</h3><p>沒有舊隊伍時，到同行建立雲端戰場，分享 X 開頭的邀請碼。兩人的個人冒險獨立結算。共戰使用入場配裝，另計戰績，不重複發獎。</p><h3>舊版隊伍</h3><p>若顯示「寫入暫停」，請保留本機資料，記下錯誤碼並使用「安全重連」。請勿清除網站資料或退出隊伍。</p><h3>啟動畫面與存檔讀取</h3><p>開啟遊戲時先顯示載入狀態。登入或讀取存檔失敗時，可重試登入或選擇本機單機試玩。本機角色與 Google 角色分開保存。</p><h3>Google 登入與重試</h3><p>Google 登入會保存登入狀態。等待超過 10 秒時，遊戲頁會顯示卡住的步驟和錯誤代碼。若登入視窗仍開著，請先關閉，再回遊戲按「重試登入」。</p><h3>破擋與總能力明細</h3><p>角色頁可查看傷害、命中、八系增傷和防禦。武器、指環與拳掌型功法可破擋。攻擊與法術格擋上限改為 75%，煉體型功法與檮杌斬可提高上限。青石村小關不新增敵方格擋。</p><h3>掛機收益修正</h3><p>組隊掛機經驗與靈石改按右上角的每分鐘數值計算。戰鬥期間不再因同步延遲補發掛機收益。點選收益欄可查看規則。</p><h3>同行戰鬥修正</h3><p>一人倒地後，存活隊友可繼續戰鬥。降低雙人敵方氣血，青石村第一關雙人巡邏最多三敵。同行選單可直接退隊，線上退隊會解散房間。</p><h3>功法升品</h3><p>本次更新沿用 2.0 存檔。功法十重後可在功法詳情突破，升品保留修習進度。招式不再分品階。</p><h3>十二流派</h3><p>單欄招式詳情、屬性徽章與戰術提示。空手可用拳法。</p><h3>三擊蓄力</h3><p>普攻三下，第四下施放招式。蓄力減一效果仍可提前出招。</p><h3>三書鼎立</h3><p>點兩側典籍移到中央，點中央查看圓滿加成。裝備圖示依品階發光。</p><h3>方格背包</h3><p>每頁 20 件，點選比較與出售。底部可批次出售史詩及以下裝備。</p><h3>藏經秘攤</h3><p>仙途可切換已解鎖領地。每本功法 50 張殘頁合成，同品萬能殘頁可補足。重複功法自動升重。</p><h3>七界推圖</h3><p>過五關，戰領地王，解鎖下一圖。小關首通自動發獎。隊友登入後同步同行進度，掉落分開結算。</p>'+btn('備份與角色管理','slotMenu()','action'))
+ '<h3>背包出售明細</h3><p>自動出售頁列出各品質可售件數和保留原因。現有裝備仍須確認才出售。</p><h3>雲端戰場測試</h3><p>沒有舊隊伍時，到同行建立雲端戰場，分享 X 開頭的邀請碼。兩人的個人冒險獨立結算。共戰使用入場配裝，另計戰績，不重複發獎。</p><h3>舊版隊伍</h3><p>若顯示「寫入暫停」，請保留本機資料，記下錯誤碼並使用「安全重連」。請勿清除網站資料或退出隊伍。</p><h3>啟動畫面與存檔讀取</h3><p>開啟遊戲時先顯示載入狀態。登入或讀取存檔失敗時，可重試登入或選擇本機單機試玩。本機角色與 Google 角色分開保存。</p><h3>Google 登入與重試</h3><p>Google 登入會保存登入狀態。等待超過 10 秒時，遊戲頁會顯示卡住的步驟和錯誤代碼。若登入視窗仍開著，請先關閉，再回遊戲按「重試登入」。</p><h3>破擋與總能力明細</h3><p>角色頁可查看傷害、命中、八系增傷和防禦。武器、指環與拳掌型功法可破擋。攻擊與法術格擋上限改為 75%，煉體型功法與檮杌斬可提高上限。青石村小關不新增敵方格擋。</p><h3>掛機收益修正</h3><p>組隊掛機經驗與靈石改按右上角的每分鐘數值計算。戰鬥期間不再因同步延遲補發掛機收益。點選收益欄可查看規則。</p><h3>同行戰鬥修正</h3><p>一人倒地後，存活隊友可繼續戰鬥。降低雙人敵方氣血，青石村第一關雙人巡邏最多三敵。同行選單可直接退隊，線上退隊會解散房間。</p><h3>功法升品</h3><p>本次更新沿用 2.0 存檔。功法十重後可在功法詳情突破，升品保留修習進度。招式不再分品階。</p><h3>十二流派</h3><p>單欄招式詳情、屬性徽章與戰術提示。空手可用拳法。</p><h3>三擊蓄力</h3><p>普攻三下，第四下施放招式。蓄力減一效果仍可提前出招。</p><h3>三書鼎立</h3><p>點兩側典籍移到中央，點中央查看圓滿加成。裝備圖示依品階發光。</p><h3>方格背包</h3><p>每頁 20 件，點選比較與出售。底部可批次出售史詩及以下裝備。</p><h3>藏經秘攤</h3><p>仙途可切換已解鎖領地。每本功法 50 張殘頁合成，同品萬能殘頁可補足。重複功法自動升重。</p><h3>七界推圖</h3><p>過五關，戰領地王，解鎖下一圖。小關首通自動發獎。隊友登入後同步同行進度，掉落分開結算。</p>'+btn('備份與角色管理','slotMenu()','action'))
 }
 function applyRelease(){
  if(!latestRelease||movingSlot)return
@@ -3385,9 +3385,19 @@ function resolveAttackSchool(actor,skill,isBasicAttack){
  if(school==='拳掌')return '拳法'
  return school==='術法'?'杖法':fallback
 }
-function protectGear(a){
- return !a||a.slot===7||a.lock||a.locked||a.pendingRune||a.repairPending||a.repairProtected||a.craftProtected||a.id===craftingId||keepsake(a)||equipped(a)||protected184(a)
+function saleHold18(a){
+ if(!a||a.slot===7)return '首勝或特殊物品'
+ if(a.lock||a.locked)return '已鎖定'
+ if(a.pendingRune)return '洗煉中'
+ if(a.repairPending)return '舊裝待核對'
+ if(a.repairProtected)return '存檔修復保護'
+ if(a.craftProtected||a.id===craftingId)return '打造保護'
+ if(keepsake(a))return '基底、詞綴或品相保護'
+ if(equipped(a))return '已穿戴'
+ if(protected184(a))return 'T1 或異能保護'
+ return ''
 }
+function protectGear(a){return !!saleHold18(a)}
 function noticeGear(){
  if(!data.gearNotice||atGate)return
  show('<h2>裝備已核對</h2>無法確認的穿戴紀錄已解除。裝備保留於原背包或暫存箱，請重新確認穿戴。')
@@ -7132,10 +7142,38 @@ function canSell(a){
 }
 function saleTotal(items){return items.reduce((sum,a)=>sum+prices[qualities.indexOf(a.q)],0)}
 let saleBatch=null
+function saleSummary18(){
+ const held=new Map(),counts=new Map(qualities.map(q=>[q,[0,0]]))
+ let other=0,bulk=0
+ for(const a of data.items){
+  if(!a||a.slot===7||equipped(a))continue
+  const n=counts.get(a.q)
+  if(n)n[1]++
+  const reason=saleHold18(a)||(!n?'特殊品質':'')
+  if(reason){held.set(reason,(held.get(reason)||0)+1);continue}
+  n[0]++
+  if(low223.includes(a.q))bulk++
+  if(!data.sell.includes(a.q))other++
+ }
+ const kept=[...held].map(([k,n])=>k+' '+n+' 件').join('、')
+ return {counts,bulk,other,kept}
+}
 function sellMenu(){
  saleBatch=null
- const list=data.items.filter(canSell)
- show('<h2>自動出售</h2>'+btn('基底、詞綴與品相保護','keepMenu()','gearline')+'選定品質後，新掉落的裝備會自動出售。<p>已穿戴、鎖定及首勝至寶保留。</p>'+btn('保留 T1 或異能裝備・'+(data.keep184?'開啟':'關閉'),'data.keep184=!data.keep184;save();sellMenu()','gearline '+(data.keep184?'gold':''))+'<small>同時適用自動出售、批次出售和一鍵吞噬。</small>'+[0,4,1,2,3].map(i=>btn((data.sell.includes(qualities[i])?'已開啟':'關閉')+'　'+qualities[i]+'　'+prices[i]+' 靈石','toggleSale('+i+')','gearline '+(data.sell.includes(qualities[i])?'gold':''))).join('')+'<hr><b>背包現有裝備</b><p>'+(list.length?btn('預覽出售 '+list.length+' 件・＋'+saleTotal(list)+' 靈石','previewSale()','gearline gold'):'沒有符合條件的裝備')+'</p>累計收入 '+data.sold+' 靈石')
+ const list=data.items.filter(canSell),{counts,bulk,other,kept}=saleSummary18()
+ const preview=list.length?btn('預覽出售 '+list.length+' 件・＋'+saleTotal(list)+' 靈石','previewSale()','gearline gold'):'<p>已勾選品質可售 0 件</p>'
+ const rows=[0,4,1,2,3].map(i=>{
+  const q=qualities[i],on=data.sell.includes(q),[n,total]=counts.get(q)
+  return btn((on?'開':'關')+' ・ '+q+'　'+prices[i]+' 靈石<br><small>可售 '+n+' / '+total+' 件</small>','toggleSale('+i+')','gearline '+(on?'gold':''))
+ }).join('')
+ show('<h2>自動出售</h2><b>現有背包・不含穿戴與首勝至寶</b>'+preview+
+  (other?'<p>未勾選品質另有 '+other+' 件可售。</p>':'')+
+  (kept?'<p>保留原因 ・ '+kept+'</p>':'')+
+  (bulk?btn('預覽史詩及以下 '+bulk+' 件','offer223(true)','gearline'):'')+
+  '<hr>勾選後自動出售新掉落。現有裝備需預覽確認。'+rows+
+  btn('基底、詞綴與品相保護','keepMenu()','gearline')+
+  btn('保留 T1 或異能裝備・'+(data.keep184?'開啟':'關閉'),'data.keep184=!data.keep184;save();sellMenu()','gearline '+(data.keep184?'gold':''))+
+  '<small>保護同時適用出售與吞噬。</small><p>累計收入 '+data.sold+' 靈石</p>')
 }
 function previewSale(){
  const list=data.items.filter(canSell)
@@ -14147,7 +14185,7 @@ function detail223(a){
  const active=worn(gearTarget(a)),delta=score66(a)-score66(active)
  const col=(x,label)=>'<div><small>'+label+'</small><b>'+ (x?plain73(x.name):'未裝備')+'</b>'+(x?gearLabels188[x.slot]+' +'+value10(x)+gearUnit10(x.slot)+'<br>評分 '+score66(x):'')+'</div>'
  const equip=gearTier77(a)>rank()?'<button disabled>需達'+gearName77(a)+'</button>':btn(active?'替換':'裝備','wear()')
- const sale=tradeable223(a)?btn('出售 ＋'+saleTotal([a])+' 靈石','offer223(false)'):'<button disabled>'+(a.lock?'已鎖定':a.pendingRune?'洗煉中':'受保護')+'</button>'
+ const sale=tradeable223(a)?btn('出售 ＋'+saleTotal([a])+' 靈石','offer223(false)'):'<button disabled>'+(a.lock?'已鎖定':saleHold18(a)||'特殊品質')+'</button>'
  const diff=+(value10(a)-value10(active)).toFixed(2)
  show(`<div id="detail223"><h2>${a.q}・${plain73(a.name)}</h2>${describeGear(a)}
  <div class="compare223">${col(active,'身上裝備')}${col(a,'選取裝備')}</div>
