@@ -4895,7 +4895,7 @@ function emit(peer,event,style=null){
  }
  if(!canvas.isConnected)document.body.append(canvas)
  const time=performance.now()
- const {n:count99,first,delay}=timing(k)
+ const {n:count99,first,delay}=visualTiming(k,style)
  const root=style?.[2]??(Number.isInteger(event[5])&&event[5]>=0&&event[5]<=8?event[5]:0)
  if(!style){
  const remaining99=clock89.impacts99??=[]
@@ -4934,11 +4934,12 @@ function timing(k){
  const flight=[.39,.44,.52,.23,.57,.41,.22,.29,.4,.22,.25,.18][k]??.22
  return {flight,first:.19+flight,n:[5,6,8].includes(k)?3:1,delay:k===6?0:gap}
 }
+function visualTiming(k,style){return style?timing(k):{flight:.4,first:.6,n:timing(k).n,delay:.25}}
 function render(now,shot){
  const {actor,a,b,k,time,total,crit,primary,lotus,peer,root}=shot,p=(now-time)/1000
- const {flight,first,n,delay}=timing(k),life=n===3?.58:.47
+ const {flight,first,n,delay}=visualTiming(k,shot.style),life=n===3?.58:.47
  if(p>first+(n-1)*delay+life)return false
- const size=shot.style?1.6:.46
+ const size=shot.style?1.6:.86
  const c=shot.surface||ctx,x=shot.origin.x,y=shot.origin.y,X=b.left+b.width/2,Y=b.top+b.height/2
  const dx=X-x,dy=Y-y,ang=Math.atan2(dy,dx)+PI/2
  const mix=shot.style&&shot.mix,wind=mix==='清渾',ink=mix==='陰陽'
@@ -4980,32 +4981,23 @@ function render(now,shot){
  }
  c.save()
  c.globalCompositeOperation='lighter';c.shadowColor=base;c.shadowBlur=8
- if(!shot.style&&!reduced.matches&&(!lotus||primary)){
-  const u=clamp((p-.06)/(first-.06))
-  if(p<first){
-   c.save();c.translate(x+dx*u,y+dy*u);c.rotate(ang)
-   if(k===10)ring(0,0,11,5,base);else if(k===11)line([[0,18],[0,-8]],2,base);else if(k===9){ring(0,0,7,8,base);ring(0,0,3,5,'#fff');ring(0,4,10,6,base,1)}
-   else if([0,1,4,8].includes(k))crescent(16,8,4,base)
-   else if(k===5)ring(0,0,12,4,base,2)
-   else line([[0,19],[0,0]],3,base)
-   c.restore()
-  }else if(p-first<.22){
-   c.save();c.translate(X,Y);c.globalAlpha=1-(p-first)/.22;sparks(5,(p-first)/.22,16,base);c.restore()
-  }
- }else if(shot.style&&!reduced.matches){
-  if(primary&&p<.52){
+ if(!reduced.matches){
+  if(primary&&p<.62){
    c.save();c.translate(x,y);c.shadowColor=accent
-   c.globalAlpha=clamp((.52-p)*4)
+   c.globalAlpha=clamp(p/.09)*clamp((.62-p)/.16)
+   c.globalCompositeOperation='source-over'
+   const s=Math.min(88,Math.max(60,shot.origin.size*1.45))*(.8+.2*clamp(p/.18))
    if(k<9&&sprite.naturalWidth){
-    c.globalCompositeOperation="source-over"
-    const cut=sprite.width/3,s=shot.origin.size
+    const cut=sprite.width/3
     c.drawImage(sprite,k%3*cut+3,Math.floor(k/3)*cut+4,cut-6,cut-8,-s/2,-s/2,s,s)
+   }else{
+    const art=shot.iconFX??=artImageFX(gearSchools[k],base,42)
+    if(art&&(!art.tagName||art.tagName==='CANVAS'||art.naturalWidth))c.drawImage(art,-s/2,-s/2,s,s)
    }
-   if(k===2&&p<.19)ring(0,0,1+p*56,1+p*56,base)
    c.restore()
   }
   for(let j=0;j<n;j++){
-   const v=(p-.19-j*delay)/flight
+   const v=(p-(shot.style ? .19 : .20)-j*delay)/flight
    if(v<0||v>=1)continue
    const q=n===3?j-1:0,z=sin(v*PI)
    const bend=k===8?q*42*sin(tau*v):k===6?q*(21*z+6*v):0
@@ -5069,7 +5061,7 @@ function render(now,shot){
    }else if(k===2||k===4){
     ring(0,0,8+52*Math.sqrt(t),8+(k===4?14:52)*Math.sqrt(t),base,3)
     if(k===4){
-     if(primary&&!shot.quake){shot.quake=true;(shot.stage||$('stage'))?.animate?.([0,-9,7,-6,4,-2,0].map(n=>({translate:n+'px '+(-n*.67)+'px'})),{duration:280})}
+     if(shot.style&&primary&&!shot.quake){shot.quake=true;(shot.stage||$('stage'))?.animate?.([0,-9,7,-6,4,-2,0].map(n=>({translate:n+'px '+(-n*.67)+'px'})),{duration:280})}
      c.save();c.globalCompositeOperation='source-over'
      for(let l=0;l<13;l++){
       const u=sin(l*23)*54*t,v=90*t*t-(60+l%5*13)*t
@@ -5094,13 +5086,14 @@ function render(now,shot){
  c.globalCompositeOperation='source-over'
  for(let j=0;j<n;j++){
   const age=p-first-j*delay
-  if(shot.style&&!wind&&!reduced.matches&&j&&delay&&age>=0&&age<.18){
+  if(!wind&&!reduced.matches&&j&&delay&&age>=0&&age<.18){
    c.save();c.translate(X,Y);c.scale(size,size);c.globalAlpha=1-age/.18;sparks(7,age/.18,30,base);c.restore()
   }
- if(!shot.surface&&!shot.boss212&&!shot.style&&shot.clock212===clock89&&age>=0&&!(shot.shown212&(1<<j))){
+ if(!shot.surface&&(!shot.boss212||(!reduced.matches&&$('beast201')))&&!shot.style&&shot.clock212===clock89&&age>=0&&!(shot.shown212&(1<<j))){
   shot.shown212=(shot.shown212||0)|(1<<j)
   const value=Math.floor(total/n)+(j<total%n?1:0)
-  if(value&&crit)impactFX.floating(b,value,0,0,peer)
+  if(value&&shot.boss212)impact201(value,crit)
+  else if(value&&crit)impactFX.floating(b,value,0,0,peer)
   else if(value)number212(b,'−'+points10(value),hue49(peer))
  }
  }
@@ -5109,7 +5102,7 @@ function render(now,shot){
 
  return true
 }
-return {render,timing,cast:(peer,cell,style)=>emit(peer,[cell,style[0],1,0,0],style),hit,peer,kind,enabled:()=>!!ctx,take:()=>clock89.shots98?.splice(0)||[]}
+return {render,timing,visualTiming,cast:(peer,cell,style)=>emit(peer,[cell,style[0],1,0,0],style),hit,peer,kind,enabled:()=>!!ctx,take:()=>clock89.shots98?.splice(0)||[]}
 })()
 
 function weaponNote110(item){
@@ -5342,12 +5335,13 @@ function lesser119(i){
 }
 
 function damage120(cell,value,crit=false,remote=false,status=''){
- if(!['','流血','中毒','燃燒','冰凍','暈眩','失神','封招','麻痺','禁錮','衰弱','易傷','格擋','破擋'].includes(status))return
+ if(!['','靈獸','流血','中毒','燃燒','冰凍','暈眩','失神','封招','麻痺','禁錮','衰弱','易傷','格擋','破擋'].includes(status))return
  if(!Number.isInteger(cell)||cell<0||cell>8||!Number.isFinite(value)||value<0||(!value&&!status))return
  if(!remote&&duo68&&!echo86)(clock89.numbers120??=[]).push([cell,value,crit?1:0,status])
  if(!value&&mark197[status])return
- const target=$('foes').children[cell]
+ const target=(battle===2&&cell===en[0]?.cell&&$('beast201'))||$('foes').children[cell]
  if(current||!target?.offsetWidth||document.hidden)return
+ if(status==='靈獸'){number212(target.getBoundingClientRect(),'靈獸 −'+points10(value),'#76ffde');return}
  if(battle===2&&cell===en[0]?.cell&&value){impact201(value,crit);return}
  const b=target.getBoundingClientRect()
  if(crit&&!status){impactFX.floating(b,value,cell,0,remote);return}
@@ -5741,9 +5735,8 @@ function grid(effectsOnly=false){
 function infoTeam(){
  show('<h2>出戰陣容</h2>'+btn('仙友錄・組隊同行'+pending67(),'circleMenu67()','action')+partyInfo()+petButton())
 }
-function strike(k,d,label='追擊',who=data.name){
- if(who!==data.name&&team.slice(1,3).some(p=>p?.name===who)&&!['普攻','流血'].includes(label)&&en[k]?.v)damage120(en[k].cell,Math.min(d,en[k].v))
- deal45(k,d,label,who)
+function strike(k,d,label='追擊',who=data.name,petFX=false){
+ deal45(k,d,label,who,petFX ? {petFX:true}:undefined)
  if(!en[t]?.v)t=en.findIndex(x=>x.v)
 }
 function* petActions86(only){
@@ -5762,7 +5755,7 @@ function* petActions86(only){
  skill=art[1];dmg=art[5]
  if(id===1&&en[k].v<=en[k].max/2)dmg=90
  if(id===2)restore57(petHeal57(32+strength,id),true)
- if(id===3)live.slice(1,3).forEach(x=>strike(x,petDmg57(id,x,28+strength,true),skill,unit.name))
+ if(id===3)live.slice(1,3).forEach(x=>strike(x,petDmg57(id,x,28+strength,true),skill,unit.name,true))
  if(id>=8)petEffect57(id,k,live,unit,strength)
  if(id===4)en.forEach(a=>{if(a.v)applyBleed(a,2,unit.name)})
  if(id===5)ward=true
@@ -5791,7 +5784,7 @@ function* petActions86(only){
  shine($('front').querySelector('[data-unit="'+j+'"]'),'#ffcf41')
  if(dmg)shine($('foes').querySelector('[data-id="'+k+'"]'),'#f8bc58')
  }
- if(dmg)strike(k,dmg,skill,unit.name)
+ if(dmg)strike(k,dmg,skill,unit.name,true)
  yield async()=>{await wait(850);clearArt();$('msg').style.visibility='visible';draw()}
  if(!ready107&&unit.charge107>=4&&unit.hp&&h){
   if(!en[t]?.v)t=en.findIndex(x=>x.v)
@@ -8376,7 +8369,8 @@ function deal45(k,d,skill,who=data.name,meta){
  const old=a.v;a.v=Math.max(0,old-d);if(battle===2)clock89.damage187=(clock89.damage187||0)+old-a.v
  logHit(who,skill,a.n,old-a.v)
  if(meta?.basic201&&!meta.peer&&d)combat98.hit(0,old-a.v)
- if(b&&d&&!meta?.show&&!meta?.peer&&!/^(流血|中毒|燃燒|冰凍)( |$)/.test(skill))impact201(old-a.v,meta?.crit,meta?.basic201?combat98.timing(arm227()).n:1)
+ if(meta?.petFX&&old>a.v)damage120(a.cell,old-a.v,false,false,'靈獸')
+ if(b&&d&&(!meta?.basic201||!combat98.enabled()||reduced.matches)&&!meta?.petFX&&!meta?.show&&!meta?.peer&&!/^(流血|中毒|燃燒|冰凍)( |$)/.test(skill))impact201(old-a.v,meta?.crit,meta?.basic201?combat98.timing(arm227()).n:1)
  if(meta?.show&&d)damage120(a.cell,old-a.v,meta.crit)
  if(b){
   if(!a.v&&!b.reborn&&b.traits.includes(13)){
@@ -8386,7 +8380,7 @@ function deal45(k,d,skill,who=data.name,meta){
   else for(const x of en)if(x.shade128)x.v=0
  }
  const ailment=skill.split(' ')[0]
- if(['流血','中毒','燃燒','冰凍'].includes(ailment))damage120(a.cell,old-a.v,false,false,ailment)
+ if(!meta?.petFX&&['流血','中毒','燃燒','冰凍'].includes(ailment))damage120(a.cell,old-a.v,false,false,ailment)
  if(hasP(118))a.age=1
  if(a.v)return
  if(hasP(112))embers.push({c:a.cell,n:3})
@@ -9267,7 +9261,7 @@ function passive57(){
 }
 function petEffect57(id,k,live,unit,strength){
  const a=en[k]
- const hit=(x,v)=>strike(x,petDmg57(id,x,v+strength,true),familiars[id][1],unit.name)
+ const hit=(x,v)=>strike(x,petDmg57(id,x,v+strength,true),familiars[id][1],unit.name,true)
  if(id===9)shield45+=petHeal57(45+strength,id)
  if(id===10)restore57(petHeal57(48+strength,id))
  if(id===11)a.daze=Math.max(1,a.daze||0)
@@ -13014,7 +13008,7 @@ function arena199(){
   }else count++
   if(skill&&k===7)hero.animate([{translate:'0 0'},{translate:'0 -32px'},{translate:'0 0'}],{duration:470})
   if(!loaded||fusion200(profile.form49))shots.push({target,mix:fusion200(profile.form49),surface,stage:q('room'),actor:hero,a,b,k,time:now,primary:true,root:r,style,origin:{x:a.left+a.width*.78,y:a.top+20,size:42}})
-  const {first,n,delay}=combat98.timing(k),amount=Math.round(points10(base))
+  const {first,n,delay}=skill?{first:1.1,n:combat98.timing(k).n,delay:.15}:combat98.visualTiming(k,style),amount=Math.round(points10(base))
   const fx=skill?m.fx.filter(()=>Math.random()<chance):[],id=profile.form49
   if(skill&&m.id===132&&fx.includes('中毒'))fx.push('中毒','中毒')
   if(skill&&base){
@@ -13530,7 +13524,7 @@ function layer226(host,cls,x,y,color,frames,ms,delay=0,element=null){
  node.className='fx226 '+cls
  node.style.cssText+=';left:'+x+'px;top:'+y+'px;--glow:'+color+';'
  host.append(node)
- if(node.animate)node.animate(frames,{duration:ms,delay,fill:'both',easing:'ease-out'})
+ if(node.animate)node.animate(frames,{duration:ms,delay,fill:'both',easing:cls==='weapon226'?'linear':'ease-out'})
  setTimeout(()=>node.remove(),ms+delay+40)
  return node
 }
@@ -13543,15 +13537,13 @@ function banner226(src,label,tags,c,host){
  const x=host===document.body?M.getBoundingClientRect():host.getBoundingClientRect()
  const old=host.querySelector('.name226')
  if(old)old.remove()
- const bar=layer226(host,'name226',x.left+x.width/2,y,c,[pose226(0,0,.82,0,0),pose226(0,0,1),pose226(0,0,1),pose226(0,-6,1,0,0)],960)
+ const bar=layer226(host,'name226',x.left+x.width/2,y,c,[pose226(0,0,.82,0,0),pose226(0,0,1),pose226(0,0,1),pose226(0,-6,1,0,0)],1800)
  bar.style.width=x.width+'px'
  const name=document.createElement('strong'),badges=document.createElement('small')
  name.textContent=label;badges.textContent=tags.filter(Boolean).map(t=>'〔'+t+'〕').join('')
  bar.append(name,badges)
 }
-function weapon226(host,school,src,target,c,hue,rain=false){
- const [x,y]=point226(src),[X,Y]=point226(target)
- const dx=X-x,dy=Y-y,angle=Math.atan2(dy,dx)*180/Math.PI+90
+function artImageFX(school,c,hue){
  const pic=pictures226.get(school),loaded=pic?.complete&&pic.naturalWidth>0
  const img=loaded?pic.cloneNode():document.createElement('canvas')
  if(loaded)img.style.filter='grayscale(1) sepia(1) saturate(5) hue-rotate('+(hue-46)+'deg) drop-shadow(0 0 8px '+c+')'
@@ -13564,40 +13556,51 @@ function weapon226(host,school,src,target,c,hue,rain=false){
   p.scale(3,3);p.strokeStyle=c;p.lineWidth=2;p.shadowBlur=12;p.shadowColor=c;p.lineJoin='round'
   for(const d of gesture?[gesture]:glyph224[weapons226.indexOf(school)])p.stroke(new Path2D(d))
  }
- let frames=[pose226(-dx,-dy,.32,angle,0),pose226(-dx*.65,-dy*.65,.68,angle),pose226(0,0,1,angle),pose226(dx*.22,dy*.22,.85,angle,0)]
- if(school==='鎚法')frames=[pose226(-dx,-dy,.5,-210,0),pose226(-dx*.55,-dy*.5-106,1,-80),pose226(0,0,1.35,35),pose226(0,-12,1,50,0)]
- if(school==='杖法'){
-  frames=[pose226(-dx,-dy,.4,-45,0),pose226(-dx,-dy-32,1,-20),pose226(0,0,1.1,25),pose226(0,0,.6,50,0)]
-  layer226(host,'ring226',X,Y,c,[pose226(0,0,.1),pose226(0,0,1.65,0,0)],420,415)
+ return img
+}
+function weapon226(host,school,src,target,c,hue,rain=false,lead=true){
+ const r=src.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+Math.min(58,r.height*.17)
+ const [X,Y]=point226(target),dx=X-x,dy=Y-y,angle=Math.atan2(dy,dx)*180/Math.PI+90
+ const img=artImageFX(school,c,hue)
+ if(!img)return
+ const key=(ms,u,v,s,a=0,opacity=1)=>({...pose226(u,v,s,a,opacity),offset:ms/1500})
+ const start=lead?1:0
+ const frames=[key(0,0,8,.48,0,0),key(120,0,0,.92,0,start),key(400,0,0,1,0,start)]
+ let mid=[dx*.48,dy*.48,.94,angle],end=[dx,dy,1.08,angle],fade=[dx*1.13,dy*1.13,.68,angle,0]
+ if(rain){mid=[dx,dy-130,.68,180];end=[dx,dy,.85,180];fade=[dx,dy+22,.45,180,0]}
+ else if(school==='刀法'){mid=[dx+50,dy-76,1.18,50];end=[dx,dy,1.25,-42];fade=[dx-48,dy+49,.9,-92,0]}
+ else if(school==='鎚法'){mid=[dx*.55,dy*.5-90,1,-95];end=[dx,dy,1.24,35]}
+ else if(school==='掌法'){mid=[dx,dy-96,1.55,0];end=[dx,dy,.98,0]}
+ else if(school==='扇法'){mid=[dx-76,dy,.96,-120];end=[dx,dy,1.15,20];fade=[dx+85,dy,.67,145,0]}
+ else if(school==='拳法'){mid=[dx*.32,dy*.32,.93,0];end=[dx,dy,1.34,0]}
+ else if(school==='杖法'){mid=[dx*.25,dy*.25,1,-25];end=[dx,dy,1,20]}
+ else if(school==='琴法'){
+  for(let j=0;j<3;j++)layer226(host,'ring226',x,y,c,[pose226(0,0,.15),pose226(dx,dy,1.18,0,0)],600,400+j*200)
+  if(!lead)return
+  mid=[0,-6,1,0];end=[0,0,1,0];fade=[0,-12,.86,0,0]
  }
- if(school==='刀法')frames=[pose226(74,-92,.35,45,0),pose226(39,-42,1.2,15),pose226(0,0,1.15,-42),pose226(-65,68,.9,-100,0)]
- if(school==='掌法')frames=[pose226(0,-116,1.8,0,0),pose226(0,-60,1.55),pose226(0,0,.87),pose226(0,4,.68,0,0)]
- if(school==='扇法')frames=[pose226(-135,12,.5,-140,0),pose226(-42,0,1,-60),pose226(25,0,1,35),pose226(130,10,.72,135,0)]
- if(school==='拳法')frames=[pose226(-dx,-dy,.3,0,0),pose226(-dx*.75,-dy*.75,.5),pose226(0,0,1.38),pose226(0,-12,1.52,0,0)]
- if(school==='琴法'){
-  frames=[pose226(-dx,-dy,.45,0,0),pose226(-dx,-dy-46,.88),pose226(-dx,-dy-53,.92),pose226(-dx,-dy-66,.75,0,0)]
-  for(let j=0;j<3;j++)layer226(host,'ring226',x,y-40,c,[pose226(0,0,.1),pose226(dx,dy+40,1.2,0,0)],535,125*j)
- }
- if(rain)frames=[pose226(-18,-178,.45,180,0),pose226(-6,-90,.66,180),pose226(0,0,.77,180),pose226(0,20,.6,180,0)]
- layer226(host,'weapon226',X,Y,c,frames,710,0,img)
+ if(['拳法','掌法','杖法','鎚法'].includes(school)&&!rain)fade=[dx,dy,1.4,end[3],0]
+ frames.push(key(750,...mid),key(1100,...end),key(1500,...fade))
+ layer226(host,'weapon226',x,y,c,frames,1500,0,img)
+ layer226(host,'ring226',X,Y,c,[pose226(0,0,.08,0,0),pose226(0,0,.45),pose226(0,0,1.35,0,0)],400,1100)
 }
 function cast226(i,src,targets,label,k,host=document.body,override=''){
  const school=school226(i,k),scope=range226(i),element=override||moveElement(i),[c,hue]=palette226[element]||['#ffe6a5',42]
  banner226(src,label,[element,school,scope],c,host)
  if(reduced.matches)return
  const hits=targets.length?targets:[src]
- for(const el of hits)weapon226(host,school,src,el,c,hue,scope==='全體')
+ hits.forEach((el,j)=>weapon226(host,school,src,el,c,hue,scope==='全體',j===0))
  const [x,y]=point226(hits[0])
  if(scope==='直排'||scope==='橫排'){
   const vertical=scope==='直排',r=(host===document.body?$('foes'):host.querySelector('.field')).getBoundingClientRect()
-  const wave=layer226(host,'beam226',vertical?x:r.left+r.width/2,vertical?r.top+r.height/2:y,c,[pose226(0,0,.05,0,0),pose226(0,0,1),pose226(0,0,1,0,0)],545,235)
+  const wave=layer226(host,'beam226',vertical?x:r.left+r.width/2,vertical?r.top+r.height/2:y,c,[pose226(0,0,.05,0,0),pose226(0,0,1),pose226(0,0,1,0,0)],510,930)
   wave.style.width=(vertical?9:r.width)+'px';wave.style.height=(vertical?r.height:9)+'px'
  }
  if(scope==='全體轉單體'){
-  for(let j=0;j<24;j++)layer226(host,'dot226',x,y,c,[pose226(Math.cos(j*2.4)*180,Math.sin(j*2.4)*165,1),pose226(0,0,.4)],470)
-  layer226(host,'ring226',x,y,c,[pose226(0,0,.2),pose226(0,0,2.3,0,0)],400,440)
+  for(let j=0;j<24;j++)layer226(host,'dot226',x,y,c,[pose226(Math.cos(j*2.4)*180,Math.sin(j*2.4)*165,1),pose226(0,0,.4)],600,500)
+  layer226(host,'ring226',x,y,c,[pose226(0,0,.2),pose226(0,0,2.3,0,0)],400,1100)
  }
- return pictures226.get(school)?.naturalWidth>0
+ return !!pictures226.get(school)?.naturalWidth || schools226.includes(school)
 }
 function signal226(key,el,host=document.body,ally){
  if(!key||!el?.offsetWidth||document.hidden||atGate)return
