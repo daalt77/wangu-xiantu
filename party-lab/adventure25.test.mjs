@@ -26,7 +26,7 @@ test('shared room, simultaneous sync, offline close and lost response replay',()
  const y=run('b','sync',5000,b.seq+1)
  assert.equal(x.wave,y.wave);assert.deepEqual(x.fight,y.fight)
  assert.throws(()=>run('b','sync',5001,b.seq+1))
- assert.throws(()=>run('b','push',5002,y.seq+1,{zone:y.zone,wave:y.wave}))
+ assert.equal(run('b','push',5002,y.seq+1,{zone:y.zone,wave:y.wave,pass:y.pass}).zone,y.zone)
  const closed=run('a','leave',3600000,x.seq+1)
  assert.ok(closed.closed&&closed.xp>0&&closed.stones>0&&closed.drops>0)
  assert.deepEqual(run('a','open',4000000),closed)
@@ -49,4 +49,48 @@ test('prior trial or legacy room cannot authorize cloud adventure',()=>{
  const kit=buildFromRecord('a',{...record,roomId:'123456',state:JSON.stringify({...a,room248:'123456'})},c)
  assert.equal(kit.allowed,false)
  assert.equal(actor.session,undefined)
+})
+test('returning guest receives post-disband idle once',()=>{
+ const run=setup(),first=run('a','create',0)
+ run('b','join',1)
+ const last=run('a','leave',2,first.seq+1)
+ const resumed=run('b','open',28800002)
+ assert.ok(resumed.xp>last.xp&&resumed.drops>=32)
+ assert.deepEqual(resumed,run('b','open',86400002))
+})
+test('existing solo invitation remains usable after one day; open is current',()=>{
+ const run=setup()
+ run('a','create',0)
+ const f=run('a','open',86400001)
+ assert.ok(f.xp>0&&f.at===86400001)
+ const guest=run('b','join',86400002)
+ assert.equal(guest.party.length,2);assert.equal(guest.xp,0)
+})
+test('offline host, patrol wave changes, one guest challenge and no duplicate push',()=>{
+ const run=setup()
+ const old={...a},atk=c.attack,hp=c.maxHP
+ try{
+  a.zone=0;a.passes74={0:5};a.crowns=[0]
+  c.attack=1200;c.maxHP=15000
+  run('a','create',0)
+  const f=run('b','join',1)
+  const later=run('b','sync',16001,f.seq+1)
+  assert.equal(later.party[0].online,false)
+  assert.ok(later.wave>f.wave)
+  const target={zone:f.zone,wave:f.wave,pass:f.pass}
+  const next=run('b','next',16002,later.seq+1,target)
+  assert.equal(next.zone,f.zone+1)
+  assert.equal(run('a','next',16003,2,target).zone,next.zone)
+ }finally{Object.assign(a,old);delete a.passes74;delete a.crowns;c.attack=atk;c.maxHP=hp}
+})
+test('new configuration takes effect on next wave',()=>{
+ const run=setup(),first=run('a','create',0),hp=c.maxHP
+ try{
+  c.maxHP=7777
+  const mid=run('a','sync',1,first.seq+1,{refresh:true})
+  assert.equal(mid.party[0].maxHP,hp)
+  let v=mid
+  for(let i=1;i<=25&&v.wave===mid.wave;i++)v=run('a','sync',i*5000,v.seq+1)
+  assert.equal(v.party[0].maxHP,7777)
+ }finally{c.maxHP=hp}
 })

@@ -19,7 +19,7 @@ async function saved(uid,token,c){
 }
 export default {async fetch(req,env){
  const path=new URL(req.url).pathname
- if(path==='/health'&&req.method==='GET')return reply({service:'wangu-beta',version:25})
+ if(path==='/health'&&req.method==='GET')return reply({service:'wangu-beta',version:25,adventure:26})
  const live=path==='/adventure'
  if(!live&&path!=='/battle'||req.headers.get('Origin')!==origin)return reply({error:'origin'},403)
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers})
@@ -29,7 +29,7 @@ export default {async fetch(req,env){
  try{uid=await user(token)}catch{return reply({error:'auth'},401)}
  try{
   const body=await req.json()
-  const kit=['create','join'].includes(body.action)?await saved(uid,token,body.calculated):null
+  const kit=(['create','join'].includes(body.action)||live&&body.refresh===true)?await saved(uid,token,body.calculated):null
   return reply(await env.ARENA.getByName(live?'adventure25':'beta23').handle(uid,body,kit,live))
  }catch(e){return reply({error:['changed','save'].includes(e.message)?e.message:'unavailable'},503)}
 }}
