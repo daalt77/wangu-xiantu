@@ -1,3 +1,4 @@
+import {kit31,cap31,book31} from './spirits31.mjs'
 // Only called on a private service response. Never accept an HTTP body as a save.
 import {arts,profile} from './hero.mjs'
 const names='練皮 健體 鍛骨 練神 金丹 元嬰 大成 洞虛 合道 渡劫 至尊'.split(' ')
@@ -36,6 +37,8 @@ export function character(uid,{owner,record,calculated:c}){
  const unlocked=[...moves,...slots].filter(i=>arts.has(i)&&c.unlocked.includes(i))
  const weapon=a.worn?.[0]==null?null:a.items.find(x=>x.id===a.worn[0])
  if(a.worn?.[0]!=null)check(weapon?.slot===0&&!weapon.repairPending&&(weapon.equipmentType??0)===0)
+ const equipped=Array.from({length:7},(_,i)=>a.items.find(x=>x.id&&x.id===a.worn?.[i]&&!x.repairPending&&x.q==='傳說'&&(x.slot===i||i===6&&x.slot===5))).filter(Boolean)
+ const kit=kit31(equipped)
  const mods={}
  for(const [k,v] of Object.entries(c.mods??{}))if(/^[A-Za-z][A-Za-z0-9一-鿿]{0,35}$/.test(k)&&!Object.hasOwn(Object.prototype,k))mods[k]=num(v,0,100000)
  const active=[a.master,...(a.support||[]).slice(0,2)].filter(i=>Number.isInteger(i)&&a.knownBooks.includes(i))
@@ -55,11 +58,11 @@ export function character(uid,{owner,record,calculated:c}){
  }
  const stats={}
  for(const k of ['strength','magic','root','wisdom','mind','agility'])stats[k]=integer(c[k],-40,1000000)
- return profile({...stats,revision,identity:{name:a.name,race:integer(a.race,0,15),gender:a.gender188==='女'?'女':'男'},
+ return profile({...stats,...(Object.keys(kit.levels).length?{kit31:kit,ids31:equipped.filter(x=>book31.has(x.name)&&/^[a-z0-9-]{1,80}$/i.test(x.id)).map(x=>x.id)}:{}),revision,identity:{name:a.name,race:integer(a.race,0,15),gender:a.gender188==='女'?'女':'男'},
    rank:realm(a),physique:integer(a.form49??-1,-1,48),moves,slots,sequence,unlocked,levels,books,companions,study,evo29:Object.fromEntries(companions.map(i=>[i,level29(a,i)])),
    basicOnlyG:a.basicOnlyG===true,maxHP:integer(c.maxHP,1,100000000),maxMP:integer(c.maxMP,1,10000000),
    attack:integer(c.attack,0,10000000),gear:{attack:Math.round(num(weapon?.v??0)*(1000+18*integer(a.slotForge30?.[0]??0,0,50))/1000),school:weapon?.weaponSchool,mods},
-   bow184:mods.bow184,thrift79:mods.thrift79,haste79:mods.haste79,
+   bow184:mods.bow184,thrift79:(mods.thrift79||0)+(kit.stats.節靈||0),haste79:mods.haste79,
    single30:has(64),blood:has(106),petBoost:has(119),petPower:has(108),strongDot:has(105),focus:has(45),
-   extraCap:{fire:+has(83)+2*has(112),poison:+has(82)+2*has(105),bleed:+has(84)+2*has(106)}})
+   extraCap:{fire:cap31(kit,"fire")+ +has(83)+2*has(112),poison:cap31(kit,"poison")+ +has(82)+2*has(105),bleed:cap31(kit,"bleed")+ +has(84)+2*has(106)}})
 }
