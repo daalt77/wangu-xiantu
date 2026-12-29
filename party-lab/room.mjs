@@ -15,15 +15,15 @@ function member(uid, now,index,lab) {
 }
 function add(r, xp, stones, drops) {
   for (const p of r.players) {
-    p.xp += xp
+    p.xp += p.build.rank>=1?Math.max(1,Math.round(xp*.22)):xp
     p.stones += stones
     p.drops += drops
   }
 }
 export function idle(r, ms) {
-  // Unmodified idleRate() expressed as integer fractions. Prototype loot only.
+  // Carry fractional experience across offline periods.
   for(const p of r.players) {
-    p.xpDust+=ms*(12+r.zone-1+r.pass)
+    p.xpDust+=ms*(12+r.zone-1+r.pass)*(realm(r.zone)>=1?.9:1)
     p.goldDust+=ms*6*(2+realm(r.zone))
     p.lootDust+=ms
     p.xp+=Math.floor(p.xpDust/150000)
