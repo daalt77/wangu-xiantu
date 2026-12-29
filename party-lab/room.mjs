@@ -28,14 +28,16 @@ function idle(r, ms) {
     p.lootDust+=ms
     p.xp+=Math.floor(p.xpDust/150000)
     p.stones+=Math.floor(p.goldDust/90000)
-    p.drops+=Math.floor(p.lootDust/900000)
+    const count=Math.floor(p.lootDust/900000)
+    if(p.session&&count)recordDrop(p,r.zone,0,count)
+    p.drops+=count
     p.xpDust%=150000
     p.goldDust%=90000
     p.lootDust%=900000
   }
 }
 // Only the server chooses wave inputs. Hero rank and output remain lab fixtures.
-function nextWave(r) {
+export function nextWave(r) {
   const slot=r.push?r.pass+1:0
   const size=r.zone===1&&!r.pass&&r.players.length===2?3:6
   r.fight=encounter(r.zone,slot,r.advanced?r.players[0].build.rank:realm(r.zone),r.players.length===2,r.players[0].build.companions?.length||0,r.pass,size)
@@ -106,7 +108,13 @@ function attack(r) {
     if(!r.players.some(p=>p.hp)){r.push=false;nextWave(r)}
     return
   }
-  add(r,xp,stones,r.wave%3===0?1:0)
+  if(r.players[0].session){
+    add(r,xp,stones,0)
+    for(const p of r.players){
+      if(slot||Math.random()<0.08){recordDrop(p,r.zone,slot,1);p.drops++}
+      if(slot){p.progress??={};p.progress[r.fight.map]=Math.max(p.progress[r.fight.map]||0,slot)}
+    }
+  }else add(r,xp,stones,r.wave%3===0?1:0)
   if(slot===6){
     r.cleared=true
     r.push=false
@@ -224,4 +232,10 @@ export function settle(save, roomInstance, room, uid) {
   next.receipts??={}
   next.receipts[key]=record
   return next
+}
+
+function recordDrop(p,zone,slot,n){
+ const key=zone+'-'+(slot===6?2:slot?1:0)
+ p.loot??={}
+ p.loot[key]=(p.loot[key]||0)+n
 }
