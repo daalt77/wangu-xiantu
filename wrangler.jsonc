@@ -1,0 +1,38 @@
+// Workers Builds runs `npx wrangler preview` from the repository root.
+// Production deploys from party-lab/cloud using its own config.
+{
+  "name": "wangu-cloud-test",
+  "main": "party-lab/cloud/cloud-worker.mjs",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "ARENA",
+        "class_name": "Arena"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "beta1",
+      "new_sqlite_classes": [
+        "Arena"
+      ]
+    }
+  ],
+  "build": {
+    "command": "npm ci --prefix party-lab/cloud"
+  },
+  "previews": {
+    "durable_objects": {
+      "bindings": [
+        {
+          "name": "ARENA",
+          "class_name": "Arena"
+        }
+      ]
+    }
+  }
+}
