@@ -1556,7 +1556,7 @@ const Party246=(()=>{
  function markIdle(){
   if(!bound()||room?.live?.session!==session)return
   const open=breaks.at(-1)
-  if(paused||!connected||current!==0){
+  if(paused||!connected||document.hidden){
    if(open?.end!==Infinity)breaks.push({start:now(),end:Infinity})
   }else if(open?.end===Infinity)open.end=now()
  }
@@ -1670,7 +1670,7 @@ const Party246=(()=>{
   drawXP63()
   const text='同行所得・經驗 ＋'+(next.xp-c.xp)+'　靈石 ＋'+(next.g-c.g)+'　裝備 '+items.length+' 件'
   status(text);if($('msg'))$('msg').textContent=text
-  if(current&&!D.open)panel(current,true)
+  refreshViewB()
   return true
  }
  function restoreActor(){
@@ -1728,7 +1728,7 @@ const Party246=(()=>{
   if(!a||a.member!==peer()||ticket.session248!==a.session||!Number.isFinite(a.at)||a.at>now()+5000||
     a.from!==routeIndex101(data.zone)+1||a.from!==room.live.p.currentStage||
     now()-a.at>30000||!done186()||!routeOpen(trail[a.from])||busy||battle>=4)return
-  zone=trail[a.from];world=zone>>4;depart(0)
+  zone=trail[a.from];world=zone>>4;depart(0,true)
  }
  function apply(){
   authOK()
@@ -2317,7 +2317,7 @@ function slotMenu(){if(Party246.prefix)return Party246.account()
 }
 function goSlot(n){if(Party246.prefix)return Party246.account()
  if(movingSlot||busy)return
- if(!atGate&&!newOrigin()){if(current)tick242(true);if(!storeSlot())return}
+ if(!atGate&&!newOrigin()){if(!data.away)tick242(false);if(!storeSlot())return}
  if(!atGate)push245(true)
  try{inkStore.setItem('ink.active',String(n));reloadSlot()}catch{storageWarning()}
 }
@@ -2574,7 +2574,7 @@ function schedule245(){
  const now=now245()
  data.localWall245=Date.now()
  data.updatedAt=Math.max(data.updatedAt||0,now);data.clockAt245=now
- if(!current&&!data.away)data.lastTickAt=Math.max(data.lastTickAt||0,now)
+ if(!data.away)data.lastTickAt=Math.max(data.lastTickAt||0,now)
  if(!key245()||Party246.bound())return
  data.pending245=true
  if(!cloud245.timer)cloud245.timer=setTimeout(()=>{cloud245.timer=null;push245()},5000)
@@ -3420,7 +3420,7 @@ function clear74(){
  $('msg').textContent=(p===stageCount76()?'小關全破・挑戰領地王':'破關！進入第 '+(p+1)+' 關')+'・每勝經驗 ＋1'
 }
 function start(first,mode=0){begin183();reset89();pos84=charge84=0;auto=true;if(duo68?.host){duo68.round=0;duo68.waiting=false}M.querySelectorAll('.loss.critical').forEach(old=>old.remove());signUsed=false;signMessage="";clearRelicSlots();phoenixUsed=false;setTurns.fill(0);echoTimers={};battle=mode===-1?0:mode||elite(data.zone);if(data.pendingMoves){data.moves=data.pendingMoves;delete data.pendingMoves;save()}if(data.nextSlots){data.slots=data.nextSlots;delete data.nextSlots;save()}aura=0;last=Date.now();cd=limits.map(()=>0);turn=1;end=false;h=hpMax();m=mpMax();t=0;en=Array.from({length:first?4:1+Math.floor(R()*4)},(_,i)=>({n:data.zone?[['野狼','石狼','山賊','散修'],['影犬','幽狼','獵戶','幽修'],['石獸','岩狼','採藥人','藥師'],['靈狐','青狼','羽衛','符師'],['鐵獸','銅狼','守兵','武僧'],['沙狐','沙狼','馬賊','巫師'],['魔犬','魔狼','魔弓手','魔修']][Math.floor(data.zone/16)][i]:['灰狼甲','灰狼乙','山賊弓手','邪道修士'][i],v:130+i*20+data.zone%16*9,max:130+i*20+data.zone%16*9}));deploy(first);formation();if(mode===-1)make74();newFight();logG('◇ '+areas[data.zone][1]+' ・ '+(en[0]?.n||'迎戰'));$('msg').textContent='全自動戰鬥・普攻蓄力';draw()}
-function draw(){if(clock89.fx)return;backdrop202();banner128();drawXP63();objective66();$('fightRows').hidden=false;$("loot").classList.remove("rise");$("loot").textContent='推圖';$('loot').classList.toggle('new',teamStage80()>=5);
+function draw(){if(clock89.fx||current)return;backdrop202();banner128();drawXP63();objective66();$('fightRows').hidden=false;$("loot").classList.remove("rise");$("loot").textContent='推圖';$('loot').classList.toggle('new',teamStage80()>=5);
 $('round').textContent='即時戰鬥　'+(clock89.ms/1000).toFixed(1)+' 秒'
 grid()
 $('hp').textContent=points10(h)+' / '+points10(hpMax())+(shield45?' 盾'+points10(shield45):'');$('mp').textContent=m+' / '+mpMax();$('life').style.width=100*h/hpMax()+'%';$('mana').style.width=100*m/mpMax()+'%'
@@ -3460,7 +3460,7 @@ function exhibit(i,label,src){
 function clearArt(){if(clock89.fx){clearTimeout(clock89.timer);clock89.timer=setTimeout(()=>{if(!clock89.fx)clearArt()},450);return}$('scene').classList.remove('painting','tide','divine');$('scene').replaceChildren()}
 async function flash(i,v,quick=false){
  const hero=document.querySelector('article'),box=M.getBoundingClientRect()
- if(i&&!quick)launch102(i)
+ if(i&&!quick)launch102(i);if(current||D.open||document.hidden)return
  await wait(quick?35:i===0?35:i===5?650:900)
  if([3,5,8,133].includes(i)){
  shine(hero,i===5?'#63b5dd':'#44d590')
@@ -3485,7 +3485,7 @@ function show(html){html=clean188(html);D.classList.toggle('ledgerOpen59',String
 const pace=1
 delete data.rate
 function wait(n){
- if(clock89.fx)return Promise.resolve()
+ if(clock89.fx||current||D.open)return Promise.resolve()
  if(pendingPage!==null)return Promise.resolve()
  return new Promise(resolve=>{
  const done=()=>{clearTimeout(timer);finishDelay=null;resolve()}
@@ -3616,7 +3616,7 @@ if(extra181)$('msg').textContent+='・傳說 '+extra181.name
 advance188(beforeRank);if(rank()>beforeRank)$('msg').textContent='突破・'+levels[rank()]+'　可繼續推圖'
 }
 else{auto=true;data.autoRun=true;$('msg').textContent='力戰不敵，休整後再出發'}
-if(h)clear74();last=Date.now();save();if(carried)sendWin73(team[0].peer,carried.id,data.wins);draw();if(!h&&battle===2)return defeat187();if(battle===2||en[0]?.pass74&&!data.chain186||data.notice188)return summary188();if(pendingPage!==null)openPendingPage();else if(end&&h&&D.open&&D.dataset.loot)lootWindow()}
+if(h)clear74();last=Date.now();save();if(carried)sendWin73(team[0].peer,carried.id,data.wins);draw();if(current||D.open||pendingPage!==null||document.hidden){if(battle===2||en[0]?.pass74||data.notice188)reportB();refreshViewB()}else{if(!h&&battle===2)return defeat187();if(battle===2||en[0]?.pass74&&!data.chain186||data.notice188)return summary188()}if(pendingPage!==null)openPendingPage();}
 function recordVictory(item,xpGain,payout){
  const materials=rollMaterials()
  grantMaterials(materials)
@@ -3641,7 +3641,7 @@ function card(i){let a=data.items[i];return '<p style="color:'+tint84(a)+'">'+a.
 function equip(i){const x=data.items[i];if(x)return commitWear([{i:0,id:x.instanceId,oldId:worn(0)?.id}])}
 $('bag').onclick=()=>{tab=0;sel=null;page(3)}
 function infoPage(){show('<h2>招式</h2><p>普攻 3 下蓄滿，第 4 下直接施放招式。依設定順序自動出招，靈力不足時繼續普攻回靈。</p>'+skills.map(([n,c,desc],i)=>(i>=30||data.fromZero&&i<14)&&!learned(i)?"":'<p><b>'+n+'</b>　靈力 '+c+'　第 '+need84(i)+' 下出招<br>'+desc+'</p>').join(''))}
-$('auto').onclick=()=>duo68?teamCard84():circleMenu67();$('next').onclick=()=>{if(busy||end)return;if(duo68){circleMenu67();return}{auto=false;data.autoRun=false;save();draw();show('<p>撤退會放棄本場獎勵。</p><button onclick="pop.close();start(false)">撤退並重新遇敵</button>')}}
+$('auto').onclick=()=>duo68?teamCard84():circleMenu67();$('next').onclick=()=>{if(busy||end)return;if(duo68){circleMenu67();return}{const fight=clock89;auto=false;D.addEventListener('close',()=>{if(fight===clock89&&!auto){auto=true;fight.wall=Date.now()}},{once:true});draw();show('<p>撤退會放棄本場獎勵。</p><button onclick="pop.close();start(false)">撤退並重新遇敵</button>')}}
 let last=0;
 </script><script>
 // All overlays share one transparent surface. Nothing here changes card dimensions.
@@ -4165,7 +4165,7 @@ async function advanceTime89(until,guest=false){
  }
  if(partyAlive()&&t>=0)c.ms=until
  if(changed)draw()
- if(!changed&&c.shown!==Math.floor(c.ms/100)){const elapsed=$('elapsed89');if(elapsed)elapsed.textContent=(c.ms/1000).toFixed(1);if(battle===2)banner128()}
+ if(!current&&!changed&&c.shown!==Math.floor(c.ms/100)){const elapsed=$('elapsed89');if(elapsed)elapsed.textContent=(c.ms/1000).toFixed(1);if(battle===2)banner128()}
  if(c.shown!==Math.floor(c.ms/100))actionBarsG(c,actors)
  c.shown=Math.floor(c.ms/100)
  return changed
@@ -4202,7 +4202,7 @@ async function tick89(delta){
 function pulse89(){
  if(gearSaving||Party246.blocked()){clock89.wall=Date.now();return}
  const c=clock89,now=Date.now()
- if((current&&!duo68)||data.away||reconnect84.lock||duo68?.joining||duo68&&!duo68.host||atGate||D.open||document.hidden||!auto&&!end){c.wall=now;return}
+ if(current===6||!data.created||data.away||reconnect84.lock||duo68?.joining||duo68&&!duo68.host||atGate||document.hidden||!auto&&!end){c.wall=now;return}
  if(busy)return
  const delta=Math.min(1600,Math.max(0,now-c.wall))*(data.chain186&&rank()>tier(data.zone)&&!duo68?2:1)
  c.wall=now
@@ -4320,7 +4320,7 @@ function yields84(){
 }
 function calc84(){
  const r=idleRate()
- const scope=Party246.bound()?'隊伍依共用領地與通關進度計算。帶隊者離開冒險頁或全隊離線才算掛機。':'離開冒險頁或離線才算掛機。同機同行只結算目前角色。'
+ const scope=Party246.bound()?'隊伍依共用領地與通關進度計算。切換分頁照常戰鬥，全隊離線才計算掛機收益。':'遊戲在前景時切頁照常戰鬥，切到背景或離線才算掛機。同機同行只結算目前角色。'
  show('<h2>掛機收益</h2><p>每分鐘經驗 ＋'+(60*r.xp).toFixed(1)+'　靈石 ＋'+(60*r.g).toFixed(1)+'</p><p>'+scope+'</p><p>戰鬥期間不計掛機時間。勝利另計獎勵，戰敗不發經驗或靈石。</p><p>單次離線最多計算 24 小時，不足 1 點的收益會累積。</p>')
 }
 function sleep84(r,notify=true){
@@ -4915,7 +4915,7 @@ function frame(now){
  else canvas.remove()
 }
 function emit(peer,event,style=null){
- if(!Array.isArray(event)||document.hidden||offline45||atGate||!ctx)return
+ if(current||D.open||!Array.isArray(event)||document.hidden||offline45||atGate||!ctx)return
  const [cell,k,total,crit,lotus]=event
  if(!Number.isInteger(cell)||cell<0||cell>8||!Number.isInteger(k)||k<0||k>11||!Number.isSafeInteger(total)||total<=0)return
  const actor=$(peer?'peer93':'self93'),node=$('foes').children[cell]
@@ -5375,7 +5375,7 @@ function damage120(cell,value,crit=false,remote=false,status=''){
  if(!remote&&duo68&&!echo86)(clock89.numbers120??=[]).push([cell,value,crit?1:0,status])
  if(!value&&mark197[status])return
  const target=(battle===2&&cell===en[0]?.cell&&$('beast201'))||$('foes').children[cell]
- if(current||!target?.offsetWidth||document.hidden)return
+ if(current||D.open||!target?.offsetWidth||document.hidden)return
  if(status==='靈獸'){number212(target.getBoundingClientRect(),'靈獸 −'+points10(value),'#76ffde');return}
  if(battle===2&&cell===en[0]?.cell&&value){impact201(value,crit);return}
  const b=target.getBoundingClientRect()
@@ -5557,7 +5557,7 @@ function cast102(label,slot,cells,peer=false,move=0,art=-1,aim=-1){
 function remote102(events){
  if(Array.isArray(events))for(const ev of events.slice(-8))if(Array.isArray(ev)&&typeof ev[0]==='string'&&[0,1,2].includes(ev[1])&&Array.isArray(ev[2]))showCast102(ev,true)
 }
-function showCast102([label,slot,cells,move,art,aim,style],peer){
+function showCast102([label,slot,cells,move,art,aim,style],peer){if(current||D.open||document.hidden)return;
  if(!Number.isInteger(move)||move<0||move>=skills.length)move=0
  if(!Number.isInteger(art)||art<0||art>=(slot?familiars.length:forms.length))art=-1
  if(!Number.isInteger(aim)||aim<0||aim>8)aim=-1
@@ -6498,7 +6498,7 @@ function travel(mode=0){
  if(!end&&(turn>1||battle>=4))return show('前往挑戰或轉換領地會放棄本場進度。'+btn('確認前往','depart('+mode+')'))
  depart(mode)
 }
-function depart(mode){
+function depart(mode,sharedAdvance=false){
  if(Party246.blocked())return show("由目前隊長推圖。")
 
  if(mode===2&&!data.crowns.includes(zone)&&!lordReady75(zone))return show('通過五關後可挑戰領地王，每地首勝一次。')
@@ -6509,7 +6509,7 @@ function depart(mode){
  if(duo68&&zone!==data.zone)return moveTogether81(zone,mode)
  if(!data.visited45.includes(zone>>4))data.visited45.push(zone>>4);data.zone=zone
  if(circle67.party&&circle67.party.phase!=='invite'&&friend66?.paired84)data.travel186=circle67.party.id
- save();start(false,mode);panel(0);if(Party246.bound())Party246.urgent()
+ save();start(false,mode);if(!sharedAdvance)panel(0);else refreshViewB();if(Party246.bound())Party246.urgent()
  if(cloudMode&&data.travel186&&circle67.party?.id===data.travel186)act67('roster')
 }
 function formation(){
@@ -6671,14 +6671,14 @@ function tick242(credit,now=now245()){
 }
 function settle221(){
  tick242(!!(data.away||data.rest242));delete data.away
- data.rest242=!!current
+ data.rest242=false
  return data.care73&&collect73()
 }
 function away(){
  if(!fresh||data.created){
  if(!atGate&&!data.away){
  if(data.delegate84?.skills)data.pool94=pool94()
- tick242(!!current);data.away=cloudMode?inkCloud.now():now245();save();push245(true)
+ tick242(false);data.away=cloudMode?inkCloud.now():now245();save();push245(true)
  if(cloudMode){if(circle67.enabled||duo68)inkCloud.aid('away','',slotNo).catch(()=>{});inkCloud.flush()}
  }
  }
@@ -6697,7 +6697,7 @@ window.addEventListener('pageshow',resume)
 window.addEventListener('focus',()=>{
  if(document.hidden||atGate||!data.created)return
  if(data.away)return resume()
- if(current&&!busy&&tick242(true)){save();drawXP63();if(!D.open)panel(current,true)}
+ // Foreground focus alone never grants idle credit.
 })
 
 const atlasElements=[...new Set(forms.map(f=>f[2]))],atlasGrades=['黃品','玄品','地品','天品']
@@ -11387,6 +11387,38 @@ function foe188(k,a){
  const z=data.zone,id=([['狼',26],['虎',31],['熊',24],['鷹',14],['狐',12],['蛇',19],['蟒',37],['蛟',41],['龍',53],['鹿',1],['蝶',0],['燕',11],['牛',57],['鳳',108],['龜',92],['蠍',60],['蛛',61],['獅',49],['猿',56],['鶴',13],['蝠',71]].find(([word])=>a.n?.includes(word))?.[1]??(z*7+k*17)%120)
  return '<img class="foe188 '+(!k&&battle===2?'king188 ':'')+(a.v<=a.max/2?'phase188':'')+'" src="'+(id===26&&(isBoss102(a,k)||en.length===1)?'bronzeWolf.png':'paintings/a'+id+'.webp')+'" alt="">'
 }
+// Foreground combat never replaces a player's open dialog or reorders a live bag.
+function refreshViewB(){
+ if(!current||current===6||busy||atGate||document.hidden)return
+ if(current===3){
+  const foot=scroll.querySelector('.foot223 .line223')
+  if(foot){
+   const count=foot.querySelector('span'),gold=foot.querySelector('b')
+   if(count)count.textContent='背包 '+(500-bagSpace())+'/500'
+   if(gold)gold.textContent='靈石 '+data.g.toLocaleString('en-US')
+  }
+  return
+ }
+ if(current===4||current===5){
+  const wallet=scroll.querySelector('.wallet219 b, .top221 > span')
+  const amount=wallet?.lastChild
+  if(amount?.nodeType===3)amount.nodeValue=data.g.toLocaleString('en-US')
+  return
+ }
+ if(D.open||scroll.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select,[contenteditable]'))return
+ if(current!==1||scroll.querySelector("details[open]")||scroll.scrollTop>0)return
+ panel(current,true)
+}
+function reportB(){
+ const note=data.notice188||'',text=areas[data.zone][1]+'・'+$('msg').textContent+(note?'　'+note.replace(/<br>/g,'　'):'')
+ delete data.notice188
+ logG(text)
+ const el=$('inkToast')
+ if(!el||document.hidden)return
+ ;(D.open?D:document.body).appendChild(el)
+ el.textContent=text;el.hidden=false;clearTimeout(toastTimer)
+ toastTimer=setTimeout(()=>el.hidden=true,4300)
+}
 function summary188(){
  const note=data.notice188||''
  delete data.notice188
@@ -14167,8 +14199,8 @@ function panel(k,refresh=false){
  if(busy)return
  if(k!==1&&tab188===4)tab188=0
  if(!refresh&&!atGate&&data.created&&current!==k){
-  tick242(current!==0||!!data.away)
-  data.rest242=k!==0;save()
+  if(!data.away)tick242(false)
+  data.rest242=false;save()
  }
  if(D.open)D.close()
  if((k===4||k===5)&&!refresh){zone=data.zone;world=zone>>4} current=k;Party246.markIdle();schedule224();scroll.dataset.view=k
@@ -14178,7 +14210,7 @@ function panel(k,refresh=false){
  scroll.hidden=!k
  if(!refresh){scroll.scrollTop=0;window.scrollTo(0,0);if(!k){$('battleB').scrollTop=0;clock89.wall=Date.now()}}
  if(k===3&&!refresh&&current===3&&sel==null){tab=0;part=0;filter188=-1}
- if(!k){draw();last=Date.now();return}
+ if(!k){draw();if(Party246.bound()&&!Party246.leader())$('round').textContent='隊友帶隊・'+Math.floor(clock89.ms/1000)+' 秒';return}
  scroll.innerHTML=clean188([null,()=>bloodEvent()+page188(),practice,inventory,journey,more,birth][k]())
  if(k===2)bindOrder85($('studyOrder'))
 }
