@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端同行 2.0.26</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端同行 2.0.27</title><style>
 #foes.hasMiniD{position:relative}
 #foes.hasMiniD::before{content:"";position:absolute;inset:1% 16% 33.6%;background:var(--miniD) center bottom/contain no-repeat;pointer-events:none;z-index:1;filter:drop-shadow(0 4px 4px #080811cc) drop-shadow(0 0 6px #ffc46270);animation:miniBreathD 3.6s ease-in-out infinite;transform-origin:bottom center;transition:opacity .35s}
 #foes.hasMiniD.downMiniD::before{opacity:0}
@@ -1678,7 +1678,7 @@ const Party246=(()=>{
   if($('live25'))return
   loadingAdventure=true
   try{
-   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=26'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
+   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=27'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
    const info=await health.json()
    if(!health.ok||info.service!=='wangu-beta'||info.version!==25||info.adventure!==26)throw Error('server')
    if(uid!==who||atGate||rid||fieldActive())return
@@ -1773,6 +1773,7 @@ const Party246=(()=>{
     if(type===0)combat98.replayFX(other,payload)
     if(type===1&&typeof payload[0]==='string'&&payload[0].length<=14&&Array.isArray(payload[2])&&payload[1]===0&&Number.isInteger(payload[3])&&payload[3]>0&&payload[3]<skills.length)
      showCast102([payload[0],0,payload[2],payload[3],-1,payload[5],null],other)
+    if(type===3||type===4)replay27(type,other,payload)
     if(type===2&&num(payload[1]))damage120(payload[0],payload[1],false,true,'靈獸')
    },Math.max(0,760-Math.max(0,num(f.ms)-num(ms))*.74))
   }
@@ -2818,7 +2819,7 @@ function eraseConfirmed(n){
 }
 
 // Keep this release identifier in sync with release.json when publishing.
-const gameRelease={build:166,version:'2.0.26',title:'雲端同行'}
+const gameRelease={build:167,version:'2.0.27',title:'雲端同行'}
 let latestRelease=null,checkingRelease=false,lastReleaseCheck=0
 function releaseNotes(){
  const next=latestRelease
@@ -5596,7 +5597,7 @@ function enemyCast108(event,guest=false){
  const [cell,name,targets]=event
  if(!Number.isInteger(cell)||cell<0||cell>8||typeof name!=='string'||name.length>16||!Array.isArray(targets))return
  if(!guest&&duo68?.host)(clock89.enemy108??=[]).push(event)
- const src=$('foes').children[cell]
+ const src=foe27(cell)
  if(!src?.offsetWidth)return
  const art=Object.hasOwn(foes108,name)?foes108[name]:125
  portrait107(src,sprite(art),name,'#ffbf91',true)
@@ -5732,11 +5733,48 @@ function lesser119(i){
   bend:16+(i%7)*4,strands,rank119:1}
 }
 
+function foe27(cell){
+ return battle===2&&cell===en[0]?.cell&&$('beast201')||$('foes').children[cell]
+}
+function trail27(from,to,pet){
+ if(!from?.offsetWidth||!to?.offsetWidth||current||D.open||document.hidden||atGate||offline45||reduced.matches)return
+ const a=from.getBoundingClientRect(),b=to.getBoundingClientRect()
+ const x=a.left+a.width/2,y=a.top+a.height*.45,dx=b.left+b.width/2-x,dy=b.top+b.height*.42-y
+ const color=pet?'#42ffcf':'#ff613f'
+ const arc=(x<innerWidth/2?-1:1)*(pet?34:18)
+ const frames=Array.from({length:13},(_,i)=>{
+  const t=i/12
+  return {transform:'translate('+(dx*t+arc*Math.sin(t*Math.PI))+'px,'+dy*t+'px) rotate('+Math.atan2(dy,dx+arc*Math.PI*Math.cos(t*Math.PI))+'rad)',opacity:i===12?0:1}
+ })
+ function paint(css,frames,duration){
+  const node=document.createElement('span')
+  node.className='flight27';node.setAttribute('aria-hidden','true')
+  node.style.cssText='position:fixed;pointer-events:none;z-index:499;left:'+x+'px;top:'+y+'px;border-radius:100%;'+css
+  document.body.append(node);node.animate(frames,{duration,fill:'both'});setTimeout(()=>node.remove(),duration+20)
+ }
+ paint('width:54px;height:8px;margin:-4px 0 0 -54px;transform-origin:right center;background:linear-gradient(90deg,transparent,'+color+',white);filter:drop-shadow(0 0 4px '+color+')',frames,560)
+ const end='translate('+dx+'px,'+dy+'px)'
+ paint('width:24px;height:24px;margin:-12px;border:2px solid '+color+';box-shadow:0 0 10px '+color+',inset 0 0 7px white',[{opacity:0,transform:end+' scale(.2)'},{opacity:0,offset:.55},{opacity:1,offset:.65},{opacity:0,transform:end+' scale(1.8)'}],820)
+}
+function replay27(type,other,payload){
+ const [cell,j,d]=payload
+ if(!Number.isInteger(cell)||cell<0||cell>8||!Number.isInteger(j))return
+ if(type===3&&(j===1||j===2)){
+  trail27($('front').querySelector('[data-unit="'+(other?'peer'+(j-1):j)+'"]'),foe27(cell),true)
+ }
+ if(type===4&&j>=0&&j<=5&&Number.isSafeInteger(d)&&d>=0){
+  const slot=[3,4,5,0,1,2][j],key=slot>=4?'peer'+(slot-4):null
+  const victim=slot===3?$('self93'):slot===0?$('peer93'):$('front').querySelector('[data-unit="'+(key||slot)+'"]')
+  trail27(foe27(cell),victim,false)
+  if(d)incoming175(key?slot-3:slot,'−'+d,d,key)
+ }
+}
 function cloudFx26(actor,target,p,event,damage,name){
  if(current||D.open||atGate||document.hidden||!target.offsetWidth)return
  const b=target.getBoundingClientRect(),pet=event.pet!=null
- if(!actor||pet){
-  number212(b,'−'+points10(damage),pet?'#76ffde':'#ff8870',false,document.body,pet)
+ if(!p||pet){
+  trail27(actor,target,pet)
+  if(damage)number212(b,(pet?'靈獸 ':'')+'−'+points10(damage),pet?'#76ffde':'#ff8870',false,document.body,pet)
   return
  }
  const k=Math.max(0,gearSchools.indexOf(event.school||p.weapon))
@@ -5927,6 +5965,7 @@ function gold192(label,peer,color){
 }
 function cast102(label,slot,cells,peer=false,move=0,art=-1,aim=-1){
  const event=[String(label).slice(0,14),slot,cells.slice(0,9),move,art,aim,!slot&&cells.length&&(move||label.endsWith("・靈相"))?elements189.profile(move):null]
+ if(slot&&cells.length)for(const cell of cells)Party246.recordFX(3,[cell,slot])
  if(!slot&&move&&cells.length)Party246.recordFX(1,event.slice(0,6))
  if(!peer&&duo68)(clock89.casts102??=[]).push(event)
  showCast102(event,peer)
@@ -5956,6 +5995,7 @@ function showCast102([label,slot,cells,move,art,aim,style],peer){if(current||D.o
 
  if(slot){
   if(art>=0)portrait107(src,petSrc(art),label,color,true)
+  if(cells.length){for(const cell of cells)trail27(src,foe27(cell),true);return}
  }else if(move&&skills[move]){
   const targets=cells.map(cell=>$('foes').children[cell]).filter(Boolean)
   const loaded=cast226(move,src,targets,label,armed?style[0]:arm227(peer?team[0]?.state?.data||duo68?.build86:data))
@@ -6351,6 +6391,7 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  if(j===3&&!h&&awakenSign('瀕死',i,k)==='復甦')label='復甦 ＋'+points10(h)
  total+=d
  const shown=label==='閃避'?'MISS':d&&label!=='−'+d?'−'+d+' '+label:label
+ Party246.recordFX(4,[a.cell,j,d])
  incoming175(j,shown,d)
  if(duo68?.host)(clock89.incoming175??=[]).push([j,shown,d])
  shine(target,d?'#de4a26':'#64eac4')
@@ -6373,7 +6414,7 @@ function applyBleed(a,rounds,who=data.name){
 
 function enemyShot109(cell,j,guest){
  if(reduced.matches||atGate)return
- const from=$('foes').children[cell]
+ const from=foe27(cell)
  const to=j===3?$(guest?'peer93':'self93'):j===0?$(guest?'self93':'peer93'):$('front').querySelector('[data-unit="'+(guest?'peer'+(j-1):j)+'"]')
  if(!from?.offsetWidth||!to?.offsetWidth||!from.animate)return
  const a=from.getBoundingClientRect(),b=to.getBoundingClientRect()
@@ -6464,6 +6505,8 @@ function hitPet177(j,k,raw,name){
  p.hp-=d
  if(team[0]?.friend&&p.pet===22&&!p.hp&&!p.reborn){p.reborn=true;p.hp=Math.ceil(p.max*.3)}
  logHit(en[k].n,name||'普攻',p.name||'同行靈獸',d)
+ Party246.recordFX(4,[en[k].cell,j,d])
+ trail27(foe27(en[k].cell),$('front').querySelector('[data-unit="peer'+(j-4)+'"]'),false)
  incoming175(j-3,'−'+d,d,'peer'+(j-4))
  if(duo68?.host)(clock89.incoming175??=[]).push([j,'−'+d,d])
 }
