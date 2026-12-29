@@ -1,0 +1,52 @@
+import route from './route.mjs'
+
+export function realm(n) {
+  if(!Number.isInteger(n)||n<1||n>route.length)throw RangeError('territory')
+  return n<=14?0:1+Math.floor((n-15)*10/98)
+}
+export function depth(n,slot){
+  const r=realm(n)
+  let lo=n,hi=n
+  while(lo>1&&realm(lo-1)===r)lo--
+  while(hi<112&&realm(hi+1)===r)hi++
+  const local=6*(n-lo)+slot-1
+  return (84*r+Math.floor(84*local/(6*(hi-lo+1))))/84
+}
+const patrolCells=[[],[7],[6,8],[7,3,5],[6,8,3,5],[6,7,3,5,1],[6,3,5,1,7,8],[6,3,5,1,7,8,0]]
+// zone is always a 1-based route number. slot 0 = patrol, 1..5 = pass, 6 = lord.
+export function encounter(zone,slot,rank,paired,pets,pass,size=6){
+  const r=realm(zone),[map,name,lord,minis,rite]=route[zone-1]
+  if(![slot,rank,pets,pass,size].every(Number.isInteger)||slot<0||slot>6||
+     rank<0||rank>10||pets<0||pets>2||pass<0||pass>5||size<1||size>7)throw RangeError('wave')
+  const d=depth(zone,slot||Math.min(5,pass+1))
+  const difficulty=Math.min(1,.42+.15*r+.09*(d-r))*(rank>=r+2?.6:1)
+  const growth=(1+.43*d+.018*d*d)*Math.sqrt(difficulty)
+  const boss=slot===6
+  const cells=boss?[4,7,6,8,1]:slot?(slot>=4?[7,6,8]:[7,6]):patrolCells[size]
+  const enemies=cells.map((cell,k)=>{
+    const chief=!!slot&&k===0,elite=!slot&&size>=5&&k===1
+    let base,title
+    if(boss){
+      base=k?245:1720+Math.min(120,6*(zone-1))
+      title=[lord,'護衛','弓手','咒師','近衛'][k]
+    }else if(slot){
+      base=k?(210+20*k)*Math.sqrt(6/5):740+Math.min(700,Math.round(d*84)*45)+d*62
+      title=[minis[slot-1],'隨行護衛','隨行弓手'][k]
+    }else{
+      base=(elite?(210+20*(size-1))*1.3:210+20*k)*(size>=5?1.15+.15*pets:1)*Math.sqrt(6/Math.max(5,size))
+      title=name.slice(0,2)+['狼','影衛','狐','巡使','虎','鷹','蛇','靈猿'][(k+map)%8]
+    }
+    let max=Math.round(base*growth*(paired?1.5:1))
+    const early=Math.min(1,d)
+    if(chief||elite){
+      const pressure=elite?1.05+.10*early:boss?1.15+.30*early:1.10+.20*early
+      max=Math.round(max*pressure*(chief&&boss?1.25*1.033**(zone-1):1))
+    }
+    const scale=boss?(k?.54:.94):slot?(k?.62:1.08):.51*6/Math.max(5,size)
+    const force=(chief?1:difficulty)*scale*(1+.27*d)*(elite?1.2:1)
+    const basic=2*Math.round((15+k*3+(boss?12+depth(zone,1)*1.5:0))*force)
+    return {title,cell,max,hp:max,force,basic}
+  })
+  const units=(boss?17:cells.length)+r
+  return {map,name,slot,rite,enemies,realm:r,xp:7+zone+pass+Math.max(0,Math.min(6,units)-2),stones:6*units}
+}

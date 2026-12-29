@@ -1,0 +1,47 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {character} from './character.mjs'
+import {step,view} from './room.mjs'
+function fixture(owner='a',override={}){
+ const a={created:true,name:'雲無涯',gender188:'男',race:0,form49:31,xp:90000,realmIndex:0,realmSchema:11,
+   items:[{slot:0,id:'w1',v:19,weaponSchool:'琴法'},{id:'never-export-this'}],worn:{0:'w1'},
+   moves:[38,2,219,-1],slots:[-1,-1,-1],sequence:[1,0],knownBooks:[0],bookRanks:{0:2},
+   promoted2:{0:2},pet:2,pet2:9,pets:{2:true,9:true},base248:4,room248:'',...override}
+ return {owner,record:{schema:248,roomId:'',revision:4,state:JSON.stringify(a)},
+   calculated:{revision:4,maxHP:600,maxMP:122,strength:10,root:20,agility:21,magic:10,wisdom:12,mind:14,
+    attack:100,unlocked:[2,38],mods:{basic79:10},stages:{0:2}}}
+}
+test('private character projection reads equipped gear and filters unusable skills and pets',()=>{
+ const doc=fixture(),c=character('a',doc)
+ assert.equal(c.rank,2)
+ assert.equal(c.physique,31)
+ assert.equal(c.weapon,'琴法')
+ assert.equal(c.gear.attack,19)
+ assert.deepEqual(c.rotation,[2,38])
+ assert.deepEqual(c.books[0],{grade:3,level:3,stage:2})
+ assert.deepEqual(c.companions,[2])
+ assert.equal(character('a',fixture('a',{realmIndex:7,realmSchema:8})).rank,10)
+ assert.equal(character('a',fixture('a',{realmIndex:7,realmSchema:11})).rank,7)
+ assert.equal(character('a',fixture('a',{worn:{}})).weapon,'拳法')
+})
+test('refuse mismatched revision, uid, dirty state, invalid stats or missing gear',()=>{
+ const doc=fixture()
+ assert.throws(()=>character('b',doc))
+ for(const bad of [{base248:3},{dirty248:true},{worn:{0:'lost'}},{xp:-1},{room248:'123456'}])
+   assert.throws(()=>character('a',fixture('a',bad)))
+ doc.calculated.revision=5
+ assert.throws(()=>character('a',doc))
+ doc.calculated.revision=4;doc.calculated.maxHP=Infinity
+ assert.throws(()=>character('a',doc))
+})
+test('two distinct profiles survive room reload without leaking unrelated item data or accepting command stats',()=>{
+ const a=fixture(),b=fixture('b',{name:'道友乙',xp:450000,form49:6})
+ const old=JSON.stringify([a,b])
+ let r=step(null,'a',{action:'create',seq:1,attack:9000},0,character('a',a))
+ r=step(r,'b',{action:'join',seq:1},0,character('b',b))
+ r=step(JSON.parse(JSON.stringify(r)),'b',{action:'resume',seq:2,build:{attack:5000}},2500,true)
+ assert.equal(r.players[1].build.attack,100)
+ assert.deepEqual(view(r,'a').party.map(p=>[p.identity.name,p.rank]),[['雲無涯',2],['道友乙',4]])
+ assert.equal(JSON.stringify(r).includes('never-export-this'),false)
+ assert.equal(JSON.stringify([a,b]),old)
+})

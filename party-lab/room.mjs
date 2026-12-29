@@ -1,0 +1,223 @@
+import {incoming,chiefState,chiefTurn,checkPhase,field,reply} from './bosses.mjs'
+import {enemyTurn,petAct} from './battle-effects.mjs'
+// The adapter supplies authenticated identity and server time. No player save writes.
+const DAY = 86400000
+const LEASE = 15000
+import {arts,act,profile,interval,reset,sample} from './hero.mjs'
+import {realm,encounter} from './encounter.mjs'
+const valid = condition => { if (!condition) throw new Error('invalid action') }
+function member(uid, now,index,lab) {
+  const kit=index?{physique:31,companions:[9,19],gear:{school:'劍法',attack:12,mods:{art79:10}}}
+    :{physique:5,companions:[2,3],gear:{school:'琴法',attack:12,mods:{basic79:10}}}
+  const p={uid, build:typeof lab==="object"&&lab?lab:lab?profile({...sample(index),...kit}):sample(index),until:now+LEASE, xp:0, stones:0, drops:0, lastSeq:0, xpDust:0, goldDust:0, lootDust:0}
+  reset(p)
+  return p
+}
+function add(r, xp, stones, drops) {
+  for (const p of r.players) {
+    p.xp += xp
+    p.stones += stones
+    p.drops += drops
+  }
+}
+function idle(r, ms) {
+  // Unmodified idleRate() expressed as integer fractions. Prototype loot only.
+  for(const p of r.players) {
+    p.xpDust+=ms*(12+r.zone-1+r.pass)
+    p.goldDust+=ms*6*(2+realm(r.zone))
+    p.lootDust+=ms
+    p.xp+=Math.floor(p.xpDust/150000)
+    p.stones+=Math.floor(p.goldDust/90000)
+    p.drops+=Math.floor(p.lootDust/900000)
+    p.xpDust%=150000
+    p.goldDust%=90000
+    p.lootDust%=900000
+  }
+}
+// Only the server chooses wave inputs. Hero rank and output remain lab fixtures.
+function nextWave(r) {
+  const slot=r.push?r.pass+1:0
+  const size=r.zone===1&&!r.pass&&r.players.length===2?3:6
+  r.fight=encounter(r.zone,slot,r.advanced?r.players[0].build.rank:realm(r.zone),r.players.length===2,r.players[0].build.companions?.length||0,r.pass,size)
+  if(slot&&r.advanced)r.fight.boss=chiefState(r)
+  r.wave++
+  r.battleMs=0
+  for(const [k,e] of r.fight.enemies.entries()){
+    if(slot&&k===0)e.chief=true
+    const span=(1800+k*115)*1.15
+    e.period=e.wait=k===0&&slot?(slot===6?(r.fight.rite===10?1550:2250):1750):Math.round(span*(k>0&&slot===6&&r.zone===1?1.2:1))
+  }
+  for(const p of r.players) {
+    if(p.nextSequence){
+      p.build=profile({...p.build,sequence:p.nextSequence})
+      delete p.nextSequence
+    }
+    p.sealed=false
+    reset(p)
+  }
+}
+
+function attack(r) {
+  const {enemies,slot,xp,stones}=r.fight
+  const rand=()=>{
+    r.seed=(Math.imul(1664525,r.seed)+1013904223)>>>0
+    return r.seed/4294967296
+  }
+  function emit(event,actor){
+    if(!event)return
+    r.events.push({...event,actor,serial:++r.serial,wave:r.wave})
+    if(r.events.length>20)r.events.shift()
+  }
+  const b=r.fight.boss,chief=enemies[0]
+  if(b?.lord){
+    if(!b.wait)field(r,emit)
+    if(r.battleMs>=240000){r.push=false;nextWave(r);return}
+  }
+  const mitigate=(e,d,p,a,hits)=>incoming(r,e,d,p,a,rand,hits)
+  for(const [index,p] of r.players.entries()){
+    if(!p.wait){
+      p.sealed=!!(b?.bad.seal?.until>r.battleMs&&chief.hp)
+      const event=act(p,r.players,enemies,rand,mitigate)
+      if(event&&b)reply(r,index,arts.get(event.id),event)
+      emit(event,index)
+      checkPhase(r)
+      p.wait=Math.round(interval(p.build)*(b?.bad.slow?.until>r.battleMs&&chief.hp?1/.7:1))
+    }
+    for(const u of p.pets)if(u.hp&&!u.wait){
+      emit(petAct(p,u,enemies,rand,mitigate),index)
+      checkPhase(r)
+      u.wait=2300
+    }
+  }
+  for(const e of enemies) {
+    if(e.wait||!e.hp)continue
+    e.wait=e.period
+    const target=r.players.findIndex(p=>p.hp>0)
+    if(target<0)break
+    const handler=b&&e===chief?(...args)=>chiefTurn(r,rand,emit,...args):null
+    enemyTurn(e,r.players[target],rand,event=>emit(event,event.counter?target:null),handler,!!handler&&b.cast!==null)
+    checkPhase(r)
+  }
+  if(enemies.some(e=>e.hp)){
+    if(!r.players.some(p=>p.hp)){r.push=false;nextWave(r)}
+    return
+  }
+  add(r,xp,stones,r.wave%3===0?1:0)
+  if(slot===6){
+    r.cleared=true
+    r.push=false
+  }else if(slot){
+    r.pass=slot
+    if(r.pass===5)r.push=false
+  }
+  nextWave(r)
+}
+function advance(r, now) {
+  const lastOnline=Math.max(...r.players.map(p=>p.until))
+  const active=Math.max(0,Math.min(now,lastOnline)-r.at)
+  let remaining=active
+  while(remaining>0) {
+    const actors=[...r.players,...r.players.flatMap(p=>p.pets.filter(u=>u.hp)),...r.fight.enemies.filter(e=>e.hp)]
+    if(r.fight.boss?.lord)actors.push(r.fight.boss)
+    const delay=Math.min(remaining,...actors.map(p=>p.wait))
+    valid(Number.isSafeInteger(delay)&&delay>0)
+    for(const p of actors)p.wait-=delay
+    remaining-=delay
+    r.battleMs+=delay
+    if(actors.some(p=>!p.wait))attack(r)
+  }
+  const away=Math.max(0,Math.min(now,lastOnline+DAY)-Math.max(lastOnline,r.at))
+  if(away) idle(r,away)
+  r.at=now
+}
+// Commands are serialized per room. seq is per member, including retries.
+export function step(previous, uid, command, now,lab=false) {
+  valid(typeof uid==='string' && uid.length>0 && Number.isSafeInteger(now) && now>=0)
+  const {action,seq}=command
+  valid(Number.isSafeInteger(seq) && seq>0)
+  let r=structuredClone(previous)
+  if(!r) {
+    valid(action==='create' && seq===1)
+    r={advanced:!!lab,players:[member(uid,now,0,lab)],zone:1,pass:0,at:now,closed:false,cleared:false,
+       seed:1,serial:0,events:[],push:false,wave:0,battleMs:0,revision:0}
+    nextWave(r)
+  }
+  let me=r.players.find(p=>p.uid===uid)
+  if(me && seq<=me.lastSeq) return previous
+  valid(seq===(me?.lastSeq??0)+1 && now>=r.at)
+  if(!me) valid(!r.closed && action==='join' && r.players.length===1)
+  if(r.closed) valid(action==='claim'||action==='leave')
+  else {
+    advance(r,now)
+    if(!me) {
+      // Do not let a late joiner inherit fractional rewards earned before joining.
+      me=member(uid,now,1,lab)
+      r.players.push(me)
+      if(!r.battleMs&&!r.players[0].swings&&r.fight.enemies.every(e=>e.hp===e.max)) nextWave(r)
+    } else {
+      valid(['resume','sync','pause','push','next','leave','claim','settings'].includes(action) ||
+            (action==='create' && !previous))
+      if(action==='settings'){
+        // A client can reorder existing slots, never declare skills or stats.
+        const {basicOnlyG,sequence}=command
+        valid(typeof basicOnlyG==='boolean')
+        if(sequence!==undefined){
+          valid(Array.isArray(sequence)&&sequence.length<=7&&sequence.every(k=>Number.isInteger(k)&&k>=0&&k<=6)&&new Set(sequence).size===sequence.length)
+          me.nextSequence=sequence.slice()
+        }
+        me.build.basicOnlyG=basicOnlyG
+      }
+      if(action==='pause') me.until=now
+      if(['sync','resume','next','push'].includes(action)) me.until=now+LEASE
+      if(action==='push'||action==='next') {
+        valid(r.players[0]===me && command.zone===r.zone && command.wave===r.wave)
+        if(action==='push') {
+          valid(!r.cleared&&!r.push)
+          r.push=true
+          nextWave(r)
+        } else {
+          valid(r.cleared && r.zone<112)
+          r.zone++; r.pass=0; r.cleared=false; r.push=false
+          nextWave(r)
+        }
+      }
+      if(action==='leave') r.closed=true
+    }
+  }
+  me.lastSeq=seq
+  r.revision++
+  return r
+}
+// Cumulative totals only. A future persistent save must commit cursor and delta together.
+export function view(r,uid) {
+  const me=r.players.find(p=>p.uid===uid)
+  valid(me)
+  const hp=r.fight.enemies.reduce((n,e)=>n+e.hp,0)
+  const {zone,pass,wave,revision,at,closed,push,cleared}=r
+  return {battleMs:r.battleMs,fight:structuredClone(r.fight),zone,pass,hp,wave,revision,at,closed,push,cleared,
+    events:structuredClone(r.events),nextSequence:me.nextSequence?.slice(),
+    party:r.players.map(p=>({self:p===me,identity:structuredClone(p.build.identity),rank:p.build.rank,physique:p.build.physique,maxHP:p.build.maxHP,maxMP:p.build.maxMP,pets:structuredClone(p.pets),shield:p.shield,ward:p.ward,hp:p.hp,mp:p.mp,pos:p.pos,basicOnlyG:p.build.basicOnlyG,online:!closed&&p.until>at,swings:p.swings})),
+    leader:r.players[0]===me,seq:me.lastSeq,xp:me.xp,stones:me.stones,drops:me.drops}
+}
+
+// Model a single atomic save update. The authoritative caller must fetch the
+// room itself, verify membership, and derive the immutable room instance ID.
+export function settle(save, roomInstance, room, uid) {
+  valid(save.uid===uid && /^[a-zA-Z0-9-]{8,80}$/.test(roomInstance))
+  const totals=view(room,uid)
+  const key='lab-'+roomInstance
+  const cursor=save.receipts?.[key]??{revision:0,xp:0,stones:0,drops:0}
+  if(totals.revision<=cursor.revision) return save
+  const next=structuredClone(save)
+  const record={revision:totals.revision}
+  for(const field of ['xp','stones','drops']) {
+    const delta=totals[field]-cursor[field]
+    valid(Number.isSafeInteger(delta)&&delta>=0)
+    next[field]+=delta
+    valid(Number.isSafeInteger(next[field]))
+    record[field]=totals[field]
+  }
+  next.receipts??={}
+  next.receipts[key]=record
+  return next
+}

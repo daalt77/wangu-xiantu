@@ -1,0 +1,115 @@
+import {absorb,startPets,factor,onHit,after} from './battle-effects.mjs'
+import rows from './arts.mjs'
+export const arts=new Map(rows.map(([id,name,cost,power,school,scope,book,grade,kind])=>
+  [id,{id,name,cost,power,school,scope,book,grade,kind}]))
+const schools='劍法 刀法 杖法 弓法 鎚法 琴法 暗器 槍法 扇法 拳法 掌法 指法'.split(' ')
+
+// Only trusted code supplies normalized stats and unlocked slots.
+export function profile(input) {
+  const order=[0,1,2,3,6,5,4]
+  const slots=[...input.moves,...input.slots]
+  const rotation=[...new Set([...input.sequence.filter(i=>order.includes(i)),...order])]
+    .map(i=>slots[i]).filter(i=>i>0&&arts.has(i)&&input.unlocked.includes(i))
+  return {...input,rotation,weapon:schools.includes(input.gear?.school??input.weapon)?(input.gear?.school??input.weapon):'拳法'}
+}
+export function sample(index) {
+  return profile({weapon:index?'劍法':'琴法',moves:index?[2,1,-1,-1]:[38,219,-1,-1],
+    sequence:[0,1],slots:[],unlocked:[1,2,38,219],basicOnlyG:false,
+    maxHP:574,maxMP:131,attack:104,agility:16,rank:0,books:{},levels:{}})
+}
+export function speed(c) {
+  return (c.wind?1.2:1)*(c.swift?1.1:1)*(1+Math.min(.85,Math.max(0,c.agility)/450))*(1+(c.bow184||0)/100)
+}
+export const interval=c=>Math.max(1,Math.round(2070/speed(c)))
+export function reset(p){
+  p.hp=p.build.maxHP;p.mp=p.build.maxMP;p.pos=0;p.swings=0;p.fast=false;p.aura=0
+  startPets(p)
+  p.wait=interval(p.build)
+}
+function cost(c,a) {
+  const life=a.id===130?27:c.blood?a.cost:0
+  const mana=life?0:Math.ceil(a.cost*(c.frugal?.8:1)*(1-Math.min(40,c.thrift79||0)/100))
+  return {life,mana}
+}
+export function select(p){
+  const c=p.build
+  if(!c.basicOnlyG&&!p.sealed&&p.swings>=(p.fast?2:3)&&c.rotation.length){
+    const a=arts.get(c.rotation[p.pos%c.rotation.length])
+    const {mana,life}=cost(c,a)
+    if(p.mp>=mana&&p.hp>life)return a
+  }
+  return arts.get(0)
+}
+export function stats(c,a){
+  const {id,scope}=a
+  const book=a.book===null?null:c.books[a.book]
+  const bone=(id>=147&&id<219)||(id>=22&&id<30)
+  const level=Math.min(10,Math.max(1,c.levels[id]??book?.level??1))
+  const power=a.power+(bone?15*(level-1):0)
+  const mult=id?(1+.05*c.rank)*(1+.05*(level-1))*(book?2.5**(book.grade-a.grade)*(1+.10*(book.level-1)+.02*book.stage):1):1
+  const attack=c.attack+(c.gear?.attack||0)
+  const base=!id?46+attack:scope==='單體'?power+attack:
+    (46+attack+power)*(['全體','全體轉單體'].includes(scope)?.52:.72)
+  return {base,mult,school:id&&a.school?a.school:c.weapon,...cost(c,a)}
+}
+function targets(live,scope,rand) {
+  const cell=live[0].cell
+  if(scope==='全體')return live
+  if(scope==='前三體')return live.slice(0,3)
+  if(scope==='隨機五連擊')return [live[Math.floor(rand()*live.length)]]
+  if(scope==='2～3體'){
+    const rest=live.slice(1),out=[live[0]],limit=rand()<.5?2:3
+    while(rest.length&&out.length<limit)out.push(rest.splice(Math.floor(rand()*rest.length),1)[0])
+    return out
+  }
+  return live.filter(e=>{
+    const x=Math.abs(e.cell%3-cell%3),y=Math.abs(Math.floor(e.cell/3)-Math.floor(cell/3))
+    switch(scope){
+      case '橫排':return !y
+      case '直排':return !x
+      case '十字':return x+y<=1
+      case '周圍':return Math.max(x,y)<=1
+      default:return e===live[0]
+    }
+  })
+}
+export const basicMana=c=>20+(c.spirit||0)
+export function act(p,party,enemies,rand,mitigate){
+  if(p.hp<=0||!enemies.some(e=>e.hp>0))return null
+  const c=p.build,a=select(p),{id,scope,kind}=a
+  const {base,mult,life,mana,school}=stats(c,a)
+  const event={id,school,hits:[]}
+  p.hp-=life
+  p.mp=Math.min(c.maxMP,p.mp-mana+(!id?basicMana(c):0))
+  if(id){
+    p.pos++;p.swings=0
+    p.fast=rand()<Math.min(.95,(c.haste79||0)/100)||kind===14||id===23
+  }else p.swings++
+  if(id===8)p.aura=3
+  else if(id===3||id===133)p.hp=Math.min(c.maxHP,p.hp+(id===3?135:Math.round(c.maxHP*.30)))
+  else {
+    const scatter=scope==='隨機五連擊'
+    const raw=scatter?Math.round(base*(id===171?.54:.48)):base
+    const rankFactor=1.23**c.rank*(c.rank>=1&&!id?1.05:1)*(c.rank>=6&&id?1.1:1)*(c.rank>=7?1.12:1)
+    const amount=(raw*mult*rankFactor*(scope==='全體轉單體'?2:1)*(p.aura?1.25:1))
+    const passes=scatter?5:id===247?3:1
+    for(let i=0;i<passes;i++){
+      const live=enemies.filter(e=>e.hp>0)
+      if(!live.length)break
+      for(const foe of targets(live,scope,rand)){
+        const rawHit=Math.round(amount*factor(p,a,foe))
+        const damage=absorb(foe,mitigate?mitigate(foe,rawHit,p,a,event.hits):rawHit)
+        foe.hp-=damage
+        onHit(c,a,foe,damage,rand)
+        event.hits.push({cell:foe.cell,damage})
+      }
+    }
+    if(p.aura)p.aura--
+  }
+  if(kind===5||id===15||id===60)p.mp=Math.min(c.maxMP,p.mp+(id===15?8:id===60?12:10))
+  if(id===26||kind===11||id===18)for(const ally of party)if(ally.hp>0)
+    ally.hp=Math.min(ally.build.maxHP,ally.hp+(id===26?(ally===p?90:40):65))
+  if(kind===10&&id!==133||id===19)p.hp=Math.min(c.maxHP,p.hp+75)
+  after(p,a,enemies,event.hits,rand)
+  return event
+}
