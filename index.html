@@ -10612,7 +10612,8 @@ function setup188(){initD(data);
  if(data.reward188==null)data.reward188=rank()
  for(const x of [...data.items,...data.stash]){
   if(x.slot===0&&typeof x.name==='string')x.name=x.name.replace(/飛鏢$/, '飛針')
-  // Existing set rolls and their set keys remain intact.
+  // Preserve the existing single-piece bonus without discarding set identity.
+  if(x.q==='套裝'&&x.setId!=null)x.oldSet188??=x.setId
  }
  for(const key of ['items','stash']){
   const seals=data[key].filter(x=>x.slot===7)
