@@ -1,6 +1,6 @@
 import {DurableObject} from 'cloudflare:workers'
 import {jwtVerify,createRemoteJWKSet} from 'jose'
-import {buildFromRecord,command,tables} from '../cloud-core.mjs'
+import {buildFromRecord,command,tables,official} from '../cloud-core.mjs'
 const keys=createRemoteJWKSet(new URL('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'))
 const project='immortal-path-7e7e8',origin='https://daalt77.github.io'
 const headers={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type','Cache-Control':'no-store'}
@@ -19,8 +19,9 @@ async function saved(uid,token,c){
 }
 export default {async fetch(req,env){
  const path=new URL(req.url).pathname
- if(path==='/health'&&req.method==='GET')return reply({service:'wangu-beta',version:23})
- if(path!=='/battle'||req.headers.get('Origin')!==origin)return reply({error:'origin'},403)
+ if(path==='/health'&&req.method==='GET')return reply({service:'wangu-beta',version:25})
+ const live=path==='/adventure'
+ if(!live&&path!=='/battle'||req.headers.get('Origin')!==origin)return reply({error:'origin'},403)
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers})
  if(req.method!=='POST'||!req.headers.get('Content-Type')?.startsWith('application/json')||!(Number(req.headers.get('Content-Length'))>0&&Number(req.headers.get('Content-Length'))<=16384))return reply({error:'invalid'},400)
  const token=/^Bearer (\S+)$/.exec(req.headers.get('Authorization')||'')?.[1]
@@ -29,14 +30,14 @@ export default {async fetch(req,env){
  try{
   const body=await req.json()
   const kit=['create','join'].includes(body.action)?await saved(uid,token,body.calculated):null
-  return reply(await env.ARENA.getByName('beta23').handle(uid,body,kit))
+  return reply(await env.ARENA.getByName(live?'adventure25':'beta23').handle(uid,body,kit,live))
  }catch(e){return reply({error:['changed','save'].includes(e.message)?e.message:'unavailable'},503)}
 }}
 export class Arena extends DurableObject{
  constructor(ctx,env){super(ctx,env);tables(ctx.storage.sql)}
- handle(uid,input,kit){
+ handle(uid,input,kit,live){
   const store=this.ctx.storage
-  try{return store.transactionSync(()=>command(store.sql,uid,input,kit,Date.now(),()=>crypto.randomUUID().replaceAll('-','').slice(0,24)))}
+  try{return store.transactionSync(()=>(live?official:command)(store.sql,uid,input,kit,Date.now(),()=>crypto.randomUUID().replaceAll('-','').slice(0,24)))}
   catch(e){return {error:['invite','reopen'].includes(e.message)?e.message:'invalid'}}
  }
 }
