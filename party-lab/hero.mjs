@@ -1,4 +1,4 @@
-import {startPets,factor,onHit,after} from './battle-effects.mjs'
+import {absorb,startPets,factor,onHit,after} from './battle-effects.mjs'
 import rows from './arts.mjs'
 export const arts=new Map(rows.map(([id,name,cost,power,school,scope,book,grade,kind])=>
   [id,{id,name,cost,power,school,scope,book,grade,kind}]))
@@ -74,7 +74,7 @@ function targets(live,scope,rand) {
   })
 }
 export const basicMana=c=>20+(c.spirit||0)
-export function act(p,party,enemies,rand){
+export function act(p,party,enemies,rand,mitigate){
   if(p.hp<=0||!enemies.some(e=>e.hp>0))return null
   const c=p.build,a=select(p),{id,scope,kind}=a
   const {base,mult,life,mana,school}=stats(c,a)
@@ -97,7 +97,8 @@ export function act(p,party,enemies,rand){
       const live=enemies.filter(e=>e.hp>0)
       if(!live.length)break
       for(const foe of targets(live,scope,rand)){
-        const damage=Math.min(Math.round(amount*factor(p,a,foe)),foe.hp)
+        const rawHit=Math.round(amount*factor(p,a,foe))
+        const damage=absorb(foe,mitigate?mitigate(foe,rawHit,p,a,event.hits):rawHit)
         foe.hp-=damage
         onHit(c,a,foe,damage,rand)
         event.hits.push({cell:foe.cell,damage})

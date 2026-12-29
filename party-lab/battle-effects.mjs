@@ -74,7 +74,7 @@ export function after(p,a,foes,hits,rng){
    if(active(p,20))u.hp=Math.min(u.max,u.hp+petHeal(active(p,20),10))
  }
 }
-export function petAct(p,u,enemies,rng){
+export function petAct(p,u,enemies,rng,mitigate){
  const live=enemies.filter(e=>e.hp).sort((a,b)=>a.hp-b.hp)
  if(!u.hp||!live.length)return null
  const c=p.build,id=u.id,e=live[0],ready=u.charge===4
@@ -86,7 +86,8 @@ export function petAct(p,u,enemies,rng){
    return Math.round((d+u.atk)*boost*u.scale*(1+.08*(c.petStyle||0)+(c.rank>=5?.1:0))*(c.petPower?1.09:1)*(1+(c.petRune||0)/100))
  }
  const hit=(x,d,primary=false)=>{
-   const damage=Math.min(x.hp,power(x,d,primary))
+   const raw=power(x,d,primary)
+   const damage=absorb(x,mitigate?mitigate(x,raw,null,null,event.hits):raw)
    x.hp-=damage
    event.hits.push({cell:x.cell,damage})
  }
@@ -120,12 +121,18 @@ export function petAct(p,u,enemies,rng){
  hit(e,v,ready)
  return event
 }
-export function enemyTurn(e,p,rng,emit){
+export function absorb(e,amount){
+ const lost=Math.min(amount,e.barrier||0)
+ if(lost)e.barrier-=lost
+ return Math.min(e.hp,amount-lost)
+}
+export function enemyTurn(e,p,rng,emit,chief=null,casting=false){
+ if(!casting)
  for(const key of ['fire','poison','bleed']){
    const d=e.dots?.[key]
    if(!d||!e.hp)continue
    const loss=key==='bleed'?d.values.length*Math.max(1,Math.round(e.max*(e.chief?.0035:.01)*(e.weak?1.2:1))):d.values.reduce((v,x)=>v+x,0)
-   const damage=Math.min(e.hp,loss)
+   const damage=key==="poison"?Math.min(e.hp,loss):absorb(e,loss)
    e.hp-=damage
    emit({dot:key,hits:[{cell:e.cell,damage}]})
    if(!--d.left)delete e.dots[key]
@@ -133,8 +140,12 @@ export function enemyTurn(e,p,rng,emit){
  if(!e.hp)return
  const blocked=e.daze||e.ice||e.paralysis&&rng()<.5
  let d=Math.round(e.basic*(e.frail?.7:1))
- for(const k of ['daze','ice','paralysis','bind','frail','weak'])if(e[k])e[k]--
- if(blocked)return
+ const bound=!!e.bind,scale=e.frail?.7:1
+ if(!casting)for(const k of ['daze','ice','paralysis','bind','frail','weak'])if(e[k])e[k]--
+ if(chief)return chief(blocked,bound,scale)
+ if(!blocked)receive(e,p,d,emit)
+}
+export function receive(e,p,d,emit){
  if(p.ward){
   p.ward=false
   const damage=Math.min(e.hp,d)

@@ -1,0 +1,64 @@
+// Only called on a private service response. Never accept an HTTP body as a save.
+import {arts,profile} from './hero.mjs'
+const names='練皮 健體 鍛骨 練神 金丹 元嬰 大成 洞虛 合道 渡劫 至尊'.split(' ')
+const gates=[0,18000,72000,198000,450000,900000,1710000,3060000,5220000,8676000,14400000]
+const check=x=>{if(!x)throw Error('invalid character snapshot')}
+function num(x,min=0,max=10000000){
+ check(Number.isFinite(x)&&x>=min&&x<=max)
+ return x
+}
+function integer(x,min,max){
+ check(Number.isSafeInteger(x))
+ return num(x,min,max)
+}
+function realm(a){
+ const text=v=>names.indexOf(String(v).trim().replace(/境$/,''))
+ const named=[a.realmName,a.realm].find(x=>text(x)>=0)
+ const raw=(!a.realmSchema&&named)||(a.realmIndex??a.realmName??a.realm??a.floorRank??0)
+ const n=text(raw)>=0?text(raw):Math.trunc(Number(raw)||0)
+ const legacy=n===7&&text(raw)<0&&(a.realmSchema===8||!a.curve73&&!a.realmSchema)
+ return Math.min(10,Math.max(legacy?10:n,gates.filter(v=>v<=a.xp).length-1))
+}
+const studyBooks=[119,2,null,0,112,102,null,108,114,133,133,80,37,51,54,79,103,89,88,40,49,71,95,131]
+export function character(uid,{owner,record,calculated:c}){
+ check(owner===uid&&record?.schema===248&&record.revision===c?.revision)
+ const revision=integer(record.revision,1,Number.MAX_SAFE_INTEGER)
+ check(typeof record.state==='string'&&new TextEncoder().encode(record.state).length<900000)
+ const a=JSON.parse(record.state)
+ check(a?.created===true&&a.base248===revision&&a.room248===record.roomId&&!a.dirty248)
+ check(record.roomId===''||typeof record.roomId==='string'&&/^\d{6}$/.test(record.roomId))
+ check(typeof a.name==='string'&&/^[一-鿿A-Za-z0-9]{1,6}$/.test(a.name))
+ integer(a.xp,0,Number.MAX_SAFE_INTEGER)
+ check(Array.isArray(a.items)&&Array.isArray(a.knownBooks)&&Array.isArray(c.unlocked))
+ const list=(v,limit)=>{check(Array.isArray(v)&&v.length<=limit);return v.map(x=>integer(x,-1,10000))}
+ const moves=list(a.moves,4),slots=list(a.slots,3),sequence=list(a.sequence??[],7)
+ check(moves.length===4)
+ const unlocked=[...moves,...slots].filter(i=>arts.has(i)&&c.unlocked.includes(i))
+ const weapon=a.worn?.[0]==null?null:a.items.find(x=>x.id===a.worn[0])
+ if(a.worn?.[0]!=null)check(weapon?.slot===0&&!weapon.repairPending&&(weapon.equipmentType??0)===0)
+ const mods={}
+ for(const [k,v] of Object.entries(c.mods??{}))if(/^[A-Za-z][A-Za-z0-9一-鿿]{0,35}$/.test(k)&&!Object.hasOwn(Object.prototype,k))mods[k]=num(v,0,100000)
+ const active=[a.master,...(a.support||[])].filter(i=>Number.isInteger(i)&&a.knownBooks.includes(i))
+ const stage=i=>i==null?0:integer(c.stages?.[i]??0,0,7)
+ const has=i=>active.includes(i)&&stage(i)>0
+ const companions=[...new Set([a.pet,a.pet2])].filter(id=>Number.isInteger(id)&&id>=0&&id<24&&a.pets?.[id]&&(![8,9,10].includes(id)||active.includes(studyBooks[id])))
+ const study=Object.fromEntries(companions.map(id=>[id,stage(studyBooks[id]??a.master)]))
+ const books={},levels={}
+ for(const i of unlocked){
+   const {book,grade}=arts.get(i)
+   if(book!=null&&a.knownBooks.includes(book))books[book]={level:1+integer(a.bookRanks?.[book]??0,0,9),
+    grade:Math.max(grade,integer(a.promoted2?.[book]??0,0,3)),stage:stage(book)}
+   const bone=i>=147&&i<219?i-139:i>=22&&i<30?i-22:-1
+   const value=bone>=0?a.boneLevels?.[bone]:i>=14&&i<=21?c.bloodLevel:a.moveRanks?.[i]
+   if(value!=null)levels[i]=Math.max(1,integer(value,0,10))
+ }
+ const stats={}
+ for(const k of ['strength','magic','root','wisdom','mind','agility'])stats[k]=integer(c[k],-40,1000000)
+ return profile({...stats,revision,identity:{name:a.name,race:integer(a.race,0,15),gender:a.gender188==='女'?'女':'男'},
+   rank:realm(a),physique:integer(a.form49??-1,-1,48),moves,slots,sequence,unlocked,levels,books,companions,study,
+   basicOnlyG:a.basicOnlyG===true,maxHP:integer(c.maxHP,1,100000000),maxMP:integer(c.maxMP,1,10000000),
+   attack:integer(c.attack,0,10000000),gear:{attack:num(weapon?.v??0),school:weapon?.weaponSchool,mods},
+   bow184:mods.bow184,thrift79:mods.thrift79,haste79:mods.haste79,
+   blood:has(106),petBoost:has(119),petPower:has(108),strongDot:has(105),focus:has(45),
+   extraCap:{fire:+has(83)+2*has(112),poison:+has(82)+2*has(105),bleed:+has(84)+2*has(106)}})
+}

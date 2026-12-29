@@ -4,7 +4,7 @@ export function realm(n) {
   if(!Number.isInteger(n)||n<1||n>route.length)throw RangeError('territory')
   return n<=14?0:1+Math.floor((n-15)*10/98)
 }
-function depth(n,slot){
+export function depth(n,slot){
   const r=realm(n)
   let lo=n,hi=n
   while(lo>1&&realm(lo-1)===r)lo--

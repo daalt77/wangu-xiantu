@@ -1,14 +1,15 @@
+import {incoming,chiefState,chiefTurn,checkPhase,field,reply} from './bosses.mjs'
 import {enemyTurn,petAct} from './battle-effects.mjs'
 // The adapter supplies authenticated identity and server time. No player save writes.
 const DAY = 86400000
 const LEASE = 15000
-import {act,profile,interval,reset,sample} from './hero.mjs'
+import {arts,act,profile,interval,reset,sample} from './hero.mjs'
 import {realm,encounter} from './encounter.mjs'
 const valid = condition => { if (!condition) throw new Error('invalid action') }
 function member(uid, now,index,lab) {
   const kit=index?{physique:31,companions:[9,19],gear:{school:'劍法',attack:12,mods:{art79:10}}}
     :{physique:5,companions:[2,3],gear:{school:'琴法',attack:12,mods:{basic79:10}}}
-  const p={uid, build:lab?profile({...sample(index),...kit}):sample(index),until:now+LEASE, xp:0, stones:0, drops:0, lastSeq:0, xpDust:0, goldDust:0, lootDust:0}
+  const p={uid, build:typeof lab==="object"&&lab?lab:lab?profile({...sample(index),...kit}):sample(index),until:now+LEASE, xp:0, stones:0, drops:0, lastSeq:0, xpDust:0, goldDust:0, lootDust:0}
   reset(p)
   return p
 }
@@ -37,7 +38,8 @@ function idle(r, ms) {
 function nextWave(r) {
   const slot=r.push?r.pass+1:0
   const size=r.zone===1&&!r.pass&&r.players.length===2?3:6
-  r.fight=encounter(r.zone,slot,realm(r.zone),r.players.length===2,r.players[0].build.companions?.length||0,r.pass,size)
+  r.fight=encounter(r.zone,slot,r.advanced?r.players[0].build.rank:realm(r.zone),r.players.length===2,r.players[0].build.companions?.length||0,r.pass,size)
+  if(slot&&r.advanced)r.fight.boss=chiefState(r)
   r.wave++
   r.battleMs=0
   for(const [k,e] of r.fight.enemies.entries()){
@@ -50,6 +52,7 @@ function nextWave(r) {
       p.build=profile({...p.build,sequence:p.nextSequence})
       delete p.nextSequence
     }
+    p.sealed=false
     reset(p)
   }
 }
@@ -65,13 +68,24 @@ function attack(r) {
     r.events.push({...event,actor,serial:++r.serial,wave:r.wave})
     if(r.events.length>20)r.events.shift()
   }
+  const b=r.fight.boss,chief=enemies[0]
+  if(b?.lord){
+    if(!b.wait)field(r,emit)
+    if(r.battleMs>=240000){r.push=false;nextWave(r);return}
+  }
+  const mitigate=(e,d,p,a,hits)=>incoming(r,e,d,p,a,rand,hits)
   for(const [index,p] of r.players.entries()){
     if(!p.wait){
-      emit(act(p,r.players,enemies,rand),index)
-      p.wait=interval(p.build)
+      p.sealed=!!(b?.bad.seal?.until>r.battleMs&&chief.hp)
+      const event=act(p,r.players,enemies,rand,mitigate)
+      if(event&&b)reply(r,index,arts.get(event.id),event)
+      emit(event,index)
+      checkPhase(r)
+      p.wait=Math.round(interval(p.build)*(b?.bad.slow?.until>r.battleMs&&chief.hp?1/.7:1))
     }
     for(const u of p.pets)if(u.hp&&!u.wait){
-      emit(petAct(p,u,enemies,rand),index)
+      emit(petAct(p,u,enemies,rand,mitigate),index)
+      checkPhase(r)
       u.wait=2300
     }
   }
@@ -80,7 +94,9 @@ function attack(r) {
     e.wait=e.period
     const target=r.players.findIndex(p=>p.hp>0)
     if(target<0)break
-    enemyTurn(e,r.players[target],rand,event=>emit(event,event.counter?target:null))
+    const handler=b&&e===chief?(...args)=>chiefTurn(r,rand,emit,...args):null
+    enemyTurn(e,r.players[target],rand,event=>emit(event,event.counter?target:null),handler,!!handler&&b.cast!==null)
+    checkPhase(r)
   }
   if(enemies.some(e=>e.hp)){
     if(!r.players.some(p=>p.hp)){r.push=false;nextWave(r)}
@@ -102,6 +118,7 @@ function advance(r, now) {
   let remaining=active
   while(remaining>0) {
     const actors=[...r.players,...r.players.flatMap(p=>p.pets.filter(u=>u.hp)),...r.fight.enemies.filter(e=>e.hp)]
+    if(r.fight.boss?.lord)actors.push(r.fight.boss)
     const delay=Math.min(remaining,...actors.map(p=>p.wait))
     valid(Number.isSafeInteger(delay)&&delay>0)
     for(const p of actors)p.wait-=delay
@@ -121,7 +138,7 @@ export function step(previous, uid, command, now,lab=false) {
   let r=structuredClone(previous)
   if(!r) {
     valid(action==='create' && seq===1)
-    r={players:[member(uid,now,0,lab)],zone:1,pass:0,at:now,closed:false,cleared:false,
+    r={advanced:!!lab,players:[member(uid,now,0,lab)],zone:1,pass:0,at:now,closed:false,cleared:false,
        seed:1,serial:0,events:[],push:false,wave:0,battleMs:0,revision:0}
     nextWave(r)
   }
@@ -177,9 +194,9 @@ export function view(r,uid) {
   valid(me)
   const hp=r.fight.enemies.reduce((n,e)=>n+e.hp,0)
   const {zone,pass,wave,revision,at,closed,push,cleared}=r
-  return {fight:structuredClone(r.fight),zone,pass,hp,wave,revision,at,closed,push,cleared,
+  return {battleMs:r.battleMs,fight:structuredClone(r.fight),zone,pass,hp,wave,revision,at,closed,push,cleared,
     events:structuredClone(r.events),nextSequence:me.nextSequence?.slice(),
-    party:r.players.map(p=>({self:p===me,pets:structuredClone(p.pets),shield:p.shield,ward:p.ward,hp:p.hp,mp:p.mp,pos:p.pos,basicOnlyG:p.build.basicOnlyG,online:!closed&&p.until>at,swings:p.swings})),
+    party:r.players.map(p=>({self:p===me,identity:structuredClone(p.build.identity),rank:p.build.rank,physique:p.build.physique,maxHP:p.build.maxHP,maxMP:p.build.maxMP,pets:structuredClone(p.pets),shield:p.shield,ward:p.ward,hp:p.hp,mp:p.mp,pos:p.pos,basicOnlyG:p.build.basicOnlyG,online:!closed&&p.until>at,swings:p.swings})),
     leader:r.players[0]===me,seq:me.lastSeq,xp:me.xp,stones:me.stones,drops:me.drops}
 }
 
