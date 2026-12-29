@@ -72,7 +72,9 @@ function draw26(root,arena,v,api){
    if(n&&hit.damage)n.hold28=Math.max(n.hold28||0,now+i*gap+1550)
   }
  })
- arena.firstChild.textContent=title
+ const rage=v.fight.boss?.lord&&v.battleMs>=180000?20*(1+Math.floor((v.battleMs-180000)/10000)):0
+ arena.firstChild.dataset.raging=String(!!rage)
+ arena.firstChild.textContent=title+(rage?' ・ 狂暴 +'+rage+'%':'')
  for(const e of v.fight.enemies){
   const n=cells.get(e.cell)
   clearTimeout(n.hide28)

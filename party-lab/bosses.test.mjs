@@ -89,3 +89,18 @@ test('team damage sharing consumes guard HP and records actual loss',()=>{
  assert.ok(h.length)
  assert.equal(h.reduce((n,v)=>n+v.damage,0),hp-x.fight.enemies[1].hp)
 })
+test('領地王狂暴會增加實際扣血，180 秒起每十秒再提升一次',()=>{
+ const damage=ms=>{
+  const r=fight()
+  r.battleMs=ms
+  const total=()=>r.players.reduce((n,p)=>n+p.hp,0)
+  const before=total()
+  chiefTurn(r,()=>.99,()=>{},false,false,1)
+  return before-total()
+ }
+ const base=damage(179999)
+ const first=damage(180000),second=damage(190000)
+ console.log({base,first,second})
+ assert.ok(base>0&&first>base&&second>first)
+ assert.equal(damage(189999),first)
+})

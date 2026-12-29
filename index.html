@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端同行 2.0.29</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端同行 2.0.30</title><style>
 #foes.hasMiniD{position:relative}
 #foes.hasMiniD::before{content:"";position:absolute;inset:1% 16% 33.6%;background:var(--miniD) center bottom/contain no-repeat;pointer-events:none;z-index:1;filter:drop-shadow(0 4px 4px #080811cc) drop-shadow(0 0 6px #ffc46270);animation:miniBreathD 3.6s ease-in-out infinite;transform-origin:bottom center;transition:opacity .35s}
 #foes.hasMiniD.downMiniD::before{opacity:0}
@@ -1609,9 +1609,9 @@ const Party246=(()=>{
   const moves=data.moves.slice(0,4),slots=data.slots.slice(0,3)
   const ids=[...moves,...slots].filter(i=>Number.isInteger(i)&&i>0&&allowed188(i))
   const weapon=worn(0)
-  const mods=['art79','basic79','opening79','boss79','weak79','bone79','blood79','spell184','petAtk79','petLife79','petHeal79',...atlasElements.map(e=>'e79'+e)]
+  const mods=['art79','basic79','opening79','boss79','weak79','bone79','blood79','spell184','petAtk79','petLife79','petHeal79',...atlasElements.map(e=>'e79'+e),'heal','jadeHeal30','legacyArt30']
   return {name:data.name,race:data.race,gender:data.gender188,physique:data.form49??-1,rank:rank(),
-    hp:hpMax(),mp:mpMax(),attack:Math.max(0,atk(0)-gearValue(weapon)),weapon:weapon?.weaponSchool||'拳法',gear:gearValue(weapon),
+    hp:hpMax(),mp:mpMax(),attack:Math.max(0,atk(0)-Math.round(gearValue(weapon))),weapon:weapon?.weaponSchool||'拳法',gear:Math.round(gearValue(weapon)),
     mods:mods.map(k=>Math.max(0,mod(k))),stats:['力量','根骨','身法','靈力','神識','悟性'].map(stat),
     moves,slots,sequence:order176(data.sequence),only:!!data.basicOnlyG,
     skills:ids.map(i=>{const v=move242(i),b=volume221(i);return [i,v.level,b?grade2(b.id):-1,v.book,b?bookStage(b.id):0]}),
@@ -1629,8 +1629,8 @@ const Party246=(()=>{
   const b=trialBuild(true)
   if(!b||!rev||writing||echo86)throw Error('changed')
   const [strength,root,agility,magic,mind,wisdom]=b.stats
-  const keys=['art79','basic79','opening79','boss79','weak79','bone79','blood79','spell184','petAtk79','petLife79','petHeal79','bow184','thrift79','haste79',...atlasElements.map(e=>'e79'+e)]
-  const books=[...new Set([45,83,82,84,112,105,106,108,119,data.master,...(data.support||[]),...b.skills.map(([i])=>volume221(i)?.id),...b.pets.map(([i])=>studyBook57(i))])].filter(i=>Number.isInteger(i)&&library[i]&&data.knownBooks.includes(i))
+  const keys=['art79','basic79','opening79','boss79','weak79','bone79','blood79','spell184','petAtk79','petLife79','petHeal79','bow184','thrift79','haste79','heal','jadeHeal30','legacyArt30',...atlasElements.map(e=>'e79'+e)]
+  const books=[...new Set([45,64,83,82,84,112,105,106,108,119,...inherited30(),data.master,...(data.support||[]),...b.skills.map(([i])=>volume221(i)?.id),...b.pets.map(([i])=>studyBook57(i))])].filter(i=>Number.isInteger(i)&&library[i]&&data.knownBooks.includes(i))
   return {revision:rev,strength,root,agility,magic,mind,wisdom,maxHP:b.hp,maxMP:b.mp,attack:b.attack,
    unlocked:b.skills.map(x=>x[0]),bloodLevel:b.skills.find(x=>x[0]>=14&&x[0]<=21)?.[1]||1,
    stages:Object.fromEntries(books.map(i=>[i,bookStage(i)])),mods:Object.fromEntries(keys.map(k=>[k,Math.max(0,mod(k))]))}
@@ -1641,7 +1641,7 @@ const Party246=(()=>{
   if(fault||!ready||rid||gearSaving||busy||echo86||!active25()||v.session!==data.adventure25.session)throw Error('save')
   const a=data.adventure25
   const rewards=v.empty?null:delta(a,v)
-  if(!v.closed&&!rewards.xp&&!rewards.stones&&!rewards.items.length&&a.zone===v.zone&&JSON.stringify(a.progress)===JSON.stringify(v.progress))return
+  if(!v.closed&&!rewards.xp&&!rewards.stones&&!rewards.items.length&&(v.sand30||0)===(a.sand30||0)&&a.zone===v.zone&&JSON.stringify(a.progress)===JSON.stringify(v.progress))return
   const before=rank(),previous=data
   // Stage the inventory and cursor together. A lost commit acknowledgement
   // leaves either the old receipt or the new receipt with all its rewards.
@@ -1652,6 +1652,8 @@ const Party246=(()=>{
     creditLog28(rewards.xp,clears-(a.teamClears28||0))
     data.adventure25.teamClears28=Math.max(a.teamClears28||0,clears)
     data.xp+=rewards.xp;data.g+=rewards.stones
+    data.mat+=Math.max(0,(v.sand30||0)-(a.sand30||0))
+    data.adventure25.sand30=v.sand30||0
     const crowns=Object.keys(v.progress).filter(z=>v.progress[z]===6).map(Number)
     importProgress({passes:JSON.stringify(v.progress),crowns,currentStage:v.zone},data)
     if(v.zone>trail.indexOf(data.zone)+1)data.zone=trail[v.zone-1]
@@ -1681,7 +1683,7 @@ const Party246=(()=>{
   if($('live25'))return
   loadingAdventure=true
   try{
-   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=29b'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
+   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=30'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
    const info=await health.json()
    if(!health.ok||info.service!=='wangu-beta'||info.version!==25||info.adventure!==26)throw Error('server')
    if(uid!==who||atGate||rid||fieldActive())return
@@ -1690,7 +1692,7 @@ const Party246=(()=>{
    root.style.cssText='position:absolute;inset:0;z-index:100;overflow:auto;background:linear-gradient(#101b29,#131117);padding:10px;box-sizing:border-box;pointer-events:auto'
    $('battleB').append(root)
    stop25=client.connect({root,petSrc,petLabel29,points10,progress:()=>progress63(rank(),data.xp).label,fx:cloudFx26,report:idleReport28,cast:(card,name)=>banner226(card,name,[],'#ffe292',document.body),
-    signature:()=>JSON.stringify([data.name,data.race,data.gender188,data.form49,rank(),data.moves,data.slots,data.sequence,data.master,data.support,data.pet,data.pet2,data.evo29,data.basicOnlyG,data.worn,data.items.filter(equipped),data.points188,data.moveRanks,data.bookRanks]),
+    signature:()=>JSON.stringify([data.name,data.race,data.gender188,data.form49,rank(),data.moves,data.slots,data.sequence,data.master,data.support,data.inherit30,data.pet,data.pet2,data.evo29,data.slotForge30,data.basicOnlyG,data.worn,data.items.filter(equipped),data.points188,data.moveRanks,data.bookRanks]),
     refresh:async()=>{
      authOK()
      if(gearSaving||busy||echo86||fault||!active25())throw Error('changed')
@@ -2030,20 +2032,31 @@ const Party246=(()=>{
      localPartner?.code==='party'&&savedRealm(localPartner.build)>=tier(z)))
  }
  async function requestNext(){
-  if(!bound()||fault||!liveReady||!connected||!done186())return show('等待隊伍同步完成。')
+  if(!bound()||fault||!liveReady||!connected)return show('等待隊伍同步完成。')
   const sid=session,from=routeIndex101(data.zone)+1
   try{
-   if(room.live.p.currentStage!==from||!room.live.p.crowns?.includes(trail[from-1])||trail[from]==null)return
-   advanceRequest={from,member:uid,session:sid,at:now()}
+   if(room.live.p.currentStage!==from)return
+   const done=done186(),pass=teamStage80()
+   if(done&&(!room.live.p.crowns?.includes(trail[from-1])||trail[from]==null))return
+   advanceRequest={from,kind:done?"next":"challenge",pass,member:uid,session:sid,at:now()}
    const result=await publish(sid)
-   if(result){D.close();$('msg').textContent='已要求隊伍前往下一領地'}
+   if(result){D.close();$('msg').textContent=done?'已要求隊伍前往下一領地':'已送出同行挑戰'}
   }catch(e){fail(e,'requestNext','共用領地')}
  }
  function advanceShared(){
   const ticket=memberBuild(room,peer()),a=ticket?.advance248
   if(!a||a.member!==peer()||ticket.session248!==a.session||!Number.isFinite(a.at)||a.at>now()+5000||
     a.from!==routeIndex101(data.zone)+1||a.from!==room.live.p.currentStage||
-    now()-a.at>30000||!done186()||!routeOpen(trail[a.from])||busy||battle>=4)return
+    now()-a.at>30000||busy||battle>=4)return
+  if(a.kind==='challenge'){
+   const key=[a.session,a.from,a.at].join('/')
+   if(advanceShared.last===key||done186()||teamStage80()!==a.pass||battle||end||en[0]?.pass74)return
+   advanceShared.last=key
+   if(a.pass>=5){zone=data.zone;world=zone>>4;depart(2,true)}
+   else begin74(data.zone,a.pass)
+   return
+  }
+  if(!done186()||!routeOpen(trail[a.from]))return
   zone=trail[a.from];world=zone>>4;depart(0,true)
  }
  function apply(){
@@ -2826,14 +2839,14 @@ function eraseConfirmed(n){
 }
 
 // Keep this release identifier in sync with release.json when publishing.
-const gameRelease={build:169,version:'2.0.29',title:'雲端同行'}
+const gameRelease={build:170,version:'2.0.30',title:'雲端同行'}
 let latestRelease=null,checkingRelease=false,lastReleaseCheck=0
 function releaseNotes(){
  const next=latestRelease
  show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
- '<h3>靈獸進化</h3><p>選定後天體即結契本命靈獸。26 種靈獸各有三階，重複取得獲得 10 碎片，集滿 100 片可在靈獸圖鑑中進化。</p><h3>雲端同行</h3><p>冒險右上角點每分鐘收益可查看掛機報告。冒險 → 同行 → 雲端同行。建房即開始掛機，分享新 W- 邀請碼給好友。每人獨立結算經驗、靈石與裝備。雙方皆能推圖，換裝和招式於同步後下一場生效。雙方離線時依時間補算，最多 24 小時。</p><h3>雲端優先</h3><p>雲端版次較新且核對通過時，自動備份手機未同步的存檔，再載入雲端。未同步物品不合併。帳號設定可下載最近一次衝突備份。</p><h3>背包整理</h3><p>一鍵出售可查看保留原因。核對通過的舊裝需手動納入，再確認件數與靈石。鎖定和自訂保護仍有效。</p><h3>同行與打寶</h3><p>雙方在線時加快隊友帶隊畫面更新。巡邏掉裝基礎 8%，菁英傳說基礎 0.05%，小關王傳說基礎 1%。領地王傳說 5%、史詩 25%，每勝獨立抽取，無裝備保底。天運石及功法機率維持原設定。</p><h3>背包出售明細</h3><p>自動出售頁列出各品質可售件數和保留原因。現有裝備仍須確認才出售。</p><h3>雲端戰場測試</h3><p>沒有舊隊伍時，到同行建立雲端戰場，分享 X 開頭的邀請碼。兩人的個人冒險獨立結算。共戰使用入場配裝，另計戰績，不重複發獎。</p><h3>舊版隊伍</h3><p>若顯示「寫入暫停」，請保留本機資料，記下錯誤碼並使用「安全重連」。請勿清除網站資料或退出隊伍。</p><h3>啟動畫面與存檔讀取</h3><p>開啟遊戲時先顯示載入狀態。登入或讀取存檔失敗時，可重試登入或選擇本機單機試玩。本機角色與 Google 角色分開保存。</p><h3>Google 登入與重試</h3><p>Google 登入會保存登入狀態。等待超過 10 秒時，遊戲頁會顯示卡住的步驟和錯誤代碼。若登入視窗仍開著，請先關閉，再回遊戲按「重試登入」。</p><h3>破擋與總能力明細</h3><p>角色頁可查看傷害、命中、八系增傷和防禦。武器、指環與拳掌型功法可破擋。攻擊與法術格擋上限改為 75%，煉體型功法與檮杌斬可提高上限。青石村小關不新增敵方格擋。</p><h3>掛機收益修正</h3><p>組隊掛機經驗與靈石改按右上角的每分鐘數值計算。戰鬥期間不再因同步延遲補發掛機收益。點選收益欄可查看規則。</p><h3>同行戰鬥修正</h3><p>一人倒地後，存活隊友可繼續戰鬥。降低雙人敵方氣血，青石村第一關雙人巡邏最多三敵。同行選單可直接退隊，線上退隊會解散房間。</p><h3>功法升品</h3><p>本次更新沿用 2.0 存檔。功法十重後可在功法詳情突破，升品保留修習進度。招式不再分品階。</p><h3>十二流派</h3><p>單欄招式詳情、屬性徽章與戰術提示。空手可用拳法。</p><h3>三擊蓄力</h3><p>普攻三下，第四下施放招式。蓄力減一效果仍可提前出招。</p><h3>三書鼎立</h3><p>點兩側典籍移到中央，點中央查看圓滿加成。裝備圖示依品階發光。</p><h3>方格背包</h3><p>每頁 20 件，點選比較與出售。底部可批次出售史詩及以下裝備。</p><h3>藏經秘攤</h3><p>仙途可切換已解鎖領地。每本功法 50 張殘頁合成，同品萬能殘頁可補足。重複功法自動升重。</p><h3>七界推圖</h3><p>過五關，戰領地王，解鎖下一圖。小關首通自動發獎。隊友登入後同步同行進度，掉落分開結算。</p>'+btn('備份與角色管理','slotMenu()','action'))
+ '<h3>靈獸進化</h3><p>選定後天體即結契本命靈獸。26 種靈獸各有三階，重複取得獲得 10 碎片，集滿 100 片可在靈獸圖鑑中進化。</p><h3>雲端同行</h3><p>冒險右上角點每分鐘收益可查看掛機報告。冒險 → 同行 → 雲端同行。建房即開始掛機，分享新 W- 邀請碼給好友。每人獨立結算經驗、靈石與裝備。雙方皆能推圖，換裝和招式於同步後下一場生效。雙方離線時依時間補算，最多 24 小時。</p><h3>雲端優先</h3><p>雲端版次較新且核對通過時，自動備份手機未同步的存檔，再載入雲端。未同步物品不合併。帳號設定可下載最近一次衝突備份。</p><h3>背包整理</h3><p>一鍵出售可查看保留原因。核對通過的舊裝需手動納入，再確認件數與靈石。鎖定和自訂保護仍有效。</p><h3>同行與打寶</h3><p>雙方在線時加快隊友帶隊畫面更新。巡邏掉裝基礎 8%，菁英傳說基礎 0.05%，小關王傳說基礎 1%。領地王傳說 5%、史詩 25%，每勝獨立抽取，無裝備保底。天運石及功法機率維持原設定。</p><h3>背包出售明細</h3><p>自動出售頁列出各品質可售件數和保留原因。現有裝備仍須確認才出售。</p><h3>雲端戰場測試</h3><p>沒有舊隊伍時，到同行建立雲端戰場，分享 X 開頭的邀請碼。兩人的個人冒險獨立結算。共戰使用入場配裝，另計戰績，不重複發獎。</p><h3>舊版隊伍</h3><p>若顯示「寫入暫停」，請保留本機資料，記下錯誤碼並使用「安全重連」。請勿清除網站資料或退出隊伍。</p><h3>啟動畫面與存檔讀取</h3><p>開啟遊戲時先顯示載入狀態。登入或讀取存檔失敗時，可重試登入或選擇本機單機試玩。本機角色與 Google 角色分開保存。</p><h3>Google 登入與重試</h3><p>Google 登入會保存登入狀態。等待超過 10 秒時，遊戲頁會顯示卡住的步驟和錯誤代碼。若登入視窗仍開著，請先關閉，再回遊戲按「重試登入」。</p><h3>破擋與總數值表</h3><p>角色頁可查看傷害、命中、八系增傷和防禦。武器、指環與拳掌型功法可破擋。攻擊與法術格擋上限改為 75%，煉體型功法與檮杌斬可提高上限。青石村小關不新增敵方格擋。</p><h3>掛機收益修正</h3><p>組隊掛機經驗與靈石改按右上角的每分鐘數值計算。戰鬥期間不再因同步延遲補發掛機收益。點選收益欄可查看規則。</p><h3>同行戰鬥修正</h3><p>一人倒地後，存活隊友可繼續戰鬥。降低雙人敵方氣血，青石村第一關雙人巡邏最多三敵。同行選單可直接退隊，線上退隊會解散房間。</p><h3>功法升品</h3><p>本次更新沿用 2.0 存檔。功法十重後可在功法詳情突破，升品保留修習進度。招式不再分品階。</p><h3>十二流派</h3><p>單欄招式詳情、屬性徽章與戰術提示。空手可用拳法。</p><h3>三擊蓄力</h3><p>普攻三下，第四下施放招式。蓄力減一效果仍可提前出招。</p><h3>三書鼎立</h3><p>點兩側典籍移到中央，點中央查看圓滿加成。裝備圖示依品階發光。</p><h3>方格背包</h3><p>每頁 20 件，點選比較與出售。底部可批次出售史詩及以下裝備。</p><h3>藏經秘攤</h3><p>仙途可切換已解鎖領地。每本功法 50 張殘頁合成，同品萬能殘頁可補足。重複功法自動升重。</p><h3>七界推圖</h3><p>過五關，戰領地王，解鎖下一圖。小關首通自動發獎。隊友登入後同步同行進度，掉落分開結算。</p>'+btn('備份與角色管理','slotMenu()','action'))
 }
 function applyRelease(){
  if(!latestRelease||movingSlot)return
@@ -3899,8 +3912,8 @@ const boneProc=isBoneSkill(i)?awakenSign('寶術',i,t):''
 if(critical)awakenSign('暴擊',i,t)
 let critFlow79=critical
 const potency=powerForArt(i)
-let v=attack?base122(i,potency,(i&&hasP(128)?Math.floor(m*.3):0)+(revived45?armor():0)):i===3?Math.min(Math.round((135+bonus(3)+mod("heal")+(hasP(123)?65:0))),hpMax()-h):0
-const heal56=n=>{const value=Math.round(n*(hasP(107)?1.1:1)*(id49()===22?1.2:1));clock89.over49+=Math.max(0,h+value-hpMax());return value}
+let v=attack?base122(i,potency,(i&&hasP(128)?Math.floor(m*.3):0)+(revived45?armor():0)):i===3?Math.min(Math.round((135+bonus(3)+mod("jadeHeal30")+(hasP(123)?65:0))),hpMax()-h):0
+const heal56=n=>{const value=Math.round((n+mod("heal"))*(hasP(107)?1.1:1)*(id49()===22?1.2:1));clock89.over49+=Math.max(0,h+value-hpMax());return value}
 if(i===133||i===3)v=Math.min(hpMax()-h,heal56(i===133?hpMax()*.30:v))
 if(i===129){guard56=3;skyNotice(102,'格擋反擊・三回合')}
 const repeat=triggered==='雙擊'||boneProc==='再施放'
@@ -4205,6 +4218,7 @@ function flags196(node,list,hero){
  const key=JSON.stringify([room,list])
  if(box.dataset.key===key)return
  box.dataset.key=key
+ if(!hero)node.style.setProperty('--statusWidth',Math.min(room,list.length)*20+2+'px')
  const n=list.length>room&&room>1?room-1:room
  box.innerHTML=list.slice(0,n).map(([name,count])=>{
   const [icon,color]=legend196[name]
@@ -5948,7 +5962,7 @@ function bonus183(a){
 }
 const regen183=new WeakMap()
 function heal183(v){
- const heal56=n=>Math.round(n*(hasP(107)?1.1:1))
+ const heal56=n=>Math.round((n+mod("heal"))*(hasP(107)?1.1:1))
  if(h)h=Math.min(hpMax(),h+heal56(v))
  for(const x of team)if(x.hp)x.hp=Math.min(x.max,x.hp+heal56(v))
 }
@@ -6641,7 +6655,7 @@ const traits={
  spirit:['聚靈','普攻額外回靈','',2,5],
  cleave:['破陣','群攻每個目標傷害','',3,7],
  hunt:['狩心','單體攻擊傷害','',6,12],
- heal:['春生','青木回春治療量','',10,20],
+ heal:['春生','角色治療招式每次回復量','',10,20],
  guard:['磐石','攻擊及法術格擋率','%',1,3],
  spellGuard:['法障','法術格擋率','%',2,6],
  weaponBreak:['裂盾','武器破擋率','%',3,12],
@@ -6700,7 +6714,7 @@ const groups79=[
 function catalog79(pool=Object.keys(traits),live=true,item=null){
  return groups79.map(([title,keys],idx)=>{
  const rows=keys.split(' ').filter(k=>pool.includes(k)).map(k=>{
- const [name,text,unit,lo,hi]=traits[k],v=live?mod(k):0
+ const [name,text,unit,lo,hi]=trait30(k,item),v=live?mod(item?.q==="傳說"&&k==="heal"?"jadeHeal30":k):0
  return '<p><b>'+name+'</b>　'+(item&&!item.roll184?statUnit10(k,lo)+'～'+statUnit10(k,hi):statUnit10(k,range184(k,6)[0])+'～'+statUnit10(k,range184(k,item?6-max184(item):1)[1]))+unit+(v?'　<strong style="color:#146448">已穿戴 ＋'+statUnit10(k,v)+unit+'</strong>':'')+'<br><small>'+text+'</small></p>'
  })
  return rows.length?'<details class="box" '+(!idx&&live?'open':'')+'><summary>'+title+'・'+rows.length+' 種</summary>'+rows.join('')+'</details>':''
@@ -6714,8 +6728,16 @@ function chance79(key,cap=100){
  return p>0&&R()*100<p
 }
 function ordinaryDrop79(){return R()<(.08+mod('drop79')/100)}
-function payout79(n){
- const coins=6*n+Math.round(mod('coin79')),sand=n+Math.round(mod('sand79'))
+function sand30(n,mode,pass){
+ if(mode===2)return R()<.5?5+Math.floor(R()*6):0
+ if(pass)return R()<.15?2+Math.floor(R()*3):0
+ if(mode===1)return R()<.05?1+Math.floor(R()*2):0
+ let sand=0
+ for(let j=0;j<n;j++)if(R()<.01)sand++
+ return sand
+}
+function payout79(n,pass=en[0]?.pass74){
+ const coins=6*n+Math.round(mod('coin79')),sand=sand30(n,battle,pass)+Math.round(mod('sand79'))
  data.g+=coins;data.mat+=sand
  return {coins,sand}
 }
@@ -6775,10 +6797,17 @@ function inscribe(a){
  a.mods.push([key,d[3]+Math.floor(R()*(d[4]-d[3]+1))])
  }
 }
+function trait30(k,a){
+ return k==='heal'&&a?.q==='傳說'?['春生','青木回春專屬治療量','',10,20]:traits[k]
+}
 function mod(key){
+ const specialHeal=key==='jadeHeal30'
+ if(specialHeal)key='heal'
  let sum=0
  for(let j=0;j<8;j++){
  const a=worn(j);if(!a)continue
+ if(a.q!=='傳說'&&a.skill&&a.slot<7&&!specialHeal&&key===(a.skill===3?'heal':'legacyArt30'))sum+=(j?12:30)*sealPct(a)/100
+ if(key==='heal'&&specialHeal!==(a.q==='傳說'))continue
  const base=baseOf(a)
  if(base&&a.implicitRolls)base.implicitAffixes.forEach((x,i)=>{if(x.key===key)sum+=(a.implicitRolls[i]||0)*sealPct(a)/100})
  if(a.native184&&innate184[a.native184[0]]?.[2]===key)sum+=a.native184[1]*sealPct(a)/100
@@ -6792,13 +6821,13 @@ function fixedText78(a){
  if(lotus96(a))return '<div class="unique"><b>傳說特殊詞綴・萬蓮齊放</b><br>每次普攻攻擊所有存活敵人，蓄力只計一次。</div>'
  const s=special78(a)
  if(!s)return ''
- const [key,v,name]=s,[,effect,unit]=traits[key]
+ const [key,v,name]=s,[,effect,unit]=trait30(key,a)
  return '<div class="unique"><b>傳說特殊詞綴・'+name+'</b><br>'+effect+' ＋'+statUnit10(key,v)+unit+'<br><small>固定效果・可與一般詞綴疊加</small></div>'
 }
 function runes(a){
  const n=a.mods?.length||0
  return baseText184(a)+fixedText78(a)+'<div class="runes"><b>'+(a.slot===7?'至寶固定詞綴':'一般詞綴')+' · '+n+' 條</b>'+(a.mods||[]).map(x=>{const [k,v]=x
- const [title,effect,unit]=traits[k]
+ const [title,effect,unit]=trait30(k,a)
  return '<div>'+mark184(x)+'<b>'+title+'</b>　'+effect+' ＋'+statUnit10(k,v)+unit+'</div>'
  }).join('')+'</div>'
 }
@@ -7469,10 +7498,13 @@ function tasks(){
  const z=data.zone,i=teamStage80(),a=areas[z],n=trail[trail.indexOf(z)+1],done=done186()
  const title=done?n==null?'七界已通關':'前往'+areas[n][1]:i>=5?'挑戰・'+a[4]:'挑戰第 '+(i+1)+' 關・'+guardian74()
  const tip=done?n==null?'可留在本地繼續打寶。':routeNeed(n):i>=5?'一般首勝 10% 掉地品功法，傳說 5%。':'每過一關，每勝基礎經驗增加 1。連戰會逐關挑戰，落敗後原地掛機，領地王由你決定何時開戰。'
- show('<h2>'+a[2]+'・'+a[1]+'</h2><div class="shape"><b>'+Array.from({length:5},(_,j)=>j<i?'●':j===i?'◆':'○').join('　')+'</b><p>已破小關 '+i+' / 5　每勝基礎經驗 ＋'+mapXP73(z)+'</p>領地王・'+a[4]+(done?'　已擊敗':i>=5?'　可挑戰':'　五關後開放')+'</div><p>'+tip+'</p>'+(duo68&&!duo68.host?'等待隊長帶隊':done&&(n==null||!routeOpen(n))?'':battle||end||en[0]?.pass74?'本場結束後可繼續推圖':btn(title,'push186()','gold action'))+(i<5&&(!duo68||duo68.host)?btn(data.chain186?'關閉小關連戰':'開啟小關連戰','chain186()','gearline'):'')+btn('領地王攻略','guide128('+z+')','gearline')+(done&&(!duo68||duo68.host)?btn('重刷領地王','zone=data.zone;travel(2)'):'')+bounty69(z)+btn('返回戰鬥','D.close()'))
+ show('<h2>'+a[2]+'・'+a[1]+'</h2><div class="shape"><b>'+Array.from({length:5},(_,j)=>j<i?'●':j===i?'◆':'○').join('　')+'</b><p>已破小關 '+i+' / 5　每勝基礎經驗 ＋'+mapXP73(z)+'</p>領地王・'+a[4]+(done?'　已擊敗':i>=5?'　可挑戰':'　五關後開放')+'</div><p>'+tip+'</p>'+(duo68&&!duo68.host&&!Party246.bound()?'等待隊長帶隊':done&&(n==null||!routeOpen(n))?'':battle||end||en[0]?.pass74?'本場結束後可繼續推圖':btn(title,'push186()','gold action'))+(i<5&&(!duo68||duo68.host)?btn(data.chain186?'關閉小關連戰':'開啟小關連戰','chain186()','gearline'):'')+btn('領地王攻略','guide128('+z+')','gearline')+(done&&(!duo68||duo68.host)?btn('重刷領地王','zone=data.zone;travel(2)'):'')+bounty69(z)+btn('返回戰鬥','D.close()'))
 }
 function push186(){
- if(Party246.bound()&&!Party246.leader()&&done186())return Party246.requestNext()
+ if(Party246.bound()&&!Party246.leader()){
+  if(!done186()&&teamStage80()>=5)return guide128(data.zone,true)
+  return Party246.requestNext()
+ }
  if(Party246.blocked())return show("由目前隊長推圖。")
 
  if(duo68&&!duo68.host||battle||end||en[0]?.pass74)return
@@ -7554,11 +7586,11 @@ function receive(a){
 function linked(i){
  if(!binds.includes(i))return 0
  let n=0
- for(let j=0;j<7;j++){let a=activeGear(worn(j));if(a?.skill===i)n+=Math.round((j?12:30)*sealPct(a)/100)}
+ for(let j=0;j<7;j++){let a=activeGear(worn(j));if(a?.q==='傳說'&&a.skill===i)n+=Math.round((j?12:30)*sealPct(a)/100)}
  return n
 }
 function imprint(a){
- if(!a.skill)return ''
+ if(!a.skill||a.q!=='傳說')return ''
  let i=a.skill
  return '<div class="unique"><b>'+powers[binds.indexOf(i)]+'・招式加成「'+skills[i][0]+'」</b><br>'+(i===3?'治療':'傷害')+' ＋'+points10(Math.round((a.slot?12:30)*sealPct(a)/100))+'　'+(sealPct(a)<60?'封印中':!equipped(a)?'未裝備':!learned(i)?(i===2?'初級武學總綱修習 24 點解鎖':'尚未領悟'):data.moves.includes(i)?'已配置':'可在配招選擇')+'<br>裝備提供加成，不直接授予招式。'+'<br>'+({2:'落雷震擊',9:'流血延長 1 回合',10:'額外回復 30 氣血',4:'額外回靈 8',1:'對半血以下敵人增傷 25%',3:'回靈 12'})[i]+'（同招不重複）<br>'+['','連動時回復 22 氣血','連動時回靈 6','連動時暴擊率 ＋12%','連動時暴擊傷害 ＋40%','連動時冷卻減一回合','連動時冷卻減一回合'][a.slot]+'</div>'
 }
@@ -7599,7 +7631,7 @@ function inspectGear(){
  const openSlot=equipped(a)?Number(Object.keys(data.worn).find(i=>data.worn[i]===a.id)):gearTarget(a)
  const change=friend&&current!==1?'請至角色頁更換':equipped(a)?btn('更換','findGear('+openSlot+')','gold'):gearTier77(a)>rank()?'<button disabled>需達'+gearName77(a)+'</button>':btn('換上','wear()','gold')
  const comparison=active&&active!==a?'<details><summary>比較現裝・'+plain73(active.name)+'　評分差 '+(score66(a)-score66(active))+'　主屬性差 '+diff+'</summary>'+describeGear(active)+'</details>':''
- show('<div class="gearDetail"><h2>'+a.q+'・'+plain73(a.name)+'</h2>'+sealNote(a)+describeGear(a)+comparison+
+ show('<div class="gearDetail"><h2>'+a.q+'・'+plain73(a.name)+'</h2>'+swapSheet30(a)+sealNote(a)+describeGear(a)+comparison+
   '<div class="ribbon">'+change+btn(a.lock?'解鎖':'鎖定','lock()')+'</div>'+
   btn('仙鑄打造','forgeMenu()','gold action')+btn(a.craftProtected?'解除打造保護':'保護此裝備','toggleCraftProtection()','gearline')+
   progress77(a)+btn(a.pendingRune?'查看洗煉結果':'強化・洗煉','forge()','gearline')+
@@ -7686,7 +7718,7 @@ function toggleSale(i){
 }
 function critRate(){return Math.min(80,5+8*pD(0)+(spirit57(17)?5:0)+star56*5+(hasP(104)?15:0)+rune(8)+trait(6)+(data.race===8?4:0)+(innate(0)?5:0)+mod('crit')+(40*stat('神識')/(400+stat('神識')))+gear188(4)+(rank()>=3?3:0)+(live188('eyes')?25:0)+(live188('crit')?20:0)+(hasP(126)?10:0))}
 let casting=0
-function augment(i,slot){return activeGear(worn(slot))?.skill===i}
+function augment(i,slot){const a=activeGear(worn(slot));return a?.q==='傳說'&&a.skill===i}
 function extraLink(i){
  if(!binds.includes(i))return
  if(augment(i,1))h=Math.min(hpMax(),h+22)
@@ -7781,37 +7813,40 @@ function pay(g,m){
 function buyButton(label,fn,g,m){
  return '<p>'+price(g,m)+'</p>'+(data.g>=g&&data.mat>=m?btn(label,fn,'gold'):'<p>靈石或凝靈砂不足</p>')
 }
-function traitText(x){const [k,v]=x
- const [name,desc,u]=traits[k]
+function traitText(x,a){const [k,v]=x
+ const [name,desc,u]=trait30(k,a)
  return mark184(x)+name+'・'+desc+' ＋'+statUnit10(k,v)+u
 }
 function forge(){
  const a=selected();if(!a)return
- const n=a.forge||0,step=a.slot?1:3,u=gearUnit10(a.slot),cap=a.slot?3:5
- let out='<h2>'+a.name+'・鍛造</h2>'+baseText184(a)+fixedText78(a)+wallet()+'<div class="box">強化 '+n+' / '+cap+'　'+gearLabels188[a.slot]+' ＋'+gearPoints10(a.slot,a.v)+u
- if(n<cap)out+=' → ＋'+gearPoints10(a.slot,a.v+step)+u+buyButton('確認強化','upgradeGear('+n+')',80*(n+1),8*(n+1))
- else out+='<p>已達強化上限</p>'
- out+='</div><p>強化必定成功，保留技能及詞綴。主角總減傷上限 75%。</p>'
+ const i=slot30(a),n=level30(i),cap=cap30(),u=gearUnit10(i),[g,m]=price30(n)
+ let out='<h2>'+a.name+'・鍛造</h2>'+baseText184(a)+fixedText78(a)+wallet()
+ if(i>=0&&i<7){
+  out+='<div class="box">'+slotTitle(i)+'欄 +'+n+' / 50　主屬性 +'+pct30(n)+'%<br>本境上限 +'+cap+'　'+gearLabels188[i]+' ＋'+gearPoints10(i,scaled30(a,n))+u
+  if(n<cap)out+=' → ＋'+gearPoints10(i,scaled30(a,n+1))+u+buyButton('確認強化','upgradeGear('+n+','+i+')',g,m)
+  else out+='<p>'+(n>=50?'已達強化上限':'突破境界後可繼續強化')+'</p>'
+  out+='</div><p>強化必定成功，換裝保留。每級提升主屬性 1.8%，滿級 +90%。評分不含欄位加成。</p>'
+ }
  if(a.pendingRune){
  const {index,next}=a.pendingRune
- out+='<h3>洗煉結果</h3>原・'+traitText(a.mods[index])+'<p>新・'+traitText(next)+'</p>'+btn('保留原詞綴','applyRune(false)')+btn('換成新詞綴','applyRune(true)')
+ out+='<h3>洗煉結果</h3>原・'+traitText(a.mods[index],a)+'<p>新・'+traitText(next,a)+'</p>'+btn('保留原詞綴','applyRune(false)')+btn('換成新詞綴','applyRune(true)')
  }else if(a.mods.length&&a.slot!==7){
- out+='<h3>單條洗煉</h3>每次 120 靈石、12 凝靈砂。可保留原詞綴，費用不退。'+a.mods.map((x,i)=>i<fixedCount(a)?'<p>專屬固定・'+traitText(x)+'</p>':'<p>'+btn(traitText(x)+' ›','previewRune('+i+')','gearline')+'</p>').join('')
+ out+='<h3>單條洗煉</h3>每次 120 靈石、12 凝靈砂。可保留原詞綴，費用不退。'+a.mods.map((x,i)=>i<fixedCount(a)?'<p>專屬固定・'+traitText(x,a)+'</p>':'<p>'+btn(traitText(x,a)+' ›','previewRune('+i+')','gearline')+'</p>').join('')
  }else out+=a.slot===7?'首勝至寶的專屬詞綴固定。':'這件裝備沒有可洗煉的詞綴。'
  show(out+'<hr>'+(current===1&&tab188===1?btn('返回裝備列表','D.close()'):'')+btn('裝備詳情','inspectGear()'))
 }
-function upgradeGear(n){
+function upgradeGear(n,i){
  if(gearSaving)return
  const a=selected()
- if(!a||n!==(a.forge||0)||n>=(a.slot?3:5)||!pay(80*(n+1),8*(n+1)))return
- a.forge=n+1;a.v+=a.slot?1:3
- if(worn(0)===a)data.eq=a.v
+ if(!a||i!==slot30(a)||i<0||i>=7||n!==level30(i)||n>=cap30()||!pay(...price30(n)))return
+ data.slotForge30[i]=n+1
+ Party246.refreshGear()
  save();panel(current,true);forge()
 }
 function runePool(a,i){if(a.roll184)return poolFor184(a,i);return Object.keys(traits).filter(k=>compatibleMod(a,k)&&!bonus184[k]&&!a.mods.some(([key])=>key===k))}
 function previewRune(i){
  const a=selected()
- show('<h2>洗煉・'+a.name+'</h2>'+wallet()+'只重抽「'+traitText(a.mods[i])+'」<p>以下效果隨機取得一條</p>'+(a.roll184?'按部位重抽同類前／後綴及階級，可抽 T6～T'+(6-max184(a)):'舊裝沿用原洗煉規則')+catalog79(runePool(a,i),false,a)+buyButton('付費洗煉','rollRune('+i+')',120,12)+btn('返回','forge()'))
+ show('<h2>洗煉・'+a.name+'</h2>'+wallet()+'只重抽「'+traitText(a.mods[i],a)+'」<p>以下效果隨機取得一條</p>'+(a.roll184?'按部位重抽同類前／後綴及階級，可抽 T6～T'+(6-max184(a)):'舊裝沿用原洗煉規則')+catalog79(runePool(a,i),false,a)+buyButton('付費洗煉','rollRune('+i+')',120,12)+btn('返回','forge()'))
 }
 function rollRune(i){
  if(gearSaving)return
@@ -7836,7 +7871,7 @@ function changeManual(){bookShelf(1)}
 function switchMaster(i){
  if(!data.knownBooks.includes(i)||busy)return
  data.support=data.support.map(x=>x===i?data.master:x)
- data.master=i;release57();save();panel(2,true)
+ data.master=i;data.inherit30=inherited30();release57();save();panel(2,true)
 }
 
 </script><script>
@@ -8034,7 +8069,7 @@ let vaultId=0
 data.vaultWins??=[0,0,0]
 data.vaultMiss??=[0,0,0]
 function vaultMenu(){
- show('<h2>三境試煉</h2>連戰三層，每層回滿氣血與靈力。撤退、戰敗、換圖或重新載入會結束試煉，已領獎勵保留。每層 25% 發現隱藏寶箱，每次通關有 10% 機率獲得限定傳說。'+vaults.map(([title,r,foes,,name,slot,proc,skill,key,v],id)=>'<div class="shape"><b>'+title+'・'+levels[r]+'</b><br>'+foes.join(' → ')+'<br>限定傳說・'+name+'（'+types[slot]+'）<br>'+traitText([key,v])+'・連動'+skills[skill][0]+echoText({proc})+'通關 '+data.vaultWins[id]+' 次'+'<br>'+(rank()<r?red66('尚未開放'):btn('進入試煉','openVault('+id+')','gold'))+'</div>').join('')+(data.vaultLog?'<h3>上次試煉</h3>'+data.vaultLog.join('<br>'):''))
+ show('<h2>三境試煉</h2>連戰三層，每層回滿氣血與靈力。撤退、戰敗、換圖或重新載入會結束試煉，已領獎勵保留。每層 25% 發現隱藏寶箱，每次通關有 10% 機率獲得限定傳說。'+vaults.map(([title,r,foes,,name,slot,proc,skill,key,v],id)=>'<div class="shape"><b>'+title+'・'+levels[r]+'</b><br>'+foes.join(' → ')+'<br>限定傳說・'+name+'（'+types[slot]+'）<br>'+traitText([key,v],{q:'傳說'})+'・連動'+skills[skill][0]+echoText({proc})+'通關 '+data.vaultWins[id]+' 次'+'<br>'+(rank()<r?red66('尚未開放'):btn('進入試煉','openVault('+id+')','gold'))+'</div>').join('')+(data.vaultLog?'<h3>上次試煉</h3>'+data.vaultLog.join('<br>'):''))
 }
 function openVault(id,confirmed=false){if(duo68&&!duo68.host)return show("請由隊長帶隊進入秘境。")
  if(busy||!vaults[id]||rank()<vaults[id][1])return
@@ -8352,7 +8387,7 @@ function setSupport(i,j){
  if(!data.knownBooks.includes(i)||i===data.master||busy)return
  const old=data.support[j]
  data.support=data.support.map(x=>x===i?null:x)
- data.support[j]=old===i?null:i;release57();save();panel(2,true)
+ data.support[j]=old===i?null:i;data.inherit30=inherited30();release57();save();panel(2,true)
 }
 function studyMeter(p,label){
  return '<span class="studyMeter"><i style="width:'+Math.max(0,Math.min(100,p))+'%"></i><b>'+label+'　'+p+'%</b></span>'
@@ -8471,7 +8506,30 @@ function lordInfo187(){
 
 </script><script>
 function sealPct(){return 100}
-function gearValue(a){return a?.v||0}
+function migrateForge30(d){
+ if(Array.isArray(d.slotForge30))return
+ const levels=Array(7).fill(0)
+ for(const a of [...d.items,...(d.stash||[])]){
+  if(!a||!Number.isInteger(a.slot)||a.slot<0||a.slot>6||!Number.isInteger(a.forge)||a.forge<1)continue
+  const wornAt=Object.keys(d.worn||{}).find(k=>d.worn[k]===a.id)
+  const i=wornAt!=null&&[5,6].includes(a.slot)&&[5,6].includes(+wornAt)?+wornAt:a.slot
+  const n=Math.min(a.forge,i===0?5:3),extra=Math.min(n,levels[i])
+  levels[i]=Math.max(levels[i],n)
+  d.g+=40*extra*(extra+1);d.mat+=4*extra*(extra+1)
+  a.v=Math.max(0,a.v-n*(i===0?3:1));delete a.forge
+ }
+ d.slotForge30=levels
+}
+function cap30(){return [5,10,15,20,25,30,35,40,44,47,50][rank()]??5}
+function level30(i){return data.slotForge30?.[i]||0}
+function pct30(n){return n*18/10}
+function price30(n){return [[500,30],[1500,80],[4000,180],[10000,350],[25000,650],[60000,1200],[150000,2500]][Math.min(6,Math.floor(n/8))]}
+function slot30(a){
+ const i=[5,6].find(i=>a&&a.id!=null&&data.worn?.[i]===a.id&&[5,6].includes(a.slot))
+ return i??(a&&[5,6].includes(a.slot)?gearTarget(a):a?.slot)
+}
+function scaled30(a,n){return a?Math.round(a.v*(1000+18*n))/1000:0}
+function gearValue(a,i=slot30(a)){return scaled30(a,level30(i))}
 function activeGear(a){return a||null}
 function sealNote(){return ''}
 
@@ -8993,12 +9051,22 @@ function awardJewel(z){
  if(j>=0&&!data.jewels.includes(j)){data.jewels.push(j);treasure28('九寶・'+treasures[j])}
 }
 function activeVolumes45(){
- return [...new Set([data.master,...(data.support||[])].filter(i=>Number.isInteger(i)&&data.knownBooks?.includes(i)))]
+ return [...new Set([data.master,...(data.support||[]).slice(0,2)].filter(i=>Number.isInteger(i)&&data.knownBooks?.includes(i)))]
 }
-function learnedBooks28(){return [...new Set(data.knownBooks||[])].filter(i=>Number.isInteger(i)&&library[i]&&bookStage(i)>=1)}
-function activePassives71(){return learnedBooks28().filter(i=>passiveText[i]&&bookStage(i)>=1)}
-function hasP(i){return !!library[i]&&!!data.knownBooks?.includes(i)&&bookStage(i)>=1}
-function rune(n){return activePassives71().reduce((v,i)=>v+(library[i]?.kind===n&&passiveText[i].startsWith(modes[n])?3+3*grade2(i):0),0)}
+function learnedBooks28(){return [...activeVolumes45().filter(i=>library[i]&&bookStage(i)>=1),...inherited30()]}
+function capacity30(){return Math.min(6,Math.max(0,rank()))}
+function inherited30(){
+ if(!Array.isArray(data.inherit30)||!data.inherit30.length)return []
+ const equipped=activeVolumes45()
+ return [...new Set(data.inherit30)].filter(i=>Number.isInteger(i)&&library[i]&&data.knownBooks.includes(i)&&!equipped.includes(i)&&bookStage(i)>=6).slice(0,capacity30())
+}
+function activePassives71(){return learnedBooks28().filter(i=>passiveText[i]||passive2(i))}
+function hasP(i){
+ if(!Number.isInteger(i)||!library[i]||!data.knownBooks?.includes(i))return false
+ if(data.master===i||data.support?.[0]===i||data.support?.[1]===i)return bookStage(i)>=1
+ return !!data.inherit30?.includes(i)&&inherited30().includes(i)
+}
+function rune(n){return activePassives71().reduce((v,i)=>v+(library[i]?.kind===n&&passiveText[i]?.startsWith(modes[n])?3+3*grade2(i):0),0)}
 function studyCap(i){return 1800*2**library[i].grade}
 function hpMax(){return Math.round((1+.12*pD(10)+.15*pD(23))*({8:1.15,10:1.5,12:2}[id49()]||1)*(420+Math.round(mod("life79")+stat('根骨')*6+stat('力量')*2)+rank()*165)*(1+.03*passive188(4)))}
 function mpMax(){return 100+Math.round(mod("mana79")+stat('靈力')*2+stat('神識')*.5)+rank()*16}
@@ -9683,13 +9751,32 @@ function techInfo(i,group){
 }
 
 function passiveStatus(i){
- return !hasP(i)?'未修煉・未生效':data.master===i?'主修':data.support[0]===i?'輔修一':data.support[1]===i?'輔修二':'已入門'
+ return !hasP(i)?'未生效':data.master===i?'主修':data.support[0]===i?'輔修一':data.support[1]===i?'輔修二':'圓滿傳承'
+}
+function manage30(){
+ const chosen=inherited30(),max=capacity30(),equipped=activeVolumes45()
+ const list=data.knownBooks.filter(i=>library[i]&&!equipped.includes(i)&&!chosen.includes(i)&&bookStage(i)>=6)
+ const entry=(i,label,fn)=>btn('<b>'+library[i].name+'　'+label+'</b><br><small>'+passive2(i)+'</small>',fn,'gearline')
+ show(btn('‹ 功法被動','passiveMenu()')+'<h2>圓滿傳承　'+chosen.length+' / '+max+'</h2><p>每升一境開放一格，大成開滿六格。僅傳承被動，免費更換。</p>'+
+ chosen.map(i=>entry(i,'卸下','setLegacy30('+i+')')).join('')+
+ '<h3>可選功法</h3>'+(!max?'健體境開放第一格':list.map(i=>entry(i,chosen.length===max?'替換':'啟用','setLegacy30('+i+')')).join('')||'尚無其他圓滿功法')+
+ '<details><summary>未圓滿</summary>'+data.knownBooks.filter(i=>library[i]&&!equipped.includes(i)&&bookStage(i)<6).map(i=>'<p>'+library[i].name+' ・ '+steps[bookStage(i)]+'</p>').join('')+'</details>')
+}
+function setLegacy30(i,replace){
+ if(busy||gearSaving)return show('請等本回合或存檔完成後再更換。')
+ const ids=inherited30(),max=capacity30()
+ if(!max||!library[i]||!data.knownBooks.includes(i)||activeVolumes45().includes(i)||bookStage(i)<6)return manage30()
+ if(ids.includes(i))ids.splice(ids.indexOf(i),1)
+ else if(ids.length<max)ids.push(i)
+ else if(ids.includes(replace))ids[ids.indexOf(replace)]=i
+ else return show('<h2>以'+library[i].name+'替換哪一項？</h2>'+ids.map(k=>btn(library[k].name,'setLegacy30('+i+','+k+')','gearline')).join('')+btn('取消','manage30()'))
+ data.inherit30=ids;release57();save();Party246.refreshGear();manage30()
 }
 function passiveMenu(){
  const ids=activePassives71()
- const rows=ids.map(i=>btn('<div class="band23"><b>'+library[i].name+'</b><span>'+passiveStatus(i)+'・'+atlasGrades[grade2(i)]+'</span></div><small>'+passive2(i)+'</small>','passiveInfo('+i+')','row23')).join('')
+ const rows=ids.map(i=>btn('<div class="band23"><b>'+library[i].name+'</b><span style="color:'+(data.master===i?'#ffda80':inherited30().includes(i)?'#dfa2ff':'#9acdff')+'">'+passiveStatus(i)+'・'+atlasGrades[grade2(i)]+'</span></div><small>'+passive2(i)+'</small>','passiveInfo('+i+')','row23')).join('')
  const caps=Object.entries(dots124).map(([key,[,,,name]],j)=>'<span style="color:'+['#abe798','#ff9b94','#ffbf72'][j]+'">'+name+' '+limit124(key)+' 層</span>').join('')
- show(detailStyle23()+'<div class="ink23"><h2>功法被動</h2>'+(rows||'<p>暫無生效被動，功法入門後自動啟用。</p>')+
+ show(detailStyle23()+'<div class="ink23"><h2>功法被動　'+ids.length+' / '+(3+capacity30())+'</h2>'+btn('管理圓滿傳承　'+inherited30().length+' / '+capacity30(),'manage30()','gold action')+(rows||'<p>暫無生效被動，入門後設為主修或輔修即可啟用。</p>')+
  '<b>每名敵人的疊層上限</b><div class="chips23">'+caps+'</div>'+btn('更換功法','changeManual()','action')+
  '<details><summary>傷害與持續時間</summary><p>中毒　每層 '+layer125('poison55')+' 點真傷，持續 3 次敵方行動。</p><p>流血　每層扣最大氣血 1%，王怪 0.35%，持續 2～4 次。易傷時提高 20%。</p><p>燃燒　每層為點燃一擊基礎傷害的 20%，持續 3 次，受火系與燃燒加成影響。</p><p>同類一起刷新，滿層只續期，保留原傷害。短效不會縮短時間，同行取較高上限。</p></details></div>')
 }
@@ -9784,7 +9871,11 @@ function artPanel(i,compact=false){
  if(a){
  for(const [id,match,desc] of [[8,swordArt(i),'劍法 ＋10%'],[12,moveElement(i)==='空間','空間招式 ＋10%'],[15,storm(i),'雷系 ＋10%'],[21,moveElement(i)==='水','水系 ＋10%'],[17,true,'暴擊率 ＋5 個百分點']])if(match&&spirit57(id))yes.push(petName(id)+'・'+desc)
  }
- const mods=a?['crit','drain',artArea(i)?'cleave':'hunt','finish',...(!i?['spirit']:[])]:i===3?['heal']:[]
+ const mods=a?['crit','drain',artArea(i)?'cleave':'hunt','finish',...(!i?['spirit']:[])]:[]
+ if([3,10,12,18,19,26,133].includes(i)||[10,11].includes(bookKind(i))){
+  if(mod('heal'))yes.push('春生・通用招式治療 ＋'+points10(mod('heal')))
+  if(i===3&&mod('jadeHeal30'))yes.push('傳說・青木回春專屬 ＋'+points10(mod('jadeHeal30')))
+ }
  if(a)mods.push(...strikeKeys79(i),'burst79','opening79','weak79','boss79','flow79')
  if(i===5||bookKind(i)===6)mods.push('recover79')
  if(skills[i]?.[1]&&!lifeCost(i))mods.push('thrift79')
@@ -9812,7 +9903,7 @@ let fury56=0,star56=0,guard56=0
 function earthBooks(){
  passiveText[114]='劍招增傷 5%，所有攻擊招式化劍。劍心由劍一體魄結契'
  passiveText[119]='靈獸氣血、傷害與治療 ＋50%，主角減傷 20%，至寶技 ＋50%'
- passiveText[133]='主修或輔修時可同時派出幽骨將與冥燈姬。僅攜帶被動無法維持召喚'
+ passiveText[133]='主修、輔修或圓滿傳承時可同時派出幽骨將與冥燈姬'
  const extras=[['移花接木','移花接木',4,'掌法',5,150,false],['翻天印','翻天神掌',7,'掌法',2,190,true],['星河弦歌','星河夜曲',0,'琴音',8,126,true]]
  extras.forEach(([name,move,element,branch,kind,power,area],j)=>library.push({...library[98],id:130+j,skill:248+j,name,move,element,branch,kind,power,area,style:['回靈','震掌','失神'][j],cost:22+j*3,cd:4}))
  library.push({...library[119],id:133,skill:251,name:'九幽喚魂經',move:'冥河夜渡',element:0,grade:2,power:168,cost:28,cd:4,style:'群靈共擊'})
@@ -10046,10 +10137,10 @@ for(let i=0;i<26;i++){
  familiars[i][0]=routes29[i];familiars[i][1]=titles29[i][0]
 }
 function bound57(id){return id===9||id===10}
-function can57(id){return !!data.pets?.[id]&&(!bound57(id)||activeVolumes45().includes(summoningBooks[id]))}
+function can57(id){return !!data.pets?.[id]&&(!bound57(id)||activeVolumes45().includes(summoningBooks[id])||inherited30().includes(summoningBooks[id]))}
 function summonSource(id){
  const b=contracts29[id]
- return b!=null?'取得《'+library[b].name+'》'+(bound57(id)?'，出戰需主修或輔修':''):(natal29.includes(id)?['剛土','柔木','陽火','陰水','清風','渾雷','劍一','虛空'][natal29.indexOf(id)]+'本命靈獸，結契後加入掉落池':'冒險隨機掉落')
+ return b!=null?'取得《'+library[b].name+'》'+(bound57(id)?'，出戰需主修、輔修或圓滿傳承':''):(natal29.includes(id)?['剛土','柔木','陽火','陰水','清風','渾雷','劍一','虛空'][natal29.indexOf(id)]+'本命靈獸，結契後加入掉落池':'冒險隨機掉落')
 }
 function release57(){
  for(const k of ['pet','pet2'])if(bound57(data[k])&&!can57(data[k]))data[k]=-1
@@ -10180,7 +10271,7 @@ function rules66(){
  ['境界與經驗','每 14 個領地一個大境界，每境九層，升級需求逐層增加，突破後繼續提高。經驗達標自動突破。每過一張圖，下一張每勝基礎經驗增加 1 點。無境界懲罰，溢出全額保留。'],
  ['領地推進','掛機累積經驗，挑戰五個小關後擊敗領地王，再點下一圖。首勝可得套裝與至寶。'],
  ['體魄取得','首戰後，各領地戰勝野怪或小圖王有 12% 機會抽取體魄。抽中天品 0.1%、地品 0.9%、玄品 8%、黃品 91%。該品階已集滿則不再掉落。'],
- ['功法與體魄','功法入門後被動常駐，換下仍生效。主輔修決定修習與屬性加成。每勝主輔修各加 1 點。進度條顯示本階點數，升階後重新起算，總點數保留在功法詳情。體魄每勝增加 20 點及悟性加成，首勝另計。首戰抽取時同屬性地品 1%、玄品 8%，無可選則回到黃品。進化使用體膏。'],
+ ['功法與體魄','主輔修入門後提供被動。圓滿後可選擇傳承，最多六格，合計九個被動。主輔修決定修習與屬性加成。每勝主輔修各加 1 點。進度條顯示本階點數，升階後重新起算，總點數保留在功法詳情。體魄每勝增加 20 點及悟性加成，首勝另計。首戰抽取時同屬性地品 1%、玄品 8%，無可選則回到黃品。進化使用體膏。'],
  ['裝備詞綴','普通 0、精良 1、稀有 2、史詩 3、套裝 2、傳說 3 條。傳說另有一條依部位固定的特殊詞綴。裝備達鍛骨、金丹、大成各多一條一般詞綴，直接掉落與吞噬升境相同。領地王至寶維持原有固定效果。'],
  ['裝備升境','裝備依掉落領地決定境界。點選裝備後，可吞噬其他部位的備品。經驗滿且角色達到下一境，便可手動升境。武器每境傷害加 5，其餘每境減傷加 1 個百分點。招式、強化、套裝與詞綴保留。領地王至寶不參與吞噬。'],
  ['戰鬥與裝備','背包點 ⇅ 可依評分排序，綠箭頭表示評分高於現裝。武器每點傷害 4 分，其他裝備每點減傷 18 分。詞綴依數值占比與階級估分，天生效果、異能、傳說特效與套裝另計。可邀一名仙友、兩隻召喚獸。召喚獸隨角色素質與功法熟練度成長。一鍵穿裝推薦評分較高的裝備，主屬性下降時請自行勾選。'],
@@ -10796,7 +10887,7 @@ function collect73(){
  wins++;data.wins++
  trainWin(mode===2&&!boss?0:mode,data.pet,true)
 
- payout79(n);creditLog28(gain,mode===2||mode===0&&pass>0?1:0);data.xp+=gain
+ payout79(n,pass);creditLog28(gain,mode===2||mode===0&&pass>0?1:0);data.xp+=gain
 
  }
  quests=notice65?.lines||[]
@@ -10904,7 +10995,7 @@ function guide128(z,launch=false){
  card('轉階',phase+(b.r>=3?' 領域每 15 秒造成一次群體傷害。':'')+(b.r>=5?' 元嬰出戰。':'')+(b.r>=6?' 兩成氣血後再加速 20%。':'')+(b.r===7?' 天道每次領域發動時恢復 5% 護盾。':''))+
  '<details><summary>查看十二種反制與已學招式</summary>'+tips+'</details><h3>目前招式</h3>'+ids.map(i=>skills[i][0]+'・'+reply128(i)).join('／')+
  '<p>控制排在王詠唱期間最有效。可在招式頁查看通用反制效果。</p>'+btn('調整招式','sequenceMenu()')+
- (launch?btn('確認挑戰・結束目前戰鬥','zone='+z+';world=zone>>4;depart(2)','gold action'):''))
+ (launch?btn('確認挑戰・結束目前戰鬥',Party246.bound()&&!Party246.leader()?'Party246.requestNext()':'zone='+z+';world=zone>>4;depart(2)','gold action'):''))
 }
 function initLord128(){
  if(battle!==2)return
@@ -11242,7 +11333,7 @@ function defeat187(){
 function points10(n){return Math.round(n*1000)/100}
 function gearUnit10(slot){return slot===0||slot===2?'':'%'}
 function gearPoints10(slot,v){return gearUnit10(slot)?v:points10(v)}
-function value10(x){return x?gearPoints10(x.slot,gearValue(x)):0}
+function value10(x,i=slot30(x)){return x?gearPoints10(x.slot,gearValue(x,i)):0}
 function row10(s,i,v,effect){
  const cost=cost188(data.points188?.[i]||0)
  return '<div class="attr10"><i>'+['力','風','盾','悟','準','識'][i]+'</i><div><b>'+s+'</b><small>'+effect+'</small></div><strong>'+([86,73,102,65,42,58][i]+v)+'</strong><button aria-label="增加'+s+'，消耗'+cost+'點" onclick="train188('+i+')" '+(remain188()<cost?'disabled':'')+'>＋<small>'+cost+'點</small></button></div>'
@@ -11727,7 +11818,7 @@ function plus188(name){
  const g=growth188[clan188()][i]
  return Math.floor(stage188()*g/98)+Math.round((data.points188?.[i]||0)*(1+g/10))
 }
-function gear188(j){return gearValue(worn(j))}
+function gear188(j){return gearValue(worn(j),j)}
 function guardBooks(){
  return learnedBooks28().filter(i=>library[i].kind===6&&bookStage(i)>=1).length
 }
@@ -11807,8 +11898,39 @@ function defenseLine188(magic,bonus){
  return '<span class="defLine188">'+(magic?'魔法':'物理')+'防禦力 '+rating+' ・ 減傷 '+reduction188(magic,rating).toFixed(2)+'%</span>'
 }
 let abilityBack=0
+function core30(){
+ const common=gear188(0)+spiritPower()+overflow188()
+ return [['ATK 物攻',points10(Math.round(common+1.6*stat('力量')))],['MATK 魔攻',points10(Math.round(common+1.6*stat('靈力')))],['DEF 物防',defenseRating188(false)],['MDEF 魔防',defenseRating188(true)]]
+}
+function elementSources30(e){
+ return [['詞綴',mod('e79'+e)],['體魄',affinity49(e)?15:0],['套裝',(elementSetBonus(e)-1)*100],['靈獸',(elementSpirit(e)-1)*100],['神骨',elementBone(e)*100],['功法',e==='雷'?rune(7):0]].filter(x=>x[1])
+}
+function elementTotal30(list){return (list.reduce((v,x)=>v*(1+x[1]/100),1)-1)*100}
+function values30(){
+ return [...core30(),['氣血上限',points10(hpMax())],['靈力上限',mpMax()],['武器攻擊',points10(gear188(0))],
+ ['普攻基礎',points10(base122(0,46,revived45?armor():0))],['普攻間隔',2.07/speed84(),'秒',true],
+ ['命中',100*hitRate188(),'%'],['閃避',100*dodgeChance(),'%'],['暴擊',actualCrit(0),'%'],['暴擊倍率',100*critMultiplier(0),'%'],
+ ['物理減傷',reduction188(false),'%'],['魔法減傷',reduction188(true),'%'],['物理格擋',block188(),'%'],['法術格擋',block188(true),'%'],['破擋',breakPassive(),'%'],
+ ['法寶增傷',gear188(5)+gear188(6),'%'],['玉佩法術增傷',gear188(3)*2,'%'],['攻擊回血',points10(attackHeal())],
+ ['通用招式治療',points10(mod('heal'))],['青木回春專屬',points10(mod('jadeHeal30'))],...old188.map((key,i)=>[fields188[i],[86,73,102,65,42,58][i]+stat(key)]),
+ ...atlasElements.map(e=>[e+'系增傷',elementTotal30(elementSources30(e)),'%'])]
+}
+function swapSheet30(a,i=gearTarget(a)){
+ if(!a||i<0||i>=7||equipped(a)||!gearFits(a,i)||gearTier77(a)>rank())return ''
+ const saved=data.worn,before=values30()
+ let after
+ try{data.worn={...saved,[i]:a.id};after=values30()}finally{data.worn=saved}
+ const fmt=n=>Number(n.toFixed(2)),rows=[]
+ before.forEach(([key,v,unit='',lower],k)=>{
+  const x=fmt(v),y=fmt(after[k][1]),d=fmt(y-x)
+  if(!d)return
+  const color=(lower?d<0:d>0)?'#8af4c2':'#ffa29c'
+  rows.push('<div><span>'+key+'</span><span>'+x+unit+' → '+y+unit+'</span><b style="color:'+color+'!important">'+(d>0?'+':'')+d+(unit==='%'?' 點':unit)+'</b></div>')
+ })
+ return '<section class="delta30"><strong>換裝試算 ・ '+slotTitle(i)+' +'+level30(i)+'</strong>'+(rows.join('')||'<p>面板數值不變</p>')+'<small>已套用欄位強化。綠色提升、紅色下降，條件效果請看詞綴。</small></section>'
+}
 function abilityEntry(){
- return '<button id="abilityEntry" onclick="abilityBack=tab188;tab188=4;panel(1)"><b>總能力明細</b><span>傷害・防禦・八系　›</span></button>'
+ return '<button id="abilityEntry" onclick="abilityBack=tab188;tab188=4;panel(1)"><b>總數值表</b><span>ATK・MATK・DEF・MDEF ›</span></button>'
 }
 function affinity49(e,id=id49()){
  return id===13&&e==='火'||id===21&&e==='水'||id===26&&e==='風'||[33,34].includes(id)&&e==='雷'||id===19&&['水','火'].includes(e)
@@ -11828,8 +11950,7 @@ function abilityPage(){
  const rate=idleRate(),pet=petStats57()
  const colors={火:'#ff947b',水:'#7fc7ff',風:'#79ebd0',雷:'#c9a6ff',金:'#ffda7d',木:'#ade28a',土:'#efba8f',空間:'#dadbff'}
  const element=e=>{
-  const sources=[['詞綴',mod('e79'+e)],['體魄',affinity49(e)?15:0],['套裝',(elementSetBonus(e)-1)*100],['靈獸',(elementSpirit(e)-1)*100],['神骨',elementBone(e)*100],['功法',e==='雷'?rune(7):0]].filter(x=>x[1])
-  const value=(sources.reduce((v,x)=>v*(1+x[1]/100),1)-1)*100
+  const sources=elementSources30(e),value=elementTotal30(sources)
   return '<details style="--ink:'+colors[e]+'"><summary><span style="color:var(--ink)!important">◆ '+e+'傷</span><b>'+add(value)+'</b></summary>'+note(sources.map(([s,x])=>s+' '+add(x)).join('、')||'尚無專屬加成')+'</details>'
  }
  const moves=[...new Set(rotation84())].filter(i=>i&&artAttack(i))
@@ -11840,9 +11961,12 @@ function abilityPage(){
   const low=hit(stability188()),high=hit(1),e=moveElement(i)
   return pair([plain73(skills[i][0])+(e?'・'+e:''),low===high?high:low+'～'+high])
  }
- return '<div id="abilitySheet"><div class="aTitle"><button onclick="tab188=abilityBack;panel(1)">‹ 返回</button><strong>總能力明細</strong></div>'+
+ return '<div id="abilitySheet"><div class="aTitle"><button onclick="tab188=abilityBack;panel(1)">‹ 返回</button><strong>總數值表</strong></div>'+
  '<div class="aName">'+plain73(data.name)+'　'+layer()+'</div>'+
- '<div class="aMain">'+grid([['普攻基礎',points10(base)],['命中率',pct(hitRate188()*100)],['物理防禦',defenseRating188(false)],['魔法防禦',defenseRating188(true)]])+'</div>'+
+ '<div class="aMain">'+grid(core30())+'</div>'+
+ note('物攻與魔攻包含武器、器靈、溢出及力量或悟性加值。招式威力、附傷與目標減傷另計。')+
+ grid([['普攻基礎',points10(base)],['命中 HIT',pct(hitRate188()*100)],['閃避 FLEE',pct(dodgeChance()*100)],['攻速 ASPD',num(speed84()/2.07)+' 次／秒'],['玉佩法術增傷',add(gear188(3)*2)],['法寶增傷',add(gear188(5)+gear188(6))]])+
+ note('悟性 INT 提升魔攻、魔防及靈力上限。八系增傷另計，物理招式即使有屬性仍採物攻。')+
  head('八系增傷')+'<div class="aGrid">'+Object.keys(colors).map(element).join('')+'</div>'+
  note('點選屬性查看來源。僅試算各系專屬倍率，通用和條件增傷另計。')+
  head('攻擊與暴擊')+grid([['普攻間隔',(2.07/speed84()).toFixed(2)+' 秒'],['普攻暴擊率',pct(actualCrit(0))],['暴擊倍率',pct(critMultiplier(0)*100)],['招式威力下限',pct(stability188()*100)],['物攻加值',points10(Math.round(stat('力量')*1.6))],['魔攻加值',points10(Math.round(stat('靈力')*1.6))],['單體附傷',points10(mod('hunt'))],['範圍附傷',points10(mod('cleave'))],['武器攻擊',points10(gear188(0))],['境界穿透',pct(Math.min(100,mod('pierce')))],['普攻增傷',add(mod('basic79'))],['招式增傷',add(mod('art79'))],['屬性招式',add(mod('spell184'))],['魔法增傷',add(gear188(3)*2)],['全傷裝備',add(gear188(5)+gear188(6))],['首領增傷',add(mod('boss79'))],['高血增傷',add(mod('opening79'))],['半血增傷',add(mod('finish'))],['虛弱增傷',add(mod('weak79'))],['異常機率',pct(chance188()*100)]])+
@@ -11850,7 +11974,7 @@ function abilityPage(){
  head('破擋')+grid([['常駐破擋',pct(cut)],['常駐上限','50%'],['武器',pct(mod('weaponBreak'))],['指環',pct(mod('ringBreak'))],['功法',pct(breakFromBooks())],['上蒼之手',pD(2)?'20%':'未啟用']])+
  moves.filter(breakSkill).map(i=>pair([plain73(skills[i][0])+'・本招破擋',add(breakSkill(i))])).join('')+
  note('命中後以常駐與本招破擋扣除目標格擋率，最低 0%。上蒼之手觸發時可無視一次格擋。')+
- head('防禦與回復')+grid([['氣血上限',points10(hpMax())],['靈力上限',mpMax()],['物理減傷',pct(reduction188(false))],['魔法減傷',pct(reduction188(true))],['攻擊格擋',pct(block188())],['法術格擋',pct(block188(true))],['格擋上限',cap],['閃避率',pct(dodgeChance()*100)],['格擋回血',points10(recovery.hp)],['格擋回靈',recovery.mp],['攻擊回血',points10(attackHeal())],['普攻回靈',basicMana()]])+
+ head('防禦與回復')+grid([['通用招式治療',points10(mod('heal'))],['青木回春專屬',points10(mod('jadeHeal30'))],['氣血上限',points10(hpMax())],['靈力上限',mpMax()],['物理減傷',pct(reduction188(false))],['魔法減傷',pct(reduction188(true))],['攻擊格擋',pct(block188())],['法術格擋',pct(block188(true))],['格擋上限',cap],['閃避率',pct(dodgeChance()*100)],['格擋回血',points10(recovery.hp)],['格擋回靈',recovery.mp],['攻擊回血',points10(attackHeal())],['普攻回靈',basicMana()]])+
  note('減傷以普通攻擊計算，首領與重擊會削弱防禦效果。格擋成功可抵消該次直接傷害。')+
  head('六項屬性')+grid(old188.map((s,i)=>[fields188[i],[86,73,102,65,42,58][i]+stat(s)]))+
  head('靈獸加成')+grid([['氣血',points10(pet.hp)],['攻擊',points10(pet.atk)],['治療',points10(pet.heal)],['閃避',pct(pet.speed*100)]])+
@@ -11863,14 +11987,14 @@ function gearProgress29(a){
  return '經驗 '+(a.feed77||0)+' / '+need77(a)
 }
 function forgeText29(a){
- const n=a.forge||0,cap=a.slot?3:5
- return n>=cap?'強化滿 +'+n:n?'強化 +'+n+' / '+cap:'未強化 0 / '+cap
+ const n=level30(slot30(a)),cap=cap30()
+ return n>=cap?(n>=50?'強化滿 +':'本境滿 +')+n:n?'強化 +'+n+' / '+cap:'未強化 0 / '+cap
 }
 function equippedRow29(i){
  const a=worn(i)
  if(!a)return btn(slotTitle(i)+'　未穿戴','findGear('+i+')','gearline')
- const max=(a.forge||0)>=(a.slot?3:5),full=full77(a)||gearTier77(a)>=levels.length-1
- return '<div class="gearRow29"><button class="item29" onclick="findGear('+i+')"><strong>'+slotTitle(i)+'　'+plain73(a.name)+'</strong><small>'+gearLabels188[i]+' +'+value10(a)+gearUnit10(i)+'</small><span style="color:'+(full?'#83f0c4':'#d1def0')+'">'+gearProgress29(a)+'</span></button><button class="forge29" onclick="quickForge29('+i+')"><strong style="color:'+(max?'#83f0c4':a.forge?'#ffda87':'#fff')+'">'+forgeText29(a)+'</strong><small>'+(max?'查看鍛造':'前往強化 ›')+'</small></button></div>'
+ const max=level30(i)>=cap30(),full=full77(a)||gearTier77(a)>=levels.length-1
+ return '<div class="gearRow29"><button class="item29" onclick="findGear('+i+')"><strong>'+slotTitle(i)+'　'+plain73(a.name)+'</strong><small>'+gearLabels188[i]+' +'+value10(a)+gearUnit10(i)+'</small><span style="color:'+(full?'#83f0c4':'#d1def0')+'">'+gearProgress29(a)+'</span></button><button class="forge29" onclick="quickForge29('+i+')"><strong style="color:'+(level30(i)>=50?'#ffd465':level30(i)>=40?'#df94ff':level30(i)>=25?'#8ecbff':level30(i)>=10?'#84ebb2':'#fff')+'">'+forgeText29(a)+'</strong><small>'+(max?'查看鍛造':'前往強化 ›')+'</small></button></div>'
 }
 function quickForge29(i){
  const a=worn(i)
@@ -11880,11 +12004,11 @@ function quickForge29(i){
 }
 function page188(){
  if(tab188===4)return abilityPage()
- const top=abilityEntry()+profileUI()
+ const top='<button id="quickStats30" onclick="abilityBack=tab188;tab188=4;panel(1)"><strong>總數值表 ›</strong>'+core30().map(([label,v])=>'<span>'+label.split(' ')[0]+'<b>'+v+'</b></span>').join('')+'</button>'+profileUI()+abilityEntry()
  if(tab188===1)return top+Array.from({length:7},(_,i)=>equippedRow29(i)).join('')+btn('一鍵穿裝','open63(false)','gearline')
  if(tab188===2)return top+partyInfo()+btn('管理寵物','petBook()','action')
  const v=old188.map(stat)
- const effects=['物理攻擊 +'+points10(round188(v[0]*1.6)),'普攻 '+(2070/speed84()/1000).toFixed(2)+' 秒・閃避 +'+(v[1]/10).toFixed(1)+'%', defenseLine188(false,v[2])+'氣血 +'+points10(6*v[2])+'・格擋 '+block188().toFixed(1)+'%',defenseLine188(true,v[3])+'魔法與屬性 +'+points10(round188(v[3]*1.6))+'・靈力 +'+2*v[3],'命中 '+(hitRate188()*100).toFixed(1)+'%・招式最低威力 '+(stability188()*100).toFixed(1)+'%','暴擊 '+critRate().toFixed(1)+'%・異常 '+(chance188()*100).toFixed(1)+'%']
+ const effects=['物理攻擊 +'+points10(round188(v[0]*1.6)),'普攻 '+(2070/speed84()/1000).toFixed(2)+' 秒・閃避 +'+(v[1]/10).toFixed(1)+'%', defenseLine188(false,v[2])+'氣血 +'+points10(6*v[2])+'・格擋 '+block188().toFixed(1)+'%',defenseLine188(true,v[3])+'魔攻 +'+points10(round188(v[3]*1.6))+'・靈力 +'+2*v[3],'命中 '+(hitRate188()*100).toFixed(1)+'%・招式最低威力 '+(stability188()*100).toFixed(1)+'%','暴擊 '+critRate().toFixed(1)+'%・異常 '+(chance188()*100).toFixed(1)+'%']
  const bone=titleD()
  return top+statsUI(v,effects)+btn('神骨・'+bone,'chooseGift188()','gold action')+'<details><summary>體魄與境界</summary>'+sheet49()+'<div class="box sheet"><h3>'+layer()+'</h3>'+layerLeft()+'<p>累積經驗 '+data.xp+'，經驗條計本層。練皮境起始 12 點，同境每升一層自由點 +2。每突破一境，全屬性 +4%，自由點 +12。</p>'+next188()+'<p>剩餘 '+remain188()+' 點・每提升 10 點增加 1 點消耗</p>'+'<p>普攻基準 '+points10(round188(base122(0,46)))+'</p><p>防禦影響物理減傷，悟性影響魔法減傷。每 20 點增加 1% 對應減傷，含功法加成各最高 45%。首領攻擊只套用 55% 的減傷，重擊套用 20%。</p>'+[data.master,...data.support].map((i,j)=>'<p>'+['主修','輔修一','輔修二'][j]+' '+(i==null?'無':books[i]+' '+bookPct(i)+'%')+'</p>').join('')+'每門分別累積，百分比為各自至臻進度。'+'</div>'+'</details>'
 }
@@ -12138,7 +12262,7 @@ function useGift188(i){
 function heal188(){
  const b=buffs188()
  if(!h||!b.heal)return
- while(b.last+1000<=Math.min(clock89.ms,b.heal)){b.last+=1000;h=Math.min(hpMax(),h+Math.ceil(hpMax()*b.rate))}
+ while(b.last+1000<=Math.min(clock89.ms,b.heal)){b.last+=1000;h=Math.min(hpMax(),h+Math.ceil(hpMax()*b.rate)+mod("heal"))}
  if(clock89.ms>=b.heal){if(b.rate===.04&&R()<.6&&lord128())lord128().bad={};delete b.heal}
 }
 function chooseMove188(k,i){
@@ -14160,7 +14284,8 @@ function panel201(){
  const progress=cast?(b.pulses?1:1-left/rites128[b.cast][1]):0
  $('gold201').style.width=100*Math.min(1,((cast?need:Math.min(need,a.charge84||0))+Math.max(0,progress))/(need+1))+'%'
  $('cast201').textContent=r.skillName+(cast&&!b.pulses?' '+(left/1000).toFixed(1)+'s':'')
- $('phase201').textContent=(cast?'詠唱・'+rites128[b.cast][0]:b.until>ms?b.note:'第 '+(b.phase+1)+' 階')+'　'+(ms<180000?'狂暴 '+Math.ceil((180000-ms)/1000)+'s':'限時 '+Math.ceil((240000-ms)/1000)+'s')+(b.shield?'　盾 '+points10(b.shield):'')
+ $('phase201').dataset.raging=String(ms>=180000)
+ $('phase201').textContent=(cast?'詠唱・'+rites128[b.cast][0]:b.until>ms?b.note:'第 '+(b.phase+1)+' 階')+'　'+(ms<180000?'狂暴 '+Math.ceil((180000-ms)/1000)+'s':'狂暴 +'+rage187(ms)*20+'% · '+Math.ceil((240000-ms)/1000)+'s')+(b.shield?'　盾 '+points10(b.shield):'')
  const badges=states196(a,0).filter(([n])=>mark197[n]&&n!=='已失神') .map(([n,num])=>{
   const time=status201(a,b,n),value=num?'×'+num:time||'×1'
   return '<span title="'+n+' '+(num?num+'層 ':'')+time+'" style="background:'+legend196[n][1]+'">'+mark197[n]+' '+value+'</span>'
@@ -14707,22 +14832,25 @@ function materialInfo(i){
 function describeGear(a){
  const b=baseOf(a),unit=gearUnit10(a.slot),fmt=n=>gearPoints10(a.slot,n)+unit
  const innate=(a.implicitRolls||[]).map((v,i)=>{
-  const {key,min,max}=b.implicitAffixes[i],d=traits[key]
+  const {key,min,max}=b.implicitAffixes[i],d=trait30(key,a)
   return d[1]+' ＋'+statUnit10(key,v)+d[2]+'（'+statUnit10(key,min)+'～'+statUnit10(key,max)+'）'
  })
  if(a.native184){
   const [i,v]=a.native184,[title,effect,,l,h]=innate184[i]
   innate.push(title+'・'+effect+' ＋'+v+'（'+l+'～'+h+'）')
  }
+ if(a.skill&&a.q!=='傳說'&&a.slot<7)innate.push('舊裝通用・'+(a.skill===3?'治療招式回復量':'攻擊招式威力')+' ＋'+points10(a.slot?12:30))
  const rolls=rows=>rows.map(x=>{
   if(!traits[x[0]])return '舊版詞綴・原值保留'
   const [l,h]=affixRange(x)
-  return traitText(x)+(x[2]?'':'（'+statUnit10(x[0],l)+'～'+statUnit10(x[0],h)+'）')
+  return traitText(x,a)+(x[2]?'':'（'+statUnit10(x[0],l)+'～'+statUnit10(x[0],h)+'）')
  }).join('<br>')||'無'
  if(a.repairPending)return '<p>舊裝待核對，已保留原始資料並暫停操作。</p>'
  return '<div class="forgePanel"><b>原始基底　'+(b?.baseName||'舊版')+'</b>'+
  '<br>武器流派　'+(a.weaponSchool||'無')+'<br>境界　'+gearName77(a)+'　評分 '+score66(a)+
  '<h4>基礎屬性</h4>'+gearLabels188[a.slot]+' ＋'+fmt(a.v)+(a.roll184?'　初始 '+fmt(a.baseRoll)+'（'+fmt(a.roll184[1])+'～'+fmt(a.roll184[2])+'）':'・舊裝原值')+
+ (a.slot===0&&a.roll184?'<br>境界攻擊 +'+fmt(gearTier77(a)*statStep77(a)):'')+
+ (a.slot<7?'<br>'+slotTitle(slot30(a))+'欄強化 +'+level30(slot30(a))+'（+'+pct30(level30(slot30(a)))+'%）　套用後 '+fmt(gearValue(a)):'')+
  '<h4>天生固定屬性</h4>'+(innate.join('<br>')||'舊裝原值保留')+
  '<h4>隨機詞綴</h4>'+rolls(a.explicitAffixes)+'<h4>境界詞綴</h4>'+rolls(a.realmAffixes)+
  (a.q==='傳說'?'<h4>傳說專屬</h4>'+fixedText78(a)+echoText(a)+imprint(a)+relicPanel(a)+(fixedCount(a)?rolls(a.mods.slice(0,1)):''):'')+
@@ -14872,7 +15000,7 @@ function detail223(a){
  const equip=gearTier77(a)>rank()?'<button disabled>需達'+gearName77(a)+'</button>':btn(active?'替換':'裝備','wear()')
  const sale=tradeable223(a)?btn('出售 ＋'+saleTotal([a])+' 靈石','offer223(false)'):'<button disabled>'+(a.lock?'已鎖定':saleHold18(a)||'特殊品質')+'</button>'
  const diff=+(value10(a)-value10(active)).toFixed(2)
- show(`<div id="detail223"><h2>${a.q}・${plain73(a.name)}</h2>${describeGear(a)}
+ show(`<div id="detail223"><h2>${a.q}・${plain73(a.name)}</h2>${swapSheet30(a)}${describeGear(a)}
  <div class="compare223">${col(active,'身上裝備')}${col(a,'選取裝備')}</div>
  <p style="color:${delta>=0?'#82eeb2':'#ff968a'}">評分 ${delta>0?'+':''}${delta}　${gearLabels188[a.slot]} ${diff>0?'+':''}${diff}${gearUnit10(a.slot)}</p>
  <div class="actions223">${equip}${btn(a.lock?'解鎖':'鎖定','lock()')}${sale}</div>
@@ -15087,6 +15215,7 @@ function initItems(){
  restoreBase(tagGear(a));data.items.push(a);data.worn[i]??=a.id})
  data.seed=true
  }
+ migrateForge30(data)
  data.eq=data.items.find(a=>gearFits(a,0)&&a.id===data.worn[0])?.v||0
 }
 initItems()
@@ -15419,7 +15548,7 @@ function preview77(i,p){
  if(!edible77(a,b))return eat()
  meal77={a,b}
  const xp=a.feed77||0,result=Math.min(need77(a),xp+foodXP77(b))
- show('<h2>確認吞噬</h2><p>保留・'+a.name+'（'+gearName77(a)+'）<br>經驗 '+xp+' → '+result+' / '+need77(a)+'</p>'+red66('永久消耗 '+b.q+'・'+b.name+'（'+gearName77(b)+'）')+'<br>'+types[b.slot]+' ＋'+b.v+'　強化 '+(b.forge||0)+'　吞噬經驗 '+(b.feed77||0)+runes(b)+'<p>材料的招式與詞綴不會轉移。'+(result<xp+foodXP77(b)?red66('超出的 '+(xp+foodXP77(b)-result)+' 點經驗不保留。'):'')+'</p>'+btn('返回挑選','eat('+p+')')+btn('確認消耗','consume77()','gold'))
+ show('<h2>確認吞噬</h2><p>保留・'+a.name+'（'+gearName77(a)+'）<br>經驗 '+xp+' → '+result+' / '+need77(a)+'</p>'+red66('永久消耗 '+b.q+'・'+b.name+'（'+gearName77(b)+'）')+'<br>'+types[b.slot]+' ＋'+b.v+'　欄位強化保留'+'　吞噬經驗 '+(b.feed77||0)+runes(b)+'<p>材料的招式與詞綴不會轉移。'+(result<xp+foodXP77(b)?red66('超出的 '+(xp+foodXP77(b)-result)+' 點經驗不保留。'):'')+'</p>'+btn('返回挑選','eat('+p+')')+btn('確認消耗','consume77()','gold'))
 }
 function consume77(){
  if(!meal77)return
@@ -15442,7 +15571,7 @@ function region(){
 
  $('round').textContent=$('round').textContent.replace('人皇界',a[2])
 }
-function bonus(i){return (i===0?trait(11):0)+(data.race===0&&i===0?6:data.race===1&&i===2?10:0)+linked(i)+([2,3,4][data.master]===i?bookBonus(data.master):0)}
+function bonus(i){return (i&&artAttack(i)?mod('legacyArt30'):0)+(i===0?trait(11):0)+(data.race===0&&i===0?6:data.race===1&&i===2?10:0)+linked(i)+([2,3,4][data.master]===i?bookBonus(data.master):0)}
 if(!fresh&&!data.gifts?.length)data.gifts=rollGifts()
 areas.forEach((a,z)=>{
  a[3]=levels[tier(z)]
@@ -15490,7 +15619,7 @@ function drawXP63(){
  $('exp63').textContent=label
 
 }
-function compare63(a,b){return score66(b)-score66(a)||gearValue(b)-gearValue(a)}
+function compare63(a,b){return score66(b)-score66(a)||b.v-a.v}
 function better63(only){
  const level=rank()
  const pool=data.items.filter(a=>a.instanceId&&!a.repairPending&&(gearTier77(a)<=level)&&(!only||a===only)&&!equipped(a)&&!a.pendingRune).sort(compare63)
@@ -15530,14 +15659,14 @@ function open63(only){
  }
  plan63=better63(only)
  if(!plan63.length)return show('<h2>裝備比較</h2>目前沒有評分更高的裝備。')
- const line=(x,i)=>x?x.q+'・'+x.name+'〔'+score66(x)+' 分〕 ＋'+value10(x)+gearUnit10(i):'未裝備'
+ const line=(x,i)=>x?x.q+'・'+x.name+'〔'+score66(x)+' 分〕 ＋'+value10(x,i)+gearUnit10(i):'未裝備'
  const traits=x=>{
  if(!x)return ''
  const art=x.q==='傳說'&&relicArts.find(a=>a.name===legendName(x))
  return sealNote(x)+(art?'<p>專屬招式・'+art.move+'</p>':'')+setText(x.setId)+echoText(x)+imprint(x)+runes(x)
  }
- show('<h2>'+(only?'發現更好的裝備':'一鍵穿裝')+'</h2><small>依主屬性、天生效果、詞綴及特殊效果估分，不代表實戰傷害。請確認套裝、流派與綁定招式，主屬性下降時預設不勾選。</small>'+
- plan63.map(({i,a,old},j)=>'<div class="fit63"><label><input type="checkbox" '+(value10(a)>=value10(old)?'checked':'')+' id="use63_'+j+'"> '+slotTitle(i)+'　'+gearLabels188[i]+(value10(a)>value10(old)?' ＋':' ')+ +(value10(a)-value10(old)).toFixed(2)+gearUnit10(i)+'<small>'+line(old,i)+'</small><b>→ '+line(a,i)+'</b></label><details><summary>比較特殊效果</summary>現裝'+(traits(old)||'・無')+'<hr>新裝'+(traits(a)||'・無')+'</details></div>').join('')+btn(only?'立即穿上':'一鍵穿上勾選裝備','apply63()','gold action'))
+ show('<h2>'+(only?'發現更好的裝備':'一鍵穿裝')+'</h2><small>評分不含強化，數值已計入換裝後的欄位加成。依主屬性、天生效果、詞綴及特殊效果估分，不代表實戰傷害。請確認套裝、流派與綁定招式，主屬性下降時預設不勾選。</small>'+
+ plan63.map(({i,a,old},j)=>'<div class="fit63"><label><input type="checkbox" '+(value10(a,i)>=value10(old,i)?'checked':'')+' id="use63_'+j+'"> '+slotTitle(i)+'　'+gearLabels188[i]+(value10(a,i)>value10(old,i)?' ＋':' ')+ +(value10(a,i)-value10(old,i)).toFixed(2)+gearUnit10(i)+'<small>'+line(old,i)+'</small><b>→ '+line(a,i)+'</b></label><details><summary>查看單件換裝增減</summary>'+swapSheet30(a,i)+'</details><details><summary>比較特殊效果</summary>現裝'+(traits(old)||'・無')+'<hr>新裝'+(traits(a)||'・無')+'</details></div>').join('')+btn(only?'立即穿上':'一鍵穿上勾選裝備','apply63()','gold action'))
 }
 function apply63(){
  if(busy||!D.open)return
@@ -15561,6 +15690,13 @@ body main #battleB #party93.paired93 :is(#self93,#peer93) .identity93 :is(span,s
 body main #battleB #party93.paired93 :is(#self93,#peer93) .identity93 span {font-size:clamp(12px,3.4vw,15px)!important}
 </style><style>#scroll #abilityEntry,#scroll #abilitySheet .aTitle button{border:1px solid #bc9a59!important;background:linear-gradient(#265750,#123531)!important;color:#ffe5a1!important;border-radius:8px!important;margin:6px 0!important;min-height:40px!important;padding:5px 12px!important;font-size:15px!important}
 #scroll #abilityEntry{display:flex!important;align-items:center;justify-content:space-between;width:100%!important;height:auto!important}
+#pop .delta30{display:block;background:#101f30;color:#f4e5c2;padding:10px;margin:6px 0;border:1px solid #967848;border-radius:8px;font-size:13px;line-height:1.45;text-align:left}
+#pop .delta30>div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;border-top:1px solid #ffffff20;padding:6px 0;align-items:center;font-variant-numeric:tabular-nums}
+#pop .delta30>strong{display:block;color:#ffda83;margin-bottom:5px}
+#pop .delta30 small{display:block;color:#c5d3dc;font-size:11px}
+body main #scroll #quickStats30{display:grid!important;grid-template-columns:1.55fr repeat(4,1fr);width:100%!important;align-items:center;gap:2px;padding:8px 3px!important;margin:0 0 6px!important;height:auto!important;background:#14273b!important;color:#ffe2a5!important;border:1px solid #bb9559!important;font-size:13px!important;letter-spacing:0!important}
+#quickStats30 span{font:11px/1.4 system-ui;color:#c6d9ec}
+#quickStats30 span b{display:block;color:#fff3ce;font-size:14px}
 #abilityEntry span{font-size:13px;color:#c3e2d6}
 #scroll #abilitySheet{padding:6px 10px 18px;background:linear-gradient(145deg,#1d3035,#101921 20%,#10141f);border:1px solid #a08653;border-radius:12px;line-height:1.5;color:#efe8d9;font-size:14px;text-align:left;font-variant-numeric:tabular-nums}
 #abilitySheet .aTitle{display:flex;align-items:center;position:relative;justify-content:center;color:#ffe19b;font-size:21px;min-height:52px}
@@ -15627,7 +15763,19 @@ body main #battleB #party93 :is(#self93,#peer93) .paintingB{top:calc(var(--beast
 </style>
 
 <style>
-body .gearRow29{display:grid;grid-template-columns:minmax(0,1fr) minmax(98px,31%);gap:5px;margin:7px 0}
+body main #battleB #party93 #front:not([hidden]) button.pet93:not(.idleG) img{inset:0 0 auto!important;height:calc(100% - 8px)!important}
+body main #battleB #party93 #front:not([hidden]) button.pet93>i,
+body main #battleB #party93 #front:not([hidden]) button.pet93>span.charge188{display:block!important;position:absolute!important;inset:auto 0 4px!important;margin:0!important;width:100%!important;height:4px!important;min-height:0!important;transform:none!important;overflow:hidden!important;padding:0!important}
+body main #battleB #party93 #front:not([hidden]) button.pet93>span.charge188{bottom:0!important;background:#251b11!important}
+body main #battleB #party93 :is(#self93,#peer93) .paintingB.plateC{top:0!important;margin-top:calc(var(--beastH) + 5px)!important;height:auto!important;flex:1 1 0!important}
+body main #battleB #party93 :is(#self93,#peer93) .identity93{position:relative!important;inset:auto!important;flex-shrink:0!important;background:#18120fee!important;color:#fff3ce!important;transform:none!important;margin:0!important;z-index:4!important}
+body main #battleB #party93 :is(#self93,#peer93) .identity93 :is(span,small){color:#fff3ce!important;text-shadow:0 1px 2px #000!important;line-height:1.15!important;white-space:nowrap!important}
+body main #battleB #party93 :is(#self93,#peer93)>.flags196.hero196{inset:calc(var(--beastH) + 7px) auto auto 3px!important}
+body main #battleB #stage #foes button[data-id]>.flags196.mob196{inset:2px 2px auto auto!important;grid-area:auto!important;justify-self:end!important;align-self:start!important}
+body main #battleB #stage #foes button[data-id]:has(>.mob196)>.foeName{padding-right:var(--statusWidth)!important;box-sizing:border-box!important}
+#phase201[data-raging="true"],#live25 .banner26[data-raging="true"]{color:#ffcf93!important;background:#791d15!important;text-shadow:0 1px 2px #280000;font-weight:900}
+</style>
+<style>body .gearRow29{display:grid;grid-template-columns:minmax(0,1fr) minmax(98px,31%);gap:5px;margin:7px 0}
 body .gearRow29 button{width:100%!important;min-width:0!important;min-height:62px;height:auto!important;margin:0!important;padding:7px 5px!important;border:1px solid #96784b!important;border-radius:7px!important;background:linear-gradient(#233952,#101d31)!important;color:#fff2d9!important;line-height:1.45!important;letter-spacing:0!important;font-size:14px!important}
 body .gearRow29 button.item29{text-align:left!important;padding-left:10px!important}
 body .gearRow29 button.forge29{background:linear-gradient(#513d28,#2b211c)!important}

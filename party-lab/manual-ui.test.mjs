@@ -40,7 +40,7 @@ test('page deficit, exact cost, retention, overflow and max grade',()=>{
  }
 })
 test('active passives come before optional formulas',()=>{
- const c=vm.createContext({activePassives71:()=>[0],btn:s=>s,library:[{name:'春雨篇'}],passiveStatus:()=>'主修',atlasGrades:['黃品'],grade2:()=>0,passive2:()=>'回復',dots124:{poison55:[5,82,105,'中毒']},limit124:()=>5,layer125:()=>30,show:s=>c.result=s})
+ const c=vm.createContext({data:{master:0},inherited30:()=>[],capacity30:()=>1,activePassives71:()=>[0],btn:s=>s,library:[{name:'春雨篇'}],passiveStatus:()=>'主修',atlasGrades:['黃品'],grade2:()=>0,passive2:()=>'回復',dots124:{poison55:[5,82,105,'中毒']},limit124:()=>5,layer125:()=>30,show:s=>c.result=s})
  vm.runInContext(part('function detailStyle23','function bookInfo(i)')+part('function passiveMenu()','function passiveInfo('),c)
  c.passiveMenu()
  assert.ok(c.result.indexOf('春雨篇')<c.result.indexOf('中毒 5 層'))

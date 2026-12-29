@@ -48,8 +48,9 @@ export function stats(c,a){
   const power=a.power+(bone?15*(level-1):0)
   const mult=id?(1+.05*c.rank)*(1+.05*(level-1))*(book?2.5**(book.grade-a.grade)*(1+.10*(book.level-1)+.02*book.stage):1):1
   const attack=c.attack+(c.gear?.attack||0)
-  const base=!id?46+attack:scope==='單體'?power+attack:
-    (46+attack+power)*(['全體','全體轉單體'].includes(scope)?.52:.72)
+  const extra=id?(c.gear?.mods?.legacyArt30||0):0
+  const base=!id?46+attack:scope==='單體'?power+attack+extra:
+    (46+attack+power+extra)*(['全體','全體轉單體'].includes(scope)?.52:.72)
   return {base,mult,school:id&&a.school?a.school:c.weapon,...cost(c,a)}
 }
 function targets(live,scope,rand) {
@@ -76,7 +77,8 @@ function targets(live,scope,rand) {
 export const basicMana=c=>20+(c.spirit||0)
 export function act(p,party,enemies,rand,mitigate){
   if(p.hp<=0||!enemies.some(e=>e.hp>0))return null
-  const c=p.build,a=select(p),{id,scope,kind}=a
+  const c=p.build,a=select(p),{id,kind}=a
+  const scope=c.single30&&a.scope==='全體'?'全體轉單體':a.scope
   const {base,mult,life,mana,school}=stats(c,a)
   const event={id,school,hits:[]}
   p.hp-=life
@@ -85,8 +87,12 @@ export function act(p,party,enemies,rand,mitigate){
     p.pos++;p.swings=0
     p.fast=rand()<Math.min(.95,(c.haste79||0)/100)||kind===14||id===23
   }else p.swings++
+  const spring=c.gear?.mods?.heal||0
+  const heal=(target,value)=>{
+    if(target.hp>0)target.hp=Math.min(target.build.maxHP,target.hp+Math.round(value+spring))
+  }
   if(id===8)p.aura=3
-  else if(id===3||id===133)p.hp=Math.min(c.maxHP,p.hp+(id===3?135:Math.round(c.maxHP*.30)))
+  else if(id===3||id===133)heal(p,id===3?135+(c.gear?.mods?.jadeHeal30||0):c.maxHP*.30)
   else {
     const scatter=scope==='隨機五連擊'
     const raw=scatter?Math.round(base*(id===171?.54:.48)):base
@@ -108,8 +114,9 @@ export function act(p,party,enemies,rand,mitigate){
   }
   if(kind===5||id===15||id===60)p.mp=Math.min(c.maxMP,p.mp+(id===15?8:id===60?12:10))
   if(id===26||kind===11||id===18)for(const ally of party)if(ally.hp>0)
-    ally.hp=Math.min(ally.build.maxHP,ally.hp+(id===26?(ally===p?90:40):65))
-  if(kind===10&&id!==133||id===19)p.hp=Math.min(c.maxHP,p.hp+75)
+    heal(ally,id===26?(ally===p?90:40):65)
+  if(kind===10&&id!==133||id===19)heal(p,75)
+  if(id===10||id===12)heal(p,id===10?45:80)
   after(p,a,enemies,event.hits,rand)
   return event
 }
