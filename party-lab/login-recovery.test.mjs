@@ -76,6 +76,7 @@ async function login24(mode){
  Object.assign(local,{xp:2707,g:2625,items:[1],moves:[]})
  Object.assign(cloud,{xp:15196,g:34188,items:Array(8).fill(2),moves:[]})
  if(mode==='pending')local.pendingSettlement=[{id:1}]
+ if(mode==='video'){Object.assign(local,{base248:5,xp:26053,g:56351,items:Array(29).fill(1)});Object.assign(cloud,{xp:26360,g:56790,items:Array(29).fill(2)})}
  if(mode==='higher')local.xp=16000
  const raw=JSON.stringify(local)
  store.set(k,raw)
@@ -109,3 +110,9 @@ for(const [mode,code] of Object.entries({quota:'backup-failed',silent:'backup-fa
   assert.ok(!ctx.reloaded)
  })
 }
+test('same revision, different commits, visibly higher cloud totals: auto backup and load',async()=>{
+ const {ctx,store,raw,k}=await login24('video')
+ assert.ok(ctx.reloaded&&!ctx.prompted)
+ assert.equal(store.get(k+'.auto24'),raw)
+ assert.equal(JSON.parse(store.get(k)).xp,26360)
+})
