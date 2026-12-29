@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・共用隊伍 2.0.16</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.17</title><style>
 #foes.hasMiniD{position:relative}
 #foes.hasMiniD::before{content:"";position:absolute;inset:1% 16% 33.6%;background:var(--miniD) center bottom/contain no-repeat;pointer-events:none;z-index:1;filter:drop-shadow(0 4px 4px #080811cc) drop-shadow(0 0 6px #ffc46270);animation:miniBreathD 3.6s ease-in-out infinite;transform-origin:bottom center;transition:opacity .35s}
 #foes.hasMiniD.downMiniD::before{opacity:0}
@@ -1397,6 +1397,7 @@ const Party246=(()=>{
    if(chosen){validateSave(data);noRollback(data,chosen)}
    ready=!rid;lastOK=Date.now();status('')
    if(await loginSlot(1)===false)throw {code:'save/slot-conflict'}
+   if(fieldActive())void fieldOpen(false)
    if(ended(verified))await leave(false,true)
    else if(data.pendingSettlement?.length)queueMicrotask(settleExits)
   }finally{joining=false}
@@ -1498,8 +1499,8 @@ const Party246=(()=>{
   },{applyLocally:false}))
   if(!result.committed||!sessionOK(sid))throw Error('changed')
  }
- function trialBuild(){
-  if(echo86||!data.created||!trialState()?.ready)return null
+ function trialBuild(independent=false){
+  if(echo86||!data.created||(!independent&&!trialState()?.ready))return null
   const moves=data.moves.slice(0,4),slots=data.slots.slice(0,3)
   const ids=[...moves,...slots].filter(i=>Number.isInteger(i)&&i>0&&allowed188(i))
   const weapon=worn(0)
@@ -1517,9 +1518,27 @@ const Party246=(()=>{
    mod.open({state:trialState,write:trialWrite,build:trialBuild,portrait:portraitB,show,dialog:D})
   }catch{show('<p>試戰載入失敗，請重新整理遊戲。</p>'+btn('返回同行','partnerMenu()'))}
  }
+ let field25,loading25
+ function fieldActive(){return !!(uid&&!rid&&/^\d{6}$/.test(data.field25?.id))}
+ async function fieldOpen(view=true){
+  if(!uid||rid||!data.created||atGate)return
+  try{
+   loading25??=import('./party-lab/field25.mjs?v=25')
+   const m=await loading25
+   field25??=m.connect({uid,R,rt,show,dialog:D,portrait:portraitB,
+    allowed:()=>!!uid&&auth.currentUser?.uid===uid&&!rid&&!open.busy&&!atGate&&!closing&&ready&&!fault&&data.created,
+    load:()=>data.field25,
+    remember:v=>{data.field25=v;save();urgent()},
+    seed:()=>({key:'F25-'+crypto.randomUUID().replaceAll('-',''),owner:uid,live:{leaderId:uid,session:crypto.randomUUID(),at:R.serverTimestamp(),paused:true,p:progress(),rate:baseRate()}}),
+    snapshot:()=>({zone:routeIndex101(data.zone)+1,build:trialBuild(true)})})
+   if(view)field25.open()
+  }catch(e){loading25=null;if(view)show('戰場暫時無法載入，個人掛機持續中。'+btn('重試','Party246.fieldOpen()'))}
+ }
  function menu(){
   if(!uid)return '<p>單機試玩可使用同機同行。</p>'+btn('返回 Google 登入','Party246.home()','gearline')
-  return (bound()?btn('雙人試戰・新版引擎','Party246.trialOpen()','gold action gearline'):'')+'<section class="shape"><b id="roomStatus248">'+label()+'</b><p style="overflow-wrap:anywhere" id="note248" role="status"></p>'+(bound()?btn('複製房號','Party246.copy()')+(room?.owner===uid?btn('解散房間','Party246.leave(true)'):'')+btn('安全重連','Party246.retry()'):btn('建立隊伍房間',"Party246.open('create')",'gold action')+'<div class="add67"><input id="room246" placeholder="6 碼房號" inputmode="numeric" maxlength="6">'+btn('加入隊伍',"Party246.open('join')")+'</div>')+'</section>'
+  const field=btn(fieldActive()?'返回雲端戰場 ・ '+data.field25.id:'雲端共用戰場 ・ 獨立掛機','Party246.fieldOpen()','gold action gearline')
+  if(fieldActive())return field+'<p>個人掛機中，切換畫面不會中斷。</p>'
+  return (!bound()?field+'<small>以下為舊版隊伍</small>':'')+(bound()?btn('雙人試戰・新版引擎','Party246.trialOpen()','gold action gearline'):'')+'<section class="shape"><b id="roomStatus248">'+label()+'</b><p style="overflow-wrap:anywhere" id="note248" role="status"></p>'+(bound()?btn('複製房號','Party246.copy()')+(room?.owner===uid?btn('解散房間','Party246.leave(true)'):'')+btn('安全重連','Party246.retry()'):btn('建立隊伍房間',"Party246.open('create')",'gold action')+'<div class="add67"><input id="room246" placeholder="6 碼房號" inputmode="numeric" maxlength="6">'+btn('加入隊伍',"Party246.open('join')")+'</div>')+'</section>'
  }
  async function copy(){try{await navigator.clipboard.writeText(rid);status('已複製房號')}catch{prompt('隊伍房號',rid)}}
  // Visual events only. Never apply damage or rewards from a replay.
@@ -2057,7 +2076,7 @@ const Party246=(()=>{
   }))
  }
  async function open(mode){
-  if(!uid||!data.created||rid||open.busy||atGate||fault||navigator.onLine===false)return status('請先連線並完成創角。')
+  if(fieldActive()||field25?.busy||!uid||!data.created||rid||open.busy||atGate||fault||navigator.onLine===false)return status('請先連線並完成創角。')
   open.busy=true
   try{
    await checkpoint(true)
@@ -2297,7 +2316,7 @@ const Party246=(()=>{
   canGear:()=>!gearBackupFailed&&(!scope||!!uid&&ready&&!fault&&!writing&&!running&&(!rid||liveReady)),
   gearPoint:()=>dirty,undoGear:n=>{dirty=n},
   gearFlush:async()=>{try{await checkpoint(true)}catch(e){fail(e,'gear','永久存檔');throw e}},
-  battleLabel,trialOpen,recordFX,refreshGear:()=>{if(bound())pump(false)},afterAction,canTravel,requestNext,markIdle,baseRate,prefix,boot,trial,home,google,account,paint,setting,logout,menu,note:()=>status(msg),open,connect:retry,retry,copy,leave,leaveFromLogin,leader,bound,blocked,win,lord,urgent,touch,pause,resume,diagnostic,hasPeer:()=>!!peer(),canCache:()=>!scope||!!uid&&(!fault||!rid&&Array.isArray(data.pendingSettlement))}
+  battleLabel,fieldOpen,trialOpen,recordFX,refreshGear:()=>{if(bound())pump(false)},afterAction,canTravel,requestNext,markIdle,baseRate,prefix,boot,trial,home,google,account,paint,setting,logout,menu,note:()=>status(msg),open,connect:retry,retry,copy,leave,leaveFromLogin,leader,bound,blocked,win,lord,urgent,touch,pause,resume,diagnostic,hasPeer:()=>!!peer(),canCache:()=>!scope||!!uid&&(!fault||!rid&&Array.isArray(data.pendingSettlement))}
 })()
 
 const cloudMode=typeof inkCloud!=='undefined'
@@ -2549,14 +2568,14 @@ function eraseConfirmed(n){
 }
 
 // Keep this release identifier in sync with release.json when publishing.
-const gameRelease={build:156,version:'2.0.16',title:'雙人同行與存檔保護'}
+const gameRelease={build:157,version:'2.0.17',title:'角色獨立掛機與雲端戰場'}
 let latestRelease=null,checkingRelease=false,lastReleaseCheck=0
 function releaseNotes(){
  const next=latestRelease
  show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
- '<h3>雙人同行與存檔保護</h3><p>請兩位道友都更新到 v2.0.16，保留原房間。重新登入會先核對角色存檔與待領收益，再恢復同行。任一人完成領地後，兩人都可以提出前往下一領地的請求。</p><p>若顯示「寫入暫停」，請保留本機資料，記下錯誤碼並使用「安全重連」。請勿清除網站資料或退出隊伍。</p><h3>啟動畫面與存檔讀取</h3><p>開啟遊戲時先顯示載入狀態。登入或讀取存檔失敗時，可重試登入或選擇本機單機試玩。本機角色與 Google 角色分開保存。</p><h3>Google 登入與重試</h3><p>Google 登入會保存登入狀態。等待超過 10 秒時，遊戲頁會顯示卡住的步驟和錯誤代碼。若登入視窗仍開著，請先關閉，再回遊戲按「重試登入」。</p><h3>破擋與總能力明細</h3><p>角色頁可查看傷害、命中、八系增傷和防禦。武器、指環與拳掌型功法可破擋。攻擊與法術格擋上限改為 75%，煉體型功法與檮杌斬可提高上限。青石村小關不新增敵方格擋。</p><h3>掛機收益修正</h3><p>組隊掛機經驗與靈石改按右上角的每分鐘數值計算。戰鬥期間不再因同步延遲補發掛機收益。點選收益欄可查看規則。</p><h3>同行戰鬥修正</h3><p>一人倒地後，存活隊友可繼續戰鬥。降低雙人敵方氣血，青石村第一關雙人巡邏最多三敵。同行選單可直接退隊，線上退隊會解散房間。</p><h3>功法升品</h3><p>本次更新沿用 2.0 存檔。功法十重後可在功法詳情突破，升品保留修習進度。招式不再分品階。</p><h3>十二流派</h3><p>單欄招式詳情、屬性徽章與戰術提示。空手可用拳法。</p><h3>三擊蓄力</h3><p>普攻三下，第四下施放招式。蓄力減一效果仍可提前出招。</p><h3>三書鼎立</h3><p>點兩側典籍移到中央，點中央查看圓滿加成。裝備圖示依品階發光。</p><h3>方格背包</h3><p>每頁 20 件，點選比較與出售。底部可批次出售史詩及以下裝備。</p><h3>藏經秘攤</h3><p>仙途可切換已解鎖領地。每本功法 50 張殘頁合成，同品萬能殘頁可補足。重複功法自動升重。</p><h3>七界推圖</h3><p>過五關，戰領地王，解鎖下一圖。小關首通自動發獎。隊友登入後同步同行進度，掉落分開結算。</p>'+btn('備份與角色管理','slotMenu()','action'))
+ '<h3>雲端戰場測試</h3><p>沒有舊隊伍時，到同行建立雲端戰場，分享 X 開頭的邀請碼。兩人的個人冒險獨立結算。共戰使用入場配裝，另計戰績，不重複發獎。</p><h3>舊版隊伍</h3><p>若顯示「寫入暫停」，請保留本機資料，記下錯誤碼並使用「安全重連」。請勿清除網站資料或退出隊伍。</p><h3>啟動畫面與存檔讀取</h3><p>開啟遊戲時先顯示載入狀態。登入或讀取存檔失敗時，可重試登入或選擇本機單機試玩。本機角色與 Google 角色分開保存。</p><h3>Google 登入與重試</h3><p>Google 登入會保存登入狀態。等待超過 10 秒時，遊戲頁會顯示卡住的步驟和錯誤代碼。若登入視窗仍開著，請先關閉，再回遊戲按「重試登入」。</p><h3>破擋與總能力明細</h3><p>角色頁可查看傷害、命中、八系增傷和防禦。武器、指環與拳掌型功法可破擋。攻擊與法術格擋上限改為 75%，煉體型功法與檮杌斬可提高上限。青石村小關不新增敵方格擋。</p><h3>掛機收益修正</h3><p>組隊掛機經驗與靈石改按右上角的每分鐘數值計算。戰鬥期間不再因同步延遲補發掛機收益。點選收益欄可查看規則。</p><h3>同行戰鬥修正</h3><p>一人倒地後，存活隊友可繼續戰鬥。降低雙人敵方氣血，青石村第一關雙人巡邏最多三敵。同行選單可直接退隊，線上退隊會解散房間。</p><h3>功法升品</h3><p>本次更新沿用 2.0 存檔。功法十重後可在功法詳情突破，升品保留修習進度。招式不再分品階。</p><h3>十二流派</h3><p>單欄招式詳情、屬性徽章與戰術提示。空手可用拳法。</p><h3>三擊蓄力</h3><p>普攻三下，第四下施放招式。蓄力減一效果仍可提前出招。</p><h3>三書鼎立</h3><p>點兩側典籍移到中央，點中央查看圓滿加成。裝備圖示依品階發光。</p><h3>方格背包</h3><p>每頁 20 件，點選比較與出售。底部可批次出售史詩及以下裝備。</p><h3>藏經秘攤</h3><p>仙途可切換已解鎖領地。每本功法 50 張殘頁合成，同品萬能殘頁可補足。重複功法自動升重。</p><h3>七界推圖</h3><p>過五關，戰領地王，解鎖下一圖。小關首通自動發獎。隊友登入後同步同行進度，掉落分開結算。</p>'+btn('備份與角色管理','slotMenu()','action'))
 }
 function applyRelease(){
  if(!latestRelease||movingSlot)return
