@@ -74,7 +74,7 @@ function draw26(root,arena,v,api){
  })
  const serial=arena.serial26??Infinity
  arena.serial26=v.events.at(-1)?.serial??0
- const events=v.events.filter(e=>e.serial>serial&&e.wave===v.wave).slice(-12)
+ const events=v.events.filter(e=>e.serial>serial&&e.wave===v.wave).slice(-20)
  events.forEach((e,i)=>setTimeout(()=>{
   if(!arena.isConnected||arena.dataset.match!==key||document.hidden||!arena.offsetWidth)return
   const p=v.party[e.actor],card=arena.children[2].children[order.indexOf(p)]
@@ -82,11 +82,16 @@ function draw26(root,arena,v,api){
   if(p&&card&&name)arena.firstChild.textContent=p.identity.name+' ・ '+name
   for(const hit of e.hits||[]){
    const target=arena.querySelector('[data-cell="'+hit.cell+'"]')
-   if(p&&target&&card&&hit.damage)api.fx(card,target,p,e,hit.damage,name)
+   if(p&&target&&card&&hit.damage){
+    const src=e.pet!=null?card.querySelectorAll('.pet26')[e.slot]||card:card
+    const dest=e.pet!=null&&hit.cell===v.fight.enemies[0].cell?arena.querySelector('.boss26')||target:target
+    api.fx(src,dest,p,e,hit.damage,name)
+   }
   }
   for(const hit of e.incoming||[]){
    const victim=arena.children[2].children[order.indexOf(v.party[hit.i??e.victim])]
-   if(victim&&hit.damage)api.fx(null,(hit.slot>=0&&victim.querySelectorAll('.pet26')[hit.slot])||victim,null,e,hit.damage)
+   const source=e.enemy===v.fight.enemies[0].cell&&arena.querySelector('.boss26')||arena.querySelector('[data-cell="'+e.enemy+'"]')
+   if(victim)api.fx(source,(hit.slot>=0&&victim.querySelectorAll('.pet26')[hit.slot])||victim,null,e,hit.damage)
   }
  },i*Math.min(500,4000/events.length)))
 }
