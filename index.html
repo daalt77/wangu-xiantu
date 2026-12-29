@@ -1106,14 +1106,15 @@ const Party246=(()=>{
  const bound=()=>!!(uid&&rid),peer=()=>room?.owner===uid?room.guest:room?.owner
  const owns=l=>!!session&&l?.session===session&&l.leaderId===uid
  const leader=()=>bound()&&ready&&!fault&&liveReady&&!room?.closed&&connected&&!document.hidden&&!atGate&&!paused&&owns(room?.live)&&until>now()
- const blocked=()=>!!fault||bound()&&(!leader()||!was||!!peer()&&actorKey==='')
+ const blocked=()=>soloStart||!!fault&&!(uid&&!rid&&Array.isArray(data.pendingSettlement))||bound()&&(!leader()||!was||!!peer()&&actorKey==='')
  const label=()=>room?.closed?'隊伍已解散，請退出隊伍。':bound()?'房號 '+rid+' ・ '+(fault?'寫入暫停':leader()?'隊長':!connected||!liveReady?'核對中':'隊員')+' ・ '+(peer()?room.presence?.[peer()]?'道友在線':'道友離線・保留同行':'等待道友'):'單機'
  function diagnostic(){
   const b=room?.live?.bank?.[uid],c=room&&data.claim248?.key===room.key?data.claim248:null
   const pending=b?Math.floor(b.xp)-(c?.xp||0):room?.live?0:null
   return [label(),'最後同步 '+(lastOK?new Date(lastOK).toLocaleString('zh-TW'):'尚未完成')+' ・ 存檔版次 '+rev,
    '待領經驗 '+(pending==null||pending<0?'待核對':pending)+' ・ 掉落序號 '+(c?.seq||0)+' / '+(b?.seq||0)+' ・ 已確認 '+(room?.acks?.[uid]||0),
-   fault||warning||msg].filter(Boolean).join('｜')
+   data.pendingSettlement?.length?'待結算 '+data.pendingSettlement.map(x=>x.id+(x.confirmed?'（已領，等候最後對帳）':'')).join('、'):'',
+   settleError,fault||warning||msg].filter(Boolean).join('｜')
  }
  function status(t){
   msg=t
@@ -1144,7 +1145,7 @@ const Party246=(()=>{
   if(!fault)fault=text
   if(presence&&connected){const ref=presence;presence=null;R.remove(ref).catch(()=>{})}
   until=0;liveReady=false
-  status(fault)
+  status(fault);recoverSoon()
   if($('msg'))$('msg').textContent=fault
   if($('auth248')&&!$('retry248'))$('auth248').insertAdjacentHTML('afterend','<button id="retry248" onclick="Party246.retry()">安全重連</button>')
  }
@@ -1168,8 +1169,8 @@ const Party246=(()=>{
   if(b.claim248&&a.room248&&a.room248===b.room248)
    check(a.claim248?.key===b.claim248.key&&keys.every(k=>a.claim248[k]>=b.claim248[k]),'領取紀錄有落差','cursor-regression')
  }
- function verifyRoom(r,id,player){
-  check(r?.key&&r.owner&&(r.owner===player||r.guest===player)&&r.owner!==r.guest&&(!roomKey||r.key===roomKey),'房間或成員身分不符','membership')
+ function verifyRoom(r,id,player,expected=roomKey){
+  check(r?.key&&r.owner&&(r.owner===player||r.guest===player)&&r.owner!==r.guest&&(!expected||r.key===expected),'房間或成員身分不符','membership')
   check(r.live?.p&&Number.isFinite(r.live.at)&&trail[r.live.p.currentStage-1]!=null,'共用進度不完整','room-invalid')
   check(!r.guest||Number.isFinite(r.joined),'缺少加入時間','joined-missing')
   check(roomId(id),'房號格式不符','room-id')
@@ -1322,6 +1323,7 @@ const Party246=(()=>{
    doc=F.doc(db,'players',u.uid)
    const v=await read('Firestore 讀取永久存檔',async()=>(await F.getDocFromServer(doc)).data())
    if(choosing)return
+   loginExit=null;$('exitLogin248')?.remove()
    const k='wangu_xiantu_v2.g248.'+u.uid+'.ink2',raw=localStorage.getItem(k)
    const local=parseSlot(raw),cloud=v&&parseSlot(v.state)
    if(v){
@@ -1332,6 +1334,13 @@ const Party246=(()=>{
    }
    check(!raw||local,'本機角色無法解讀，請保留備份','local-invalid')
    rev=num(v?.revision);baseline=v
+   // The response to the commit preceding an offline exit may have gone missing.
+   if(local?.dirty248&&local.pendingSettlement?.length&&local.inflightExit248&&
+      local.inflightExit248===cloud?.commit248&&local.base248+1===rev){
+    local.commit248=cloud.commit248;local.base248=rev;local.linkChange248=rev
+    delete local.inflightExit248
+    if(scope===u.uid&&raw===expectedSave)Object.assign(data,local)
+   }
    const pending=!!local?.dirty248
    if(pending){
     validateSave(local)
@@ -1347,8 +1356,13 @@ const Party246=(()=>{
    if(pending&&id!==roomId(v?.roomId))check(local.linkChange248===rev,'房間關係存在衝突','link-conflict')
    let verified
    if(id){
-    verified=await read('RTDB 核對房間',async()=>(await R.get(R.ref(rt,'rooms/'+id))).val())
-    verifyRoom(verified,id,u.uid);verifyPersonal(verified,u.uid,chosen)
+    try{verified=await read('RTDB 核對房間',async()=>(await R.get(R.ref(rt,'rooms/'+id))).val())
+    verifyRoom(verified,id,u.uid);if(!ended(verified))verifyPersonal(verified,u.uid,chosen)
+    }catch(e){
+     loginExit={k,raw,id,chosen,player:u.uid}
+     if($('auth248')&&!$('exitLogin248'))$('auth248').insertAdjacentHTML('afterend','<button id="exitLogin248" onclick="Party246.leaveFromLogin()">退出隊伍，稍後結算</button>')
+     throw e
+    }
    }
    for(const suffix of ['.bak','.conflict','.before248']){
     const old=parseSlot(localStorage.getItem(k+suffix))
@@ -1381,6 +1395,8 @@ const Party246=(()=>{
    if(chosen){validateSave(data);noRollback(data,chosen)}
    ready=!rid;lastOK=Date.now();status('')
    if(await loginSlot(1)===false)throw {code:'save/slot-conflict'}
+   if(ended(verified))await leave(false,true)
+   else if(data.pendingSettlement?.length)queueMicrotask(settleExits)
   }finally{joining=false}
  }
  function setting(){return uid?'<section class="shape">Google ・ <span id="user248"></span>'+btn('登出','Party246.logout()','gearline')+btn('安全重連','Party246.retry()','gearline')+'<small id="note248"></small></section>':btn('使用 Google 帳號登入','Party246.home()','gearline')}
@@ -1420,6 +1436,7 @@ const Party246=(()=>{
   const state=JSON.stringify(o),snapshot=id?JSON.stringify({...public242(),rev248:n}):''
   check(new TextEncoder().encode(state).length<900000,'永久存檔過大，已停止覆寫','save-size')
   if(snapshot){clean242(JSON.parse(snapshot));check(snapshot.length<120000,'角色快照過大','snapshot-size')}
+  inflight=commit
   const record={state,revision:n,roomId:id,schema:248,updatedAt:F.serverTimestamp()}
   writing=step('checkpoint / Firestore 交易',async()=>{
    await F.runTransaction(db,async tx=>{
@@ -1430,12 +1447,13 @@ const Party246=(()=>{
    })
    rev=n;baseline=record;written=stamp
    authOK()
-   data.base248=n;data.commit248=commit;data.dirty248=stamp!==dirty;delete data.linkChange248
+   if(id!==rid){data.linkChange248=n;delete data.inflightExit248}
+   data.base248=n;data.commit248=commit;data.dirty248=stamp!==dirty;if(id===rid)delete data.linkChange248
    check(cache245(),'存檔後本機版本不同','cache-conflict')
    lastOK=Date.now()
    if(id===rid&&snapshot){wire=snapshot;pendingAck=o.claim248?.seq||0}
   })
-  try{await writing}catch(e){fail(e,'checkpoint','交易');throw e}finally{writing=null}
+  try{await writing}catch(e){fail(e,'checkpoint','交易');throw e}finally{writing=null;inflight=''}
  }
  function urgent(){
   if(!uid||echo86||urgent.pending||fault)return
@@ -1449,7 +1467,7 @@ const Party246=(()=>{
  setInterval(()=>{if(!document.hidden&&!bound()&&!fault)checkpoint().catch(e=>fail(e,'checkpoint','定期保存'))},30000)
  function menu(){
   if(!uid)return '<p>單機試玩可使用同機同行。</p>'+btn('返回 Google 登入','Party246.home()','gearline')
-  return '<section class="shape"><b id="roomStatus248">'+label()+'</b><p style="overflow-wrap:anywhere" id="note248" role="status"></p>'+(bound()?btn('複製房號','Party246.copy()')+btn('安全重連','Party246.retry()'):btn('建立隊伍房間',"Party246.open('create')",'gold action')+'<div class="add67"><input id="room246" placeholder="6 碼房號" inputmode="numeric" maxlength="6">'+btn('加入隊伍',"Party246.open('join')")+'</div>')+'</section>'
+  return '<section class="shape"><b id="roomStatus248">'+label()+'</b><p style="overflow-wrap:anywhere" id="note248" role="status"></p>'+(bound()?btn('複製房號','Party246.copy()')+(room?.owner===uid?btn('解散房間','Party246.leave(true)'):'')+btn('安全重連','Party246.retry()'):btn('建立隊伍房間',"Party246.open('create')",'gold action')+'<div class="add67"><input id="room246" placeholder="6 碼房號" inputmode="numeric" maxlength="6">'+btn('加入隊伍',"Party246.open('join')")+'</div>')+'</section>'
  }
  async function copy(){try{await navigator.clipboard.writeText(rid);status('已複製房號')}catch{prompt('隊伍房號',rid)}}
  function progress(){
@@ -1563,9 +1581,9 @@ const Party246=(()=>{
   }
   return x
  }
- function collect(l){
-  const {b,c,next}=cursor(l,room,uid,data)
-  if(!next||keys.every(k=>next[k]===c[k]))return false
+ function collect(l,source=room,entry=null,final=null){
+  const {b,c,next=c}=cursor(l,source,uid,entry||data)
+  if(keys.every(k=>next[k]===c[k])&&(!entry||entry.confirmed&&!final.complete))return false
   const items=[],bonuses=[]
   for(let i=c.seq+1;i<=next.seq;i++){
    const r=JSON.parse(b.items['i'+i])
@@ -1582,16 +1600,24 @@ const Party246=(()=>{
   data=clone(original)
   try{
    for(let i=c.n;i<next.n;i++){
-    const item=weapon(false,data.zone);item.id='party-'+crypto.randomUUID();items.push(item)
+    const item=weapon(false,entry?.zone??data.zone);item.id='party-'+crypto.randomUUID();items.push(item)
    }
-   data.claim248=next;data.xp+=next.xp-c.xp;data.g+=next.g-c.g;data.mat+=next.sand-c.sand
+   if(entry){
+    importProgress(source.live.p,data)
+    if(final.progress)importProgress(final.progress,data)
+    const j=original.pendingSettlement.indexOf(entry)
+    check(j>=0,'結算紀錄已更新','exit-replaced')
+    if(final.complete)data.pendingSettlement.splice(j,1)
+    else data.pendingSettlement[j]={id:entry.id,key:source.key,zone:entry.zone,claim248:next,confirmed:true}
+   }else data.claim248=next
+   data.xp+=next.xp-c.xp;data.g+=next.g-c.g;data.mat+=next.sand-c.sand
    for(const x of items)receive(x)
    for(const o of bonuses){
     const bank=data.lord187??={earth:0,sky:0,pity:0}
     bank.earth=(bank.earth||0)+o.earth;bank.sky=(bank.sky||0)+o.sky
     for(const j of o.books)gainBook(j,[])
    }
-   advance188(before);data.lastTickAt=Date.now()
+   advance188(before);if(!entry)data.lastTickAt=Date.now()
    validateSave(data)
    check(save(),'無法保存領取紀錄','local-write')
   }catch(e){data=original;throw e}
@@ -1664,17 +1690,9 @@ const Party246=(()=>{
   const l=room.live,p=l.p,mine=leader()
   if(!mine||!was){
    const z=trail[p.currentStage-1];check(z!=null,'領地資料異常','stage')
-   const passes=JSON.parse(p.passes||'{}')
    const state=JSON.stringify([p.currentStage,p.passes,p.crowns,p.highestStage])
    data.zone=zone=z;world=z>>4
-   data.passes74??={}
-   for(const n of p.crowns||[])if(trail.includes(n)){
-    if(!data.crowns.includes(n))data.crowns.push(n)
-    if(!data.passes74[n]||data.passes74[n]<5)data.passes74[n]=5
-    if(data.plots&&!(data.plots[n]>=6))data.plots[n]=6
-   }
-   for(const n of trail)if(num(passes[n])>num(data.passes74[n]))data.passes74[n]=Math.min(5,passes[n])
-   data.highest248=Math.max(data.highest248||0,p.currentStage,num(p.highestStage))
+   importProgress(p,data)
    if(state!==data.sync248){data.sync248=state;check(save(),'無法儲存推圖進度','local-write')}
   }
   try{collect(l)}catch(e){throw {where:'collect / 收益核對',code:e?.code||e.name,hint:e.hint}}
@@ -1830,13 +1848,14 @@ const Party246=(()=>{
   status(msg)
  }
  function afterAction(){
+  startSolo()
   if(deferred&&!busy&&!echo86){deferred=false;queueMicrotask(()=>pump())}
  }
  function pump(heartbeat=true){
   if(!bound()||!liveReady||fault||paused||document.hidden||atGate)return
   if(running){again=again||heartbeat;return running}
   const sid=session
-  running=cycle(sid,false,heartbeat).catch(e=>fail(e,'apply','同步')).finally(()=>{
+  running=cycle(sid,false,heartbeat).catch(e=>{if(sid===session)fail(e,'apply','同步')}).finally(()=>{
    running=null
    if(again){again=false;queueMicrotask(()=>pump())}
   })
@@ -1855,7 +1874,8 @@ const Party246=(()=>{
    const snapshot=await step('connect / RTDB 核對',()=>R.get(path()))
    if(gen!==epoch||!connected||paused)return
    const r=snapshot.val()
-   verifyRoom(r,rid,uid);verifyPersonal(r,uid,data)
+   verifyRoom(r,rid,uid);if(ended(r)){room=r;return leave(false,true)}
+   verifyPersonal(r,uid,data)
    room=r;roomKey=r.key;data.roomKey248=r.key
    if(busy||echo86){setTimeout(()=>announce(gen),250);return}
    await step('apply / 登入核對',apply)
@@ -1869,7 +1889,7 @@ const Party246=(()=>{
    if(presence!==ref||paused||gen!==epoch)return
    await step('connect / 上線',()=>R.set(ref,true))
    if(presence!==ref||paused||gen!==epoch){await R.remove(ref);return}
-   liveReady=true;markIdle()
+   liveReady=true;backoff=2000;markIdle()
    await pump()
   }catch(e){if(gen===epoch&&connected)fail(e,'connect','啟動')}
   finally{opening=false;if(!fault&&connected&&!paused&&!liveReady&&gen!==epoch)announce(epoch)}
@@ -1882,14 +1902,27 @@ const Party246=(()=>{
   if(ref)await R.remove(ref)
  }
  function connect(){
-  if(!bound()||subs.length||fault)return
+  if(!bound()||subs.length||fault||ended(room))return
   session=crypto.randomUUID();paused=false;ready=false
   const sid=session
   subs.push(R.onValue(R.ref(rt,'.info/serverTimeOffset'),s=>offset=s.val()||0))
   subs.push(R.onValue(path(),s=>{
-   if(sid!==session||fault)return
+   if(sid!==session)return
    try{
     const r=s.val();verifyRoom(r,rid,uid)
+    if(ended(r)){
+     // onValue includes provisional local writes. Wait for a confirmed snapshot.
+     setTimeout(async()=>{
+      if(sid!==session||!connected)return
+      try{
+       const fresh=(await R.get(path())).val()
+       if(sid!==session||!ended(fresh))return
+       verifyRoom(fresh,rid,uid);room=fresh;leave(false,true)
+      }catch(e){if(sid===session)fail(e,'leave','核對退出通知')}
+     },300)
+     return
+    }
+    if(fault)return
     const currentBuild=memberBuild(r,uid)
     if(liveReady&&currentBuild?.session248&&currentBuild.session248!==sid)
      check(false,'另一裝置已接管此角色','session-replaced')
@@ -1937,13 +1970,13 @@ const Party246=(()=>{
      // Only an existing member can read this path. Never replace guest/joined.
      const old=(await R.get(ref)).val()
      verifyRoom(old,id,uid)
-     check(!old.closed,'隊伍已結束','room-closed')
+     check(!ended(old),'隊伍已結束','room-closed')
      verifyPersonal(old,uid,data)
     }
    }
    const r=(await R.get(R.ref(rt,'rooms/'+id))).val()
    verifyRoom(r,id,uid)
-   check(!r.closed,'已解散的房間不可重用','room-closed')
+   check(!ended(r),'已解散的房間不可重用','room-closed')
    if(data.claim248?.key!==r.key)check(!r.live.bank?.[uid]&&!r.acks?.[uid]&&!r.live.receipts?.[uid],'既有收益需核對','existing-bank')
    else verifyPersonal(r,uid,data)
    ready=false;rid=id;room=r;roomKey=r.key;data.roomKey248=r.key;data.linkChange248=rev
@@ -1952,30 +1985,170 @@ const Party246=(()=>{
    check(save(),'本機無法保存隊伍連結','link-cache')
    connect();partnerMenu()
   }catch(e){
-   if(!rid&&['room-id','join-rejected','room-exists','PERMISSION_DENIED'].includes(e.code))status(reason(e,'open','房間交易'))
+   if(!rid&&['room-id','join-rejected','room-exists','room-closed','PERMISSION_DENIED'].includes(e.code))status(reason(e,'open','房間交易'))
    else fail(e,'open','加入隊伍')
   }finally{open.busy=false}
  }
- async function leave(){
-  if(!rid||closing||!confirm('退出將解散雙方隊伍。請先讓雙方上線領取獎勵，確定退出？'))return
+ // Exit intents are part of the private save. Room membership remains immutable
+ // for read access to the ledger. Neither member writes the other's save.
+ const ended=r=>!!(r?.closed||r?.exits)
+ let inflight='',soloStart=false,settling=false,settleError='',recoveryTimer,backoff=2000
+ function startSolo(){
+  if(!soloStart||busy||echo86||atGate)return
+  soloStart=false;start(false);draw()
+ }
+ function importProgress(p,a){
+  const passes=JSON.parse(p.passes||'{}')
+  a.passes74??={};a.crowns??=[]
+  for(const n of p.crowns||[])if(trail.includes(n)){
+   if(!a.crowns.includes(n))a.crowns.push(n)
+   a.passes74[n]=5
+   if(a.plots&&!(a.plots[n]>=6))a.plots[n]=6
+  }
+  for(const n of trail)if(num(passes[n])>num(a.passes74[n]))a.passes74[n]=Math.min(5,passes[n])
+  a.highest248=Math.max(a.highest248||0,Math.min(trail.length,num(p.currentStage)),Math.min(trail.length,num(p.highestStage)))
+ }
+ function detached(a,id,key,dissolve){
+  const {claim248,dispatch248}=a
+  const entry={id,key,claim248,dispatch248,dissolve,cutoff:now(),zone:a.zone,
+   progress:{crowns:a.crowns||[],passes:JSON.stringify(a.passes74||{}),highestStage:a.highest248||0}}
+  const next={...a,pendingSettlement:[...(a.pendingSettlement||[]),entry],room248:'',linkChange248:rev,
+   dirty248:true,base248:rev,lastTickAt:Date.now()}
+  for(const k of ['claim248','dispatch248','roomKey248','sync248'])delete next[k]
+  return next
+ }
+ // During a room read failure the login screen can still exit from a verified personal save.
+ let loginExit
+ function leaveFromLogin(){
+  if(!loginExit||!confirm('保留個人存檔與待領紀錄，退出隊伍？'))return
+  const {k,raw,id,chosen,player}=loginExit
+  try{
+   check(auth.currentUser?.uid===player&&localStorage.getItem(k)===raw,'存檔已變更','tab-conflict')
+   const next=detached(chosen,id,chosen.roomKey248||chosen.claim248?.key||'',false)
+   if(raw)localStorage.setItem(k+'.beforeExit',raw)
+   localStorage.setItem(k,JSON.stringify(next))
+   sessionStorage.setItem('cloud248',player);sessionStorage.removeItem('syncReload248');location.reload()
+  }catch(e){status(reason(e,'leave','登入時保存退隊紀錄'))}
+ }
+ async function leave(dissolve=false,remote=false){
+  if(!bound()||closing||dissolve&&room?.owner!==uid)return false
+  if(!remote&&!confirm(dissolve?'解散房間？雙方各自結算，保留未領收益。':'退出隊伍並恢復單人冒險？未領收益會在連線後自動核對。'))return false
+  if(echo86){setTimeout(()=>leave(dissolve,true),50);return}
   closing=true
   try{
-   check(liveReady&&!fault&&connected&&!busy&&room,'請等同步核對完成','not-ready')
-   await pump()
-   check(!fault&&!data.dispatch248?.rows?.length,'尚有未送達的獎勵','pending-outbox')
-   await pause()
-   ready=true
-   if(!room.closed)await R.set(path('closed'),true)
-   const r=(await R.get(path())).val();verifyRoom(r,rid,uid)
-   room=r;collect(r.live);await checkpoint(true)
-   check(!fault&&written===dirty,'永久存檔尚未完成','not-saved')
-   await disconnect()
-   rid='';roomKey='';room=null;localPartner=null;ready=true
-   data.linkChange248=rev;delete data.roomKey248;delete data.dispatch248
-   data.lastTickAt=Date.now();check(save(),'本機儲存失敗','leave-cache');await checkpoint(true)
-   D.close();start(false);draw()
-  }catch(e){fail(e,'leave','隊伍結算')}finally{closing=false}
+   authOK()
+   const next=detached(data,rid,roomKey,dissolve)
+   if(inflight)next.inflightExit248=inflight
+   if(room?.live?.p){
+    next.passes74={...data.passes74};next.crowns=[...data.crowns]
+    if(data.plots)next.plots=clone(data.plots)
+    try{importProgress(room.live.p,next)}catch{} // Recheck the authoritative ledger during settlement.
+   }
+   const raw=JSON.stringify(next)
+   inkStore.setItem(saveKey,raw);expectedSave=raw
+   Object.assign(data,next)
+   for(const k of ['claim248','dispatch248','roomKey248','sync248'])delete data[k]
+   dirty++
+   session='';rid='';roomKey='';room=null
+   disconnect().catch(()=>{}) // Never await a disconnected presence write.
+   localPartner=null;team[0]=vacant();actorKey=rawSeen=published=wire=''
+   pendingAck=0;advanceRequest=null;prize=null;breaks=[];again=false
+   ready=true;fault=warning='';paused=false;apply.fight=null
+   soloStart=true
+   if($('roomStatus248'))D.close()
+   startSolo()
+   status('已恢復單人冒險，正在核對待領紀錄。')
+   queueMicrotask(settleExits)
+   return true
+  }catch(e){status(reason(e,'leave','保存退隊紀錄'));return false}
+  finally{closing=false}
  }
+ // Materialize a read-only terminal ledger. Only append victory rows beyond
+ // live.sent. Late arrivals cannot change any already claimed sequence number.
+ function terminal(r,entry){
+  const ids=[r.owner,r.guest].filter(Boolean),other=ids.find(id=>id!==uid)
+  const markers=Object.values(r.exits||{})
+  const first=markers.reduce((a,b)=>a.at<=b.at?a:b)
+  const cutoff=Math.max(r.live.at,Math.min(first.at,first.cutoff))
+  const mate=r.exits?.[other],proof=mate?JSON.parse(mate.payload):null
+  const rows=proof?.rows||[]
+  check(Array.isArray(rows)&&rows.every(x=>x.to===uid&&num(x.no)>0),'未送收益格式錯誤','exit-rows')
+  const live=evolve(r.live,{ids,t:cutoff,rows,p:null,final:true,sendOnly:false,
+    joined:r.joined||0,actor:other||uid,sid:'exit',spans:[]})
+  check(!mate||num(live.sent?.[other])===proof.last,'尚缺隊友勝利紀錄','exit-gap')
+  return {live,complete:!other||!!mate,progress:proof?.progress}
+ }
+ async function reconcileExit(entry){
+  const {id,key}=entry,player=uid
+  const ref=R.ref(rt,'rooms/'+id)
+  const read=async()=>{
+   const r=(await R.get(ref)).val()
+   authOK()
+   verifyRoom(r,id,player,key)
+   return r
+  }
+  let r=await read()
+  const out=entry.dispatch248
+  check(!entry.claim248||entry.claim248.key===r.key,'待領房間不符','exit-cursor')
+  check(!out||out.key===r.key&&num(out.last)>=num(r.live.sent?.[uid]),'待送勝利序號異常','exit-outbox')
+  if(!r.exits?.[uid]){
+   const payload=JSON.stringify({last:out?.last||0,rows:out?.rows||[],progress:entry.progress})
+   const changes={['exits/'+uid]:{at:R.serverTimestamp(),cutoff:Math.round(entry.cutoff),payload}}
+   if(entry.dissolve&&!r.closed&&uid===r.owner)changes.closed=true
+   await R.update(ref,changes)
+   r=await read()
+  }
+  check(r.exits?.[uid],'尚未收到退隊確認','exit-missing')
+  const result=terminal(r,entry)
+  if(busy||echo86||writing||running||!ready||fault||!data.pendingSettlement?.includes(entry))return
+  authOK()
+  collect(result.live,r,entry,result)
+  await checkpoint()
+ }
+ async function settleExits(){
+  if(!uid||!ready||fault||!data.pendingSettlement?.length||settling||writing||busy||echo86||running||navigator.onLine===false)return
+  settling=true;settleError=''
+  try{
+   // A server-verified commit fences stale devices before publishing any outbox.
+   if(dirty!==written)await checkpoint()
+   for(const entry of data.pendingSettlement.slice()){
+    if(fault||!ready)break
+    try{await step('leave / 核對 '+entry.id,()=>reconcileExit(entry))}
+    catch(e){settleError=reason(e,'leave','待領收益')}
+   }
+  }catch(e){settleError=reason(e,'leave','存檔')}
+  finally{settling=false;status(msg)}
+ }
+ function recoverSoon(){
+  clearTimeout(recoveryTimer)
+  if(!uid||!fault||document.hidden||!/(deadline-exceeded|unavailable|network-request-failed|disconnected|permission.denied|offline)/i.test(fault))return
+  recoveryTimer=setTimeout(recover,backoff)
+  backoff=Math.min(60000,backoff*2)
+ }
+ async function recover(){
+  if(!fault)return settleExits()
+  if(!uid||closing||writing||running||joining||opening||document.hidden||navigator.onLine===false)return recoverSoon()
+  const gen=epoch
+  try{
+   const v=await step('recover / 重讀版本',async()=>(await F.getDocFromServer(doc)).data())
+   if(gen!==epoch||!fault)return
+   authOK();sameBase(v)
+   if(bound()){
+    const r=await step('recover / 核對隊伍',async()=>(await R.get(path())).val())
+    if(gen!==epoch||!fault)return
+    verifyRoom(r,rid,uid)
+    if(ended(r)){room=r;return leave(false,true)}
+    verifyPersonal(r,uid,data)
+    session='';disconnect().catch(()=>{})
+    fault='';paused=false;connect()
+   }else{
+    fault='';ready=true
+    await checkpoint(true);await settleExits()
+   }
+  }catch(e){fail(e,'recover','安全重連')}
+ }
+ window.addEventListener('online',recover)
+ setInterval(()=>{if(!document.hidden&&!atGate)settleExits()},10000)
  let pausing
  async function pause(){
   if(pausing)return pausing
@@ -1986,10 +2159,11 @@ const Party246=(()=>{
    if(running)await running
    if(connected&&liveReady&&!fault)await cycle(sid,true,true)
    if(ref&&connected)await R.remove(ref)
-  })().catch(e=>fail(e,'pause','交接')).finally(()=>{pausing=null;liveReady=false;ready=false;was=false})
+  })().catch(e=>{if(session===sid)fail(e,'pause','交接')}).finally(()=>{pausing=null;if(session===sid){liveReady=false;ready=false;was=false}})
   return pausing
  }
  async function resume(){
+  if(fault){recoverSoon();return}
   if(!bound()||atGate||document.hidden||fault||closing)return
   if(pausing)await pausing
   if(document.hidden||fault||closing)return
@@ -2000,7 +2174,7 @@ const Party246=(()=>{
  document.addEventListener('visibilitychange',()=>document.hidden?pause():resume())
  window.addEventListener('pagehide',pause);window.addEventListener('pageshow',resume)
  setInterval(()=>{if(!document.hidden&&!paused&&bound()&&!fault)pump()},4000)
- return {summary:label,afterAction,canTravel,requestNext,markIdle,baseRate,prefix,boot,trial,home,google,account,paint,setting,logout,menu,note:()=>status(msg),open,connect:retry,retry,copy,leave,leader,bound,blocked,win,lord,urgent,touch,pause,resume,diagnostic,hasPeer:()=>!!peer(),canCache:()=>!scope||!!uid&&!fault}
+ return {summary:label,afterAction,canTravel,requestNext,markIdle,baseRate,prefix,boot,trial,home,google,account,paint,setting,logout,menu,note:()=>status(msg),open,connect:retry,retry,copy,leave,leaveFromLogin,leader,bound,blocked,win,lord,urgent,touch,pause,resume,diagnostic,hasPeer:()=>!!peer(),canCache:()=>!scope||!!uid&&(!fault||!rid&&Array.isArray(data.pendingSettlement))}
 })()
 
 const cloudMode=typeof inkCloud!=='undefined'
@@ -10675,7 +10849,7 @@ function mapB(){
 function chapterB(base){return '<div class="chapterB">'+areas.slice(base,base+16).map((a,i)=>btn('<small>'+String(base+i+1).padStart(2,'0')+'　'+routeStatus(base+i)+'</small>'+a[1],'zone='+(base+i)+';panel(4,true)',zone===base+i?'litUI':'')).join('')+'</div>'}
 
 function tabs242(local=false){
- const exit=Party246.bound()?btn('退出隊伍（解散房間）','Party246.leave()','gearline'):
+ const exit=Party246.bound()?btn('退出隊伍','Party246.leave()','gearline'):
   localPartner?.owner===data?btn('退出隊伍','leaveLocalTeam()','gearline'):''
  return '<h2>道友同行</h2>'+exit+'<div class="switchbar">'+btn('線上好友','partnerMenu()',local?'':'picked')+btn('同機同行','sameDevice242()',local?'picked':'')+'</div>'
 }

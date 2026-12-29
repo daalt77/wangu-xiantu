@@ -124,6 +124,61 @@ def victory(p):
  sync(p)
 def values(p):
  v=state(p);return [v[k] for k in ['xp','g','mat','items']]
+if os.getenv('EXIT_TESTS'):
+ def leave(p,dissolve=False):
+  return p.evaluate('d=>{window.confirm=()=>true;return Party246.leave(d)}',dissolve)
+ def server(p):return p.evaluate('q.get().then(x=>x.state)')
+ def joined():
+  a.evaluate("Party246.open('create')")
+  wait(a,'v.liveReady && v.leader')
+  rid=state(a)['rid']
+  b.evaluate("""async id=>{partnerMenu();document.querySelector('#room246').value=id;await Party246.open('join')}""",rid)
+  wait(b,'v.liveReady && !!v.team')
+  wait(a,'!!v.team')
+  return rid
+ def cleared(p):
+  wait(p,'!v.rid&&!v.team&&!v.fault&&!data.pendingSettlement?.length&&!data.dirty248',40000)
+ def testExit():
+  check(not leave(b,True),'guest cannot dissolve in UI')
+  check(b.evaluate("id=>q.write(id,'closed',true).then(()=>false,()=>true)",room),'RTDB denies guest close')
+  check(leave(b),'online guest left')
+  cleared(a);cleared(b)
+  check(not server(a)['room248'] and not server(b)['room248'],'both solo without deleting either character')
+  r=a.evaluate("id=>q.read(id)",room)
+  check('closed' not in r and len(r['exits'])==2,'exit is independent of dissolution')
+  rid=joined()
+  b.evaluate('q.offline()')
+  wait(b,'!v.connected')
+  old=server(b)
+  victory(a)
+  check(leave(a),'owner leaves with guest offline')
+  wait(a,'!v.rid && data.pendingSettlement?.[0]?.confirmed',35000)
+  check(server(b)==old,'offline peer permanent save untouched')
+  b.evaluate('q.online()')
+  cleared(b);cleared(a)
+  after=server(b)
+  check(after['xp']>=old['xp']+9 and after['g']>=old['g']+8 and len(after['items'])==len(old['items'])+1,'offline rewards settled')
+  reload(b)
+  check(not state(b)['rid'] and len(server(b)['items'])==len(after['items']),'reload solo without duplicate')
+  rid=joined()
+  b.evaluate("""()=>{const f=testModules[2];window.orig=f.runTransaction;f.runTransaction=async()=>{throw {code:'permission-denied'}}}""")
+  victory(a)
+  wait(b,'!!v.fault')
+  b.evaluate('q.offline();busy=true')
+  check(leave(b),'can exit during fault, offline and busy')
+  b.evaluate('busy=false;Party246.afterAction()')
+  check(b.evaluate("!Party246.bound()&&!Party246.blocked()&&!!data.pendingSettlement.length&&!team[0]?.friend"),'solo battle resumed with pending settlement')
+  reload(b)
+  cleared(a);cleared(b)
+  check(len(server(b)['items'])==len(after['items'])+1,'failure then login credits item once')
+  rid=joined()
+  check(leave(a,True),'owner dissolves')
+  cleared(a);cleared(b)
+  check(a.evaluate("id=>q.read(id).then(r=>!!r.closed)",rid),'owner close committed')
+  check(not errors,'no uncaught exit errors')
+ testExit()
+ browser.close();s.stop();webserver.shutdown()
+ raise SystemExit()
 def diff(x,y):
  return [i-j for i,j in zip(x,y)]
 def roomdata(p):
