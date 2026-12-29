@@ -1,5 +1,7 @@
 import {pets,effects} from './catalog.mjs'
 const mod=(c,k)=>c.gear?.mods?.[k]??0
+const petTuning21=[[2640,27],[2000,9],[2440,20],[1880,7],[2200,14],[2760,29],[2080,13],[1960,11],[2120,16],[2600,26],[2480,21],[2160,17],[2040,10],[1840,6],[2320,18],[2400,23],[2280,19],[2520,25],[1920,8],[2240,12],[2360,15],[2560,24],[2680,22],[2720,28]]
+export function petTempo21(id){return petTuning21[id]??[2300,18]}
 const active=(p,id)=>p.pets?.find(u=>u.id===id&&u.hp>0)
 const clampHeal=(p,v)=>{if(p.hp)p.hp=Math.min(p.build.maxHP,p.hp+v)}
 const mana=(p,v)=>{p.mp=Math.min(p.build.maxMP,p.mp+v)}
@@ -9,7 +11,7 @@ export function startPets(p){
  p.pets=(c.companions||[]).map((id,slot)=>{
    const scale=(1+(c.study?.[id]||0)*.05)*(c.petBoost?1.5:1)
    const max=Math.round((360+Math.round(mod(c,'petLife79')+(102+(c.root||0))*.8+wis))*scale)
-   return {slot,id,name:pets[id][0],scale,max,hp:max,charge:0,wait:2300,
+   return {slot,id,name:pets[id][0],scale,max,hp:max,charge:0,wait:petTempo21(id)[0],
     atk:Math.round(mod(c,'petAtk79')+(151+(c.strength||0)+(c.magic||0))*.06+wis*.18),
     heal:Math.round(mod(c,'petHeal79')+(58+(c.mind||0))*.08+wis*.2)}
  })
@@ -79,7 +81,7 @@ export function petAct(p,u,enemies,rng,mitigate){
  if(!u.hp||!live.length)return null
  const c=p.build,id=u.id,e=live[0],ready=u.charge===4
  u.charge=ready?0:u.charge+1
- let v=ready?pets[id][2]:18
+ let v=ready?pets[id][2]:petTempo21(id)[1]
  const event={pet:id,slot:u.slot,name:ready?pets[id][1]:'普攻',hits:[]}
  const power=(x,d,primary=false)=>{
    const boost=id===1&&x.hp<=x.max/2?1.2:id===4&&x.dots?.fire?1.25:id===7&&x.weak?1.3:id===13&&primary?1.5:id===16&&x.paralysis?1.4:id===19&&x.dots?.poison?1.35:1

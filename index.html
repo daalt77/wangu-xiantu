@@ -1513,7 +1513,7 @@ const Party246=(()=>{
  }
  async function trialOpen(){
   try{
-   const mod=await import('./party-lab/online21.mjs')
+   const mod=await import('./party-lab/online21.mjs?pets=1')
    mod.open({state:trialState,write:trialWrite,build:trialBuild,portrait:portraitB,show,dialog:D})
   }catch{show('<p>試戰載入失敗，請重新整理遊戲。</p>'+btn('返回同行','partnerMenu()'))}
  }
@@ -4086,15 +4086,16 @@ function friendCard86(){
 </script><script>
 // Each new hit owns the lowest line. Move older overlapping lines upward,
 // including hits from teammates and status ticks on the same target.
-function number212(b,text,color,crit=false,host=document.body){
+function number212(b,text,color,crit=false,host=document.body,pet=false){
  if(!b.width||document.hidden||host===document.body&&(current||atGate||offline45))return
  const node=document.createElement('div')
  node.className='damage120 hit212'
  node.setAttribute('aria-hidden','true')
  node.textContent=text
  const wide=b.width>185
- const size=crit?(wide?27:20):(wide?23:19)
+ const size=pet?(wide?16:13):crit?(wide?27:20):(wide?23:19)
  node.style.cssText='position:fixed;pointer-events:none;z-index:510;white-space:nowrap;width:max-content;line-height:0.9;font-size:'+size+'px;color:'+color+';left:0;top:0;'+(crit?'text-shadow:0 2px 3px #630900,0 0 7px #ff9510;-webkit-text-stroke-color:#922907':'')
+ if(pet)node.style.webkitTextStroke='1.5px #073b36'
  host.append(node)
  const max=Math.min(innerWidth-12,Math.max(58,b.width-8))
  const natural=node.offsetWidth
@@ -4119,7 +4120,7 @@ function number212(b,text,color,crit=false,host=document.body){
   rows.push({left,right,top,bottom:top+h})
  }
  const lift=reduced.matches?'none':'translateY(-14px)'
- node.animate([{opacity:1,transform:'none'},{opacity:1,offset:.68},{opacity:0,transform:lift}],{duration:1050,fill:'both'}).onfinish=()=>node.remove()
+ node.animate([{opacity:1,transform:'none'},{opacity:1,offset:.68},{opacity:0,transform:lift}],{duration:pet?800:1050,fill:'both'}).onfinish=()=>node.remove()
  setTimeout(()=>node.remove(),1150)
 }
 
@@ -4132,17 +4133,19 @@ function reset89(){
  clock89={ms:0,wall:Date.now(),due:{},fx:false,move:0}
 }
 reset89()
+const petTuning21=[[2640,27],[2000,9],[2440,20],[1880,7],[2200,14],[2760,29],[2080,13],[1960,11],[2120,16],[2600,26],[2480,21],[2160,17],[2040,10],[1840,6],[2320,18],[2400,23],[2280,19],[2520,25],[1920,8],[2240,12],[2360,15],[2560,24],[2680,22],[2720,28]]
+function petTempo21(id){return petTuning21[id]??[2300,18]}
 const interval110=1.15
 function actors89(guest){
  const a={u3:1800*interval110/speed84()}
- for(let j=1;j<=2;j++)if(team[j]?.hp)a['u'+j]=2000*interval110
+ for(let j=1;j<=2;j++)if(team[j]?.hp)a['u'+j]=petTempo21(team[j].pet)[0]
  const b=lord128()
  if(b?.bad.緩>clock89.ms)a.u3/=.65
  if(guest)return a
  const f=team[0]
  if(f?.friend&&f.hp){
   a.u0=1800*interval110/(f.speed89||1)
-  for(let j=1;j<=2;j++)if(f.state.team[j]?.hp)a['f'+j]=2000*interval110
+  for(let j=1;j<=2;j++)if(f.state.team[j]?.hp)a['f'+j]=petTempo21(f.state.team[j].pet)[0]
  }
  en.forEach((x,k)=>{if(x.v)a['e'+k]=interval110*(battle&&k===0?2500:1800+k*115)})
  if(firstWolf194())for(let k=1;k<en.length;k++)if(en[k].v)a["e"+k]*=1.2
@@ -4205,7 +4208,8 @@ async function advanceTime89(until,guest=false){
  // Exchange damage on a separate clock. The guest runs its own attack queue.
  if(!guest&&duo68?.host)actors.sync=1500
  for(const [key,span] of Object.entries(actors)){
-  c.due[key]??=key==='sync'?Math.min(actors.u3,1500):span
+  // A companion joining mid-wave must not replay all missed turns.
+  if(c.due[key]==null||c.due[key]<c.ms)c.due[key]=c.ms+(key==='sync'?Math.min(actors.u3,1500):span)
  }
  let changed=false
  while(partyAlive()&&t>=0){
@@ -5457,7 +5461,7 @@ function damage120(cell,value,crit=false,remote=false,status=''){
  if(!value&&mark197[status])return
  const target=(battle===2&&cell===en[0]?.cell&&$('beast201'))||$('foes').children[cell]
  if(current||D.open||!target?.offsetWidth||document.hidden)return
- if(status==='靈獸'){number212(target.getBoundingClientRect(),'靈獸 −'+points10(value),'#76ffde');return}
+ if(status==='靈獸'){number212(target.getBoundingClientRect(),'靈獸 −'+points10(value),'#76ffde',false,document.body,true);return}
  if(battle===2&&cell===en[0]?.cell&&value){impact201(value,crit);return}
  const b=target.getBoundingClientRect()
  if(crit&&!status){impactFX.floating(b,value,cell,0,remote);return}
@@ -5866,7 +5870,7 @@ function* petActions86(only){
  const ready107=(unit.charge107||0)>=4
  if(ready107)release188((echo86?'f':'u')+j)
  unit.charge107=ready107?0:(unit.charge107||0)+1
- if(!ready107)dmg=18
+ if(!ready107)dmg=petTempo21(unit.pet)[1]
  else if(unit.pet){
  const id=unit.pet,art=familiars[id],strength=0
  skill=art[1];dmg=art[5]
@@ -6866,7 +6870,7 @@ function petBook(){
 function petDetail(id){
  if(!data.pets[id])return
  const [names,skill,desc]=familiars[id],b=summoningBooks[id]
- show('<div class="atlasEntry">'+btn('‹ 召喚獸圖鑑','petBook()')+'<img class="spiritPic big" src="'+petSrc(id)+'" alt=""><h2>'+petName(id)+'</h2><h3>主動・'+skill+'</h3>'+desc+'。每次行動施放，無冷卻。<h3>被動・'+gifts57[id]+'</h3><p>'+summonSource(id)+'</p>'+(can57(id)?petSlots(id):b==null?'':red66('需攜帶對應功法')+btn('查看功法','bookInfo('+b+')'))+'<p>'+petStudyText(id)+'<br>出戰氣血 '+summonHP(id)+'</p>'+'</div>')
+ show('<div class="atlasEntry">'+btn('‹ 召喚獸圖鑑','petBook()')+'<img class="spiritPic big" src="'+petSrc(id)+'" alt=""><h2>'+petName(id)+'</h2><p>攻擊間隔 '+(petTempo21(id)[0]/1000).toFixed(2)+' 秒　普攻基礎傷害 '+points10(petTempo21(id)[1])+'</p><h3>主動・'+skill+'</h3>'+desc+'。每普攻 4 次立即施放。<h3>被動・'+gifts57[id]+'</h3><p>'+summonSource(id)+'</p>'+(can57(id)?petSlots(id):b==null?'':red66('需攜帶對應功法')+btn('查看功法','bookInfo('+b+')'))+'<p>'+petStudyText(id)+'<br>出戰氣血 '+summonHP(id)+'</p>'+'</div>')
 }
 function petSlots(id){
  return '<p>下場生效，兩格不可重複。</p>'+['pet2','pet'].map((key,j)=>btn((data[key]===id?'卸下':'派往')+'獸位 '+(j+1),'petChange('+id+',-1,'+j+')')).join('')
