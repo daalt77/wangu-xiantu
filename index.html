@@ -1107,7 +1107,7 @@ const Party246=(()=>{
  const owns=l=>!!session&&l?.session===session&&l.leaderId===uid
  const leader=()=>bound()&&ready&&!fault&&liveReady&&!room?.closed&&connected&&!document.hidden&&!atGate&&!paused&&owns(room?.live)&&until>now()
  const blocked=()=>soloStart||!!fault&&!(uid&&!rid&&Array.isArray(data.pendingSettlement))||bound()&&(!leader()||!was||!!peer()&&actorKey==='')
- const label=()=>room?.closed?'隊伍已解散，請退出隊伍。':bound()?'房號 '+rid+' ・ '+(fault?'寫入暫停':leader()?'隊長':!connected||!liveReady?'核對中':'隊員')+' ・ '+(peer()?room.presence?.[peer()]?'道友在線':'道友離線・保留同行':'等待道友'):'單機'
+ const label=()=>room?.closed?'隊伍已解散，請退出隊伍。':bound()?'房號 '+rid+' ・ '+(fault?'寫入暫停':leader()?'隊長':!connected||!liveReady?'核對中':!peer()?'房主':remotePilot(room?.live?.p)?'隊員':'同步中')+' ・ '+(peer()?room.presence?.[peer()]?'道友在線':'道友離線・保留同行':'等待道友'):'單機'
  function diagnostic(){
   const b=room?.live?.bank?.[uid],c=room&&data.claim248?.key===room.key?data.claim248:null
   const pending=b?Math.floor(b.xp)-(c?.xp||0):room?.live?0:null
@@ -1562,14 +1562,32 @@ const Party246=(()=>{
    fight:{fx:fxClock===clock89&&fxRoom===room?.key&&fxSession===session?fxRows.filter(r=>r[1]<=clock89.ms&&clock89.ms-r[1]<=5500):[],paired:!!team[0]?.friend,mode:battle,ms:Math.round(clock89.ms),hp:Math.round(h),mp:Math.round(m),mate:Math.round(team[0]?.hp||0),
     foes:en.slice(0,9).map(x=>({n:String(x.n),v:Math.round(x.v||0),max:Math.round(x.max||1),pass74:x.pass74||0,cell:x.cell??7}))}}
  }
- function showFight(p){
+ // A missing lease is not evidence that the other player is leading.
+ function remotePilot(p){
+  const other=peer(),l=room?.live
+  return !!other&&!!l&&p?.pilot===other&&p.fight?.paired===true&&l.leaderId===other&&
+   !l.paused&&now()-l.at<15000&&!!room.presence?.[other]?.[l.session]
+ }
+ function battleLabel(){
+  if(!bound())return ''
+  if(fault)return '同步暫停・請查看同行'
+  if(!connected)return '隊伍重新連線中'
+  if(!ready||!liveReady||paused)return '隊伍連線核對中'
+  if(leader()&&was&&(!peer()||actorKey))return ''
+  if(remotePilot(room?.live?.p))return '隊友帶隊・'+Math.floor(clock89.ms/1000)+' 秒'
+  return peer()?'隊伍同步中':'房主接手中'
+ }
+ function showFight(p,takeover=false){
   const f=p.fight
-  if(!f||!Array.isArray(f.foes)||!f.foes.length||f.paired===false&&peer())return
+  if(!peer()||!f||f.paired!==true||!Array.isArray(f.foes)||!f.foes.length||
+     (!takeover&&!remotePilot(p))||(p.pilot!==uid&&p.pilot!==peer()))return
   battle=[0,1,2,3].includes(f.mode)?f.mode:0
   en=f.foes.slice(0,9).map(x=>({n:String(x.n).replace(/[^一-鿿a-zA-Z0-9・]/g,'').slice(0,20),v:num(x.v),max:num(x.max)||1,pass74:Math.min(5,num(x.pass74)),cell:Math.min(8,num(x.cell))}))
-  h=num(f.mate);if(team[0]?.friend)team[0].hp=num(f.hp)
+  const self=p.pilot===uid
+  h=Math.min(hpMax(),num(self?f.hp:f.mate))
+  if(team[0]?.friend)team[0].hp=Math.min(team[0].max,num(self?f.mate:f.hp))
   t=Math.max(0,en.findIndex(x=>x.v));clock89.ms=num(f.ms)
-  if(!current){draw();$('round').textContent='隊友帶隊・'+Math.floor(clock89.ms/1000)+' 秒'}
+  if(!current&&!takeover)draw()
  }
  function safeItem(x){
   if(!x||typeof x.name!=='string'||!Number.isInteger(x.slot)||x.slot<0||x.slot>7||!Number.isFinite(x.v))check(false,'掉落內容不完整','item-invalid')
@@ -1795,11 +1813,9 @@ const Party246=(()=>{
   if(mine&&!was&&valid){
    const f=p.fight
    // A takeover must not restart a living wave or award an already completed fight.
-   if(f?.mode===0&&Array.isArray(f.foes)&&f.foes.some(x=>x.v>0)&&f.mate>0&&f.hp>0&&peer()){
-    const same=p.pilot===uid
+   if(f?.paired===true&&f.mode===0&&Array.isArray(f.foes)&&f.foes.some(x=>x.v>0)&&f.mate>0&&f.hp>0&&peer()){
     start(false,f.foes[0]?.pass74?-1:0)
-    showFight(p)
-    if(same){h=Math.min(hpMax(),num(f.hp));team[0].hp=Math.min(team[0].max,num(f.mate))}
+    showFight(p,true)
     for(const a of en){a.locked=0;a.bleed=0}
     draw()
    }else start(false)
@@ -1807,8 +1823,8 @@ const Party246=(()=>{
   }
   was=mine&&valid
   if(mine&&was)advanceShared()
-  if(!mine&&apply.fight!==JSON.stringify(p.fight)){showFight(p);if(p.fight)replayFX(p.fight);apply.fight=JSON.stringify(p.fight)}
-  if(!current)renderTeam()
+  if(!mine&&valid&&remotePilot(p)&&apply.fight!==JSON.stringify(p.fight)){showFight(p);if(p.fight)replayFX(p.fight);apply.fight=JSON.stringify(p.fight)}
+  if(!current){renderTeam();if(mine&&was&&!$('elapsed89'))draw()}
   return valid
  }
  // Fence every live transaction with the current device's committed login revision.
@@ -1957,7 +1973,7 @@ const Party246=(()=>{
   return running
  }
  async function announce(gen){
-  if(!bound()||document.hidden||atGate||!connected||paused||fault||opening)return
+  if(gen!==epoch||!bound()||document.hidden||atGate||!connected||paused||fault||opening)return
   opening=true
   const sid=session
   try{
@@ -1972,7 +1988,7 @@ const Party246=(()=>{
    verifyRoom(r,rid,uid);if(ended(r)){room=r;return leave(false,true)}
    verifyPersonal(r,uid,data)
    room=r;roomKey=r.key;data.roomKey248=r.key
-   if(busy||echo86){setTimeout(()=>announce(gen),250);return}
+   if(busy||echo86){setTimeout(()=>{if(gen===epoch&&!liveReady)announce(gen)},250);return}
    await step('apply / 登入核對',apply)
    ready=true
    await checkpoint(true)
@@ -2076,6 +2092,7 @@ const Party246=(()=>{
    else verifyPersonal(r,uid,data)
    ready=false;rid=id;room=r;roomKey=r.key;data.roomKey248=r.key;data.linkChange248=rev
    if(data.claim248?.key!==roomKey)delete data.claim248
+   was=false;until=0;liveReady=false;apply.fight=null;team[0]=vacant()
    delete data.sync248;localPartner=null;actorKey='';rawSeen='';published='';wire='';pendingAck=0
    check(save(),'本機無法保存隊伍連結','link-cache')
    connect();partnerMenu()
@@ -2268,12 +2285,19 @@ const Party246=(()=>{
  }
  document.addEventListener('visibilitychange',()=>document.hidden?pause():resume())
  window.addEventListener('pagehide',pause);window.addEventListener('pageshow',resume)
- setInterval(()=>{if(!document.hidden&&!paused&&bound()&&!fault)pump()},4000)
+ setInterval(()=>{
+  if(document.hidden||atGate||paused||!bound()||fault||closing||!connected)return
+  if(!liveReady){
+   if(!opening&&!pausing&&!busy&&!echo86&&!ended(room))announce(++epoch)
+   return
+  }
+  pump()
+ },4000)
  return {summary:label,
   canGear:()=>!gearBackupFailed&&(!scope||!!uid&&ready&&!fault&&!writing&&!running&&(!rid||liveReady)),
   gearPoint:()=>dirty,undoGear:n=>{dirty=n},
   gearFlush:async()=>{try{await checkpoint(true)}catch(e){fail(e,'gear','永久存檔');throw e}},
-  trialOpen,recordFX,refreshGear:()=>{if(bound())pump(false)},afterAction,canTravel,requestNext,markIdle,baseRate,prefix,boot,trial,home,google,account,paint,setting,logout,menu,note:()=>status(msg),open,connect:retry,retry,copy,leave,leaveFromLogin,leader,bound,blocked,win,lord,urgent,touch,pause,resume,diagnostic,hasPeer:()=>!!peer(),canCache:()=>!scope||!!uid&&(!fault||!rid&&Array.isArray(data.pendingSettlement))}
+  battleLabel,trialOpen,recordFX,refreshGear:()=>{if(bound())pump(false)},afterAction,canTravel,requestNext,markIdle,baseRate,prefix,boot,trial,home,google,account,paint,setting,logout,menu,note:()=>status(msg),open,connect:retry,retry,copy,leave,leaveFromLogin,leader,bound,blocked,win,lord,urgent,touch,pause,resume,diagnostic,hasPeer:()=>!!peer(),canCache:()=>!scope||!!uid&&(!fault||!rid&&Array.isArray(data.pendingSettlement))}
 })()
 
 const cloudMode=typeof inkCloud!=='undefined'
@@ -3475,7 +3499,7 @@ $('round').textContent='即時戰鬥　'+(clock89.ms/1000).toFixed(1)+' 秒'
 grid()
 $('hp').textContent=points10(h)+' / '+points10(hpMax())+(shield45?' 盾'+points10(shield45):'');$('mp').textContent=m+' / '+mpMax();$('life').style.width=100*h/hpMax()+'%';$('mana').style.width=100*m/mpMax()+'%'
 yields84();
-$('round').innerHTML='即時戰鬥 <span id="elapsed89">'+(clock89.ms/1000).toFixed(1)+'</span> 秒'+(aura?'　法相 '+aura:'')
+$('round').innerHTML=Party246.battleLabel()||'即時戰鬥 <span id="elapsed89">'+(clock89.ms/1000).toFixed(1)+'</span> 秒'+(aura?'　法相 '+aura:'')
 $('note').textContent=signMessage||'靈石 '+data.g+'　・　武器傷害 ＋'+value10(worn(0))+'　・　行囊 '+data.items.length
 region();
 const gate74=$('pass74'),i74=teamStage80()
@@ -4250,7 +4274,14 @@ async function tick89(delta){
  }finally{busy=false;Party246.afterAction();if(pendingPage!==null&&!D.open&&!atGate)openPendingPage()}
 }
 function pulse89(){
- if(gearSaving||Party246.blocked()){clock89.wall=Date.now();return}
+ if(gearSaving||Party246.blocked()){
+  clock89.wall=Date.now()
+  if(!current&&!document.hidden&&!atGate&&Party246.bound()){
+   const label=Party246.battleLabel(),node=$('round')
+   if(label&&node&&node.textContent!==label)node.textContent=label
+  }
+  return
+ }
  const c=clock89,now=Date.now()
  if(current===6||!data.created||data.away||reconnect84.lock||duo68?.joining||duo68&&!duo68.host||atGate||document.hidden||!auto&&!end){c.wall=now;return}
  if(busy)return
@@ -14260,7 +14291,7 @@ function panel(k,refresh=false){
  scroll.hidden=!k
  if(!refresh){scroll.scrollTop=0;window.scrollTo(0,0);if(!k){$('battleB').scrollTop=0;clock89.wall=Date.now()}}
  if(k===3&&!refresh&&current===3&&sel==null){tab=0;part=0;filter188=-1}
- if(!k){draw();if(Party246.bound()&&!Party246.leader())$('round').textContent='隊友帶隊・'+Math.floor(clock89.ms/1000)+' 秒';return}
+ if(!k){draw();return}
  scroll.innerHTML=clean188([null,()=>bloodEvent()+page188(),practice,inventory,journey,more,birth][k]())
  if(k===2)bindOrder85($('studyOrder'))
 }
