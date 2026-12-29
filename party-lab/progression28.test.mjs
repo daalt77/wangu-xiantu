@@ -16,11 +16,18 @@ test('offline XP is additive and preserves the starting territory and loot',()=>
  assert.deepEqual(b,c)
  assert.equal(b.drops,4)
 })
-test('learned passive survives unequip without granting a contract summon',()=>{
+test('passive requires both equipped manual and learned stage',()=>{
  const save={created:true,base248:1,room248:'',name:'道友',race:0,xp:0,items:[],moves:[1,-1,-1,-1],slots:[],knownBooks:[119,133],pet:9,pets:{9:true}}
  const calculated={revision:1,unlocked:[1],maxHP:900,maxMP:150,attack:120,agility:10,strength:5,root:5,mind:5,wisdom:5,magic:5,stages:{119:1}}
  const build=()=>character('a',{owner:'a',record:{schema:248,roomId:'',revision:1,state:JSON.stringify(save)},calculated})
+ assert.equal(build().petBoost,false)
+ save.master=119
  assert.equal(build().petBoost,true)
+ save.master=null;save.support=[119]
+ assert.equal(build().petBoost,true)
+ save.support=[]
+ assert.equal(build().petBoost,false)
+ save.support=[119]
  assert.deepEqual(build().companions,[])
  calculated.stages[119]=0
  assert.equal(build().petBoost,false)

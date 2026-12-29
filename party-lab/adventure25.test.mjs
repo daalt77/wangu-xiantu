@@ -113,3 +113,15 @@ test('report counts only shared stage wins, including offline partner and final 
   assert.equal(run('a','open',3000000).teamClears28,5)
  }finally{[a.zone,c.attack,c.maxHP]=old}
 })
+test('online guest may advance and a simultaneous host action cannot skip a zone',()=>{
+ const run=setup(),saved=structuredClone(a)
+ try{
+  a.zone=0;a.passes74={0:5};a.crowns=[0]
+  const host=run('a','create',0),f=run('b','join',1)
+  assert.ok(f.party.every(p=>p.online))
+  const target={zone:f.zone,wave:f.wave,pass:f.pass}
+  const next=run('b','next',2,f.seq+1,target)
+  assert.equal(next.zone,f.zone+1)
+  assert.equal(run('a','next',2,host.seq+1,target).zone,next.zone)
+ }finally{delete a.passes74;delete a.crowns;Object.assign(a,saved)}
+})

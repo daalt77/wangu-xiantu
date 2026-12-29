@@ -29,6 +29,7 @@ export function idle(r, ms) {
     p.xp+=Math.floor(p.xpDust/150000)
     p.stones+=Math.floor(p.goldDust/90000)
     const count=Math.floor(p.lootDust/900000)
+    if(p.session&&count)p.sand30=(p.sand30||0)+count
     if(p.session&&count)recordDrop(p,r.zone,0,count)
     p.drops+=count
     p.xpDust%=150000
@@ -124,6 +125,11 @@ function attack(r) {
   if(r.players[0].session){
     add(r,xp,stones,0)
     for(const p of r.players){
+      let sand=0
+      if(slot===6){if(Math.random()<.5)sand=5+Math.floor(Math.random()*6)}
+      else if(slot){if(Math.random()<.15)sand=2+Math.floor(Math.random()*3)}
+      else for(const enemy of enemies)if(Math.random()<.01)sand++
+      p.sand30=(p.sand30||0)+sand
       if(slot||Math.random()<0.08){recordDrop(p,r.zone,slot,1);p.drops++}
       if(slot&&r.players.length===2)p.teamClears28=(p.teamClears28||0)+1
       if(slot){p.progress??={};p.progress[r.fight.map]=Math.max(p.progress[r.fight.map]||0,slot)}

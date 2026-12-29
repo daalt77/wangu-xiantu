@@ -38,10 +38,11 @@ export function character(uid,{owner,record,calculated:c}){
  if(a.worn?.[0]!=null)check(weapon?.slot===0&&!weapon.repairPending&&(weapon.equipmentType??0)===0)
  const mods={}
  for(const [k,v] of Object.entries(c.mods??{}))if(/^[A-Za-z][A-Za-z0-9一-鿿]{0,35}$/.test(k)&&!Object.hasOwn(Object.prototype,k))mods[k]=num(v,0,100000)
- const active=[a.master,...(a.support||[])].filter(i=>Number.isInteger(i)&&a.knownBooks.includes(i))
+ const active=[a.master,...(a.support||[]).slice(0,2)].filter(i=>Number.isInteger(i)&&a.knownBooks.includes(i))
  const stage=i=>i==null?0:integer(c.stages?.[i]??0,0,7)
- const has=i=>a.knownBooks.includes(i)&&stage(i)>0
- const companions=[...new Set([a.pet,a.pet2])].filter(id=>Number.isInteger(id)&&id>=0&&id<26&&a.pets?.[id]&&(![9,10].includes(id)||active.includes(studyBooks[id])))
+ const inherited=[...new Set(Array.isArray(a.inherit30)?a.inherit30:[])].filter(i=>Number.isInteger(i)&&a.knownBooks.includes(i)&&!active.includes(i)&&stage(i)>=6).slice(0,Math.min(6,realm(a)))
+ const has=i=>(active.includes(i)||inherited.includes(i))&&stage(i)>0
+ const companions=[...new Set([a.pet,a.pet2])].filter(id=>Number.isInteger(id)&&id>=0&&id<26&&a.pets?.[id]&&(![9,10].includes(id)||active.includes(studyBooks[id])||inherited.includes(studyBooks[id])))
  const study=Object.fromEntries(companions.map(id=>[id,stage(studyBooks[id]??a.master)]))
  const books={},levels={}
  for(const i of unlocked){
@@ -57,8 +58,8 @@ export function character(uid,{owner,record,calculated:c}){
  return profile({...stats,revision,identity:{name:a.name,race:integer(a.race,0,15),gender:a.gender188==='女'?'女':'男'},
    rank:realm(a),physique:integer(a.form49??-1,-1,48),moves,slots,sequence,unlocked,levels,books,companions,study,evo29:Object.fromEntries(companions.map(i=>[i,level29(a,i)])),
    basicOnlyG:a.basicOnlyG===true,maxHP:integer(c.maxHP,1,100000000),maxMP:integer(c.maxMP,1,10000000),
-   attack:integer(c.attack,0,10000000),gear:{attack:num(weapon?.v??0),school:weapon?.weaponSchool,mods},
+   attack:integer(c.attack,0,10000000),gear:{attack:Math.round(num(weapon?.v??0)*(1000+18*integer(a.slotForge30?.[0]??0,0,50))/1000),school:weapon?.weaponSchool,mods},
    bow184:mods.bow184,thrift79:mods.thrift79,haste79:mods.haste79,
-   blood:has(106),petBoost:has(119),petPower:has(108),strongDot:has(105),focus:has(45),
+   single30:has(64),blood:has(106),petBoost:has(119),petPower:has(108),strongDot:has(105),focus:has(45),
    extraCap:{fire:+has(83)+2*has(112),poison:+has(82)+2*has(105),bleed:+has(84)+2*has(106)}})
 }

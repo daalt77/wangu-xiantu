@@ -45,3 +45,18 @@ test('two distinct profiles survive room reload without leaking unrelated item d
  assert.equal(JSON.stringify(r).includes('never-export-this'),false)
  assert.equal(JSON.stringify([a,b]),old)
 })
+test('雲端武器欄強化上限與戰鬥取整',()=>{
+ for(const [level,atk] of [[0,19],[5,21],[50,36]]){
+  assert.equal(character('a',fixture('a',{slotForge30:[level]})).gear.attack,atk)
+ }
+ assert.throws(()=>character('a',fixture('a',{slotForge30:[51]})))
+})
+test('圓滿可傳承集中攻擊與九幽雙召，未圓滿不生效',()=>{
+ const doc=fixture('a',{knownBooks:[0,64,133],inherit30:[64,133],pet:9,pet2:10,pets:{9:true,10:true}})
+ doc.calculated.stages={64:5,133:5}
+ assert.equal(character('a',doc).single30,false)
+ assert.deepEqual(character('a',doc).companions,[])
+ doc.calculated.stages={64:6,133:7}
+ assert.equal(character('a',doc).single30,true)
+ assert.deepEqual(character('a',doc).companions,[9,10])
+})
