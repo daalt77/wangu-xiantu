@@ -53,3 +53,19 @@ for(const mode of ['older','account','race','quota','pending','tab'])test('prese
  const raw=store.get('slot')
  await use();assert.equal(store.get('slot'),raw);assert.ok(!ctx.reload)
 })
+test('same progress across revisions ignores save timestamps and key order',()=>{
+ const {ctx,local,cloud}=setup()
+ local.stamp84=111
+ const reordered={g:10,...cloud,base248:8,backupAt:222}
+ ctx.reconcile21(local,reordered,8)
+ assert.equal(local.dirty248,false)
+})
+test('matching totals never hide changed gear or an unresolved exit',()=>{
+ for(const diff of [{items:[{id:1,locked:true}]},{pendingSettlement:[{id:'123456'}]}]){
+  const {ctx,local,cloud}=setup()
+  local.items=cloud.items=[{id:1,locked:false}]
+  Object.assign(local,diff)
+  ctx.reconcile21(local,cloud,5)
+  assert.equal(local.dirty248,true)
+ }
+})
