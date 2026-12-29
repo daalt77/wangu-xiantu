@@ -1,4 +1,4 @@
-import {step,view,nextWave} from './room.mjs'
+import {step,view,nextWave,idle} from './room.mjs'
 import {character} from './character.mjs'
 import route from './route.mjs'
 const requireOK=(v,msg='invalid')=>{if(!v)throw Error(msg)}
@@ -32,14 +32,18 @@ export function command(sql,uid,input,kit,time,random){
  if(action==='open')return {...view(r,uid),code:id}
  if(starting){
   requireOK(kit?.build&&seq===1)
-  if(action==='join')requireOK(r&&!r.closed&&r.players.length===1&&now-r.created<86400000,'invite')
+  if(action==='join')requireOK(r&&!r.closed&&r.players.length===1&&(kit.formal||now-r.created<86400000),'invite')
   else requireOK(!r,'reopen')
  }else{
   requireOK(['sync','leave','push','next','pause'].includes(action))
   const me=r?.players.find(p=>p.uid===uid)
   requireOK(me&&seq===me.lastSeq+1,'reopen')
  }
- const cmd={action,seq,zone:input.zone,wave:input.wave}
+ if(kit?.formal&&!starting){
+  const p=r.players.find(p=>p.uid===uid)
+  if(kit.build.revision>=(p.nextBuild||p.build).revision)p.nextBuild=kit.build
+ }
+ const cmd={action,seq,zone:input.zone,wave:input.wave,pass:input.pass??(input.wave===r?.wave?r?.pass:-1)}
  let next=step(r,uid,cmd,now,kit?.build)
  if(kit?.formal&&starting){
    const p=next.players.find(x=>x.uid===uid)
@@ -68,7 +72,8 @@ export function command(sql,uid,input,kit,time,random){
    p.progress??={}
    const map=route[next.zone-1][0]
    p.progress[map]=Math.max(p.progress[map]||0,next.cleared?6:next.pass)
-   if(next.closed)sql.exec('INSERT INTO settlements VALUES(?,?,?)',p.uid,p.session,JSON.stringify(receipt(next,p)))
+   if(next.closed)sql.exec('INSERT INTO settlements VALUES(?,?,?)',p.uid,p.session,JSON.stringify({...receipt(next,p),closedAt:now,pass:next.pass,
+     xpDust:p.xpDust,goldDust:p.goldDust,lootDust:p.lootDust}))
   }
  }
  if(next.closed){
@@ -90,8 +95,18 @@ export function official(sql,uid,input,kit,time,random){
  const {session,action}=input
  requireOK(typeof session==='string'&&/^[a-f0-9-]{36}$/.test(session))
  const done=sql.exec('SELECT receipt FROM settlements WHERE uid=? AND session=?',uid,session).toArray()[0]
- if(done)return JSON.parse(done.receipt)
- const row=sql.exec('SELECT state FROM battles JOIN active USING(code) WHERE uid=?',uid).toArray()[0]
+ if(done){
+  const final=JSON.parse(done.receipt)
+  // Freeze catch-up once, so a retry can't credit a second interval.
+  if(final.closedAt!=null&&!final.empty&&final.resumedAt==null){
+   const elapsed=Math.max(0,Math.min(86400000,time-final.closedAt))
+   idle({players:[final],zone:final.zone,pass:final.pass},elapsed)
+   final.resumedAt=time
+   sql.exec('UPDATE settlements SET receipt=? WHERE uid=? AND session=?',JSON.stringify(final),uid,session)
+  }
+  return final
+ }
+ const row=sql.exec('SELECT state,code FROM battles JOIN active USING(code) WHERE uid=?',uid).toArray()[0]
  if(!row){
   if(action==='open')return {empty:true,session}
   if(action==='cancel'){
@@ -105,6 +120,11 @@ export function official(sql,uid,input,kit,time,random){
   const me=JSON.parse(row.state).players.find(p=>p.uid===uid)
   requireOK(me?.session===session,'changed')
   if(['create','join','cancel'].includes(action))throw Error('reopen')
+  if(action==='open')input={...input,action:'sync',code:row.code,seq:me.lastSeq+1}
+  if(input.refresh){
+   requireOK(kit?.allowed&&kit.session===session,'changed')
+   kit={...kit,formal:true}
+  }else kit=null
  }
  const out=command(sql,uid,input,kit,time,random)
  if(out.closed)return official(sql,uid,{session,action:'open'},null,time,random)
