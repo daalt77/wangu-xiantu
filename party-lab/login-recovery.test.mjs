@@ -69,3 +69,43 @@ test('matching totals never hide changed gear or an unresolved exit',()=>{
   assert.equal(local.dirty248,true)
  }
 })
+
+async function login24(mode){
+ const {ctx,store,local,cloud}=setup()
+ const k='wangu_xiantu_v2.g248.A.ink2'
+ Object.assign(local,{xp:2707,g:2625,items:[1],moves:[]})
+ Object.assign(cloud,{xp:15196,g:34188,items:Array(8).fill(2),moves:[]})
+ if(mode==='pending')local.pendingSettlement=[{id:1}]
+ if(mode==='higher')local.xp=16000
+ const raw=JSON.stringify(local)
+ store.set(k,raw)
+ Object.assign(ctx,{joining:false,roomId:()=>'',scope:'A',expectedSave:raw,sessionStorage:{getItem(){},setItem(){}},
+  remote:{state:JSON.stringify(cloud),revision:5,roomId:''},$:()=>null})
+ if(mode==='quota')ctx.localStorage.setItem=()=>{throw Error()}
+ if(mode==='silent')ctx.localStorage.setItem=()=>{}
+ vm.runInNewContext(part(' function validateSave(',' function noRollback(')+part(' async function enter(u,read)',' function setting()'),ctx)
+ let reads=0
+ const read=async(name,fn)=>{
+  if(name==='重新載入角色'){ctx.reloaded=true;return}
+  if(++reads===2&&mode==='race')ctx.remote.revision++
+  return fn()
+ }
+ ctx.conflict21=()=>{ctx.prompted=true}
+ try{await ctx.enter({uid:'A',providerData:[{providerId:'google.com'}]},read)}catch(e){ctx.error=e.code||e.message}
+ return {ctx,store,k,raw,cloud}
+}
+test('cloud ahead: backup exact old slot before reload, no prompt',async()=>{
+ const {ctx,store,k,raw,cloud}=await login24()
+ assert.equal(ctx.error,undefined)
+ assert.ok(ctx.reloaded&&!ctx.prompted)
+ assert.equal(store.get(k+'.auto24'),raw)
+ assert.deepEqual(JSON.parse(store.get(k)),cloud)
+})
+for(const [mode,code] of Object.entries({quota:'backup-failed',silent:'backup-failed',race:'revision-changed',pending:'revision-conflict',higher:'revision-conflict'})){
+ test('automatic login preserves phone on '+mode,async()=>{
+  const {ctx,store,k,raw}=await login24(mode)
+  assert.equal(ctx.error,code)
+  assert.equal(store.get(k),raw)
+  assert.ok(!ctx.reloaded)
+ })
+}
