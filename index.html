@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端同行 2.0.27</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端同行 2.0.28</title><style>
 #foes.hasMiniD{position:relative}
 #foes.hasMiniD::before{content:"";position:absolute;inset:1% 16% 33.6%;background:var(--miniD) center bottom/contain no-repeat;pointer-events:none;z-index:1;filter:drop-shadow(0 4px 4px #080811cc) drop-shadow(0 0 6px #ffc46270);animation:miniBreathD 3.6s ease-in-out infinite;transform-origin:bottom center;transition:opacity .35s}
 #foes.hasMiniD.downMiniD::before{opacity:0}
@@ -1630,7 +1630,7 @@ const Party246=(()=>{
   if(!b||!rev||writing||echo86)throw Error('changed')
   const [strength,root,agility,magic,mind,wisdom]=b.stats
   const keys=['art79','basic79','opening79','boss79','weak79','bone79','blood79','spell184','petAtk79','petLife79','petHeal79','bow184','thrift79','haste79',...atlasElements.map(e=>'e79'+e)]
-  const books=[...new Set([data.master,...(data.support||[]),...b.skills.map(([i])=>volume221(i)?.id),...b.pets.map(([i])=>studyBook57(i))])].filter(i=>Number.isInteger(i)&&library[i])
+  const books=[...new Set([45,83,82,84,112,105,106,108,119,data.master,...(data.support||[]),...b.skills.map(([i])=>volume221(i)?.id),...b.pets.map(([i])=>studyBook57(i))])].filter(i=>Number.isInteger(i)&&library[i]&&data.knownBooks.includes(i))
   return {revision:rev,strength,root,agility,magic,mind,wisdom,maxHP:b.hp,maxMP:b.mp,attack:b.attack,
    unlocked:b.skills.map(x=>x[0]),bloodLevel:b.skills.find(x=>x[0]>=14&&x[0]<=21)?.[1]||1,
    stages:Object.fromEntries(books.map(i=>[i,bookStage(i)])),mods:Object.fromEntries(keys.map(k=>[k,Math.max(0,mod(k))]))}
@@ -1848,7 +1848,7 @@ const Party246=(()=>{
   if(state?.passes){
    try{cleared=num(JSON.parse(state.passes)?.[z])}catch{}
   }
-  return {xp:(12+routeIndex101(z)+Math.min(5,cleared))/150,g:(2+tier(z))/15,d:1/900}
+  return {xp:(tier(z)>=1?.9:1)*(12+routeIndex101(z)+Math.min(5,cleared))/150,g:(2+tier(z))/15,d:1/900}
  }
  // Only count real breaks in combat. A slow transaction is not a break.
  let breaks=[]
@@ -2565,6 +2565,7 @@ const Party246=(()=>{
  setInterval(fast19,550)
  return {summary:label,
   canGear:()=>!gearBackupFailed&&(!scope||!!uid&&ready&&!fault&&!writing&&!running&&(!rid||liveReady)),
+  gearPending28:()=>!!(scope&&uid&&ready&&!fault&&!gearBackupFailed&&(!rid||liveReady)&&(writing||running)),
   gearPoint:()=>dirty,undoGear:n=>{dirty=n},
   gearFlush:async()=>{try{await checkpoint(true)}catch(e){fail(e,'gear','永久存檔');throw e}},
   battleLabel,preview19,fieldOpen,trialOpen,active25,serverOpen23,download24,recordFX,refreshGear:()=>{if(bound())pump(false)},afterAction,canTravel,requestNext,markIdle,baseRate,prefix,boot,trial,home,google,account,paint,setting,logout,menu,note:()=>status(msg),open,connect:retry,retry,copy,leave,leaveFromLogin,leader,bound,blocked,win,lord,urgent,touch,pause,resume,diagnostic,hasPeer:()=>!!peer(),canCache:()=>!scope||!!uid&&(!fault||!rid&&Array.isArray(data.pendingSettlement))}
@@ -2819,7 +2820,7 @@ function eraseConfirmed(n){
 }
 
 // Keep this release identifier in sync with release.json when publishing.
-const gameRelease={build:167,version:'2.0.27',title:'雲端同行'}
+const gameRelease={build:168,version:'2.0.28',title:'雲端同行'}
 let latestRelease=null,checkingRelease=false,lastReleaseCheck=0
 function releaseNotes(){
  const next=latestRelease
@@ -4675,7 +4676,7 @@ let queue84=false
 function idleRate(){
  if(Party246.bound())return Party246.baseRate()
  return {
-  xp:(mapXP73(data.zone)+4)*(100+mod('xp79'))/15000,
+  xp:(tier(data.zone)>=1?.9:1)*(mapXP73(data.zone)+4)*(100+mod('xp79'))/15000,
   g:(6*(2+tier(data.zone))+Math.round(mod('coin79')))/90
  }
 }
@@ -6605,11 +6606,12 @@ function strikeKeys79(i){
  if(i&&e)keys.push('spell184')
  return keys
 }
-function strikeFactor79(i,k){
- const a=en[k],keys=strikeKeys79(i)
+function strikeFactor79(i,k){return affixFactor28(i,en[k],battle&&k===0)}
+function affixFactor28(i,a,boss=false){
+ const keys=strikeKeys79(i)
  if(a.v>.8*a.max)keys.push('opening79')
  if(a.weak)keys.push('weak79')
- if(a.pass74||battle&&k===0)keys.push('boss79')
+ if(a.pass74||boss)keys.push('boss79')
  return 1+keys.reduce((v,key)=>v+mod(key),0)/100
 }
 
@@ -6889,7 +6891,7 @@ function health101(a,k){
  const regular=210+20*k,highest=210+20*(en.length-1)
  const base=a.pass74||battle?a.max:(veteran104(k)?highest*1.3:regular)*patrolScale104()*Math.sqrt(6/Math.max(5,en.length))
  const growth=(1+.43*depth+.018*depth*depth)*Math.sqrt(difficulty187())
- const scaled=Math.round(base*growth*multiplier)
+ const scaled=Math.round(base*growth*multiplier*(tier(data.zone)>=1?1.25:1))
  const elite=veteran104(k)
  const lord=k===0&&battle===2
  const minor=a.pass74||k===0&&(battle===1||battle===3)
@@ -6967,8 +6969,9 @@ function sealReward(item,shared186=false){
 function units(){if(battle>=4)return 8+(battle-4)*4+vaultId*4;return (battle===2?5:en.length)+(battle===2?12:battle?5:0)+tier(data.zone)}
 
 function mapXP73(z){return 8+Math.max(0,trail.indexOf(z))+cleared74(z)}
+function victory28(value){return rank()>=1?Math.max(1,Math.round(value*.22)):value}
 function battleXP(count,level,patrol=false){
- const points=(patrol?.6*(mapXP73(data.zone)+4):mapXP73(data.zone)+Math.max(0,Math.min(6,count)-2))*(100+mod('xp79'))+(data.xpRemainder||0)
+ const points=victory28(patrol?.6*(mapXP73(data.zone)+4):mapXP73(data.zone)+Math.max(0,Math.min(6,count)-2))*(100+mod('xp79'))+(data.xpRemainder||0)
  data.xpRemainder=points%100
  return Math.floor(points/100)
 }
@@ -6977,7 +6980,7 @@ function xpSplit(raw){
  return {gain:Math.floor(points/100),dust:points%100,bank:0}
 }
 function settleXP(raw){const out=xpSplit(raw);data.carryDust=out.dust;data.sealedXP=0;return out.gain}
-function xpGuide(){return '<div class="xpHint">前 14 個領地為練皮境，後續依推圖路線升境，每層所需經驗逐層增加，跨境後繼續提高。每勝基礎 ＋'+mapXP73(data.zone)+'・主線每圖多 1 點，本地每破一關再加 1 點。跨境不扣減，多餘經驗全額保留，經驗達標自動突破。</div>'}
+function xpGuide(){return '<div class="xpHint">前 14 個領地為練皮境，後續依推圖路線升境，每層所需經驗逐層增加，跨境後繼續提高。每勝基礎 ＋'+victory28(mapXP73(data.zone))+'，依領地、關卡與敵人數量計算。跨境不扣減，多餘經驗全額保留，經驗達標自動突破。</div>'}
 
 </script><script>
 const forms=[["幻蝶體", "黃品", "空間", "神識", 4, "身法", 1, 64, ["A02", "D04", "G06"]], ["鏡鹿體", "黃品", "空間", "神識", 4, "悟性", 1, 64, ["A02", "D04", "G06"]], ["縮地鼠體", "黃品", "空間", "神識", 4, "根骨", 1, 65, ["A03", "D05", "G07"]], ["夜影豹體", "黃品", "空間", "神識", 4, "力量", 1, 65, ["A03", "D05", "G07"]], ["空鳴蟬體", "黃品", "空間", "神識", 4, "靈力", 1, 66, ["A04", "D06", "G08"]], ["幻紋貓體", "黃品", "空間", "神識", 4, "身法", 1, 66, ["A04", "D06", "G08"]], ["影貂體", "黃品", "空間", "神識", 4, "悟性", 1, 67, ["A05", "D07", "G09"]], ["隙兔體", "黃品", "空間", "神識", 4, "根骨", 1, 67, ["C05", "F07"]], ["疾風狼體", "黃品", "風", "身法", 4, "力量", 1, 68, ["A01", "D03", "G05"]], ["青羽鷹體", "黃品", "風", "身法", 4, "靈力", 1, 68, ["A05", "D07", "G09"]], ["逐風馬體", "黃品", "風", "身法", 4, "悟性", 1, 69, ["A06", "D08", "G10"]], ["旋羽燕體", "黃品", "風", "身法", 4, "根骨", 1, 69, ["A06", "D08", "G10"]], ["風紋狐體", "黃品", "風", "身法", 4, "力量", 1, 70, ["A07", "D09"]], ["乘風鶴體", "黃品", "風", "身法", 4, "神識", 1, 70, ["A07", "D09"]], ["蒼翼隼體", "黃品", "風", "身法", 4, "靈力", 1, 71, ["A08", "D10"]], ["鳴風猿體", "黃品", "風", "身法", 4, "悟性", 1, 71, ["A08", "D10"]], ["雷角鹿體", "黃品", "雷", "力量", 4, "悟性", 1, 72, ["A09", "E01"]], ["霆羽鴉體", "黃品", "雷", "力量", 4, "根骨", 1, 72, ["A09", "E01"]], ["電尾貂體", "黃品", "雷", "力量", 4, "神識", 1, 73, ["A10", "E02"]], ["驚雷虎體", "黃品", "雷", "力量", 4, "靈力", 1, 73, ["A10", "E02"]], ["紫電蛇體", "黃品", "雷", "力量", 4, "身法", 1, 74, ["B01", "E03"]], ["震山牛體", "黃品", "雷", "力量", 4, "悟性", 1, 74, ["B01", "E03"]], ["雷鳴蛙體", "黃品", "雷", "力量", 4, "根骨", 1, 75, ["B02", "E04"]], ["霹靂鷹體", "黃品", "雷", "力量", 4, "神識", 1, 75, ["B02", "E04"]], ["鐵背熊體", "黃品", "金", "力量", 4, "靈力", 1, 76, ["B03", "E05"]], ["金翎雕體", "黃品", "金", "力量", 4, "身法", 1, 76, ["B03", "E05"]], ["銀牙狼體", "黃品", "金", "力量", 4, "悟性", 1, 77, ["B04", "E06"]], ["銅甲犀體", "黃品", "金", "力量", 4, "根骨", 1, 77, ["B04", "E06"]], ["刃羽鶴體", "黃品", "金", "力量", 4, "神識", 1, 78, ["B05", "E07"]], ["金爪狸體", "黃品", "金", "力量", 4, "靈力", 1, 78, ["B05", "E07"]], ["鋼甲蠍體", "黃品", "金", "力量", 4, "身法", 1, 79, ["B06", "E08"]], ["劍齒虎體", "黃品", "金", "力量", 4, "悟性", 1, 79, ["B06", "E08"]], ["青角鹿體", "黃品", "木", "悟性", 4, "力量", 1, 80, ["B07", "E09"]], ["翠葉蝶體", "黃品", "木", "悟性", 4, "神識", 1, 80, ["B07", "E09"]], ["古藤猿體", "黃品", "木", "悟性", 4, "靈力", 1, 81, ["B08", "E10"]], ["藥香鼠體", "黃品", "木", "悟性", 4, "身法", 1, 81, ["B08", "E10"]], ["木紋蛇體", "黃品", "木", "悟性", 4, "根骨", 1, 82, ["B09", "F01"]], ["碧枝螳體", "黃品", "木", "悟性", 4, "力量", 1, 82, ["B09", "F01"]], ["春羽雀體", "黃品", "木", "悟性", 4, "神識", 1, 83, ["B10", "F02"]], ["花冠兔體", "黃品", "木", "悟性", 4, "靈力", 1, 83, ["B10", "F02"]], ["寒泉鯉體", "黃品", "水", "靈力", 4, "身法", 1, 84, ["C01", "F03"]], ["霧羽鷺體", "黃品", "水", "靈力", 4, "悟性", 1, 84, ["C01", "F03"]], ["雪爪豹體", "黃品", "水", "靈力", 4, "根骨", 1, 85, ["C02", "F04"]], ["水紋蟒體", "黃品", "水", "靈力", 4, "力量", 1, 85, ["C02", "F04"]], ["冰牙獺體", "黃品", "水", "靈力", 4, "神識", 1, 86, ["C03", "F05"]], ["湧潮龜體", "黃品", "水", "靈力", 4, "身法", 1, 86, ["C03", "F05"]], ["凝露蛙體", "黃品", "水", "靈力", 4, "悟性", 1, 87, ["C04", "F06"]], ["碧波鴨體", "黃品", "水", "靈力", 4, "根骨", 1, 87, ["C04", "F06"]], ["赤焰狐體", "黃品", "火", "靈力", 4, "神識", 1, 88, ["A01", "D03", "G05"]], ["炎爪虎體", "黃品", "火", "靈力", 4, "神識", 1, 88, ["C05", "F07"]], ["火羽雀體", "黃品", "火", "靈力", 4, "身法", 1, 89, ["C06", "F08"]], ["紅鬃馬體", "黃品", "火", "靈力", 4, "悟性", 1, 89, ["C06", "F08"]], ["陽紋鹿體", "黃品", "火", "靈力", 4, "根骨", 1, 90, ["C07", "F09"]], ["熔甲蜥體", "黃品", "火", "靈力", 4, "力量", 1, 90, ["C07", "F09"]], ["火鱗蛇體", "黃品", "火", "靈力", 4, "神識", 1, 91, ["C08", "F10"]], ["燼尾貓體", "黃品", "火", "靈力", 4, "身法", 1, 91, ["C08", "F10"]], ["石甲龜體", "黃品", "土", "根骨", 4, "悟性", 1, 92, ["C09", "G01"]], ["沙蹄牛體", "黃品", "土", "根骨", 4, "力量", 1, 92, ["C09", "G01"]], ["岩角羊體", "黃品", "土", "根骨", 4, "神識", 1, 93, ["C10", "G02"]], ["厚土熊體", "黃品", "土", "根骨", 4, "靈力", 1, 93, ["C10", "G02"]], ["黃沙蠍體", "黃品", "土", "根骨", 4, "身法", 1, 94, ["D01", "G03"]], ["地穴蛛體", "黃品", "土", "根骨", 4, "悟性", 1, 94, ["D01", "G03"]], ["玄岩豬體", "黃品", "土", "根骨", 4, "力量", 1, 95, ["D02", "G04"]], ["山脊蜥體", "黃品", "土", "根骨", 4, "神識", 1, 95, ["D02", "G04"]], ["太虛鯨體", "玄品", "空間", "神識", 8, "靈力", 2, 96, ["A11", "C15", "F13"]], ["裂影獙體", "玄品", "空間", "神識", 8, "身法", 2, 96, ["A11", "C15", "F13"]], ["夢澤蜃體", "玄品", "空間", "神識", 8, "悟性", 2, 97, ["A12", "C16", "F14"]], ["遁界貍體", "玄品", "空間", "神識", 8, "根骨", 2, 97, ["A12", "C16", "F14"]], ["九翎鵬體", "玄品", "風", "身法", 8, "神識", 2, 98, ["A13", "D11", "F15"]], ["鳴沙鴞體", "玄品", "風", "身法", 8, "靈力", 2, 98, ["A13", "D11", "F15"]], ["乘雲鸞體", "玄品", "風", "身法", 8, "悟性", 2, 99, ["A14", "D12", "F16"]], ["食風蝠體", "玄品", "風", "身法", 8, "根骨", 2, 99, ["A14", "D12", "F16"]], ["夔角牛體", "玄品", "雷", "力量", 8, "根骨", 2, 100, ["A15", "D13", "G11"]], ["紫煞貂體", "玄品", "雷", "力量", 8, "神識", 2, 100, ["A15", "D13", "G11"]], ["雷紋犼體", "玄品", "雷", "力量", 8, "靈力", 2, 101, ["A16", "D14", "G12"]], ["鬼電蛛體", "玄品", "雷", "力量", 8, "身法", 2, 101, ["A16", "D14", "G12"]], ["鎏骨象體", "玄品", "金", "力量", 8, "悟性", 2, 102, ["B11", "D15", "G13"]], ["噬鐵狼體", "玄品", "金", "力量", 8, "根骨", 2, 102, ["B11", "D15", "G13"]], ["金翎雕王體", "玄品", "金", "力量", 8, "神識", 2, 103, ["B12", "D16", "G14"]], ["血刃螳體", "玄品", "金", "力量", 8, "靈力", 2, 103, ["B12", "D16", "G14"]], ["千歲鹿體", "玄品", "木", "悟性", 8, "身法", 2, 104, ["B13", "E11", "G15"]], ["絞根蟒體", "玄品", "木", "悟性", 8, "根骨", 2, 104, ["B13", "E11", "G15"]], ["春華麟體", "玄品", "木", "悟性", 8, "力量", 2, 105, ["B14", "E12", "G16"]], ["腐花蛾體", "玄品", "木", "悟性", 8, "神識", 2, 105, ["B14", "E12", "G16"]], ["鎮海黿體", "玄品", "水", "靈力", 8, "神識", 2, 106, ["B15", "E13"]], ["寒潭魅體", "玄品", "水", "靈力", 8, "身法", 2, 106, ["B15", "E13"]], ["冰川鯤體", "玄品", "水", "靈力", 8, "悟性", 2, 107, ["B16", "E14"]], ["溺月蛟體", "玄品", "水", "靈力", 8, "根骨", 2, 107, ["B16", "E14"]], ["朱冠鳳體", "玄品", "火", "靈力", 8, "力量", 2, 108, ["C11", "E15"]], ["燼尾狐體", "玄品", "火", "靈力", 8, "神識", 2, 108, ["C11", "E15"]], ["赤脊龍體", "玄品", "火", "靈力", 8, "身法", 2, 109, ["C12", "E16"]], ["吐焰魈體", "玄品", "火", "靈力", 8, "悟性", 2, 109, ["C12", "E16"]], ["負山龜體", "玄品", "土", "根骨", 8, "力量", 2, 110, ["C13", "F11"]], ["蝕石蠍體", "玄品", "土", "根骨", 8, "神識", 2, 110, ["C13", "F11"]], ["地鳴獸體", "玄品", "土", "根骨", 8, "靈力", 2, 111, ["C14", "F12"]], ["黃泉蜥體", "玄品", "土", "根骨", 8, "身法", 2, 111, ["C14", "F12"]], ["虛空鯤鵬體", "地品", "空間", "神識", 16, "身法", 4, 112, []], ["太虛白澤體", "地品", "空間", "神識", 16, "根骨", 4, 112, []], ["裂雲鵬體", "地品", "風", "身法", 16, "神識", 4, 113, []], ["九天青鸞體", "地品", "風", "身法", 16, "靈力", 4, 113, []], ["震岳夔龍體", "地品", "雷", "力量", 16, "身法", 4, 114, []], ["紫霄雷麟體", "地品", "雷", "力量", 16, "悟性", 4, 114, []], ["鎮獄金象體", "地品", "金", "力量", 16, "根骨", 4, 115, []], ["庚金白虎體", "地品", "金", "力量", 16, "神識", 4, 115, []], ["建木神鹿體", "地品", "木", "悟性", 16, "靈力", 4, 116, []], ["長生青龍體", "地品", "木", "悟性", 16, "身法", 4, 116, []], ["玄海龍龜體", "地品", "水", "靈力", 16, "悟性", 4, 117, []], ["寒淵冰凰體", "地品", "水", "靈力", 16, "根骨", 4, 117, []], ["焚天朱雀體", "地品", "火", "靈力", 16, "力量", 4, 118, []], ["炎獄赤龍體", "地品", "火", "靈力", 16, "神識", 4, 118, []], ["撼世玄武體", "地品", "土", "根骨", 16, "身法", 4, 119, []], ["太古山犀體", "地品", "土", "根骨", 16, "悟性", 4, 119, []], ["無相虛空體", "天品", "空間", "神識", 32, "根骨", 8, -1, []], ["九天無蹤體", "天品", "風", "身法", 32, "神識", 8, -1, []], ["九霄雷尊體", "天品", "雷", "力量", 32, "靈力", 8, -1, []], ["萬刃不滅體", "天品", "金", "力量", 32, "身法", 8, -1, []], ["萬古長生體", "天品", "木", "悟性", 32, "根骨", 8, -1, []], ["滄海無量體", "天品", "水", "靈力", 32, "根骨", 8, -1, []], ["大日焚天體", "天品", "火", "靈力", 32, "力量", 8, -1, []], ["萬岳鎮世體", "天品", "土", "根骨", 32, "靈力", 8, -1, []]]
@@ -7209,7 +7212,7 @@ function petBook(){
 function petDetail(id){
  if(!data.pets[id])return
  const [names,skill,desc]=familiars[id],b=summoningBooks[id]
- show('<div class="atlasEntry">'+btn('‹ 召喚獸圖鑑','petBook()')+'<img class="spiritPic big" src="'+petSrc(id)+'" alt=""><h2>'+petName(id)+'</h2><p>攻擊間隔 '+(petTempo21(id)[0]/1000).toFixed(2)+' 秒　普攻基礎傷害 '+points10(petTempo21(id)[1])+'</p><h3>主動・'+skill+'</h3>'+desc+'。每普攻 4 次立即施放。<h3>被動・'+gifts57[id]+'</h3><p>'+summonSource(id)+'</p>'+(can57(id)?petSlots(id):b==null?'':red66('需攜帶對應功法')+btn('查看功法','bookInfo('+b+')'))+'<p>'+petStudyText(id)+'<br>出戰氣血 '+summonHP(id)+'</p>'+'</div>')
+ show('<div class="atlasEntry">'+btn('‹ 召喚獸圖鑑','petBook()')+'<img class="spiritPic big" src="'+petSrc(id)+'" alt=""><h2>'+petName(id)+'</h2><p>攻擊間隔 '+(petTempo21(id)[0]/1000).toFixed(2)+' 秒　普攻基礎傷害 '+points10(petTempo21(id)[1])+'</p><h3>主動・'+skill+'</h3>'+desc+'。每普攻 4 次立即施放。<h3>被動・'+gifts57[id]+'</h3><p>'+summonSource(id)+'</p>'+(can57(id)?petSlots(id):b==null?'':red66('需攜帶對應功法')+btn('查看功法','bookInfo('+b+')'))+'<p>'+petStudyText(id)+'<br>出戰氣血 '+points10(summonHP(id))+'</p>'+'</div>')
 }
 function petSlots(id){
  return '<p>下場生效，兩格不可重複。</p>'+['pet2','pet'].map((key,j)=>btn((data[key]===id?'卸下':'派往')+'獸位 '+(j+1),'petChange('+id+',-1,'+j+')')).join('')
@@ -7400,7 +7403,7 @@ function linked(i){
 function imprint(a){
  if(!a.skill)return ''
  let i=a.skill
- return '<div class="unique"><b>'+powers[binds.indexOf(i)]+'・'+skills[i][0]+'</b><br>'+(i===3?'治療':'傷害')+' ＋'+points10(a.slot?12:30)+'　'+(sealPct(a)<60?'封印中':!equipped(a)?'未裝備':data.moves.includes(i)?'已啟用':'需配置招式')+'<br>'+({2:'落雷震擊',9:'流血延長 1 回合',10:'額外回復 30 氣血',4:'額外回靈 8',1:'對半血以下敵人增傷 25%',3:'回靈 12'})[i]+'（同招不重複）<br>'+['','連動時回復 22 氣血','連動時回靈 6','連動時暴擊率 ＋12%','連動時暴擊傷害 ＋40%','連動時冷卻減一回合','連動時冷卻減一回合'][a.slot]+'</div>'
+ return '<div class="unique"><b>'+powers[binds.indexOf(i)]+'・招式加成「'+skills[i][0]+'」</b><br>'+(i===3?'治療':'傷害')+' ＋'+points10(Math.round((a.slot?12:30)*sealPct(a)/100))+'　'+(sealPct(a)<60?'封印中':!equipped(a)?'未裝備':!learned(i)?(i===2?'初級武學總綱修習 24 點解鎖':'尚未領悟'):data.moves.includes(i)?'已配置':'可在配招選擇')+'<br>裝備提供加成，不直接授予招式。'+'<br>'+({2:'落雷震擊',9:'流血延長 1 回合',10:'額外回復 30 氣血',4:'額外回靈 8',1:'對半血以下敵人增傷 25%',3:'回靈 12'})[i]+'（同招不重複）<br>'+['','連動時回復 22 氣血','連動時回靈 6','連動時暴擊率 ＋12%','連動時暴擊傷害 ＋40%','連動時冷卻減一回合','連動時冷卻減一回合'][a.slot]+'</div>'
 }
 function equipped(a){return !!a&&Object.entries(data.worn||{}).some(([k,id])=>id===a.id&&gearFits(a,+k))}
 function partyInfo(){
@@ -8832,8 +8835,9 @@ function awardJewel(z){
 function activeVolumes45(){
  return [...new Set([data.master,...(data.support||[])].filter(i=>Number.isInteger(i)&&data.knownBooks?.includes(i)))]
 }
-function activePassives71(){return activeVolumes45().filter(i=>passiveText[i]&&bookStage(i)>=1)}
-function hasP(i){return activeVolumes45().includes(i)&&bookStage(i)>=1}
+function learnedBooks28(){return [...new Set(data.knownBooks||[])].filter(i=>Number.isInteger(i)&&library[i]&&bookStage(i)>=1)}
+function activePassives71(){return learnedBooks28().filter(i=>passiveText[i]&&bookStage(i)>=1)}
+function hasP(i){return !!library[i]&&!!data.knownBooks?.includes(i)&&bookStage(i)>=1}
 function rune(n){return activePassives71().reduce((v,i)=>v+(library[i]?.kind===n&&passiveText[i].startsWith(modes[n])?3+3*grade2(i):0),0)}
 function studyCap(i){return 1800*2**library[i].grade}
 function hpMax(){return Math.round((1+.12*pD(10)+.15*pD(23))*({8:1.15,10:1.5,12:2}[id49()]||1)*(420+Math.round(mod("life79")+stat('根骨')*6+stat('力量')*2)+rank()*165)*(1+.03*passive188(4)))}
@@ -9516,13 +9520,13 @@ function techInfo(i,group){
 }
 
 function passiveStatus(i){
- return !hasP(i)?'未修煉・未生效':data.master===i?'主修':data.support[0]===i?'輔修一':'輔修二'
+ return !hasP(i)?'未修煉・未生效':data.master===i?'主修':data.support[0]===i?'輔修一':data.support[1]===i?'輔修二':'已入門'
 }
 function passiveMenu(){
  const ids=activePassives71()
  const rows=ids.map(i=>btn('<div class="band23"><b>'+library[i].name+'</b><span>'+passiveStatus(i)+'・'+atlasGrades[grade2(i)]+'</span></div><small>'+passive2(i)+'</small>','passiveInfo('+i+')','row23')).join('')
  const caps=Object.entries(dots124).map(([key,[,,,name]],j)=>'<span style="color:'+['#abe798','#ff9b94','#ffbf72'][j]+'">'+name+' '+limit124(key)+' 層</span>').join('')
- show(detailStyle23()+'<div class="ink23"><h2>功法被動</h2>'+(rows||'<p>暫無生效被動，主輔修達入門後啟用。</p>')+
+ show(detailStyle23()+'<div class="ink23"><h2>功法被動</h2>'+(rows||'<p>暫無生效被動，功法入門後自動啟用。</p>')+
  '<b>每名敵人的疊層上限</b><div class="chips23">'+caps+'</div>'+btn('更換功法','changeManual()','action')+
  '<details><summary>傷害與持續時間</summary><p>中毒　每層 '+layer125('poison55')+' 點真傷，持續 3 次敵方行動。</p><p>流血　每層扣最大氣血 1%，王怪 0.35%，持續 2～4 次。易傷時提高 20%。</p><p>燃燒　每層為點燃一擊基礎傷害的 20%，持續 3 次，受火系與燃燒加成影響。</p><p>同類一起刷新，滿層只續期，保留原傷害。短效不會縮短時間，同行取較高上限。</p></details></div>')
 }
@@ -9905,7 +9909,7 @@ function rules66(){
  ['境界與經驗','每 14 個領地一個大境界，每境九層，升級需求逐層增加，突破後繼續提高。經驗達標自動突破。每過一張圖，下一張每勝基礎經驗增加 1 點。無境界懲罰，溢出全額保留。'],
  ['領地推進','掛機累積經驗，挑戰五個小關後擊敗領地王，再點下一圖。首勝可得套裝與至寶。'],
  ['體魄取得','首戰後，各領地戰勝野怪或小圖王有 12% 機會抽取體魄。抽中天品 0.1%、地品 0.9%、玄品 8%、黃品 91%。該品階已集滿則不再掉落。'],
- ['功法與體魄','主修與輔修的被動全部自動生效，換下即解除。僅收藏不生效。每勝主輔修各加 1 點。進度條顯示本階點數，升階後重新起算，總點數保留在功法詳情。體魄每勝增加 20 點及悟性加成，首勝另計。首戰抽取時同屬性地品 1%、玄品 8%，無可選則回到黃品。進化使用體膏。'],
+ ['功法與體魄','功法入門後被動常駐，換下仍生效。主輔修決定修習與屬性加成。每勝主輔修各加 1 點。進度條顯示本階點數，升階後重新起算，總點數保留在功法詳情。體魄每勝增加 20 點及悟性加成，首勝另計。首戰抽取時同屬性地品 1%、玄品 8%，無可選則回到黃品。進化使用體膏。'],
  ['裝備詞綴','普通 0、精良 1、稀有 2、史詩 3、套裝 2、傳說 3 條。傳說另有一條依部位固定的特殊詞綴。裝備達鍛骨、金丹、大成各多一條一般詞綴，直接掉落與吞噬升境相同。領地王至寶維持原有固定效果。'],
  ['裝備升境','裝備依掉落領地決定境界。點選裝備後，可吞噬其他部位的備品。經驗滿且角色達到下一境，便可手動升境。武器每境傷害加 5，其餘每境減傷加 1 個百分點。招式、強化、套裝與詞綴保留。領地王至寶不參與吞噬。'],
  ['戰鬥與裝備','背包點 ⇅ 可依評分排序，綠箭頭表示評分高於現裝。武器每點傷害 4 分，其他裝備每點減傷 18 分。詞綴依數值占比與階級估分，天生效果、異能、傳說特效與套裝另計。可邀一名仙友、兩隻召喚獸。召喚獸隨角色素質與功法熟練度成長。一鍵穿裝推薦評分較高的裝備，主屬性下降時請自行勾選。'],
@@ -11454,7 +11458,7 @@ function plus188(name){
 }
 function gear188(j){return gearValue(worn(j))}
 function guardBooks(){
- return activeVolumes45().filter(i=>library[i].kind===6&&bookStage(i)>=1).length
+ return learnedBooks28().filter(i=>library[i].kind===6&&bookStage(i)>=1).length
 }
 function blockLimit(){
  return Math.min(85,75+5*guardBooks())+(pD(19)?5:0)
@@ -11477,7 +11481,7 @@ function onGuard(){
 }
 function breakBook(i){return library[i].kind===2?[5,8,12,15][grade2(i)]:0}
 function breakFromBooks(){
- return activeVolumes45().reduce((n,i)=>n+(bookStage(i)>=1?breakBook(i):0),0)
+ return learnedBooks28().reduce((n,i)=>n+(bookStage(i)>=1?breakBook(i):0),0)
 }
 function breakPassive(){return Math.min(50,mod('weaponBreak')+mod('ringBreak')+breakFromBooks())}
 function breakSkill(i){
@@ -11519,7 +11523,7 @@ function offense188(i){
  const s=stat('力量'),l=stat('靈力')
  return (i>=252&&i<280?Math.max(s,l):physical188(i)?s:l)
 }
-function passive188(j){return activeVolumes45().filter(i=>bookStage(i)>=j).reduce((sum,i)=>sum+1+grade2(i)-library[i].grade,0)}
+function passive188(j){return learnedBooks28().filter(i=>bookStage(i)>=j).reduce((sum,i)=>sum+1+grade2(i)-library[i].grade,0)}
 // VIT and INT use legacy keys 根骨 and 靈力, not the old 悟性 (now DEX).
 function defenseRating188(magic,bonus=stat(magic?'靈力':'根骨')){
  return Math.max(0,(magic?65:102)+bonus)
@@ -11607,7 +11611,7 @@ function passiveText188(i){
  const n=bookStage(i),x=library[i],g=2**x.grade
  return '<div class="shape">'+[1,4,5].map((k,j)=>'<p>'+steps[k]+'・'+thresholds66[k]*g+' 點 '+(n>=k?'已解鎖':'未解鎖')+'<br>'+[passive2(i)||'攻擊 +2%', '氣血上限 +'+3*(1+grade2(i)-x.grade)+'%', '傷害 +'+4*(1+grade2(i)-x.grade)+'%'][j]+'</p>').join('')+'<p>流派・'+['多段增傷 8%','流血上限 +1','開戰護盾 5%','靈獸增傷 8%'][x.kind%4]+'（小成）</p></div>'
 }
-function style188(j){return activeVolumes45().filter(i=>bookStage(i)>=4&&library[i].kind%4===j).length}
+function style188(j){return learnedBooks28().filter(i=>bookStage(i)>=4&&library[i].kind%4===j).length}
 const titles188=['初行','鐵骨','破山','凝神','丹華','元靈','入道','洞真','合道','渡劫','無上']
 function next188(){const i=rank()+1;return '<p>稱號・'+titles188[i-1]+'</p>'+(i<REALMS.length?'<p>突破 '+levels[i]+'・'+titles188[i]+'，全屬性 +4%、自由點 +12、靈石 +'+1000*i+'、凝靈砂 +'+20*i+'。'+realmGift188[i]+'</p>':'')}
 const realmGift188=['','普攻 +5%','神骨・天賦神通','暴擊 +3%','開戰護盾 5%','靈獸傷害 +10%・第二神通三選一','招式傷害 +10%','全傷害 +12%・第三神通三選一','','','']
@@ -11858,12 +11862,14 @@ function movePicker188(k){
  const tools='<div class="filters47">'+menu('武器流派',schools226)+menu('修行流派',practices227())+'</div>'
 
  const ids=ids195(),order=order176(data.sequence)
- const tiles=skills.flatMap((s,i)=>{
+ const linkedMove=worn(0)?.skill
+  const tiles=skills.flatMap((s,i)=>{
   if(!s||!allowed188(i))return []
   const j=order.indexOf(ids.indexOf(i))
   return [btn((j>=0?'<i>'+(j+1)+'</i>':'')+moveIcon195(i),'peek195('+k+','+i+',true)','tile195').replace('<button','<button data-arm="'+school226(i,arm227())+'" data-dao="'+practice227(i)+'"')]
  })
- return tiles.length?tools+'<div class="choices195">'+tiles.join('')+'</div>':'<p>尚未領悟可用招式。</p>'
+ const link=linkedMove&&skills[linkedMove]?'<p>武器加成・'+(allowed188(linkedMove)?btn(skills[linkedMove][0]+'　查看配招','peek195('+k+','+linkedMove+',true)'):skills[linkedMove][0]+'（'+(linkedMove===2?'初級武學總綱修習 24 點解鎖':'尚未領悟')+'）')+'</p>':''
+ return tiles.length?link+tools+'<div class="choices195">'+tiles.join('')+'</div>':'<p>尚未領悟可用招式。</p>'
 }
 function clean188(s){
  return s.replace(/(?:其餘|全部|所有)?(?:一般)?招式?冷卻(?:時間)?(?:再)?(?:減少|減|縮短|－|-)?\s*(?:1|一)?\s*(?:回合)?/g,'下次蓄力減一').replace(/冷卻/g,'蓄力').replaceAll('根骨','防禦').replaceAll('寶術','招式').replaceAll('至寶','舊印').replaceAll('套裝','單件').replace(/([天地玄黃]品)招式/g,'招式').replaceAll('十六族','八族')
@@ -11942,7 +11948,7 @@ function factor188(i,k,crit=critical,stability){
  const multi=pattern55(i)==='隨機五連擊'||i===247
  const stable=stability??(i?stability188()+(1-stability188())*R():1)
  const bonus=gear188(5)+gear188(6)+(physical188(i)?0:gear188(3)*2)
- return factorD(i,k,crit,stability!=null)*stable*1.23**rank()*(1+bonus/100+passive188(5)*.04+activeVolumes45().filter(x=>!passiveText[x]&&bookStage(x)>=1).length*.02+(multi?style188(0)*.08:0))*
+ return factorD(i,k,crit,stability!=null)*stable*1.23**rank()*(1+bonus/100+passive188(5)*.04+learnedBooks28().filter(x=>!passiveText[x]&&bookStage(x)>=1).length*.02+(multi?style188(0)*.08:0))*
  (rank()>=1&&!i?1.05:1)*(rank()>=6&&i?1.1:1)*(rank()>=7?1.12:1)*(i&&(stability==null?b.doubled:b.guarantee)?2:1)*(clan188()===6&&h<hpMax()/2?1.2:1)*(clan188()===4&&!i?1.12:1)
 }
 function zoneFoes188(){
@@ -13516,7 +13522,7 @@ function arena199(){
  <g fill="url(#gold199)" stroke="#583c24"><path d="M65 14h60v10H65zM65 96h60v12H65zM23 41h10v23H23zM157 41h10v23h-10z"/><ellipse cx="95" cy="11" rx="29" ry="6"/><path d="M95 28l32 30-32 31-32-31z"/></g>
  <path d="M95 34l25 24-25 25-25-25z" fill="#58261e"/><text x="95" y="66" text-anchor="middle" fill="#ffdf94" font-size="24">武</text>
  <path d="M44 47v11m5-11v11m92-11v11m5-11v11M70 113h50M70 117h50" stroke="#c8a572" stroke-width="3"/></svg>
- <i>∞ / 滿血</i><div class="gauge"><div></div></div></div></div>
+ <i>滿血木樁・套用實裝詞綴</i><div class="gauge"><div></div></div></div></div>
  <div class="tools">
  <select class="arm" aria-label="切換武器"></select><select class="form" aria-label="切換體魄"></select><button class="all">掛滿異常</button><button class="clear">清除狀態</button>
  <select class="single" aria-label="單項異常"></select><select class="move" aria-label="試招招式"></select><button class="cast">立即施招</button></div>
@@ -13571,7 +13577,8 @@ function arena199(){
  function fire(skill,rotate=false){
   const arm=+q('arm').value,m=moves[+q('move').value],k=gearSchools.indexOf(resolveAttackSchool({weaponSchool:gearSchools[arm]},m.id,!skill)),route=cards49[profile.form49]?.route
   const roots=[5,4,1,2,6,3,8,7],e=roots[Math.floor(route/2)]||0,r=route%2?roots[Math.ceil(route/2)]:e
-  const style=skill?[k,e,r]:null,base=skill?m.base:basic
+  const style=skill?[k,e,r]:null
+  const base=(skill?m.base:basic)*affixFactor28(skill?m.id:0,{v:max,max,weak:has('易傷')})
   const a=hero.getBoundingClientRect(),b=target.getBoundingClientRect()
   let loaded=false
   if(skill){
@@ -14997,7 +15004,21 @@ function saveGear(change,done){
  })
 }
 function structuredCloneSafe(value){return JSON.parse(JSON.stringify(value))}
+let pendingWear28=false
 function commitWear(rows){
+ if(pendingWear28)return false
+ if(Party246.gearPending28()){
+  const actor=data,key=saveKey,dialog=D.open,screen=current,selection=sel,request=rows.map(row=>({...row}))
+  pendingWear28=true
+  return (async()=>{
+   try{
+    for(let n=0;n<30&&Party246.gearPending28();n++)await new Promise(resolve=>setTimeout(resolve,100))
+   }finally{pendingWear28=false}
+   if(actor!==data||key!==saveKey||dialog!==D.open||screen!==current||selection!==sel||!slotCheck()||busy||echo86||gearSaving)return false
+   if(!Party246.canGear()){show('同步尚未完成，裝備未變更。請稍後再試。');return false}
+   return commitWear(request)
+  })()
+ }
  const used=new Set(),targets=new Set()
  for(const {i,id,oldId} of rows){
   const a=id&&data.items.find(x=>x.instanceId===id)
