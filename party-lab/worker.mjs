@@ -9,7 +9,7 @@ export default {
     const {room,uid,command}=await request.json()
     if(!env.TEST_USERS.split(',').includes(uid)||typeof room!=='string'||!/^[0-9]{6}$/.test(room))
       return new Response(null,{status:403})
-    return Response.json(await env.PARTIES.getByName('hero3-'+room).run(uid,command),{
+    return Response.json(await env.PARTIES.getByName('party4-'+room).run(uid,command),{
       headers:{'Cache-Control':'no-store'}
     })
   }
@@ -23,7 +23,7 @@ export class Party extends DurableObject {
     const before=row && JSON.parse(row.state)
     if(command.action==='read') return view(before,uid)
     // No await between read and atomic single-row update.
-    const after=step(before,uid,command,Math.max(Date.now(),before?.at||0))
+    const after=step(before,uid,command,Math.max(Date.now(),before?.at||0),true)
     if(after!==before) sql.exec('INSERT INTO room VALUES (1,?) ON CONFLICT(id) DO UPDATE SET state=excluded.state',JSON.stringify(after))
     return view(after,uid)
   }

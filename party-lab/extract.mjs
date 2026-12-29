@@ -20,6 +20,8 @@ export function original(path){
  part('function focusBooks239()', 'function practices227('),
  part('function addBooks227()', 'function filter227('),
  part('function native123(', 'function effect55('),
+ part('function bookKind('),part('const skillElements='),part('function moveElement('),part('function effect55(', 'function describe55('),
+ part('const familiars=[','function seedPets('),part('const beasts57=[','const gifts57='),
  part('function legacy227(', 'function artAttack('),
  part('function powerForArt('),
  part('function order176(', 'function clearRelicSlots('),
@@ -31,7 +33,7 @@ export function original(path){
  const atlasElements=['空間','風','雷','金','木','水','火','土'],passiveText={},sagas=Array.from({length:7},()=>[]),limits=[],normals=[],syncExtra=()=>{}
  let data={boneLevels:[]}
  prepareVolumes();initExtraBones()
- const all=[]
+ const all=[],effects={}
  for(let id=0;id<=306;id++){
   if([5,7].includes(id)||id>=234&&id<=246||id>=252&&id<280)continue
   const a=id>=30?combatArt(id):null,body=id>=22?boneArts[id-22]:bloodArts[id-14]
@@ -45,6 +47,7 @@ export function original(path){
   const book=library.find(b=>b.skill===id)||library[id===2?0:bookExtras[id]?.[0]]
   if(!name||!Number.isFinite(power)||!Number.isFinite(cost))throw Error('data '+id)
   skills[id]=[name,cost]
+  effects[id]=[moveElement(id)||"",effect55(id)]
   all.push([id,name,cost,power,school,scope,book?.id??null,book?.grade??0,a?.kind??-1])
  }
  function compare(actor) {
@@ -63,7 +66,7 @@ export function original(path){
  const liveFast188=()=>data.fast,stat=()=>data.agility,trait=()=>0,innate=()=>false
  const mod=k=>data[k]||0,hasP=k=>k===106&&data.blood,pD=()=>false,atk=()=>data.attack
  const rank=()=>data.rank,volume221=()=>data.book,grade2=()=>data.grade,bookStage=()=>data.stage
- return {all,compare}
+ return {all,compare,effects,pets:familiars.map(x=>[x[0][0],x[1],x[5]])}
  `].join('\n')
  return vm.runInNewContext('(function(){'+src+'})()',{}, {timeout:1500})
 }

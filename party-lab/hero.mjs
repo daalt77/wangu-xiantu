@@ -1,3 +1,4 @@
+import {startPets,factor,onHit,after} from './battle-effects.mjs'
 import rows from './arts.mjs'
 export const arts=new Map(rows.map(([id,name,cost,power,school,scope,book,grade,kind])=>
   [id,{id,name,cost,power,school,scope,book,grade,kind}]))
@@ -9,7 +10,7 @@ export function profile(input) {
   const slots=[...input.moves,...input.slots]
   const rotation=[...new Set([...input.sequence.filter(i=>order.includes(i)),...order])]
     .map(i=>slots[i]).filter(i=>i>0&&arts.has(i)&&input.unlocked.includes(i))
-  return {...input,rotation,weapon:schools.includes(input.weapon)?input.weapon:'拳法'}
+  return {...input,rotation,weapon:schools.includes(input.gear?.school??input.weapon)?(input.gear?.school??input.weapon):'拳法'}
 }
 export function sample(index) {
   return profile({weapon:index?'劍法':'琴法',moves:index?[2,1,-1,-1]:[38,219,-1,-1],
@@ -22,6 +23,7 @@ export function speed(c) {
 export const interval=c=>Math.max(1,Math.round(2070/speed(c)))
 export function reset(p){
   p.hp=p.build.maxHP;p.mp=p.build.maxMP;p.pos=0;p.swings=0;p.fast=false;p.aura=0
+  startPets(p)
   p.wait=interval(p.build)
 }
 function cost(c,a) {
@@ -45,8 +47,9 @@ export function stats(c,a){
   const level=Math.min(10,Math.max(1,c.levels[id]??book?.level??1))
   const power=a.power+(bone?15*(level-1):0)
   const mult=id?(1+.05*c.rank)*(1+.05*(level-1))*(book?2.5**(book.grade-a.grade)*(1+.10*(book.level-1)+.02*book.stage):1):1
-  const base=!id?46+c.attack:scope==='單體'?power+c.attack:
-    (46+c.attack+power)*(['全體','全體轉單體'].includes(scope)?.52:.72)
+  const attack=c.attack+(c.gear?.attack||0)
+  const base=!id?46+attack:scope==='單體'?power+attack:
+    (46+attack+power)*(['全體','全體轉單體'].includes(scope)?.52:.72)
   return {base,mult,school:id&&a.school?a.school:c.weapon,...cost(c,a)}
 }
 function targets(live,scope,rand) {
@@ -88,14 +91,15 @@ export function act(p,party,enemies,rand){
     const scatter=scope==='隨機五連擊'
     const raw=scatter?Math.round(base*(id===171?.54:.48)):base
     const rankFactor=1.23**c.rank*(c.rank>=1&&!id?1.05:1)*(c.rank>=6&&id?1.1:1)*(c.rank>=7?1.12:1)
-    const amount=Math.round(raw*mult*rankFactor*(scope==='全體轉單體'?2:1)*(p.aura?1.25:1))
+    const amount=(raw*mult*rankFactor*(scope==='全體轉單體'?2:1)*(p.aura?1.25:1))
     const passes=scatter?5:id===247?3:1
     for(let i=0;i<passes;i++){
       const live=enemies.filter(e=>e.hp>0)
       if(!live.length)break
       for(const foe of targets(live,scope,rand)){
-        const damage=Math.min(amount,foe.hp)
+        const damage=Math.min(Math.round(amount*factor(p,a,foe)),foe.hp)
         foe.hp-=damage
+        onHit(c,a,foe,damage,rand)
         event.hits.push({cell:foe.cell,damage})
       }
     }
@@ -105,5 +109,6 @@ export function act(p,party,enemies,rand){
   if(id===26||kind===11||id===18)for(const ally of party)if(ally.hp>0)
     ally.hp=Math.min(ally.build.maxHP,ally.hp+(id===26?(ally===p?90:40):65))
   if(kind===10&&id!==133||id===19)p.hp=Math.min(c.maxHP,p.hp+75)
+  after(p,a,enemies,event.hits,rand)
   return event
 }

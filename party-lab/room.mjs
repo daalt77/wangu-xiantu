@@ -1,11 +1,14 @@
+import {enemyTurn,petAct} from './battle-effects.mjs'
 // The adapter supplies authenticated identity and server time. No player save writes.
 const DAY = 86400000
 const LEASE = 15000
 import {act,profile,interval,reset,sample} from './hero.mjs'
 import {realm,encounter} from './encounter.mjs'
 const valid = condition => { if (!condition) throw new Error('invalid action') }
-function member(uid, now,index=0) {
-  const p={uid, build:sample(index),until:now+LEASE, xp:0, stones:0, drops:0, lastSeq:0, xpDust:0, goldDust:0, lootDust:0}
+function member(uid, now,index,lab) {
+  const kit=index?{physique:31,companions:[9,19],gear:{school:'劍法',attack:12,mods:{art79:10}}}
+    :{physique:5,companions:[2,3],gear:{school:'琴法',attack:12,mods:{basic79:10}}}
+  const p={uid, build:lab?profile({...sample(index),...kit}):sample(index),until:now+LEASE, xp:0, stones:0, drops:0, lastSeq:0, xpDust:0, goldDust:0, lootDust:0}
   reset(p)
   return p
 }
@@ -34,10 +37,11 @@ function idle(r, ms) {
 function nextWave(r) {
   const slot=r.push?r.pass+1:0
   const size=r.zone===1&&!r.pass&&r.players.length===2?3:6
-  r.fight=encounter(r.zone,slot,realm(r.zone),r.players.length===2,0,r.pass,size)
+  r.fight=encounter(r.zone,slot,realm(r.zone),r.players.length===2,r.players[0].build.companions?.length||0,r.pass,size)
   r.wave++
   r.battleMs=0
   for(const [k,e] of r.fight.enemies.entries()){
+    if(slot&&k===0)e.chief=true
     const span=(1800+k*115)*1.15
     e.period=e.wait=k===0&&slot?(slot===6?(r.fight.rite===10?1550:2250):1750):Math.round(span*(k>0&&slot===6&&r.zone===1?1.2:1))
   }
@@ -56,22 +60,29 @@ function attack(r) {
     r.seed=(Math.imul(1664525,r.seed)+1013904223)>>>0
     return r.seed/4294967296
   }
+  function emit(event,actor){
+    if(!event)return
+    r.events.push({...event,actor,serial:++r.serial,wave:r.wave})
+    if(r.events.length>20)r.events.shift()
+  }
   for(const [index,p] of r.players.entries()){
-    if(p.wait)continue
-    const event=act(p,r.players,enemies,rand)
-    if(event){
-      r.events.push({...event,actor:index,serial:++r.serial,wave:r.wave})
-      if(r.events.length>20)r.events.shift()
+    if(!p.wait){
+      emit(act(p,r.players,enemies,rand),index)
+      p.wait=interval(p.build)
     }
-    p.wait=interval(p.build)
+    for(const u of p.pets)if(u.hp&&!u.wait){
+      emit(petAct(p,u,enemies,rand),index)
+      u.wait=2300
+    }
+  }
+  for(const e of enemies) {
+    if(e.wait||!e.hp)continue
+    e.wait=e.period
+    const target=r.players.findIndex(p=>p.hp>0)
+    if(target<0)break
+    enemyTurn(e,r.players[target],rand,event=>emit(event,event.counter?target:null))
   }
   if(enemies.some(e=>e.hp)){
-    for(const e of enemies) {
-      if(e.wait)continue
-      e.wait=e.period
-      const target=r.players.find(p=>p.hp>0)
-      if(e.hp&&target)target.hp=Math.max(0,target.hp-e.basic)
-    }
     if(!r.players.some(p=>p.hp)){r.push=false;nextWave(r)}
     return
   }
@@ -90,7 +101,7 @@ function advance(r, now) {
   const active=Math.max(0,Math.min(now,lastOnline)-r.at)
   let remaining=active
   while(remaining>0) {
-    const actors=[...r.players,...r.fight.enemies.filter(e=>e.hp)]
+    const actors=[...r.players,...r.players.flatMap(p=>p.pets.filter(u=>u.hp)),...r.fight.enemies.filter(e=>e.hp)]
     const delay=Math.min(remaining,...actors.map(p=>p.wait))
     valid(Number.isSafeInteger(delay)&&delay>0)
     for(const p of actors)p.wait-=delay
@@ -103,14 +114,14 @@ function advance(r, now) {
   r.at=now
 }
 // Commands are serialized per room. seq is per member, including retries.
-export function step(previous, uid, command, now) {
+export function step(previous, uid, command, now,lab=false) {
   valid(typeof uid==='string' && uid.length>0 && Number.isSafeInteger(now) && now>=0)
   const {action,seq}=command
   valid(Number.isSafeInteger(seq) && seq>0)
   let r=structuredClone(previous)
   if(!r) {
     valid(action==='create' && seq===1)
-    r={players:[member(uid,now)],zone:1,pass:0,at:now,closed:false,cleared:false,
+    r={players:[member(uid,now,0,lab)],zone:1,pass:0,at:now,closed:false,cleared:false,
        seed:1,serial:0,events:[],push:false,wave:0,battleMs:0,revision:0}
     nextWave(r)
   }
@@ -123,7 +134,7 @@ export function step(previous, uid, command, now) {
     advance(r,now)
     if(!me) {
       // Do not let a late joiner inherit fractional rewards earned before joining.
-      me=member(uid,now,1)
+      me=member(uid,now,1,lab)
       r.players.push(me)
       if(!r.battleMs&&!r.players[0].swings&&r.fight.enemies.every(e=>e.hp===e.max)) nextWave(r)
     } else {
@@ -168,7 +179,7 @@ export function view(r,uid) {
   const {zone,pass,wave,revision,at,closed,push,cleared}=r
   return {fight:structuredClone(r.fight),zone,pass,hp,wave,revision,at,closed,push,cleared,
     events:structuredClone(r.events),nextSequence:me.nextSequence?.slice(),
-    party:r.players.map(p=>({self:p===me,hp:p.hp,mp:p.mp,pos:p.pos,basicOnlyG:p.build.basicOnlyG,online:!closed&&p.until>at,swings:p.swings})),
+    party:r.players.map(p=>({self:p===me,pets:structuredClone(p.pets),shield:p.shield,ward:p.ward,hp:p.hp,mp:p.mp,pos:p.pos,basicOnlyG:p.build.basicOnlyG,online:!closed&&p.until>at,swings:p.swings})),
     leader:r.players[0]===me,seq:me.lastSeq,xp:me.xp,stones:me.stones,drops:me.drops}
 }
 
