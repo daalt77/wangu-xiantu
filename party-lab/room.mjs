@@ -116,6 +116,7 @@ function attack(r) {
     add(r,xp,stones,0)
     for(const p of r.players){
       if(slot||Math.random()<0.08){recordDrop(p,r.zone,slot,1);p.drops++}
+      if(slot&&r.players.length===2)p.teamClears28=(p.teamClears28||0)+1
       if(slot){p.progress??={};p.progress[r.fight.map]=Math.max(p.progress[r.fight.map]||0,slot)}
     }
   }else add(r,xp,stones,r.wave%3===0?1:0)

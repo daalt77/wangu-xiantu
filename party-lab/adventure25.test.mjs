@@ -94,3 +94,22 @@ test('new configuration takes effect on next wave',()=>{
   assert.equal(v.party[0].maxHP,7777)
  }finally{c.maxHP=hp}
 })
+test('report counts only shared stage wins, including offline partner and final receipt',()=>{
+ const run=setup(),old=[a.zone,c.attack,c.maxHP]
+ try{
+  a.zone=0;c.attack=1200;c.maxHP=15000
+  let host=run('a','create',0)
+  host=run('a','sync',14000,host.seq+1)
+  assert.equal(host.teamClears28,0)
+  let guest=run('b','join',14001)
+  assert.equal(guest.teamClears28,0)
+  for(let i=1;i<=20;i++)guest=run('b','sync',14001+5000*i,guest.seq+1)
+  assert.equal(guest.party[0].online,false)
+  assert.equal(guest.teamClears28,5)
+  assert.equal(guest.pass,5)
+  const last=run('b','leave',114002,guest.seq+1)
+  assert.equal(last.teamClears28,5)
+  assert.equal(run('a','open',2000000).teamClears28,5)
+  assert.equal(run('a','open',3000000).teamClears28,5)
+ }finally{[a.zone,c.attack,c.maxHP]=old}
+})

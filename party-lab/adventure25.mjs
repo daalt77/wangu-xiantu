@@ -145,6 +145,7 @@ export function connect(api){
    try{await navigator.clipboard.writeText('W-'+v.code);note.textContent='已複製邀請碼'}catch{prompt('邀請碼','W-'+v.code)}
   })
   if(!v.push&&(!v.cleared||v.zone<112))button(v.cleared?'前往下一領地':v.pass===5?'挑戰領地王':'繼續推圖',()=>send(v.cleared?'next':'push'))
+  if(api.report)button('報告',api.report)
   button('退隊並結算',()=>{if(confirm('雙方將結束同行，離線好友下次登入時結算。'))send('leave')})
  }
  function retry(ms=5000){clearTimeout(timer);if(!document.hidden&&!stopped)timer=setTimeout(()=>send(room?'sync':'open'),ms)}
