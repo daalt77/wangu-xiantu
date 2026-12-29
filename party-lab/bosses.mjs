@@ -1,5 +1,5 @@
 import rites from './rites.mjs'
-import {depth} from './encounter.mjs'
+import {depth,teamAttack28} from './encounter.mjs'
 import {receive} from './battle-effects.mjs'
 import {effects} from './catalog.mjs'
 
@@ -93,7 +93,7 @@ function volley(r,name,raw,all,emit,id=-1){
  const target=list.find(x=>b.taunt>now&&x.i===b.tank&&x.slot===-1)||list[b.turn%list.length]
  const hits=[],rage=now<180000?0:1+Math.floor((now-180000)/10000)
  const scale=Math.min(1,.42+.15*b.t+.09*(b.depth-b.t))*(r.players[0].build.rank>=b.t+2?.6:1)
- const base=Math.round(raw*scale)
+ const base=teamAttack28(Math.round(raw*scale),r.players.length===2)
  for(const {p,i,slot,max} of all?[...list.slice(1),list[0]]:[target]){
   if(!p.hp||!e.hp)continue
   let d=base

@@ -6434,6 +6434,7 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  const targets=basic||wave?targets177(a,b||a,basic):null
  if(targets)count=targets.length
  if(boss)raw=Math.round(power177(raw,basic,wave,heavy,id,count,a,scale177)*difficulty187())
+ if(battle<4&&pair109())raw=Math.round(raw*1.05)
  if(a.age){raw=Math.round(raw*.9);a.age=0}
  if(a.frail188>clock89.ms&&scale177===1&&!(id>=0&&a.frail55))raw=Math.round(raw*.7)
  if(a.confuse188>clock89.ms){
@@ -6993,7 +6994,7 @@ function difficulty187(z=data.zone){
  return Math.min(1,.42+.15*r+.09*(depth-r))*(rank()>=r+2?.6:1)
 }
 function health101(a,k){
- const multiplier=pair109()?1.5:1
+ const multiplier=pair109()?(battle>=4?1.5:1.65):1
  if(battle>=4)return Math.round(a.max*1.65*multiplier)
  const depth=combatDepth206()
  const regular=210+20*k,highest=210+20*(en.length-1)
