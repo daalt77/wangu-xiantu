@@ -87,7 +87,7 @@ export function petAct(p,u,enemies,rng,mitigate,party=[p],now=0){
  const event={pet:id,slot:u.slot,name:ready?titles29[id][u.stage29||0]:'普攻',hits:[]}
  const power=(x,d,primary=false)=>{
    const boost=id===1&&x.hp<=x.max/2?1.2:id===4&&x.dots?.fire?1.25:id===7&&x.weak?1.3:id===13&&primary?1.5:id===16&&x.paralysis?1.4:id===19&&x.dots?.poison?1.35:1
-   return Math.round((d+u.atk)*boost*u.scale*(1+.08*(c.petStyle||0)+(c.rank>=5?.1:0))*(c.petPower?1.09:1)*(1+(c.petRune||0)/100))
+   return Math.round((d+u.atk)*(1+(c.kit31?.stats.靈獸攻擊||0)/100)*boost*u.scale*(1+.08*(c.petStyle||0)+(c.rank>=5?.1:0))*(c.petPower?1.09:1)*(1+(c.petRune||0)/100))
  }
  const hit=(x,d,primary=false)=>{
    const raw=power(x,d,primary)
@@ -116,6 +116,13 @@ export function petAct(p,u,enemies,rng,mitigate,party=[p],now=0){
 export function boost29(p,k){const a=p.buff29?.[k];return a?.end>p.time29?a.v:0}
 export function protect29(e,p,d,rng){
  const now=p.time29||0
+ const stats=p.build?.kit31?.stats
+ if(stats){
+  const dodge=(stats.閃避||0)+(p.spirit31?.dodge?15:0)
+  if(dodge&&rng()*100<dodge){p.guard31='閃';return 0}
+  if(stats.格擋&&rng()*100<stats.格擋){p.guard31='格';return 0}
+  d*=Math.max(.1,1-((stats.減傷||0)+(stats.物防||0)/2+(stats.魔防||0)/2+(p.spirit31?.guard?10:0))/100)
+ }
  const evade=boost29(p,'dodge')+boost29(p,'block')+(e.blind29>now?.15:0)
  if(evade&&rng()<evade)return 0
  return Math.round(d*(1-boost29(p,'armor'))*(e.rage29>now?1.1:1)*(e.age29>now?.85:1))

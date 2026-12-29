@@ -124,7 +124,7 @@ function volley(r,name,raw,all,emit,id=-1,rng=()=>.5){
 function effect(r,id,power,rng){
  const b=r.fight.boss,a=r.fight.enemies,e=a[0],now=r.battleMs
  const bane=(key,ms,cap=1)=>{
-   if(b.protect>now||rng()>=.45)return
+   if(b.protect>now||rng()>=.45*(1-Math.max(0,...r.players.map(p=>p.build.kit31?.stats.異抗||0))/100))return
    const old=b.bad[key]
    b.bad[key]={until:now+ms,count:Math.min(cap,1+(old?.until>now?old.count:0)),power,left:3}
  }

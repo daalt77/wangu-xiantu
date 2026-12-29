@@ -3,7 +3,7 @@ import {boost29,enemyTurn,petAct,petTempo21} from './battle-effects.mjs?pets=1'
 // The adapter supplies authenticated identity and server time. No player save writes.
 const DAY = 86400000
 const LEASE = 15000
-import {arts,act,profile,interval,reset,sample} from './hero.mjs?pets=1'
+import {trigger31,arts,act,profile,interval,reset,sample} from './hero.mjs?pets=1'
 import {realm,encounter} from './encounter.mjs'
 const valid = condition => { if (!condition) throw new Error('invalid action') }
 function member(uid, now,index,lab) {
@@ -94,15 +94,18 @@ function attack(r) {
       if(event&&b)reply(r,index,arts.get(event.id),event)
       emit(event,index)
       checkPhase(r)
-      p.wait=Math.round(interval(p.build)/(1+boost29(p,"wind"))*(b?.bad.slow?.until>r.battleMs&&chief.hp?1/.7:1))
+      p.wait=Math.round(interval(p.build)/(p.spirit31?.fast?1.15:1)/(1+boost29(p,"wind"))*(b?.bad.slow?.until>r.battleMs&&chief.hp?1/.7:1))
     }
     for(const u of p.pets)if(u.hp&&!u.wait){
-      emit(petAct(p,u,enemies,rand,mitigate,r.players,r.battleMs),index)
-      checkPhase(r)
-      if(u.charge===4&&p.hp&&u.hp&&enemies.some(e=>e.hp)){
-        emit(petAct(p,u,enemies,rand,mitigate,r.players,r.battleMs),index)
+      const actPet=()=>{
+        const cast=u.charge===4
+        const event=petAct(p,u,enemies,rand,mitigate,r.players,r.battleMs)
+        if(cast&&event)trigger31(p,r.players,enemies,rand,mitigate,event,{type:'獸'})
+        emit(event,index)
         checkPhase(r)
       }
+      actPet()
+      if(u.charge===4&&p.hp&&u.hp&&enemies.some(e=>e.hp))actPet()
       u.wait=petTempo21(u.id)[0]
     }
   }
@@ -112,8 +115,17 @@ function attack(r) {
     const target=e.rage29>r.battleMs&&r.players[e.tank29]?.hp?e.tank29:r.players.findIndex(p=>p.hp>0)
     if(target<0)break
     const handler=b&&e===chief?(...args)=>chiefTurn(r,rand,emit,...args):null
-    const previousHP=r.players[target].hp
+    const previousHP=r.players[target].hp,prior=r.players.map(x=>x.hp)
     enemyTurn(e,r.players[target],rand,event=>emit(event.counter?event:{...event,victim:target},event.counter?target:null),handler,!!handler&&b.cast!==null)
+    for(const [idx,actor31] of r.players.entries()){
+    const loss=prior[idx]-actor31.hp
+    if(actor31.build.kit31&&(actor31.guard31||loss>0)){
+      const ev={counter:true,hits:[]}
+      trigger31(actor31,r.players,enemies,rand,mitigate,ev,{type:actor31.guard31||'hurt',foe:e,loss})
+      delete actor31.guard31
+      if(ev.hits.length)emit(ev,idx)
+    }
+    }
     if(!handler&&r.players[0].session&&previousHP>r.players[target].hp)
      emit({enemy:e.cell,incoming:[{i:target,slot:-1,damage:previousHP-r.players[target].hp}]},null)
     checkPhase(r)
@@ -125,6 +137,10 @@ function attack(r) {
   if(r.players[0].session){
     add(r,xp,stones,0)
     for(const p of r.players){
+      for(const id of p.build.ids31||[]){
+        const earned=p.training31??={}
+        earned[id]=(earned[id]||0)+1
+      }
       let sand=0
       if(slot===6){if(Math.random()<.5)sand=5+Math.floor(Math.random()*6)}
       else if(slot){if(Math.random()<.15)sand=2+Math.floor(Math.random()*3)}

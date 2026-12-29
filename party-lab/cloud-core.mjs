@@ -87,7 +87,7 @@ export function command(sql,uid,input,kit,time,random){
 }
 
 function receipt(r,p){
- return {session:p.session,sand30:p.sand30||0,teamClears28:p.teamClears28||0,zone:r.zone,progress:p.progress,loot:p.loot||{},xp:p.xp,stones:p.stones,drops:p.drops,closed:r.closed}
+ return {session:p.session,training31:p.training31||{},sand30:p.sand30||0,teamClears28:p.teamClears28||0,zone:r.zone,progress:p.progress,loot:p.loot||{},xp:p.xp,stones:p.stones,drops:p.drops,closed:r.closed}
 }
 // Separate Durable Object from the sandbox. A terminal receipt survives disband
 // even when the other member is offline or the response is lost.

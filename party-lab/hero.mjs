@@ -1,3 +1,6 @@
+import {bonus31,pulse31,effects31} from './spirits31.mjs'
+import {effects} from './catalog.mjs'
+import {stack} from './battle-effects.mjs?pets=1'
 import {boost29,absorb,startPets,factor,onHit,after} from './battle-effects.mjs?pets=1'
 import rows from './arts.mjs'
 export const arts=new Map(rows.map(([id,name,cost,power,school,scope,book,grade,kind])=>
@@ -18,11 +21,12 @@ export function sample(index) {
     maxHP:574,maxMP:131,attack:104,agility:16,rank:0,books:{},levels:{}})
 }
 export function speed(c) {
-  return (c.wind?1.2:1)*(c.swift?1.1:1)*(1+Math.min(.85,Math.max(0,c.agility)/450))*(1+(c.bow184||0)/100)
+  return (1+((c.kit31?.stats.身法||0)+(c.kit31?.stats.攻速||0))/100)*(c.wind?1.2:1)*(c.swift?1.1:1)*(1+Math.min(.85,Math.max(0,c.agility)/450))*(1+(c.bow184||0)/100)
 }
 export const interval=c=>Math.max(1,Math.round(2070/speed(c)))
 export function reset(p){
   p.hp=p.build.maxHP;p.mp=p.build.maxMP;p.pos=0;p.swings=0;p.fast=false;p.aura=0
+  p.spirit31={}
   startPets(p)
   p.wait=interval(p.build)
 }
@@ -78,9 +82,14 @@ export const basicMana=c=>20+(c.spirit||0)
 export function act(p,party,enemies,rand,mitigate){
   if(p.hp<=0||!enemies.some(e=>e.hp>0))return null
   const c=p.build,a=select(p),{id,kind}=a
-  const scope=c.single30&&a.scope==='全體'?'全體轉單體':a.scope
+  const kit=c.kit31,s=p.spirit31??={}
+  const scope=!id&&kit?.levels.佛怒金蓮!=null?'全體':c.single30&&a.scope==='全體'?'全體轉單體':a.scope
   const {base,mult,life,mana,school}=stats(c,a)
   const event={id,school,hits:[]}
+  const crit=kit&&(s.crit||(!s.started&&kit.levels.裂雲長弓>=3)||rand()*100<(kit.stats.暴擊||0))
+  const first=enemies.find(y=>y.hp)
+  const ctx={type:'act',attack:![3,8,133].includes(id),basic:!id,el:effects[id]?.[0],group:scope==='全體',crit,mana}
+  const target31=e=>({hp:e.hp/e.max,boss:e.chief,weak:e.weak,bleed:e.dots?.bleed?.values.length,poison:e.dots?.poison?.values.length,fire:e.dots?.fire?.values.length,stun:e.ice29>p.time29})
   p.hp-=life
   p.mp=Math.min(c.maxMP,p.mp-mana+(!id?basicMana(c):0))
   if(id){
@@ -89,7 +98,7 @@ export function act(p,party,enemies,rand,mitigate){
   }else p.swings++
   const spring=c.gear?.mods?.heal||0
   const heal=(target,value)=>{
-    if(target.hp>0)target.hp=Math.min(target.build.maxHP,target.hp+Math.round(value+spring))
+    if(target.hp>0)target.hp=Math.min(target.build.maxHP,target.hp+Math.round((value+spring)*(1+(kit?.stats.治療||0)/100)))
   }
   if(id===8)p.aura=3
   else if(id===3||id===133)heal(p,id===3?135+(c.gear?.mods?.jadeHeal30||0):c.maxHP*.30)
@@ -103,7 +112,7 @@ export function act(p,party,enemies,rand,mitigate){
       const live=enemies.filter(e=>e.hp>0)
       if(!live.length)break
       for(const foe of targets(live,scope,rand)){
-        const rawHit=Math.round(amount*factor(p,a,foe)*(boost29(p,"crit")&&rand()<boost29(p,"crit")?1.5+boost29(p,"critical"):1))
+        const rawHit=Math.round(amount*(kit?bonus31(kit,s,{...ctx,...target31(foe)})*(crit?1.5:1):1)*factor(p,a,foe)*(boost29(p,"crit")&&rand()<boost29(p,"crit")?1.5+boost29(p,"critical"):1))
         const damage=absorb(foe,mitigate?mitigate(foe,rawHit,p,a,event.hits):rawHit)
         foe.hp-=damage
         onHit(c,a,foe,damage,rand)
@@ -118,5 +127,44 @@ export function act(p,party,enemies,rand,mitigate){
   if(kind===10&&id!==133||id===19)heal(p,75)
   if(id===10||id===12)heal(p,id===10?45:80)
   after(p,a,enemies,event.hits,rand)
+  if(kit){
+   const foe=enemies.find(e=>e.cell===event.hits[0]?.cell)||first
+   trigger31(p,party,enemies,rand,mitigate,event,{...ctx,...target31(foe),kill:!foe.hp,foe})
+  }
   return event
+}
+export function trigger31(p,party,enemies,rng,mitigate,event,x){
+ const c=p.build,k=c.kit31
+ if(!k)return
+ const e=x.foe||enemies.find(y=>y.hp),s=p.spirit31??={}
+ const o=pulse31(k,s,{...x,low:p.hp<=c.maxHP/2,full:p.mp>=c.maxMP,shield:p.shield,dead:!p.hp,count:enemies.filter(y=>y.hp).length},rng)
+ if(o.revive)p.hp=Math.ceil(c.maxHP*o.revive/100)
+ const amount=c.attack+(c.gear?.attack||0)
+ const damage=event.hits.reduce((sum,x)=>sum+x.damage,0)
+ if(p.hp){
+  const heal=(c.maxHP*o.hp+damage*(o.leech||0))/100
+  p.hp=Math.min(c.maxHP,p.hp+Math.round(heal*(1+((k.stats.回復||0)+(k.stats.受治||0)+(k.stats.治療||0))/100)))
+  p.mp=Math.min(c.maxMP,p.mp+o.mp+(o.refund?x.mana||0:0))
+  p.shield=Math.min(c.maxHP,p.shield+Math.round(c.maxHP*o.shield/100))
+  p.swings=Math.min(3,p.swings+o.charge)
+  if(o.clean){p.clean29=(p.time29||0)+3000;p.sealed=false}
+ }
+ const alive=party.filter(y=>y.hp).sort((a,b)=>a.hp/a.build.maxHP-b.hp/b.build.maxHP)
+ for(const y of alive){
+  const max=y.build.maxHP
+  if(o.speed)(y.spirit31??={}).fast=4
+  if(o.evade)(y.spirit31??={}).dodge=4
+  y.hp=Math.min(max,y.hp+Math.round(max*((o.groupHP||0)+(y===alive[0]?o.ally||0:0))/100))
+  y.mp=Math.min(y.build.maxMP,y.mp+(o.groupMP||0))
+  y.shield=Math.min(max,y.shield+Math.round(max*(o.groupShield||0)/100))
+ }
+ o.one+=(x.loss||0)*(o.reflect||0)/Math.max(1,amount)
+ effects31(o,enemies,e,amount,(target,n,spirit31)=>{
+  const d=absorb(target,mitigate?mitigate(target,n,p,arts.get(0),event.hits):n)
+  target.hp-=d
+  const hit=event.hits.find(h=>h.cell===target.cell)
+  if(!d)return
+  if(hit){hit.damage+=d;hit.spirit31=spirit31}
+  else event.hits.push({cell:target.cell,damage:d,spirit31})
+ },(target,key)=>stack(c,target,key,()=>0,amount),p.time29||0)
 }
