@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・背包整理 2.0.20</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・登入核對 2.0.21</title><style>
 #foes.hasMiniD{position:relative}
 #foes.hasMiniD::before{content:"";position:absolute;inset:1% 16% 33.6%;background:var(--miniD) center bottom/contain no-repeat;pointer-events:none;z-index:1;filter:drop-shadow(0 4px 4px #080811cc) drop-shadow(0 0 6px #ffc46270);animation:miniBreathD 3.6s ease-in-out infinite;transform-origin:bottom center;transition:opacity .35s}
 #foes.hasMiniD.downMiniD::before{opacity:0}
@@ -1316,6 +1316,57 @@ const Party246=(()=>{
   if(!authReady){location.reload();return}
   return loginAttempt(false)
  }
+ function samePayload21(local,cloud){
+  const payload=a=>{
+   const copy={...a,room248:a.room248||''}
+   for(const k of ['base248','dirty248','commit248','sending21','link245','contact242','ledger','trip','pending245','notice188','linkChange248'])delete copy[k]
+   return JSON.stringify(copy)
+  }
+  return !!cloud&&payload(local)===payload(cloud)
+ }
+ function reconcile21(local,cloud,n){
+  if(!local?.dirty248||!cloud||local.base248+1!==n||!cloud.commit248)return
+  if(local.room248!==cloud.room248)return
+  if(samePayload21(local,cloud)){local.dirty248=false;return}
+  // Only a receipt for this exact write can advance the base of later edits.
+  if(local.sending21===cloud.commit248){
+   noRollback(local,cloud)
+   local.base248=n;local.commit248=cloud.commit248;delete local.sending21
+  }
+ }
+ function conflict21(k,raw,u,v,local,cloud){
+  const panel=document.createElement('div')
+  panel.id='compare21';panel.style.cssText='display:grid;gap:10px;text-align:center;color:#f3d078'
+  const summary=a=>(a.name||'角色')+' ・ 經驗 '+a.xp+' ・ 靈石 '+a.g+' ・ 裝備 '+a.items.length+' 件'
+  const lines=['手機　'+summary(local),'雲端　'+summary(cloud)]
+  for(const t of lines){const p=document.createElement('div');p.textContent=t;panel.append(p)}
+  const add=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;panel.append(b);return b}
+  add('下載手機備份',()=>{
+   if(auth.currentUser?.uid!==u.uid||choosing)return
+   const a=document.createElement('a'),url=URL.createObjectURL(new Blob([raw],{type:'application/json'}))
+   a.href=url;a.download='wangu-local-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)
+  })
+  const use=add('備份手機存檔並使用雲端',async()=>{
+   if(signingIn||choosing||uid||use.disabled)return
+   if(!confirm(lines.join('\n')+'\n手機進度將另存於此瀏覽器，未同步的裝備與收益不會合併。確定使用雲端？'))return
+   use.disabled=true
+   try{
+    noRollback(cloud,local)
+    check(!local.pendingSettlement?.length||JSON.stringify(local.pendingSettlement)===JSON.stringify(cloud.pendingSettlement),'仍有退隊收益待核對，已保留原檔','settlement-pending')
+    const fresh=await step('重讀雲端',async()=>(await F.getDocFromServer(F.doc(db,'players',u.uid))).data())
+    check(fresh&&fresh.revision===v.revision&&fresh.state===v.state&&fresh.roomId===v.roomId,'雲端已變更，請重試登入','revision-changed')
+    check(!choosing&&!uid&&auth.currentUser?.uid===u.uid&&localStorage.getItem(k)===raw,'帳號或手機存檔已變更，請重試登入','tab-conflict')
+    for(const suffix of ['.bak','.conflict','.before248'])noRollback(cloud,parseSlot(localStorage.getItem(k+suffix)))
+    const key=k+'.recovery21.'+crypto.randomUUID()
+    localStorage.setItem(key,raw)
+    check(localStorage.getItem(key)===raw&&localStorage.getItem(k)===raw,'備份失敗，保留原檔','backup-failed')
+    sessionStorage.removeItem('syncReload248');sessionStorage.setItem('cloud248',u.uid)
+    localStorage.setItem(k,JSON.stringify({...cloud,base248:v.revision,dirty248:false,room248:v.roomId||''}))
+    location.reload()
+   }catch(e){use.disabled=false;status(e.name==='QuotaExceededError'?'空間不足，請先下載備份。原檔未更動。':reason(e,'登入','核對存檔'))}
+  })
+  $('auth248').after(panel)
+ }
  async function enter(u,read){
   if(!u||u.isAnonymous||!u.providerData?.some(x=>x.providerId==='google.com'))throw {code:'auth/invalid-user'}
   if(joining||uid)return
@@ -1325,7 +1376,7 @@ const Party246=(()=>{
    doc=F.doc(db,'players',u.uid)
    const v=await read('Firestore 讀取永久存檔',async()=>(await F.getDocFromServer(doc)).data())
    if(choosing)return
-   loginExit=null;$('exitLogin248')?.remove()
+   loginExit=null;$('exitLogin248')?.remove();$('compare21')?.remove()
    const k='wangu_xiantu_v2.g248.'+u.uid+'.ink2',raw=localStorage.getItem(k)
    const local=parseSlot(raw),cloud=v&&parseSlot(v.state)
    if(v){
@@ -1343,10 +1394,14 @@ const Party246=(()=>{
     delete local.inflightExit248
     if(scope===u.uid&&raw===expectedSave)Object.assign(data,local)
    }
+   reconcile21(local,cloud,rev)
    const pending=!!local?.dirty248
    if(pending){
     validateSave(local)
-    check(local.base248===rev&&local.commit248===cloud?.commit248,'本機有未送出進度，請核對另一裝置','revision-conflict')
+    if(local.base248!==rev||local.commit248!==cloud?.commit248){
+     if(cloud)conflict21(k,raw,u,v,local,cloud)
+     throw {code:'revision-conflict',hint:cloud?'手機與雲端進度不同，請先停止其他裝置，再核對下方存檔。':'找不到對應雲端版次，已保留手機進度。'}
+    }
     noRollback(local,cloud)
    }else if(local?.created){
     check(cloud&&num(local.base248)<=rev,'本機存檔比雲端新，已保留','cloud-older')
@@ -1393,6 +1448,7 @@ const Party246=(()=>{
    }
    sessionStorage.removeItem('syncReload248')
    uid=u.uid;rid=id;room=verified;roomKey=verified?.key||'';dirty=pending?1:0
+   if(pending){data.base248=rev;data.commit248=local.commit248;delete data.sending21}
    if(roomKey)data.roomKey248=roomKey
    if(chosen){validateSave(data);noRollback(data,chosen)}
    ready=!rid;lastOK=Date.now();status('')
@@ -1433,12 +1489,17 @@ const Party246=(()=>{
   const stamp=dirty,n=rev+1,id=rid,commit=crypto.randomUUID()
   const o={...data,base248:n,dirty248:false,room248:id,commit248:commit}
   for(const k of ['link245','contact242','ledger','trip','pending245','notice188','linkChange248'])delete o[k]
+  delete o.sending21
   validateSave(o)
   if(baseline)noRollback(o,parseSlot(baseline.state))
   if(id){check(room?.key===roomKey,'房間未核對','room-not-ready');verifyPersonal(room,uid,o)}
   const state=JSON.stringify(o),snapshot=id?JSON.stringify({...public242(),rev248:n}):''
   check(new TextEncoder().encode(state).length<900000,'永久存檔過大，已停止覆寫','save-size')
   if(snapshot){clean242(JSON.parse(snapshot));check(snapshot.length<120000,'角色快照過大','snapshot-size')}
+  if(data.dirty248){
+   data.sending21=commit
+   check(cache245(),'手機無法記錄存檔序號','cache-conflict')
+  }
   inflight=commit
   const record={state,revision:n,roomId:id,schema:248,updatedAt:F.serverTimestamp()}
   writing=step('checkpoint / Firestore 交易',async()=>{
@@ -1451,7 +1512,7 @@ const Party246=(()=>{
    rev=n;baseline=record;written=stamp
    authOK()
    if(id!==rid){data.linkChange248=n;delete data.inflightExit248}
-   data.base248=n;data.commit248=commit;data.dirty248=stamp!==dirty;if(id===rid)delete data.linkChange248
+   delete data.sending21;data.base248=n;data.commit248=commit;data.dirty248=stamp!==dirty;if(id===rid)delete data.linkChange248
    check(cache245(),'存檔後本機版本不同','cache-conflict')
    lastOK=Date.now()
    if(id===rid&&snapshot){wire=snapshot;pendingAck=o.claim248?.seq||0}
@@ -2615,14 +2676,14 @@ function eraseConfirmed(n){
 }
 
 // Keep this release identifier in sync with release.json when publishing.
-const gameRelease={build:160,version:'2.0.20',title:'背包整理與舊裝核對'}
+const gameRelease={build:161,version:'2.0.21',title:'登入存檔核對'}
 let latestRelease=null,checkingRelease=false,lastReleaseCheck=0
 function releaseNotes(){
  const next=latestRelease
  show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
- '<h3>背包整理</h3><p>一鍵出售可查看保留原因。核對通過的舊裝需手動納入，再確認件數與靈石。鎖定和自訂保護仍有效。</p><h3>同行與打寶</h3><p>雙方在線時加快隊友帶隊畫面更新。巡邏掉裝基礎 8%，菁英傳說基礎 0.05%，小關王傳說基礎 1%。領地王傳說 5%、史詩 25%，每勝獨立抽取，無裝備保底。天運石及功法機率維持原設定。</p><h3>背包出售明細</h3><p>自動出售頁列出各品質可售件數和保留原因。現有裝備仍須確認才出售。</p><h3>雲端戰場測試</h3><p>沒有舊隊伍時，到同行建立雲端戰場，分享 X 開頭的邀請碼。兩人的個人冒險獨立結算。共戰使用入場配裝，另計戰績，不重複發獎。</p><h3>舊版隊伍</h3><p>若顯示「寫入暫停」，請保留本機資料，記下錯誤碼並使用「安全重連」。請勿清除網站資料或退出隊伍。</p><h3>啟動畫面與存檔讀取</h3><p>開啟遊戲時先顯示載入狀態。登入或讀取存檔失敗時，可重試登入或選擇本機單機試玩。本機角色與 Google 角色分開保存。</p><h3>Google 登入與重試</h3><p>Google 登入會保存登入狀態。等待超過 10 秒時，遊戲頁會顯示卡住的步驟和錯誤代碼。若登入視窗仍開著，請先關閉，再回遊戲按「重試登入」。</p><h3>破擋與總能力明細</h3><p>角色頁可查看傷害、命中、八系增傷和防禦。武器、指環與拳掌型功法可破擋。攻擊與法術格擋上限改為 75%，煉體型功法與檮杌斬可提高上限。青石村小關不新增敵方格擋。</p><h3>掛機收益修正</h3><p>組隊掛機經驗與靈石改按右上角的每分鐘數值計算。戰鬥期間不再因同步延遲補發掛機收益。點選收益欄可查看規則。</p><h3>同行戰鬥修正</h3><p>一人倒地後，存活隊友可繼續戰鬥。降低雙人敵方氣血，青石村第一關雙人巡邏最多三敵。同行選單可直接退隊，線上退隊會解散房間。</p><h3>功法升品</h3><p>本次更新沿用 2.0 存檔。功法十重後可在功法詳情突破，升品保留修習進度。招式不再分品階。</p><h3>十二流派</h3><p>單欄招式詳情、屬性徽章與戰術提示。空手可用拳法。</p><h3>三擊蓄力</h3><p>普攻三下，第四下施放招式。蓄力減一效果仍可提前出招。</p><h3>三書鼎立</h3><p>點兩側典籍移到中央，點中央查看圓滿加成。裝備圖示依品階發光。</p><h3>方格背包</h3><p>每頁 20 件，點選比較與出售。底部可批次出售史詩及以下裝備。</p><h3>藏經秘攤</h3><p>仙途可切換已解鎖領地。每本功法 50 張殘頁合成，同品萬能殘頁可補足。重複功法自動升重。</p><h3>七界推圖</h3><p>過五關，戰領地王，解鎖下一圖。小關首通自動發獎。隊友登入後同步同行進度，掉落分開結算。</p>'+btn('備份與角色管理','slotMenu()','action'))
+ '<h3>登入存檔核對</h3><p>辨識已送達的存檔。若兩份進度不同，可先下載手機備份再核對雲端。</p><h3>背包整理</h3><p>一鍵出售可查看保留原因。核對通過的舊裝需手動納入，再確認件數與靈石。鎖定和自訂保護仍有效。</p><h3>同行與打寶</h3><p>雙方在線時加快隊友帶隊畫面更新。巡邏掉裝基礎 8%，菁英傳說基礎 0.05%，小關王傳說基礎 1%。領地王傳說 5%、史詩 25%，每勝獨立抽取，無裝備保底。天運石及功法機率維持原設定。</p><h3>背包出售明細</h3><p>自動出售頁列出各品質可售件數和保留原因。現有裝備仍須確認才出售。</p><h3>雲端戰場測試</h3><p>沒有舊隊伍時，到同行建立雲端戰場，分享 X 開頭的邀請碼。兩人的個人冒險獨立結算。共戰使用入場配裝，另計戰績，不重複發獎。</p><h3>舊版隊伍</h3><p>若顯示「寫入暫停」，請保留本機資料，記下錯誤碼並使用「安全重連」。請勿清除網站資料或退出隊伍。</p><h3>啟動畫面與存檔讀取</h3><p>開啟遊戲時先顯示載入狀態。登入或讀取存檔失敗時，可重試登入或選擇本機單機試玩。本機角色與 Google 角色分開保存。</p><h3>Google 登入與重試</h3><p>Google 登入會保存登入狀態。等待超過 10 秒時，遊戲頁會顯示卡住的步驟和錯誤代碼。若登入視窗仍開著，請先關閉，再回遊戲按「重試登入」。</p><h3>破擋與總能力明細</h3><p>角色頁可查看傷害、命中、八系增傷和防禦。武器、指環與拳掌型功法可破擋。攻擊與法術格擋上限改為 75%，煉體型功法與檮杌斬可提高上限。青石村小關不新增敵方格擋。</p><h3>掛機收益修正</h3><p>組隊掛機經驗與靈石改按右上角的每分鐘數值計算。戰鬥期間不再因同步延遲補發掛機收益。點選收益欄可查看規則。</p><h3>同行戰鬥修正</h3><p>一人倒地後，存活隊友可繼續戰鬥。降低雙人敵方氣血，青石村第一關雙人巡邏最多三敵。同行選單可直接退隊，線上退隊會解散房間。</p><h3>功法升品</h3><p>本次更新沿用 2.0 存檔。功法十重後可在功法詳情突破，升品保留修習進度。招式不再分品階。</p><h3>十二流派</h3><p>單欄招式詳情、屬性徽章與戰術提示。空手可用拳法。</p><h3>三擊蓄力</h3><p>普攻三下，第四下施放招式。蓄力減一效果仍可提前出招。</p><h3>三書鼎立</h3><p>點兩側典籍移到中央，點中央查看圓滿加成。裝備圖示依品階發光。</p><h3>方格背包</h3><p>每頁 20 件，點選比較與出售。底部可批次出售史詩及以下裝備。</p><h3>藏經秘攤</h3><p>仙途可切換已解鎖領地。每本功法 50 張殘頁合成，同品萬能殘頁可補足。重複功法自動升重。</p><h3>七界推圖</h3><p>過五關，戰領地王，解鎖下一圖。小關首通自動發獎。隊友登入後同步同行進度，掉落分開結算。</p>'+btn('備份與角色管理','slotMenu()','action'))
 }
 function applyRelease(){
  if(!latestRelease||movingSlot)return
