@@ -9,6 +9,9 @@ async ()=>{
  const bad={items:[...backup.items,{...backup.items[1]},{name:'?',v:3}],worn:backup.worn}
  migrateGear(bad)
  ok(!bad.worn[0]&&bad.items.length===5&&protectGear(bad.items[1])&&protectGear(bad.items[4]),'ambiguity')
+ const swapped={items:[{id:'p',name:'碧泉佩',slot:0,v:2,q:'普通'}],worn:{0:'p'}}
+ migrateGear(swapped)
+ ok(!swapped.worn[0]&&gearFits(swapped.items[0],3)&&!gearFits(swapped.items[0],0),'misplaced pendant')
  const clone=clean242(public242())
  migrateGear(clone)
  ok(arm227(clone)===5&&clone.items[0]!==data.items[0],'mirror')
