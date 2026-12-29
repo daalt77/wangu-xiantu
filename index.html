@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.18</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・同行與打寶 2.0.19</title><style>
 #foes.hasMiniD{position:relative}
 #foes.hasMiniD::before{content:"";position:absolute;inset:1% 16% 33.6%;background:var(--miniD) center bottom/contain no-repeat;pointer-events:none;z-index:1;filter:drop-shadow(0 4px 4px #080811cc) drop-shadow(0 0 6px #ffc46270);animation:miniBreathD 3.6s ease-in-out infinite;transform-origin:bottom center;transition:opacity .35s}
 #foes.hasMiniD.downMiniD::before{opacity:0}
@@ -1552,33 +1552,34 @@ const Party246=(()=>{
   fxRows.push([++fxSerial,Math.round(clock89.ms),echo86?1:0,type,payload.map(v=>v??0)])
   if(fxRows.length>18)fxRows.shift()
  }
- let playbackKey=''
+ let playbackKey='',wave19=0,waveClock19,displayWave19=''
  function replayFX(f){
   if(!Array.isArray(f.fx)||!room?.live||leader()||!f.paired)return
-  const key=room.key+':'+room.live.session
+  const key=room.key+':'+room.live.session,stamp=displayWave19
   if(key!==playbackKey){playbackKey=key;fxCursor=0}
   for(const row of f.fx.slice(-18)){
    if(!Array.isArray(row))continue
    const [seq,ms,side,type,payload]=row
    if(num(seq)<=fxCursor||!Array.isArray(payload))continue
    fxCursor=seq
-   if(current||document.hidden||Math.abs(num(f.ms)-num(ms))>5500)continue
+   if(current||document.hidden||Math.abs(num(f.ms)-num(ms))>2400||now()-room.live.at>4000)continue
    const other=side===0
    const owner=clock89
    setTimeout(()=>{
-    if(current||document.hidden||atGate||owner!==clock89||!bound()||leader()||key!==room?.key+':'+room?.live?.session)return
+    if(current||document.hidden||atGate||owner!==clock89||stamp!==displayWave19||!remotePilot(room?.live?.p)||!bound()||leader()||key!==room?.key+':'+room?.live?.session)return
     if(type===0)combat98.replayFX(other,payload)
     if(type===1&&typeof payload[0]==='string'&&payload[0].length<=14&&Array.isArray(payload[2])&&payload[1]===0&&Number.isInteger(payload[3])&&payload[3]>0&&payload[3]<skills.length)
      showCast102([payload[0],0,payload[2],payload[3],-1,payload[5],null],other)
     if(type===2&&num(payload[1]))damage120(payload[0],payload[1],false,true,'靈獸')
-   },Math.min(1050,Math.max(0,1050-(num(f.ms)-num(ms))*.28)))
+   },Math.max(0,760-Math.max(0,num(f.ms)-num(ms))*.74))
   }
  }
  function progress(){
+  if(waveClock19!==clock89){waveClock19=clock89;wave19++}
   const currentStage=routeIndex101(data.zone)+1
   return {pilot:uid,currentStage,highestStage:Math.max(currentStage,data.highest248||1,room?.live?.p?.highestStage||1,...data.crowns.map(z=>routeIndex101(z)+1)),
    passes:JSON.stringify(data.passes74||{}),crowns:data.crowns.slice(0,112),
-   fight:{fx:fxClock===clock89&&fxRoom===room?.key&&fxSession===session?fxRows.filter(r=>r[1]<=clock89.ms&&clock89.ms-r[1]<=5500):[],paired:!!team[0]?.friend,mode:battle,ms:Math.round(clock89.ms),hp:Math.round(h),mp:Math.round(m),mate:Math.round(team[0]?.hp||0),
+   fight:{wave19,mateMP:Math.round(team[0]?.mp||0),fx:fxClock===clock89&&fxRoom===room?.key&&fxSession===session?fxRows.filter(r=>r[1]<=clock89.ms&&clock89.ms-r[1]<=5500):[],paired:!!team[0]?.friend,mode:battle,ms:Math.round(clock89.ms),hp:Math.round(h),mp:Math.round(m),mate:Math.round(team[0]?.hp||0),
     foes:en.slice(0,9).map(x=>({n:String(x.n),v:Math.round(x.v||0),max:Math.round(x.max||1),pass74:x.pass74||0,cell:x.cell??7}))}}
  }
  // A missing lease is not evidence that the other player is leading.
@@ -1593,7 +1594,10 @@ const Party246=(()=>{
   if(!connected)return '隊伍重新連線中'
   if(!ready||!liveReady||paused)return '隊伍連線核對中'
   if(leader()&&was&&(!peer()||actorKey))return ''
-  if(remotePilot(room?.live?.p))return '隊友帶隊・'+Math.floor(clock89.ms/1000)+' 秒'
+  if(remotePilot(room?.live?.p)){
+   if(now()-room.live.at>6000)return '隊友戰況更新中'
+   return '隊友帶隊・'+Math.floor(clock89.ms/1000)+' 秒'
+  }
   return peer()?'隊伍同步中':'房主接手中'
  }
  function showFight(p,takeover=false){
@@ -1603,6 +1607,10 @@ const Party246=(()=>{
   battle=[0,1,2,3].includes(f.mode)?f.mode:0
   en=f.foes.slice(0,9).map(x=>({n:String(x.n).replace(/[^一-鿿a-zA-Z0-9・]/g,'').slice(0,20),v:num(x.v),max:num(x.max)||1,pass74:Math.min(5,num(x.pass74)),cell:Math.min(8,num(x.cell))}))
   const self=p.pilot===uid
+  displayWave19=room.key+':'+room.live.session+':'+num(f.wave19)
+  const myMP=self?f.mp:f.mateMP,otherMP=self?f.mateMP:f.mp
+  if(Number.isFinite(myMP))m=Math.min(mpMax(),num(myMP))
+  if(team[0]?.friend&&Number.isFinite(otherMP)&&Number.isFinite(team[0].maxMP))team[0].mp=Math.min(team[0].maxMP,num(otherMP))
   h=Math.min(hpMax(),num(self?f.hp:f.mate))
   if(team[0]?.friend)team[0].hp=Math.min(team[0].max,num(self?f.mate:f.hp))
   t=Math.max(0,en.findIndex(x=>x.v));clock89.ms=num(f.ms)
@@ -1760,6 +1768,17 @@ const Party246=(()=>{
   refreshViewB()
   return true
  }
+ // A verified portrait is safe to show while the combat unit is still loading.
+ function preview19(){
+  const id=peer()
+  if(!bound()||!id||!roomKey||room?.key!==roomKey||room.closed)return null
+  const raw=room.builds?.[id]
+  if(raw)try{return clean242(JSON.parse(raw))}catch{}
+  try{
+   const old=localStorage.getItem('wangu_xiantu_v2.'+prefix+'peer.'+roomKey+'.'+id)
+   return old?clean242(JSON.parse(old)):null
+  }catch{return null}
+ }
  function restoreActor(){
   const other=peer()
   if(!other)return true
@@ -1842,7 +1861,10 @@ const Party246=(()=>{
   }
   was=mine&&valid
   if(mine&&was)advanceShared()
-  if(!mine&&valid&&remotePilot(p)&&apply.fight!==JSON.stringify(p.fight)){showFight(p);if(p.fight)replayFX(p.fight);apply.fight=JSON.stringify(p.fight)}
+  if(!mine&&valid&&remotePilot(p)){
+   const stamp=JSON.stringify([l.session,p.currentStage,p.fight])
+   if(apply.fight!==stamp){showFight(p);replayFX(p.fight);apply.fight=stamp}
+  }
   if(!current){renderTeam();if(mine&&was&&!$('elapsed89'))draw()}
   return valid
  }
@@ -1981,14 +2003,34 @@ const Party246=(()=>{
   startSolo()
   if(deferred&&!busy&&!echo86){deferred=false;queueMicrotask(()=>pump())}
  }
+ let refreshPending19=false
+ // Extra live samples reuse the authenticated lease. No additional Firestore
+ // checkpoint or payout work here. The usual pump still owns settlement.
+ function fast19(){
+  if(!leader()||!was||!actorKey||!peer()||!room.presence?.[peer()]||!team[0]?.friend||
+     running||writing||busy||echo86||closing||gearSaving||waiting(room)||data.dispatch248?.rows?.length||
+     now()-room.live.at<900||data.zone!==trail[room.live.p.currentStage-1])return
+  if(breaks.length||room.live.paused||room.live.p.pilot!==uid||!liveReady||fast19.disabled)return
+  const sid=session,fight=progress().fight,stage=room.live.p.currentStage
+  running=transact(sid,'live / 戰況更新',x=>{
+   if(!leader()||!owns(x)||x.paused||x.p?.pilot!==uid||x.p.currentStage!==stage||
+      document.hidden||paused||closing||!room.presence?.[peer()]||breaks.length)return
+   return {...x,at:R.serverTimestamp(),p:{...x.p,fight}}
+  }).then(result=>{
+   if(result&&session===sid&&owns(result)&&!paused)until=result.at+13500
+  }).catch(()=>{if(session===sid)fast19.disabled=true}).finally(finish19)
+ }
+ function finish19(){
+  running=null
+  const full=again,display=refreshPending19
+  again=refreshPending19=false
+  if(full||display)queueMicrotask(()=>pump(full))
+ }
  function pump(heartbeat=true){
   if(!bound()||!liveReady||fault||paused||document.hidden||atGate)return
   if(running){again=again||heartbeat;return running}
   const sid=session
-  running=cycle(sid,false,heartbeat).catch(e=>{if(sid===session)fail(e,'apply','同步')}).finally(()=>{
-   running=null
-   if(again){again=false;queueMicrotask(()=>pump())}
-  })
+  running=cycle(sid,false,heartbeat).catch(e=>{if(sid===session)fail(e,'apply','同步')}).finally(finish19)
   return running
  }
  async function announce(gen){
@@ -2019,7 +2061,7 @@ const Party246=(()=>{
    if(presence!==ref||paused||gen!==epoch)return
    await step('connect / 上線',()=>R.set(ref,true))
    if(presence!==ref||paused||gen!==epoch){await R.remove(ref);return}
-   liveReady=true;backoff=2000;markIdle()
+   liveReady=true;fast19.disabled=false;backoff=2000;markIdle()
    await pump()
   }catch(e){if(gen===epoch&&connected)fail(e,'connect','啟動')}
   finally{opening=false;if(!fault&&connected&&!paused&&!liveReady&&gen!==epoch)announce(epoch)}
@@ -2060,11 +2102,15 @@ const Party246=(()=>{
     const prev=room
     room=r
     if(!owns(r.live)){until=0;was=false;breaks=[]}
-    if(!liveReady||!connected)return
+    if(!liveReady||!connected){
+     if(!current&&!atGate&&!document.hidden&&!echo86&&peer()&&prev?.builds?.[peer()]!==r.builds?.[peer()])renderTeam()
+     return
+    }
     status(msg)
     if(prev?.live.at!==r.live.at||prev?.builds?.[peer()]!==r.builds?.[peer()]||prev?.guest!==r.guest||prev?.closed!==r.closed||JSON.stringify(prev?.live.bank?.[uid])!==JSON.stringify(r.live.bank?.[uid])){
      if(!owns(r.live)&&r.live.paused||owns(r.live)&&memberBuild(prev,peer())?.advance248?.at!==memberBuild(r,peer())?.advance248?.at)pump()
      else if(!running)pump(false)
+     else if(!owns(r.live))refreshPending19=true
     }
    }catch(e){fail(e,'connect','房間監聽')}
   },e=>{if(sid===session)fail(e,'connect','RTDB 監聽')}))
@@ -2312,11 +2358,12 @@ const Party246=(()=>{
   }
   pump()
  },4000)
+ setInterval(fast19,550)
  return {summary:label,
   canGear:()=>!gearBackupFailed&&(!scope||!!uid&&ready&&!fault&&!writing&&!running&&(!rid||liveReady)),
   gearPoint:()=>dirty,undoGear:n=>{dirty=n},
   gearFlush:async()=>{try{await checkpoint(true)}catch(e){fail(e,'gear','永久存檔');throw e}},
-  battleLabel,fieldOpen,trialOpen,recordFX,refreshGear:()=>{if(bound())pump(false)},afterAction,canTravel,requestNext,markIdle,baseRate,prefix,boot,trial,home,google,account,paint,setting,logout,menu,note:()=>status(msg),open,connect:retry,retry,copy,leave,leaveFromLogin,leader,bound,blocked,win,lord,urgent,touch,pause,resume,diagnostic,hasPeer:()=>!!peer(),canCache:()=>!scope||!!uid&&(!fault||!rid&&Array.isArray(data.pendingSettlement))}
+  battleLabel,preview19,fieldOpen,trialOpen,recordFX,refreshGear:()=>{if(bound())pump(false)},afterAction,canTravel,requestNext,markIdle,baseRate,prefix,boot,trial,home,google,account,paint,setting,logout,menu,note:()=>status(msg),open,connect:retry,retry,copy,leave,leaveFromLogin,leader,bound,blocked,win,lord,urgent,touch,pause,resume,diagnostic,hasPeer:()=>!!peer(),canCache:()=>!scope||!!uid&&(!fault||!rid&&Array.isArray(data.pendingSettlement))}
 })()
 
 const cloudMode=typeof inkCloud!=='undefined'
@@ -2568,14 +2615,14 @@ function eraseConfirmed(n){
 }
 
 // Keep this release identifier in sync with release.json when publishing.
-const gameRelease={build:158,version:'2.0.18',title:'背包出售明細與雲端戰場'}
+const gameRelease={build:159,version:'2.0.19',title:'同行顯示與裝備掉落調整'}
 let latestRelease=null,checkingRelease=false,lastReleaseCheck=0
 function releaseNotes(){
  const next=latestRelease
  show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
- '<h3>背包出售明細</h3><p>自動出售頁列出各品質可售件數和保留原因。現有裝備仍須確認才出售。</p><h3>雲端戰場測試</h3><p>沒有舊隊伍時，到同行建立雲端戰場，分享 X 開頭的邀請碼。兩人的個人冒險獨立結算。共戰使用入場配裝，另計戰績，不重複發獎。</p><h3>舊版隊伍</h3><p>若顯示「寫入暫停」，請保留本機資料，記下錯誤碼並使用「安全重連」。請勿清除網站資料或退出隊伍。</p><h3>啟動畫面與存檔讀取</h3><p>開啟遊戲時先顯示載入狀態。登入或讀取存檔失敗時，可重試登入或選擇本機單機試玩。本機角色與 Google 角色分開保存。</p><h3>Google 登入與重試</h3><p>Google 登入會保存登入狀態。等待超過 10 秒時，遊戲頁會顯示卡住的步驟和錯誤代碼。若登入視窗仍開著，請先關閉，再回遊戲按「重試登入」。</p><h3>破擋與總能力明細</h3><p>角色頁可查看傷害、命中、八系增傷和防禦。武器、指環與拳掌型功法可破擋。攻擊與法術格擋上限改為 75%，煉體型功法與檮杌斬可提高上限。青石村小關不新增敵方格擋。</p><h3>掛機收益修正</h3><p>組隊掛機經驗與靈石改按右上角的每分鐘數值計算。戰鬥期間不再因同步延遲補發掛機收益。點選收益欄可查看規則。</p><h3>同行戰鬥修正</h3><p>一人倒地後，存活隊友可繼續戰鬥。降低雙人敵方氣血，青石村第一關雙人巡邏最多三敵。同行選單可直接退隊，線上退隊會解散房間。</p><h3>功法升品</h3><p>本次更新沿用 2.0 存檔。功法十重後可在功法詳情突破，升品保留修習進度。招式不再分品階。</p><h3>十二流派</h3><p>單欄招式詳情、屬性徽章與戰術提示。空手可用拳法。</p><h3>三擊蓄力</h3><p>普攻三下，第四下施放招式。蓄力減一效果仍可提前出招。</p><h3>三書鼎立</h3><p>點兩側典籍移到中央，點中央查看圓滿加成。裝備圖示依品階發光。</p><h3>方格背包</h3><p>每頁 20 件，點選比較與出售。底部可批次出售史詩及以下裝備。</p><h3>藏經秘攤</h3><p>仙途可切換已解鎖領地。每本功法 50 張殘頁合成，同品萬能殘頁可補足。重複功法自動升重。</p><h3>七界推圖</h3><p>過五關，戰領地王，解鎖下一圖。小關首通自動發獎。隊友登入後同步同行進度，掉落分開結算。</p>'+btn('備份與角色管理','slotMenu()','action'))
+ '<h3>同行與打寶</h3><p>雙方在線時加快隊友帶隊畫面更新。巡邏掉裝基礎 8%，菁英傳說基礎 0.05%，小關王傳說基礎 1%。領地王傳說 5%、史詩 25%，每勝獨立抽取，無裝備保底。天運石及功法機率維持原設定。</p><h3>背包出售明細</h3><p>自動出售頁列出各品質可售件數和保留原因。現有裝備仍須確認才出售。</p><h3>雲端戰場測試</h3><p>沒有舊隊伍時，到同行建立雲端戰場，分享 X 開頭的邀請碼。兩人的個人冒險獨立結算。共戰使用入場配裝，另計戰績，不重複發獎。</p><h3>舊版隊伍</h3><p>若顯示「寫入暫停」，請保留本機資料，記下錯誤碼並使用「安全重連」。請勿清除網站資料或退出隊伍。</p><h3>啟動畫面與存檔讀取</h3><p>開啟遊戲時先顯示載入狀態。登入或讀取存檔失敗時，可重試登入或選擇本機單機試玩。本機角色與 Google 角色分開保存。</p><h3>Google 登入與重試</h3><p>Google 登入會保存登入狀態。等待超過 10 秒時，遊戲頁會顯示卡住的步驟和錯誤代碼。若登入視窗仍開著，請先關閉，再回遊戲按「重試登入」。</p><h3>破擋與總能力明細</h3><p>角色頁可查看傷害、命中、八系增傷和防禦。武器、指環與拳掌型功法可破擋。攻擊與法術格擋上限改為 75%，煉體型功法與檮杌斬可提高上限。青石村小關不新增敵方格擋。</p><h3>掛機收益修正</h3><p>組隊掛機經驗與靈石改按右上角的每分鐘數值計算。戰鬥期間不再因同步延遲補發掛機收益。點選收益欄可查看規則。</p><h3>同行戰鬥修正</h3><p>一人倒地後，存活隊友可繼續戰鬥。降低雙人敵方氣血，青石村第一關雙人巡邏最多三敵。同行選單可直接退隊，線上退隊會解散房間。</p><h3>功法升品</h3><p>本次更新沿用 2.0 存檔。功法十重後可在功法詳情突破，升品保留修習進度。招式不再分品階。</p><h3>十二流派</h3><p>單欄招式詳情、屬性徽章與戰術提示。空手可用拳法。</p><h3>三擊蓄力</h3><p>普攻三下，第四下施放招式。蓄力減一效果仍可提前出招。</p><h3>三書鼎立</h3><p>點兩側典籍移到中央，點中央查看圓滿加成。裝備圖示依品階發光。</p><h3>方格背包</h3><p>每頁 20 件，點選比較與出售。底部可批次出售史詩及以下裝備。</p><h3>藏經秘攤</h3><p>仙途可切換已解鎖領地。每本功法 50 張殘頁合成，同品萬能殘頁可補足。重複功法自動升重。</p><h3>七界推圖</h3><p>過五關，戰領地王，解鎖下一圖。小關首通自動發獎。隊友登入後同步同行進度，掉落分開結算。</p>'+btn('備份與角色管理','slotMenu()','action'))
 }
 function applyRelease(){
  if(!latestRelease||movingSlot)return
@@ -5778,10 +5825,11 @@ function renderTeam(){
  peer.classList.toggle('captain171',reverse)
  $('myName93').textContent=data.name
  $('myRank93').textContent=layer().replaceAll(' ','')
- const other=f?.state,build=other?.data||duo68?.build86
+ const syncing=Party246.hasPeer()&&!f?.friend
+ const other=f?.state,build=syncing?Party246.preview19():other?.data||duo68?.build86
  const info=other?{realmIndex:build.realmIndex,xp:build.xp,mp:f.mp,maxMP:f.maxMP,pets:other.team.slice(1,3)}:duo68?.stats93
  if(pair){
-  const name=duo68?.title||circle67.list.find(x=>x.id===party?.peer)?.title||party?.title||friend66?.title||f?.name||'仙友'
+  const name=syncing?(build?.name||'道友同步中'):duo68?.title||circle67.list.find(x=>x.id===party?.peer)?.title||party?.title||friend66?.title||f?.name||'仙友'
   const title=f?.local?plain73(f.state.data.name):(duo68?'':f?.friend?(earning178(f)?'同行・':'待同步・'):'')+plain73(name)
   const xp=earning178(f)?(friend66.trust73.xp94??info?.xp):(info?.xp??build?.xp),r=savedRealm({realmIndex:info?.realmIndex??build?.realmIndex,xp})
   const known=Number.isFinite(xp)&&levels[r],level=known?levels[r]+'・第'+(floor73(r,xp)+1)+'層':''
@@ -5792,7 +5840,10 @@ function renderTeam(){
   vitalBox.innerHTML='<span class="identity93"><span>'+title+'</span><small>'+level+'</small></span>'+vitals+(progress?'<i class="xp93"><b style="width:'+progress.pct+'%"></b><small>'+(earning178(f)?(Math.floor(progress.pct*10)/10).toFixed(1)+'%'+(friend66.trust73.lastGain180?' ＋'+friend66.trust73.lastGain180:'・'+xp):forms[info?.body102??build?.body?.[0]]?compact113(progress):progress.label.replace('・前往任務',''))+'</small></i>':'')
  }
  const self49=$('self93')
- artTeamB(self49,data);if(pair)artTeamB(peer,build||{})
+ artTeamB(self49,data)
+ if(pair&&syncing&&!build){
+  peer.querySelector('.paintingB')?.remove();delete peer.dataset.ink
+ }else if(pair)artTeamB(peer,build||{})
  const pets=(list,mine)=>[0,1].map(k=>{
   const unit=list.find((u,j)=>(u?.slot??j)===k)
   if(!unit||unit.empty||!familiars[unit.pet])return btn('<strong>＋</strong>靈獸',mine?'petBook()':pair?'infoTeam()':'circleMenu67()','pet93 idleG')
@@ -6280,7 +6331,7 @@ function chance79(key,cap=100){
  const p=Math.min(cap,mod(key))
  return p>0&&R()*100<p
 }
-function ordinaryDrop79(){return R()<(.15+mod('drop79')/100)}
+function ordinaryDrop79(){return R()<(.08+mod('drop79')/100)}
 function payout79(n){
  const coins=6*n+Math.round(mod('coin79')),sand=n+Math.round(mod('sand79'))
  data.g+=coins;data.mat+=sand
@@ -6999,7 +7050,7 @@ function done186(){return (Party246.bound()||teamStage80()>=5)&&data.crowns.incl
 function tasks(){
  const z=data.zone,i=teamStage80(),a=areas[z],n=trail[trail.indexOf(z)+1],done=done186()
  const title=done?n==null?'七界已通關':'前往'+areas[n][1]:i>=5?'挑戰・'+a[4]:'挑戰第 '+(i+1)+' 關・'+guardian74()
- const tip=done?n==null?'可留在本地繼續打寶。':routeNeed(n):i>=5?'一般首勝 10% 掉地品功法，傳說 8%。':'每過一關，每勝基礎經驗增加 1。連戰會逐關挑戰，落敗後原地掛機，領地王由你決定何時開戰。'
+ const tip=done?n==null?'可留在本地繼續打寶。':routeNeed(n):i>=5?'一般首勝 10% 掉地品功法，傳說 5%。':'每過一關，每勝基礎經驗增加 1。連戰會逐關挑戰，落敗後原地掛機，領地王由你決定何時開戰。'
  show('<h2>'+a[2]+'・'+a[1]+'</h2><div class="shape"><b>'+Array.from({length:5},(_,j)=>j<i?'●':j===i?'◆':'○').join('　')+'</b><p>已破小關 '+i+' / 5　每勝基礎經驗 ＋'+mapXP73(z)+'</p>領地王・'+a[4]+(done?'　已擊敗':i>=5?'　可挑戰':'　五關後開放')+'</div><p>'+tip+'</p>'+(duo68&&!duo68.host?'等待隊長帶隊':done&&(n==null||!routeOpen(n))?'':battle||end||en[0]?.pass74?'本場結束後可繼續推圖':btn(title,'push186()','gold action'))+(i<5&&(!duo68||duo68.host)?btn(data.chain186?'關閉小關連戰':'開啟小關連戰','chain186()','gearline'):'')+btn('領地王攻略','guide128('+z+')','gearline')+(done&&(!duo68||duo68.host)?btn('重刷領地王','zone=data.zone;travel(2)'):'')+bounty69(z)+btn('返回戰鬥','D.close()'))
 }
 function push186(){
@@ -7984,7 +8035,7 @@ function reward187(first){
 }
 function lordInfo187(){
  const s=data.lord187||{}
- return '<p>傳說 8%（'+(s.miss188||0)+'/10），史詩 35%。首勝 10% 掉隨機地品功法，固定地品關卡不另抽。每場 15% 掉地品殘頁（'+(s.earth||0)+' 張）。<br>首勝與重刷皆有 10% 掉天品殘頁（'+(s.sky||0)+' 張）。可在仙途補齊同品階指定殘頁至 50 張。<br>'+(pool187(2,true).length?'連續 15 勝未獲地品功法，保底一本未收藏地品・'+(s.pity||0)+'/15':'地品已集齊')+'。'+(s.last?'<br>上次討伐・'+plain73(s.last):'')+'</p>'
+ return '<p>傳說 5%、史詩 25%，每勝獨立抽取，無裝備保底。首勝 10% 掉隨機地品功法，固定地品關卡不另抽。每場 15% 掉地品殘頁（'+(s.earth||0)+' 張）。<br>首勝與重刷皆有 10% 掉天品殘頁（'+(s.sky||0)+' 張）。可在仙途補齊同品階指定殘頁至 50 張。<br>'+(pool187(2,true).length?'連續 15 勝未獲地品功法，保底一本未收藏地品・'+(s.pity||0)+'/15':'地品已集齊')+'。'+(s.last?'<br>上次討伐・'+plain73(s.last):'')+'</p>'
 }
 
 </script><script>
@@ -8026,7 +8077,7 @@ function grantBasics(note,migrate=false){
 
 </script><script>
 const rareRate=0.0001
-const rates181={elite:.001,stage:.02,lord:.10,vault:.10}
+const rates181={elite:.0005,stage:.01,lord:.05,vault:.10}
 function rate181(mode,stage){
  return (stage?rates181.stage:mode===1||mode===3?rates181.elite:rareRate)*(1+.03*tier(data.zone))
 }
@@ -11280,9 +11331,8 @@ function bagTools188(){return '<div class="ribbon"><select onchange="filter188=+
 function icon188(a){return symbol223(a)}
 function prize188(legend){return weapon(true,data.zone,legend?1:0)}
 function lordDrop188(){
- const s=data.lord187,roll=R(),legend=(s.miss188||0)>=9||roll<.08
- s.miss188=legend?0:(s.miss188||0)+1
- if(legend||roll<.43)return prize188(legend)
+ const roll=R()
+ if(roll<rates181.lord+.25)return prize188(roll<rates181.lord)
  return null
 }
 function passiveText188(i){
@@ -13695,7 +13745,7 @@ function prize219(i){
  '每次討伐勝利有 10% 機率取得 1 頁，可在仙途補齊同品階指定殘頁至 50 張。<p>背包・材料　'+(s.sky||0)+' 張</p>',
  (data.crowns.includes(zone)?'本領地首勝已領取。':first+(library[fixed]?.grade===2?'固定地品不另抽。':'首勝有 '+pct(lordEarth207.first)+' 機率取得隨機地品。'))+'<p>'+(pool187(2,true).length?'連續 '+lordEarth207.limit+' 勝未得地品，保底一本未收藏地品。<br>目前累計　'+(s.pity||0)+' / '+lordEarth207.limit:'地品已集齊')+'</p>',
  '每次討伐勝利有 '+pct(lordEarth207.page)+' 機率取得 1 頁，可在仙途補齊同品階指定殘頁至 50 張。<p>背包・材料　'+(s.earth||0)+' 張</p>',
- levels[tier(zone)]+'裝備・領地王每勝傳說 8%、史詩 35%。連續 9 勝未得傳說，第 10 勝必得。<p>傳說保底　'+(s.miss188||0)+' / 10</p>',
+ levels[tier(zone)]+'裝備・領地王每勝傳說 5%、史詩 25%。每勝獨立抽取，無裝備保底。',
  '每次勝利按敵人數結算，每名 6 靈石，另計裝備加成。<p>目前持有　'+data.g.toLocaleString('en-US')+'</p>'
  ]
  show('<h2>'+treasure219[i]+'</h2><div class="prize219">'+lootArt219(i)+'</div><div class="shape">'+details[i]+'</div>')
