@@ -32,7 +32,7 @@ test('a late companion never rewinds the battle or catches up attacks',()=>{
 })
 test('pet numbers are smaller and fade faster than player attacks',()=>{
  const nodes=[],host={querySelectorAll:()=>[],append:n=>nodes.push(n)}
- const c=vm.createContext({current:0,atGate:false,offline45:false,reduced:{matches:false},innerWidth:390,setTimeout(){},document:{body:host,createElement:()=>({style:{},setAttribute(){},offsetWidth:50,offsetHeight:16,animate(_,o){this.duration=o.duration;return {}}})}})
+ const c=vm.createContext({current:0,atGate:false,offline45:false,reduced:{matches:false},innerWidth:390,setTimeout(){},document:{body:host,createElement:()=>({style:{setProperty(k,v){this[k]=v}},setAttribute(){},offsetWidth:50,offsetHeight:16,animate(_,o){this.duration=o.duration;return {}}})}})
  vm.runInContext(code('function number212(', '</script>'),c)
  for(const pet of [false,true])c.number212({width:116,left:2,top:150,height:88},'−450','#fff',false,host,pet)
  assert.match(nodes[0].style.cssText,/font-size:19px/)
@@ -44,6 +44,6 @@ test('fourth basic releases a skill immediately without extra reward',()=>{
  for(const e of r.fight.enemies){e.hp=e.max=100000;e.basic=1}
  r=step(r,'a',{action:'sync',seq:2},4*petTempo21(3)[0])
  const hits=r.events.filter(e=>e.pet===3)
- assert.deepEqual(hits.map(e=>e.name),['普攻','普攻','普攻','普攻','雷鏈'])
+ assert.deepEqual(hits.map(e=>e.name),['普攻','普攻','普攻','普攻','紫電穿梭'])
  assert.equal(r.players[0].xp,0)
 })

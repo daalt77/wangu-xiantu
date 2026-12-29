@@ -17,14 +17,14 @@ test('SQLite survives actor recreation and ignores retries',()=>{
   run('a','create',1)
   run('b','join',1)
   // Between the first and second clear with the new familiar cadence.
-  time=7000
+  time=8500
   const first=run('a','sync',2)
   assert.equal(first.xp,9)
   assert.equal(first.party[0].pets[0].charge,1)
   assert.deepEqual(run("b","read").party[0].pets,first.party[0].pets)
   assert.deepEqual(run('a','sync',2),first)
   assert.equal(run('b','read').xp,9)
-  time=8000
+  time=12000
   assert.equal(run('a','sync',3).xp,18)
   assert.equal(run('b','read').xp,18)
   assert.equal(run('a','sync',3).xp,18)

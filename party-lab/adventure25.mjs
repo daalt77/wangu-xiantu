@@ -13,13 +13,13 @@ const layout=`
 #live25 .boss26{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #live25 .hero21{margin:0;grid-template-columns:repeat(2,minmax(0,1fr))}
 #live25 .hero21 article{position:relative;overflow:hidden;padding:2px;box-sizing:border-box;width:100%;min-width:0}
-#live25 .hero21 .paintingB{height:clamp(115px,24dvh,235px)!important}
+#live25 .hero21 .paintingB{margin-top:clamp(50px,14vw,86px)!important;height:clamp(80px,17dvh,170px)!important}
 #live25 .hero21 small{font-size:11px;color:#ffedc9}
 #live25 progress{height:9px}
 #live25 progress::-webkit-progress-value{transition:width .48s ease-out;background:#d14532}
 #live25 progress.mp26::-webkit-progress-value{background:#369ade}
-#live25 .pet26{position:absolute;top:37%;width:20%;background:#121727dd;border:1px solid #ae8949;border-radius:6px;font-size:10px;z-index:2}
-#live25 .pet26 img{display:block;width:100%;aspect-ratio:1;object-fit:contain}
+#live25 .pet26{position:absolute;top:0;width:48%;background:#121727dd;border:1px solid #ae8949;border-radius:6px;font-size:10px;z-index:2}
+#live25 .pet26 img{display:block;width:100%;aspect-ratio:714/456;object-fit:cover}
 #live25 .bank26{font:12px system-ui;background:#0f141fcc;border-radius:6px;padding:4px}
 `
 function draw26(root,arena,v,api){
@@ -53,7 +53,7 @@ function draw26(root,arena,v,api){
    card.querySelector('strong').textContent=p.identity.name
    for(const u of p.pets||[]){
     const pet=document.createElement('div');pet.className='pet26';pet.style[u.slot?'right':'left']='1px'
-    const img=document.createElement('img');img.src=api.petSrc(u.id);pet.append(img,u.name,document.createElement('progress'));card.append(pet)
+    const img=document.createElement('img');img.src=api.petSrc(u.id,u.stage29||0);img.alt=u.name;pet.append(img,document.createElement('progress'));card.append(pet)
    }
    arena.children[2].append(card)
   }

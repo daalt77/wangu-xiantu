@@ -1,0 +1,43 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {routes29,natal29,contracts29,wild29,sync29,unlock29,evolve29,titles29,effects29} from './beast29.mjs'
+import {profile,reset,sample} from './hero.mjs'
+import {petAct,protect29} from './battle-effects.mjs'
+test('all eight roots, no repeated grants, legacy pets and fragment persistence',()=>{
+ for(const [j,id] of natal29.entries()){
+  let d={root49:j*2,pets:{20:true},knownBooks:[51,89,108,133]}
+  sync29(d);sync29(d)
+  assert.equal(d.pet2,id);assert.ok(d.pets[20]);assert.deepEqual(d.shards29,{})
+  for(const k in contracts29)assert.ok(d.pets[k])
+  for(let l=0;l<2;l++){
+   for(let k=0;k<9;k++)unlock29(d,id,true)
+   assert.equal(evolve29(d,id),false)
+   unlock29(d,id,true);d=JSON.parse(JSON.stringify(d))
+   assert.ok(evolve29(d,id));assert.equal(d.shards29[id],0)
+  }
+  d.shards29[id]=100;assert.equal(evolve29(d,id),false)
+ }
+ assert.equal(wild29.length,13)
+})
+test('all 78 stage names, art, four basics, skill, taunt, ignition and chill',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8')
+ assert.ok(html.includes(readFileSync(new URL('./beast29.mjs',import.meta.url),'utf8').replaceAll('export ','')))
+ assert.equal(new Set(routes29.flat()).size,78)
+ for(const [id,line] of routes29.entries())for(const [l,name] of line.entries()){
+  const img=readFileSync(new URL('../beasts/'+name+'.webp',import.meta.url))
+  assert.equal(img.toString('ascii',8,12),'WEBP')
+  const p={build:profile({...sample(0),companions:[id],evo29:{[id]:l}})}
+  reset(p);const u=p.pets[0];assert.equal(u.name,name)
+  const f=[0,1,2].map(cell=>({cell,hp:100000,max:100000}))
+  const run=()=>petAct(p,u,f,()=>.1,null,[p],1000)
+  for(let j=0;j<4;j++)assert.equal(run().name,'普攻')
+  const ev=run()
+  assert.equal(ev.name,titles29[id][l]);assert.ok(effects29[id][l])
+  assert.ok(f.every(x=>Number.isFinite(x.hp)))
+  if(id===4)assert.equal(f[0].dots.fire.values.length,2+l)
+  if(id===21)assert.equal(f[0].cold29,2+l)
+  if(id===1)assert.equal(p.buff29.wind.end,7000+l*2000)
+  if(id===5){assert.equal(f[0].rage29,5000+l*2000);p.time29=2000;assert.equal(protect29(f[0],p,100,()=>1),110);assert.equal(f[0].tank29,0)}
+ }
+})

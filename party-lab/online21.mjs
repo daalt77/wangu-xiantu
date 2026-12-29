@@ -15,9 +15,9 @@ function unpack(v){
   unlocked.push(id);levels[id]=int(l,1,10)
   if(a.book!=null&&g>=0)books[a.book]={grade:int(g,a.grade,3),level:int(n,1,10),stage:int(s,0,7)}
  }
- for(const row of list(v.pets,2))if(Array.isArray(row)&&Number.isInteger(row[0])&&row[0]>=0&&row[0]<24)study[row[0]]=int(row[1],0,7)
+ for(const row of list(v.pets,2))if(Array.isArray(row)&&Number.isInteger(row[0])&&row[0]>=0&&row[0]<26)study[row[0]]=int(row[1],0,7)
  const stats=Object.fromEntries(['strength','root','agility','magic','mind','wisdom'].map((k,j)=>[k,int(v.stats?.[j],0,100000)]))
- return profile({...stats,identity,rank:int(v.rank,0,10),physique:identity.form49,maxHP:int(v.hp,1,1e8),maxMP:int(v.mp,1,1e7),
+ return profile({...stats,evo29:Object.fromEntries(list(v.pets,2).filter(x=>Number.isInteger(x?.[0])).map(x=>[x[0],int(x[2]??0,0,2)])),identity,rank:int(v.rank,0,10),physique:identity.form49,maxHP:int(v.hp,1,1e8),maxMP:int(v.mp,1,1e7),
   weapon:v.weapon,gear:{attack:int(v.gear,0,1e6),mods:Object.fromEntries(mods.map((k,j)=>[k,int(v.mods?.[j],0,1e4)]))},
   attack:int(v.attack,0,1e6),moves:list(v.moves,4).map(i=>unlocked.includes(i)?i:-1),slots:list(v.slots,3).map(i=>unlocked.includes(i)?i:-1),
   sequence:list(v.sequence,7).filter(Number.isInteger),basicOnlyG:v.only===true,unlocked,levels,books,study,

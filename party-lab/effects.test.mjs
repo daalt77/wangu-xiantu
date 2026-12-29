@@ -34,11 +34,11 @@ test('24 pets target lowest HP, four basics then a skill, no overkill',()=>{
     const before=foes.map(e=>e.hp)
     const event=petAct(p,u,foes,rng)
     assert.equal(event.name==='普攻',j<4)
-    assert.equal(event.hits.at(-1).cell,1)
+    if(j<4)assert.equal(event.hits[0].cell,1)
     for(const h of event.hits){
      assert.ok(h.damage>0)
      const k=foes.findIndex(e=>e.cell===h.cell)
-     assert.equal(before[k]-foes[k].hp,h.damage)
+     assert.equal(before[k]-foes[k].hp,event.hits.filter(x=>x.cell===h.cell).reduce((n,x)=>n+x.damage,0))
     }
    }
    assert.equal(u.charge,0)
@@ -85,7 +85,7 @@ test('both phones see identical pet and status state across JSON restore and spl
  }
  assert.deepEqual(r.fight,batch.fight)
  assert.deepEqual(r.events,batch.events)
- assert.ok(r.events.some(x=>x.pet===3&&x.name==='雷鏈'))
+ assert.ok(r.events.some(x=>x.pet===3&&x.name==='紫電穿梭'))
  assert.ok(r.events.some(x=>x.dot==='fire'))
  assert.ok(r.players[1].pets[0].hp<guard.max)
  for(const [i,p] of r.players.entries())assert.deepEqual(p.pets,batch.players[i].pets)
