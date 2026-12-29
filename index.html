@@ -1681,7 +1681,7 @@ const Party246=(()=>{
   if($('live25'))return
   loadingAdventure=true
   try{
-   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=29'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
+   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=29b'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
    const info=await health.json()
    if(!health.ok||info.service!=='wangu-beta'||info.version!==25||info.adventure!==26)throw Error('server')
    if(uid!==who||atGate||rid||fieldActive())return
@@ -1689,7 +1689,7 @@ const Party246=(()=>{
    root.id='live25'
    root.style.cssText='position:absolute;inset:0;z-index:100;overflow:auto;background:linear-gradient(#101b29,#131117);padding:10px;box-sizing:border-box;pointer-events:auto'
    $('battleB').append(root)
-   stop25=client.connect({root,petSrc,points10,progress:()=>progress63(rank(),data.xp).label,fx:cloudFx26,report:idleReport28,cast:(card,name)=>banner226(card,name,[],'#ffe292',document.body),
+   stop25=client.connect({root,petSrc,petLabel29,points10,progress:()=>progress63(rank(),data.xp).label,fx:cloudFx26,report:idleReport28,cast:(card,name)=>banner226(card,name,[],'#ffe292',document.body),
     signature:()=>JSON.stringify([data.name,data.race,data.gender188,data.form49,rank(),data.moves,data.slots,data.sequence,data.master,data.support,data.pet,data.pet2,data.evo29,data.basicOnlyG,data.worn,data.items.filter(equipped),data.points188,data.moveRanks,data.bookRanks]),
     refresh:async()=>{
      authOK()
@@ -5009,7 +5009,7 @@ function detail94(i){
  return '<b style="color:#f3d078">'+skills[i][0]+'</b><br><small class="tags94">'+tags.join(' · ')+'</small>'
 }
 function xpText94(a){
- return a.slot===7?'':gearTier77(a)>=7?'已滿境':'經驗 '+(a.feed77||0)+' / '+need77(a)
+ return a.slot===7?'':gearProgress29(a)+' · '+forgeText29(a)
 }
 let meal94
 const grades185=['普通','精良','稀有','史詩','傳說','套裝']
@@ -5848,6 +5848,19 @@ function replay27(type,other,payload){
   if(d)incoming175(key?slot-3:slot,'−'+d,d,key,flight)
  }
 }
+function petLabel29(src,label,stage){
+ if(!src?.offsetWidth||!label||label==='普攻'||document.hidden)return
+ const r=src.getBoundingClientRect(),n=document.createElement('span')
+ src.petLabel29?.remove();src.petLabel29=n
+ n.className='cast108 petLabel29'
+ n.textContent=label
+ n.style.color=huePet29[stage]||huePet29[0]
+ n.style.left=Math.max(42,Math.min(innerWidth-42,r.left+r.width/2))+'px'
+ n.style.top=Math.max(18,r.top+2)+'px'
+ document.body.append(n)
+ n.animate([{opacity:1},{opacity:1,offset:.74},{opacity:0}],{duration:1650,fill:'forwards'})
+ setTimeout(()=>n.remove(),1700)
+}
 function cloudFx26(actor,target,p,event,damage,name,targets){
  if(current||D.open||atGate||document.hidden||!target.offsetWidth)return
  const pet=event.pet!=null
@@ -6097,7 +6110,7 @@ function showCast102([label,slot,cells,move,art,aim,style],peer){if(current||D.o
  }
 
  if(slot){
-  if(art>=0)portrait107(src,petSrc(art),label,color,true)
+  if(art>=0){petLabel29(src,label,Math.max(0,titles29[art]?.indexOf(label)??0));return}
   if(cells.length){
    for(const cell of cells)markFlight28(cell,peer,true,trail27(src,foe27(cell),true)||flight28(0))
    return
@@ -7323,10 +7336,15 @@ function petBook(){
  }).join('')
  show('<h2>靈獸圖鑑・'+routes29.filter((_,i)=>data.pets[i]).length+' / 26</h2><p>'+petRoster66()+'｜重複結契獲得 10 碎片，100 片進化。</p><div class="beasts29">'+box+'</div>')
 }
+const huePet29=['#71efda','#a7ccff','#ffce70']
+function beastSummary29(i){
+ const l=level29(data,i)
+ return '<p>氣血 '+points10(summonHP(i))+'　普攻基礎 '+points10(Math.round((petTempo21(i)[1]+petStats57().atk)*scale57(i)))+'　治療加值 +'+points10(petHeal57(0,i))+'</p><small>繼承主人氣血 15%、攻擊 12%、靈力上限 10%（加治療）。進化加成 '+['0%','20%','45%'][l]+'，下場生效。</small>'
+}
 function petDetail(id){
  const l=level29(data,id),r=routes29[id],own=data.pets[id],n=data.shards29[id]||0
- const steps=r.map((name,j)=>'<div class="step29 '+(own&&j===l?'active29':'')+'"><img src="'+petSrc(id,j)+'"><div><b>'+name+' · '+titles29[id][j]+'</b><br>'+effects29[id][j]+'</div></div>').join('')
- show(btn('‹ 靈獸圖鑑','petBook()')+'<h2>'+petName(id)+'</h2><p>'+summonSource(id)+'</p>'+steps+'<p>普攻四次後施招，與主人共用靈力。'+(own?petStudyText(id):'')+'</p>'+(own?'<p>碎片 '+n+(l===2?' · 已滿階':' / 100')+'</p>'+(l<2&&n>=100?btn('消耗100片進化為'+r[l+1],'upgradePet29('+id+')','gold'):'')+(can57(id)?petSlots(id):'主修或輔修對應功法後可出戰'):'尚未取得'))
+ const steps=r.map((name,j)=>'<div class="step29 '+(own&&j===l?'active29':'')+'"><img src="'+petSrc(id,j)+'"><div><b style="color:'+huePet29[j]+'">'+name+' · '+titles29[id][j]+'</b><br>'+effects29[id][j]+'</div></div>').join('')
+ show(btn('‹ 靈獸圖鑑','petBook()')+'<h2>'+petName(id)+'</h2><p>'+summonSource(id)+'</p>'+(own?beastSummary29(id):'')+steps+'<p>普攻四次後施招，與主人共用靈力。'+(own?petStudyText(id):'')+'</p>'+(own?'<p>碎片 '+n+(l===2?' · 已滿階':' / 100')+'</p>'+(l<2&&n>=100?btn('消耗100片進化為'+r[l+1],'upgradePet29('+id+')','gold'):'')+(can57(id)?petSlots(id):'主修或輔修對應功法後可出戰'):'尚未取得'))
 }
 function value29(x,key,now=clock89.ms){const b=x?.buff29?.[key];return b?.end>now?b.v:0}
 function castLocal29(unit,live){
@@ -7546,7 +7564,7 @@ function imprint(a){
 }
 function equipped(a){return !!a&&Object.entries(data.worn||{}).some(([k,id])=>id===a.id&&gearFits(a,+k))}
 function partyInfo(){
- return friendCard86()+team.slice(1).map(a=>a.empty?'':'<div class="box sheet"><h3>'+a.name+'・召喚獸</h3>'+petStudyText(a.pet)+'<br>氣血 '+points10(a.hp)+' / '+points10(a.max)+'<br>'+btn(familiars[a.pet][1]+'・詳情','petDetail('+a.pet+')')+'</div>').join('')
+ return friendCard86()+team.slice(1).map(a=>a.empty?'':'<div class="box sheet"><h3>'+a.name+'・召喚獸</h3>'+petStudyText(a.pet)+'<br>氣血 '+points10(a.hp)+' / '+points10(a.max)+'<br>'+btn('<span style="color:'+huePet29[a.stage29||0]+'">'+titles29[a.pet][a.stage29||0]+'</span>・詳情','petDetail('+a.pet+')')+'</div>').join('')
 }
 function layerLeft(){
  let i=rank(),step=floor73(i,data.xp)+1
@@ -7780,7 +7798,7 @@ function forge(){
  }else if(a.mods.length&&a.slot!==7){
  out+='<h3>單條洗煉</h3>每次 120 靈石、12 凝靈砂。可保留原詞綴，費用不退。'+a.mods.map((x,i)=>i<fixedCount(a)?'<p>專屬固定・'+traitText(x)+'</p>':'<p>'+btn(traitText(x)+' ›','previewRune('+i+')','gearline')+'</p>').join('')
  }else out+=a.slot===7?'首勝至寶的專屬詞綴固定。':'這件裝備沒有可洗煉的詞綴。'
- show(out+'<hr>'+btn('返回裝備','inspectGear()'))
+ show(out+'<hr>'+(current===1&&tab188===1?btn('返回裝備列表','D.close()'):'')+btn('裝備詳情','inspectGear()'))
 }
 function upgradeGear(n){
  if(gearSaving)return
@@ -9951,7 +9969,7 @@ function cast29(c){
  if(!f.length)return
  const a=f[0],n=2+l,k=[1,3,f.length][l],sec=6000+2000*l
  const group=(key,v,ms=8000,who=party)=>who.forEach(x=>buff(x,key,v,now+ms))
- const attack=(x,v=40)=>hit(x,Math.round(v*(1+.2*l)))
+ const attack=(x,v=40)=>hit(x,v)
  const many=(count,v=40)=>f.slice(0,count).forEach(x=>attack(x,v))
  const lowest=()=>party.slice().sort((x,y)=>c.ratio(x)-c.ratio(y))[0]
  const each=fn=>f.slice(0,k).forEach(fn)
@@ -9997,6 +10015,11 @@ function cast29(c){
  }
 }
 
+function inherit29(hp,attack,mp){
+ return {hp:Math.round(Math.max(0,hp)*.15),atk:Math.round(Math.max(0,attack)*.12),heal:Math.round(Math.max(0,mp)*.10)}
+}
+function growth29(l){return [1,1.20,1.45][l]??1}
+
 const summoningBooks=routes29.map((_,i)=>contracts29[i]??null)
 const beasts57=[
  ['劍心','照心劍靈','萬劍真靈','劍心追斬',68,'斬擊殘血優先的單體'],
@@ -10034,8 +10057,8 @@ function release57(){
 }
 function spirit57(id){return team.slice(1).find(a=>a?.hp>0&&a.pet===id&&can57(id))}
 function petStats57(){
- const wis=42+stat('悟性')
- return {hp:Math.round(mod("petLife79")+(102+stat('根骨'))*.8+wis),atk:Math.round(mod("petAtk79")+(86+stat('力量')+65+stat('靈力'))*.06+wis*.18),heal:Math.round(mod("petHeal79")+(58+stat('神識'))*.08+wis*.2),speed:Math.min(.35,mod("petDodge79")/100+(73+stat('身法'))/1000)}
+ const wis=42+stat('悟性'),own=inherit29(hpMax(),atk(0),mpMax())
+ return {hp:own.hp+Math.round(mod("petLife79")+(102+stat('根骨'))*.8+wis),atk:own.atk+Math.round(mod("petAtk79")+(86+stat('力量')+65+stat('靈力'))*.06+wis*.18),heal:own.heal+Math.round(mod("petHeal79")+(58+stat('神識'))*.08+wis*.2),speed:Math.min(.35,mod("petDodge79")/100+(73+stat('身法'))/1000)}
 }
 function petDmg57(id,k,v,skill=false){
  const a=en[k],bonus=id===1&&a.v<=a.max/2?1.2:id===4&&a.fire?1.25:id===7&&a.weak?1.3:id===13&&skill==="primary"?1.5:id===16&&a.paralysis55?1.4:id===19&&a.poison55?1.35:1
@@ -10090,7 +10113,7 @@ function summonLinks57(i){
 
 function studyBook57(id){return summoningBooks[id]??data.master}
 function study57(id){const b=studyBook57(id);return library[b]?bookStage(b):0}
-function scale57(id){return (1+study57(id)*.05)*(hasP(119)?1.5:1)}
+function scale57(id){return growth29(level29(data,id))*(1+study57(id)*.05)*(hasP(119)?1.5:1)}
 function summonHP(id){return Math.round((360+petStats57().hp)*scale57(id))}
 function petStudyText(id){
  const b=studyBook57(id),n=study57(id)
@@ -11834,10 +11857,31 @@ function abilityPage(){
  head('掛機收益')+grid([['經驗／分',num(rate.xp*60)],['靈石／分',num(rate.g*60)]])+'</div>'
 }
 
+function gearProgress29(a){
+ if(gearTier77(a)>=levels.length-1)return '已滿境'
+ if(full77(a))return canRise77(a)?'經驗滿 · 可升境':'經驗滿 · 待突破'
+ return '經驗 '+(a.feed77||0)+' / '+need77(a)
+}
+function forgeText29(a){
+ const n=a.forge||0,cap=a.slot?3:5
+ return n>=cap?'強化滿 +'+n:n?'強化 +'+n+' / '+cap:'未強化 0 / '+cap
+}
+function equippedRow29(i){
+ const a=worn(i)
+ if(!a)return btn(slotTitle(i)+'　未穿戴','findGear('+i+')','gearline')
+ const max=(a.forge||0)>=(a.slot?3:5),full=full77(a)||gearTier77(a)>=levels.length-1
+ return '<div class="gearRow29"><button class="item29" onclick="findGear('+i+')"><strong>'+slotTitle(i)+'　'+plain73(a.name)+'</strong><small>'+gearLabels188[i]+' +'+value10(a)+gearUnit10(i)+'</small><span style="color:'+(full?'#83f0c4':'#d1def0')+'">'+gearProgress29(a)+'</span></button><button class="forge29" onclick="quickForge29('+i+')"><strong style="color:'+(max?'#83f0c4':a.forge?'#ffda87':'#fff')+'">'+forgeText29(a)+'</strong><small>'+(max?'查看鍛造':'前往強化 ›')+'</small></button></div>'
+}
+function quickForge29(i){
+ const a=worn(i)
+ if(!a||current!==1||gearSaving)return
+ heroSlot=i;heroIds=data.items.map(x=>x.instanceId);sel=a.id
+ forge()
+}
 function page188(){
  if(tab188===4)return abilityPage()
  const top=abilityEntry()+profileUI()
- if(tab188===1)return top+Array.from({length:7},(_,i)=>btn(types[i]+'　'+(worn(i)?.name||'未穿戴')+'　'+gearLabels188[i]+' +'+value10(worn(i))+gearUnit10(i),'findGear('+i+')','gearline')).join('')+btn('一鍵穿裝','open63(false)','gearline')
+ if(tab188===1)return top+Array.from({length:7},(_,i)=>equippedRow29(i)).join('')+btn('一鍵穿裝','open63(false)','gearline')
  if(tab188===2)return top+partyInfo()+btn('管理寵物','petBook()','action')
  const v=old188.map(stat)
  const effects=['物理攻擊 +'+points10(round188(v[0]*1.6)),'普攻 '+(2070/speed84()/1000).toFixed(2)+' 秒・閃避 +'+(v[1]/10).toFixed(1)+'%', defenseLine188(false,v[2])+'氣血 +'+points10(6*v[2])+'・格擋 '+block188().toFixed(1)+'%',defenseLine188(true,v[3])+'魔法與屬性 +'+points10(round188(v[3]*1.6))+'・靈力 +'+2*v[3],'命中 '+(hitRate188()*100).toFixed(1)+'%・招式最低威力 '+(stability188()*100).toFixed(1)+'%','暴擊 '+critRate().toFixed(1)+'%・異常 '+(chance188()*100).toFixed(1)+'%']
@@ -15580,4 +15624,14 @@ body main #battleB #party93 #front:not([hidden]) pet-pair{align-items:flex-start
 body main #battleB #party93 #front:not([hidden]) button.pet93{bottom:auto!important;top:0!important;width:min(48%,calc(var(--beastH)*1.566))!important;height:var(--beastH)!important;display:flex!important}
 body main #battleB #party93 #front:not([hidden]) button.pet93 img{width:100%!important;height:100%!important}
 body main #battleB #party93 :is(#self93,#peer93) .paintingB{top:calc(var(--beastH) + 5px)!important;height:calc(100% - var(--beastH) - 5px)!important}
+</style>
+
+<style>
+body .gearRow29{display:grid;grid-template-columns:minmax(0,1fr) minmax(98px,31%);gap:5px;margin:7px 0}
+body .gearRow29 button{width:100%!important;min-width:0!important;min-height:62px;height:auto!important;margin:0!important;padding:7px 5px!important;border:1px solid #96784b!important;border-radius:7px!important;background:linear-gradient(#233952,#101d31)!important;color:#fff2d9!important;line-height:1.45!important;letter-spacing:0!important;font-size:14px!important}
+body .gearRow29 button.item29{text-align:left!important;padding-left:10px!important}
+body .gearRow29 button.forge29{background:linear-gradient(#513d28,#2b211c)!important}
+.gearRow29 small,.gearRow29 span{display:block;font-size:12px}
+.gearRow29 small{color:#f5ce89}
+body .petLabel29{position:fixed!important;z-index:145;transform:translate(-50%,-85%);pointer-events:none;white-space:nowrap;font:bold 14px/1.4 serif;letter-spacing:0;text-shadow:0 1px 3px black,0 0 4px black;background:#080e19d9;border-radius:5px;padding:1px 4px}
 </style>

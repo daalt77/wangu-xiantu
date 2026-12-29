@@ -1,4 +1,4 @@
-import {cast29,routes29,titles29,level29} from './beast29.mjs'
+import {growth29,inherit29,cast29,routes29,titles29,level29} from './beast29.mjs'
 import {pets,effects} from './catalog.mjs'
 const mod=(c,k)=>c.gear?.mods?.[k]??0
 const petTuning21=[[2640,27],[2000,9],[2440,20],[1880,7],[2200,14],[2760,29],[2080,13],[1960,11],[2120,16],[2600,26],[2480,21],[2160,17],[2040,10],[1840,6],[2320,18],[2400,23],[2280,19],[2520,25],[1920,8],[2240,12],[2360,15],[2560,24],[2680,22],[2720,28]]
@@ -9,12 +9,13 @@ const mana=(p,v)=>{p.mp=Math.min(p.build.maxMP,p.mp+v)}
 const proc=(c,rng)=>rng()<Math.min(.95,.45+.1*Number(!!c.focus)+(c.mind||0)/(300+(c.mind||0))*.35)
 export function startPets(p){
  const c=p.build,wis=42+(c.wisdom||0)
+ const own=inherit29(c.maxHP||0,(c.attack||0)+(c.gear?.attack||0),c.maxMP||0)
  p.pets=(c.companions||[]).map((id,slot)=>{
-   const scale=(1+(c.study?.[id]||0)*.05)*(c.petBoost?1.5:1)
-   const max=Math.round((360+Math.round(mod(c,'petLife79')+(102+(c.root||0))*.8+wis))*scale)
+   const scale=growth29(level29(c,id))*(1+(c.study?.[id]||0)*.05)*(c.petBoost?1.5:1)
+   const max=Math.round((360+own.hp+Math.round(mod(c,'petLife79')+(102+(c.root||0))*.8+wis))*scale)
    return {slot,id,name:routes29[id][level29(c,id)],stage29:level29(c,id),scale,max,hp:max,charge:0,wait:petTempo21(id)[0],
-    atk:Math.round(mod(c,'petAtk79')+(151+(c.strength||0)+(c.magic||0))*.06+wis*.18),
-    heal:Math.round(mod(c,'petHeal79')+(58+(c.mind||0))*.08+wis*.2)}
+    atk:own.atk+Math.round(mod(c,'petAtk79')+(151+(c.strength||0)+(c.magic||0))*.06+wis*.18),
+    heal:own.heal+Math.round(mod(c,'petHeal79')+(58+(c.mind||0))*.08+wis*.2)}
  })
  p.shield=active(p,14)?60:0
  p.ward=false

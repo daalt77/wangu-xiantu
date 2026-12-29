@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {routes29,natal29,contracts29,wild29,sync29,unlock29,evolve29,titles29,effects29} from './beast29.mjs'
+import {inherit29,growth29,routes29,natal29,contracts29,wild29,sync29,unlock29,evolve29,titles29,effects29} from './beast29.mjs'
 import {profile,reset,sample} from './hero.mjs'
 import {petAct,protect29} from './battle-effects.mjs'
 test('all eight roots, no repeated grants, legacy pets and fragment persistence',()=>{
@@ -40,4 +40,8 @@ test('all 78 stage names, art, four basics, skill, taunt, ignition and chill',()
   if(id===1)assert.equal(p.buff29.wind.end,7000+l*2000)
   if(id===5){assert.equal(f[0].rage29,5000+l*2000);p.time29=2000;assert.equal(protect29(f[0],p,100,()=>1),110);assert.equal(f[0].tank29,0)}
  }
+})
+test('靈獸繼承主人的數值與三階倍率',()=>{
+ assert.deepEqual(inherit29(11880,430,220),{hp:1782,atk:52,heal:22})
+ assert.deepEqual([0,1,2].map(growth29),[1,1.2,1.45])
 })

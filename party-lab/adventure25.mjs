@@ -92,6 +92,7 @@ function draw26(root,arena,v,api){
   if(!arena.isConnected||arena.dataset.match!==key||document.hidden||!arena.offsetWidth)return
   const p=v.party[e.actor],card=arena.children[2].children[order.indexOf(p)]
   const name=e.name||arts.get(e.id)?.name
+  if(p&&card&&e.pet!=null&&name&&name!=='普攻')api.petLabel29?.(card.querySelectorAll('.pet26')[e.slot],name,p.pets[e.slot]?.stage29)
   if(p&&card&&name&&e.id&&e.pet==null&&!e.hits?.some(h=>h.damage))api.cast?.(card,name)
   const hits=(e.hits||[]).filter(h=>h.damage&&dest(h.cell))
   const targets=[...new Set(hits.map(h=>dest(h.cell)))]

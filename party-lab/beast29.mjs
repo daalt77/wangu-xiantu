@@ -51,7 +51,7 @@ export function cast29(c){
  if(!f.length)return
  const a=f[0],n=2+l,k=[1,3,f.length][l],sec=6000+2000*l
  const group=(key,v,ms=8000,who=party)=>who.forEach(x=>buff(x,key,v,now+ms))
- const attack=(x,v=40)=>hit(x,Math.round(v*(1+.2*l)))
+ const attack=(x,v=40)=>hit(x,v)
  const many=(count,v=40)=>f.slice(0,count).forEach(x=>attack(x,v))
  const lowest=()=>party.slice().sort((x,y)=>c.ratio(x)-c.ratio(y))[0]
  const each=fn=>f.slice(0,k).forEach(fn)
@@ -96,3 +96,8 @@ export function cast29(c){
  case 24:f.slice(0,l?f.length:1).forEach(x=>{if(l===2)steal(x);const d=attack(x,55);c.leech(d*(l?.2:.3));if(l&&!c.alive(x))c.grow()});break
  }
 }
+
+export function inherit29(hp,attack,mp){
+ return {hp:Math.round(Math.max(0,hp)*.15),atk:Math.round(Math.max(0,attack)*.12),heal:Math.round(Math.max(0,mp)*.10)}
+}
+export function growth29(l){return [1,1.20,1.45][l]??1}
