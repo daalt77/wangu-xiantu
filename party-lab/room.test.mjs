@@ -13,13 +13,16 @@ test('cannot join a third player or read another room',()=>{
   assert.throws(()=>send(pair(),'b','push',1))
 })
 test('both members syncing at the same instant causes one attack',()=>{
-  let r=send(pair(),'a','sync',6000)
-  const hp=r.hp
+  let r=send(send(pair(),'a','push',0),'a','sync',6000)
+  const hp=view(r,'a').hp
   r=send(r,'b','sync',6000)
-  assert.equal(r.hp,hp)
+  assert.equal(view(r,'b').hp,hp)
   assert.equal(view(r,'a').party[1].swings,3)
   r=send(JSON.parse(JSON.stringify(r)),'b','resume',8000)
-  assert.equal(r.hp,hp-90)
+  assert.equal(hp,245)
+  assert.equal(r.pass,1)
+  assert.equal(r.fight.slot,2)
+  assert.equal(r.players[0].xp,8)
 })
 test('one phone can finish a wave for both',()=>{
   let r=send(pair(),'a','push',0)
@@ -37,7 +40,7 @@ test('idle cap and no offline advancement regardless of login order',()=>{
     r=send(r,first,'resume',day*3)
     r=send(r,first==='a'?'b':'a','resume',day*3)
     assert.equal(r.pass,0)
-    assert.equal(r.wave,1)
+    assert.equal(r.wave,3)
     for(const p of r.players) assert.deepEqual([p.xp,p.stones,p.drops],[6912,11520,96])
   }
 })
@@ -85,8 +88,30 @@ test('per-user receipt rejects stale and duplicate totals after purchases',()=>{
   let save=post({uid:'a',xp:0,stones:0,drops:0},first)
   save.stones-=100
   save=post(save,second)
-  assert.equal(save.stones,32)
+  assert.equal(save.stones,38)
   assert.equal(post(save,first),save)
   assert.equal(post(save,second),save)
   assert.throws(()=>post({...save,uid:'b'},second))
+})
+test('territory lord formation, stale challenges and player privacy',()=>{
+  let r=send(pair(),'a','push',0)
+  for(let i=1;i<=12;i++)r=send(r,'a','sync',10000*i)
+  const before=r.wave
+  r=send(r,'a','push',120000)
+  const screen=view(r,'b')
+  assert.equal(screen.fight.enemies[0].title,'蒼鈴狼王')
+  assert.deepEqual(screen.fight.enemies.map(e=>e.cell),[4,7,6,8,1])
+  assert.ok(screen.party.every(p=>!('uid' in p)))
+  assert.throws(()=>step(r,'a',{action:'push',seq:16,zone:1,wave:before},120000))
+  const hp=screen.fight.enemies[0].hp
+  screen.fight.enemies[0].hp=0
+  assert.equal(r.fight.enemies[0].hp,hp)
+})
+test('identical outcome across split clock updates and reconnects',()=>{
+  let r=send(pair(),'a','push',0)
+  const batch=send(r,'b','sync',14525)
+  for(const t of [120,5100,7301,8001,14525])r=send(r,'b','sync',t)
+  assert.deepEqual(r.fight,batch.fight)
+  assert.equal(r.battleMs,batch.battleMs)
+  assert.equal(r.players[0].xp,batch.players[0].xp)
 })

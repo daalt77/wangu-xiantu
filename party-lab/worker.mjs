@@ -9,7 +9,7 @@ export default {
     const {room,uid,command}=await request.json()
     if(!env.TEST_USERS.split(',').includes(uid)||typeof room!=='string'||!/^[0-9]{6}$/.test(room))
       return new Response(null,{status:403})
-    return Response.json(await env.PARTIES.getByName(room).run(uid,command),{
+    return Response.json(await env.PARTIES.getByName('wave2-'+room).run(uid,command),{
       headers:{'Cache-Control':'no-store'}
     })
   }

@@ -1,10 +1,10 @@
 // The adapter supplies authenticated identity and server time. No player save writes.
 const DAY = 86400000
 const LEASE = 15000
-const stages = [14,24,34,44,54,63,73,83,93,103,112]
+import {realm,encounter} from './encounter.mjs'
 const valid = condition => { if (!condition) throw new Error('invalid action') }
 function member(uid, now) {
-  return {uid, until:now+LEASE, swings:0, xp:0, stones:0, drops:0, lastSeq:0, xpDust:0, goldDust:0, lootDust:0}
+  return {uid, until:now+LEASE, hp:574, swings:0, xp:0, stones:0, drops:0, lastSeq:0, xpDust:0, goldDust:0, lootDust:0}
 }
 function add(r, xp, stones, drops) {
   for (const p of r.players) {
@@ -17,7 +17,7 @@ function idle(r, ms) {
   // Unmodified idleRate() expressed as integer fractions. Prototype loot only.
   for(const p of r.players) {
     p.xpDust+=ms*(12+r.zone-1+r.pass)
-    p.goldDust+=ms*6*(2+stages.findIndex(x=>r.zone<=x))
+    p.goldDust+=ms*6*(2+realm(r.zone))
     p.lootDust+=ms
     p.xp+=Math.floor(p.xpDust/150000)
     p.stones+=Math.floor(p.goldDust/90000)
@@ -27,35 +27,51 @@ function idle(r, ms) {
     p.lootDust%=900000
   }
 }
+// Only the server chooses wave inputs. Hero rank and output remain lab fixtures.
 function nextWave(r) {
-  r.hp=(r.pass===5?500:200)+10*r.zone
+  const slot=r.push?r.pass+1:0
+  const size=r.zone===1&&!r.pass&&r.players.length===2?3:6
+  r.fight=encounter(r.zone,slot,realm(r.zone),r.players.length===2,0,r.pass,size)
   r.wave++
+  r.battleMs=0
+  for(const p of r.players) {p.hp=574;p.swings=0}
 }
-// Fixture for integration testing only. Replace with the shared combat engine.
+
 function attack(r) {
-  for (const p of r.players) {
+  const {enemies,slot,xp,stones}=r.fight
+  for(const p of r.players) {
+    const foe=enemies.find(e=>e.hp>0)
+    if(!foe||!p.hp)continue
     p.swings=(p.swings+1)%4
-    r.hp-=p.swings===0?45:15
+    foe.hp=Math.max(0,foe.hp-(p.swings===0?450:150))
   }
-  if (r.hp>0) return
-  add(r, 8+r.zone-1+r.pass, 12, r.wave%3===0?1:0)
-  if (r.push && r.pass<5) {
-    r.pass++
-    if(r.pass===5) r.push=false
-  } else if (r.push && r.pass===5) {
+  if(enemies.some(e=>e.hp)){
+    for(const e of enemies) {
+      const target=r.players.find(p=>p.hp>0)
+      if(e.hp&&target)target.hp=Math.max(0,target.hp-e.basic)
+    }
+    if(!r.players.some(p=>p.hp)){r.push=false;nextWave(r)}
+    return
+  }
+  add(r,xp,stones,r.wave%3===0?1:0)
+  if(slot===6){
     r.cleared=true
     r.push=false
+  }else if(slot){
+    r.pass=slot
+    if(r.pass===5)r.push=false
   }
   nextWave(r)
 }
 function advance(r, now) {
   const lastOnline=Math.max(...r.players.map(p=>p.until))
   const active=Math.max(0,Math.min(now,lastOnline)-r.at)
-  r.battleMs+=active
-  while(r.battleMs>=2000) {
+  let remaining=r.battleMs+active
+  while(remaining>=2000) {
+    remaining-=2000
     attack(r)
-    r.battleMs-=2000
   }
+  r.battleMs=remaining
   const away=Math.max(0,Math.min(now,lastOnline+DAY)-Math.max(lastOnline,r.at))
   if(away) idle(r,away)
   r.at=now
@@ -83,6 +99,7 @@ export function step(previous, uid, command, now) {
       // Do not let a late joiner inherit fractional rewards earned before joining.
       me=member(uid,now)
       r.players.push(me)
+      if(!r.battleMs&&!r.players[0].swings&&r.fight.enemies.every(e=>e.hp===e.max)) nextWave(r)
     } else {
       valid(['resume','sync','pause','push','next','leave','claim'].includes(action) ||
             (action==='create' && !previous))
@@ -91,8 +108,9 @@ export function step(previous, uid, command, now) {
       if(action==='push'||action==='next') {
         valid(r.players[0]===me && command.zone===r.zone && command.wave===r.wave)
         if(action==='push') {
-          valid(!r.cleared)
+          valid(!r.cleared&&!r.push)
           r.push=true
+          nextWave(r)
         } else {
           valid(r.cleared && r.zone<112)
           r.zone++; r.pass=0; r.cleared=false; r.push=false
@@ -110,9 +128,10 @@ export function step(previous, uid, command, now) {
 export function view(r,uid) {
   const me=r.players.find(p=>p.uid===uid)
   valid(me)
-  const {zone,pass,hp,wave,revision,at,closed,push,cleared}=r
-  return {zone,pass,hp,wave,revision,at,closed,push,cleared,
-    party:r.players.map(p=>({self:p===me,online:!closed&&p.until>at,swings:p.swings})),
+  const hp=r.fight.enemies.reduce((n,e)=>n+e.hp,0)
+  const {zone,pass,wave,revision,at,closed,push,cleared}=r
+  return {fight:structuredClone(r.fight),zone,pass,hp,wave,revision,at,closed,push,cleared,
+    party:r.players.map(p=>({self:p===me,hp:p.hp,online:!closed&&p.until>at,swings:p.swings})),
     leader:r.players[0]===me,seq:me.lastSeq,xp:me.xp,stones:me.stones,drops:me.drops}
 }
 
