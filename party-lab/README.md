@@ -42,6 +42,14 @@ Worker 由伺服器選用兩套固定配置，分別帶青角鹿和紫電貂、�
 
 私有 Worker 開啟王戰模式，純公式基線測試仍可用 step 的預設模式。從可信任原檔執行 `node build-rites.mjs ../index.html > rites.mjs` 取得 30 個技能的名稱、詠唱毫秒、倍率與段數。小關王第三次行動可追擊。領地王的詠唱、脈衝、召喚、轉階、控制、護盾、領域、狂暴及超時狀態均由房間持有。fight.boss.cast 可以是 0，詠唱剩餘毫秒在第一名敵人的 wait。incoming 事件的 i 是成員序號，slot 為 -1 表示本人。實驗沿用原版 volley128 的詠唱群攻判定。原版 codex128 的招式及被動數量表只有八項，實驗將合道至至尊暫定為五招四被動，保留各階抽取步長。並未改寫正式版。尚未逐項對齊元素弱點、暴擊、閃避、全部狀態和被動、敵方小怪技能與特殊目標規則。
 
-未設定 CHARACTERS 時使用 party5- 固定測試角色。若提供私有服務綁定，改用 records5- 隔離房間，建房及加入時呼叫 getCharacter(uid)，失敗回 503，不退回預設角色。入口必須先驗證身分與隊籍。服務應依已驗證 UID 在伺服器端讀取 players/{uid}，回傳 owner（該 UID）、record（schema 248 的文件）和同版 calculated。後者提供 revision、有效 unlocked 清單、功法 stages、已彙總 mods、六項屬性增量、maxHP、maxMP、未加武器的 attack 與選用的 bloodLevel。具體樣本見 character.test.mjs。不可直接接受手機提交的數值。僅投影作戰欄位，重連沿用該場配置，沒有即時換裝。此介面不會沿用舊房號作為加入授權，也不會遷移進度，測試房仍從第一領地開始。
+明確指定 FIXTURE_ONLY=true 且沒有 FIREBASE_LAB 時使用 party5- 固定測試角色。若提供私有服務綁定 FIREBASE_LAB，改用 firebase6- 隔離房間，建房及加入時呼叫 getCharacter(uid)，失敗回 503，不退回預設角色。入口必須先驗證身分與隊籍。服務應依已驗證 UID 在伺服器端讀取 players/{uid}，在內部組成 owner（該 UID）、record（schema 248 的文件）和同版 calculated。後者提供 revision、有效 unlocked 清單、功法 stages、已彙總 mods、六項屬性增量、maxHP、maxMP、未加武器的 attack 與選用的 bloodLevel。具體樣本見 character.test.mjs。不可直接接受手機提交的數值。僅投影作戰欄位，重連沿用該場配置，沒有即時換裝。此介面不會沿用舊房號作為加入授權，也不會遷移進度，測試房仍從第一領地開始。
 
-尚未建立實際讀取 Firestore 及計算屬性的服務、驗證 Google 登入或回寫獎勵。測試以模擬文件和本機時鐘進行。禁止把這個入口當作正式存檔服務。
+登入與測試獎勵介面如下，未連接正式雲端。測試以模擬文件和本機時鐘進行。禁止把這個入口當作正式存檔服務。
+
+## 登入驗證及測試收益
+
+firebase-lab.mjs 是私有 Node 服務的函式庫。注入同一個 Firebase Admin 專案的 getAuth()、getFirestore()，另提供 calculate(state,revision) 計算屬性與 authorize(uid,room,action) 驗證邀請、裝置與唯一隊籍。後者必須在已關房時仍允許原成員補領。請只用測試專案。未配置這些服務與私有傳輸橋接，不能直接部署。保留 TEST_USERS 白名單，固定角色測試開關不得用在正式環境。
+
+gateway.mjs 從 Authorization Bearer 取得 Firebase ID token，透過服務驗證 Google 身分與撤銷狀態，拒絕請求體自報 UID。只有內部 RPC 可存取 getCharacter、checkpoint 及 credit。角色只讀取 players/{uid}，已掛舊系統房間的存檔暫停匯入。不得將服務帳號或 token 寫入前端、房間狀態或日誌。
+
+claim 和 leave 依 Durable Object 實例 ID 和伺服器累計值在同一 Firestore 交易更新兩人 partyLabWallets/{uid} 與其 rooms/{instance} 收據。測試專案須禁止客戶端直接存取整個測試帳本，並確認沒有其他寬鬆規則。寫入失敗時保留已退隊狀態及 pending 提示，下一次 claim 可補差額。尚無背景自動重試及正式帳本兌換。測試使用記憶體替身，不含真實登入、跨服務網路、實際交易競爭或手機驗收。
