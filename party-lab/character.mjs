@@ -40,7 +40,7 @@ export function character(uid,{owner,record,calculated:c}){
  for(const [k,v] of Object.entries(c.mods??{}))if(/^[A-Za-z][A-Za-z0-9一-鿿]{0,35}$/.test(k)&&!Object.hasOwn(Object.prototype,k))mods[k]=num(v,0,100000)
  const active=[a.master,...(a.support||[])].filter(i=>Number.isInteger(i)&&a.knownBooks.includes(i))
  const stage=i=>i==null?0:integer(c.stages?.[i]??0,0,7)
- const has=i=>active.includes(i)&&stage(i)>0
+ const has=i=>a.knownBooks.includes(i)&&stage(i)>0
  const companions=[...new Set([a.pet,a.pet2])].filter(id=>Number.isInteger(id)&&id>=0&&id<24&&a.pets?.[id]&&(![8,9,10].includes(id)||active.includes(studyBooks[id])))
  const study=Object.fromEntries(companions.map(id=>[id,stage(studyBooks[id]??a.master)]))
  const books={},levels={}
