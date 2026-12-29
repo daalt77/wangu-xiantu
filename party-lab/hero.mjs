@@ -1,4 +1,4 @@
-import {absorb,startPets,factor,onHit,after} from './battle-effects.mjs'
+import {absorb,startPets,factor,onHit,after} from './battle-effects.mjs?pets=1'
 import rows from './arts.mjs'
 export const arts=new Map(rows.map(([id,name,cost,power,school,scope,book,grade,kind])=>
   [id,{id,name,cost,power,school,scope,book,grade,kind}]))

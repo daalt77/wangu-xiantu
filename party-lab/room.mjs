@@ -1,9 +1,9 @@
 import {incoming,chiefState,chiefTurn,checkPhase,field,reply} from './bosses.mjs'
-import {enemyTurn,petAct} from './battle-effects.mjs'
+import {enemyTurn,petAct,petTempo21} from './battle-effects.mjs?pets=1'
 // The adapter supplies authenticated identity and server time. No player save writes.
 const DAY = 86400000
 const LEASE = 15000
-import {arts,act,profile,interval,reset,sample} from './hero.mjs'
+import {arts,act,profile,interval,reset,sample} from './hero.mjs?pets=1'
 import {realm,encounter} from './encounter.mjs'
 const valid = condition => { if (!condition) throw new Error('invalid action') }
 function member(uid, now,index,lab) {
@@ -86,7 +86,11 @@ function attack(r) {
     for(const u of p.pets)if(u.hp&&!u.wait){
       emit(petAct(p,u,enemies,rand,mitigate),index)
       checkPhase(r)
-      u.wait=2300
+      if(u.charge===4&&p.hp&&u.hp&&enemies.some(e=>e.hp)){
+        emit(petAct(p,u,enemies,rand,mitigate),index)
+        checkPhase(r)
+      }
+      u.wait=petTempo21(u.id)[0]
     }
   }
   for(const e of enemies) {
