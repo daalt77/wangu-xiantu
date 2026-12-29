@@ -1,0 +1,9 @@
+{
+ "name":"wangu-cloud-test",
+ "main":"cloud-worker.mjs",
+ "compatibility_date":"2026-01-01",
+ "workers_dev":true,
+ "preview_urls":false,
+ "durable_objects":{"bindings":[{"name":"ARENA","class_name":"Arena"}]},
+ "migrations":[{"tag":"beta1","new_sqlite_classes":["Arena"]}]
+}
