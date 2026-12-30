@@ -69,10 +69,10 @@ test('defenders absorb in order, ward counters only once',()=>{
  p.ward=true
  enemyTurn(e,p,rng,()=>{})
  assert.equal(e.hp,50000-Math.round(100*.5+102/10))
- assert.equal(p.hp,574)
+ assert.equal(p.hp,563)
  enemyTurn(e,p,rng,()=>{})
- assert.deepEqual(p.pets.map(u=>u.max-u.hp),[14,30])
- assert.equal(p.hp,518)
+ assert.deepEqual(p.pets.map(u=>u.max-u.hp),[17,36])
+ assert.equal(p.hp,507)
 })
 test('both phones see identical pet and status state across JSON restore and split time',()=>{
  let r=room()

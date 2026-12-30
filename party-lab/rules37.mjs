@@ -7,6 +7,7 @@ const spellHits188=new Set([
 function guardRate37(g,magic,bonus=0){
  return g.disabled?0:Math.min(g.limit,Math.max(0,g.base+(magic?g.spell:0)+bonus))
 }
+function guardedDamage42(d){return Math.round(d/5)}
 function counter37(power,def,maxHP,strong,boost){
  // HP and damage use tenths of the displayed amounts. DEF is already displayed.
  return Math.round((50*power+10*def+(strong?3*maxHP:0))*(100+(strong?30:0)+(boost?50:0))/10000)
@@ -25,4 +26,4 @@ function guardCheck37(g,magic,bonus,forced,dodge,rng){
 }
 function teamPower37(raw,paired,boss){return paired?Math.round(raw*(boss?1.05:1.26)):raw}
 function teamHealth37(paired,boss){return paired?(boss?1.65:2.376):1}
-export {foeDefense37,shock37,guardCheck37,spellHits188,guardRate37,counter37,teamPower37,teamHealth37}
+export {guardedDamage42,foeDefense37,shock37,guardCheck37,spellHits188,guardRate37,counter37,teamPower37,teamHealth37}

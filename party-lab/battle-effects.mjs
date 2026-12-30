@@ -1,4 +1,4 @@
-import {shock37,guardCheck37,counter37,spellHits188} from './rules37.mjs'
+import {guardedDamage42,shock37,guardCheck37,counter37,spellHits188} from './rules37.mjs'
 import {growth29,inherit29,cast29,routes29,titles29,level29} from './beast29.mjs'
 import {pets,effects} from './catalog.mjs'
 const mod=(c,k)=>c.gear?.mods?.[k]??0
@@ -125,9 +125,20 @@ export function defend37(e,p,d,rng,emit,name='',mitigate,single=true){
  const forced=p.ward||p.guardTurns37>0
  const roll=guardCheck37(g||{limit:90,base:stats.格擋||0,spell:0},magic,p.blockUntil37>now?20:0,forced,single&&p.build.physique===46?1:dodge,rng)
  if(roll==='完全閃避'){p.guard31='閃';return}
- if(roll==='格擋'){
-  p.guard31='格';p.ward=false
-  if(p.build.dao42?.includes(115))p.shield=Math.max(p.shield||0,Math.min(Math.floor(p.build.maxHP*.2),(p.shield||0)+Math.floor(p.build.maxHP*.05)))
+ const blocked=roll==='格擋'
+ if(blocked){p.guard31='格';p.ward=false}
+ let incoming
+ if(g){
+  const avoid=boost29(p,'dodge')+boost29(p,'block')+(e.blind29>now?.15:0)
+  const reduced=Math.round(power*(1-(magic?g.magical:g.physical)/100))
+  const loss=Math.round(reduced*(1-boost29(p,'armor')))
+  incoming=avoid&&rng()<avoid?0:Math.round(loss*Math.max(.1,1-(stats.減傷||0)/100-(p.spirit31?.guard?.1:0)))
+ }else incoming=protect29(e,p,d,rng,true)
+ const before=p.hp
+ receive(e,p,blocked?guardedDamage42(incoming):incoming,emit)
+ const taken=before-p.hp
+ if(blocked){
+  if(p.hp&&p.build.dao42?.includes(115))p.shield=Math.max(p.shield||0,Math.min(Math.floor(p.build.maxHP*.2),(p.shield||0)+Math.floor(p.build.maxHP*.05)))
   if(p.hp&&g){
    p.hp=Math.min(p.build.maxHP,p.hp+g.hp)
    p.mp=Math.min(p.build.maxMP,p.mp+g.mp)
@@ -142,21 +153,14 @@ export function defend37(e,p,d,rng,emit,name='',mitigate,single=true){
   const raw=counter37(power,g?.def??Math.max(0,102+(p.build.root||0)),p.build.maxHP,g?.strong,g?.boost)
   const damage=e.hp?absorb(e,mitigate?mitigate(e,raw,p,null,ev.hits):raw):0
   e.hp-=damage
-  ev.hits.push({cell:e.cell,damage});emit(ev);return
+  ev.hits.push({cell:e.cell,damage});emit(ev)
  }
- if(!g)return receive(e,p,protect29(e,p,d,rng,true),emit)
- const avoid=boost29(p,'dodge')+boost29(p,'block')+(e.blind29>now?.15:0)
- if(avoid&&rng()<avoid)return
- const reduced=Math.round(power*(1-(magic?g.magical:g.physical)/100))
- const loss=Math.round(reduced*(1-boost29(p,'armor')))
- const before=p.hp
- receive(e,p,Math.round(loss*Math.max(.1,1-(stats.減傷||0)/100-(p.spirit31?.guard?.1:0))),emit)
- if(p.build.reflect37&&p.hp<before&&e.hp){
-  const hits=[],raw=Math.ceil((before-p.hp)*.05)
+ if(p.build.reflect37&&taken>0&&e.hp){
+  const hits=[],raw=Math.ceil(taken*.05)
   const damage=absorb(e,mitigate?mitigate(e,raw,p,null,hits):raw)
   e.hp-=damage;hits.push({cell:e.cell,damage});emit({counter:true,name:'移花接木',hits})
  }
- if(!p.hp&&g.strong&&!p.revived37){p.revived37=true;p.hp=Math.ceil(p.build.maxHP*.2)}
+ if(!p.hp&&g?.strong&&!p.revived37){p.revived37=true;p.hp=Math.ceil(p.build.maxHP*.2)}
 }
 export function protect29(e,p,d,rng,checked=false){
  const now=p.time29||0
@@ -164,7 +168,7 @@ export function protect29(e,p,d,rng,checked=false){
  if(stats){
   const dodge=(stats.閃避||0)+(p.spirit31?.dodge?15:0)
   if(!checked&&dodge&&rng()*100<dodge){p.guard31='閃';return 0}
-  if(!checked&&stats.格擋&&rng()*100<stats.格擋){p.guard31='格';return 0}
+  if(!checked&&stats.格擋&&rng()*100<stats.格擋){p.guard31='格';d=guardedDamage42(d)}
   d*=Math.max(.1,1-((stats.減傷||0)+(stats.物防||0)/2+(stats.魔防||0)/2+(p.spirit31?.guard?10:0))/100)
  }
  const evade=boost29(p,'dodge')+boost29(p,'block')+(e.blind29>now?.15:0)
@@ -196,13 +200,7 @@ export function enemyTurn(e,p,rng,emit,chief=null,casting=false,mitigate){
  if(!blocked)defend37(e,p,d,rng,emit,"",mitigate)
 }
 export function receive(e,p,d,emit){
- if(p.ward){
-  p.ward=false
-  const damage=Math.min(e.hp,d)
-  e.hp-=damage
-  emit({counter:true,hits:[{cell:e.cell,damage}]})
-  return
- }
+ p.shield??=0
  const absorbed=Math.min(d,p.shield)
  p.shield-=absorbed;d-=absorbed
  for(const id of [9,5]){

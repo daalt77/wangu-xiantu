@@ -25,9 +25,9 @@ test('a single retaliation consumes barrier, recovers life/mana and preserves co
  const p={build:{maxHP:500,maxMP:200,guard37:g},hp:475,mp:198,pets:[],shield:30}
  const e={cell:5,hp:500,barrier:40},events=[]
  defend37(e,p,100,()=>.3,ev=>events.push(ev),'焚心咒')
- assert.deepEqual([p.hp,p.mp,p.shield,e.hp,e.barrier,events.length,events[0].hits[0].damage],[485,200,30,387,0,1,113])
+ assert.deepEqual([p.hp,p.mp,p.shield,e.hp,e.barrier,events.length,events[0].hits[0].damage],[485,200,14,387,0,1,113])
  defend37(e,p,100,()=>.3,ev=>events.push(ev),'普攻')
- assert.equal(p.hp,425)
+ assert.equal(p.hp,409)
  assert.equal(events.length,1)
 })
 for(const slot of [0,1,6])test('taunt, counter ownership, replay and expiration '+slot,()=>{
@@ -56,12 +56,12 @@ test('金身鎮岳 guarantees three rounds and clears on a new fight',()=>{
  assert.equal(act(p,[p],[e],rng).id,129)
  for(let turn=0;turn<3;turn++){
   defend37(e,p,100,rng,ev=>events.push(ev))
-  assert.equal(p.hp,build.maxHP)
+  assert.equal(p.hp,build.maxHP-8*(turn+1))
   act(p,[p],[e],rng)
  }
  assert.equal(events.length,3)
  defend37(e,p,100,rng,ev=>events.push(ev))
- assert.equal(p.hp,build.maxHP-90)
+ assert.equal(p.hp,build.maxHP-24-90)
  reset(p);assert.equal(p.guardTurns37,0);assert.equal(p.ward,false)
 })
 test('temporary taunt changes damage only within its clock and never stacks',()=>{
@@ -81,7 +81,25 @@ test('counter uses panel DEF, maximum HP and additive bonuses before mitigation'
    const p={build:{maxHP:1000,maxMP:100,guard37:{...g,boost,strong,hp:0,mp:0}},hp:400,mp:10,pets:[],ward:true}
    const e={cell:0,hp:500}
    defend37(e,p,100,()=>.99,()=>{},name)
-   assert.deepEqual([p.hp,e.hp],[400,500-expected])
+   assert.deepEqual([p.hp,e.hp],[name==='焚心咒'?384:382,500-expected])
   }
  }
+})
+test('80% after mitigation, consume existing shield before recovery and new shield',()=>{
+ const p={build:{maxHP:1000,maxMP:100,dao42:[115],guard37:{...g,physical:40,base:75,hp:20}},hp:1000,mp:15,shield:50}
+ const e={hp:5000}
+ defend37(e,p,1000,()=>.5,()=>{})
+ assert.deepEqual([p.hp,p.shield,p.mp],[950,50,20])
+ p.ward=true
+ defend37(e,p,1000,()=>.99,()=>{})
+ assert.deepEqual([p.hp,p.shield,p.mp],[900,50,25])
+})
+test('fatal remainder does not heal before a once-only revival',()=>{
+ const p={build:{maxHP:1000,maxMP:100,dao42:[115],guard37:g},hp:10,mp:15,ward:true}
+ const e={hp:5000}
+ defend37(e,p,100,()=>.99,()=>{})
+ assert.deepEqual([p.hp,p.shield,p.mp],[200,0,15])
+ p.ward=true;p.hp=10
+ defend37(e,p,100,()=>.99,()=>{})
+ assert.equal(p.hp,0)
 })
