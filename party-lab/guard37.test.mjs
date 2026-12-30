@@ -3,8 +3,8 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {defend37} from './battle-effects.mjs'
 import {step,view} from './room.mjs'
-import {guardCheck37,foeDefense37} from './rules37.mjs'
-const g={base:25,spell:15,limit:75,armor:20,strong:true,boost:true,hp:10,mp:5,dodge:0,physical:10,magical:20}
+import {counter37,guardCheck37,foeDefense37} from './rules37.mjs'
+const g={base:25,spell:15,limit:75,def:200,strong:true,boost:true,hp:10,mp:5,dodge:0,physical:10,magical:20}
 test('standalone rules and the cloud module cannot drift',()=>{
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8')
  const code=readFileSync(new URL('./rules37.mjs',import.meta.url),'utf8').split('export {')[0]
@@ -25,9 +25,9 @@ test('a single retaliation consumes barrier, recovers life/mana and preserves co
  const p={build:{maxHP:500,maxMP:200,guard37:g},hp:475,mp:198,pets:[],shield:30}
  const e={cell:5,hp:500,barrier:40},events=[]
  defend37(e,p,100,()=>.3,ev=>events.push(ev),'焚心咒')
- assert.deepEqual([p.hp,p.mp,p.shield,e.hp,e.barrier,events.length,events[0].hits[0].damage],[485,200,30,306,0,1,194])
+ assert.deepEqual([p.hp,p.mp,p.shield,e.hp,e.barrier,events.length,events[0].hits[0].damage],[485,200,14,387,0,1,113])
  defend37(e,p,100,()=>.3,ev=>events.push(ev),'普攻')
- assert.equal(p.hp,425)
+ assert.equal(p.hp,409)
  assert.equal(events.length,1)
 })
 for(const slot of [0,1,6])test('taunt, counter ownership, replay and expiration '+slot,()=>{
@@ -56,12 +56,12 @@ test('金身鎮岳 guarantees three rounds and clears on a new fight',()=>{
  assert.equal(act(p,[p],[e],rng).id,129)
  for(let turn=0;turn<3;turn++){
   defend37(e,p,100,rng,ev=>events.push(ev))
-  assert.equal(p.hp,build.maxHP)
+  assert.equal(p.hp,build.maxHP-8*(turn+1))
   act(p,[p],[e],rng)
  }
  assert.equal(events.length,3)
  defend37(e,p,100,rng,ev=>events.push(ev))
- assert.equal(p.hp,build.maxHP-90)
+ assert.equal(p.hp,build.maxHP-24-90)
  reset(p);assert.equal(p.guardTurns37,0);assert.equal(p.ward,false)
 })
 test('temporary taunt changes damage only within its clock and never stacks',()=>{
@@ -73,4 +73,33 @@ test('temporary taunt changes damage only within its clock and never stacks',()=
   defend37(e,p,100,()=>.99,()=>assert.fail())
   assert.equal(before-p.hp,time<4000?110:100)
  }
+})
+test('counter uses panel DEF, maximum HP and additive bonuses before mitigation',()=>{
+ for(const [strong,boost,expected] of [[false,false,70],[false,true,105],[true,false,130],[true,true,180]]){
+  assert.equal(counter37(100,200,1000,strong,boost),expected)
+  for(const name of ['普攻','焚心咒','重擊']){
+   const p={build:{maxHP:1000,maxMP:100,guard37:{...g,boost,strong,hp:0,mp:0}},hp:400,mp:10,pets:[],ward:true}
+   const e={cell:0,hp:500}
+   defend37(e,p,100,()=>.99,()=>{},name)
+   assert.deepEqual([p.hp,e.hp],[name==='焚心咒'?384:382,500-expected])
+  }
+ }
+})
+test('80% after mitigation, consume existing shield before recovery and new shield',()=>{
+ const p={build:{maxHP:1000,maxMP:100,dao42:[115],guard37:{...g,physical:40,base:75,hp:20}},hp:1000,mp:15,shield:50}
+ const e={hp:5000}
+ defend37(e,p,1000,()=>.5,()=>{})
+ assert.deepEqual([p.hp,p.shield,p.mp],[950,50,20])
+ p.ward=true
+ defend37(e,p,1000,()=>.99,()=>{})
+ assert.deepEqual([p.hp,p.shield,p.mp],[900,50,25])
+})
+test('fatal remainder does not heal before a once-only revival',()=>{
+ const p={build:{maxHP:1000,maxMP:100,dao42:[115],guard37:g},hp:10,mp:15,ward:true}
+ const e={hp:5000}
+ defend37(e,p,100,()=>.99,()=>{})
+ assert.deepEqual([p.hp,p.shield,p.mp],[200,0,15])
+ p.ward=true;p.hp=10
+ defend37(e,p,100,()=>.99,()=>{})
+ assert.equal(p.hp,0)
 })

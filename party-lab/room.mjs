@@ -135,6 +135,12 @@ function attack(r) {
    return incoming(r,e,adjusted,p,a,rand,hits)
   }
   mitigate.foes=enemies
+  mitigate.guard42=e=>{
+   if(r.zone===1)return 0
+   const k=enemies.indexOf(e)
+   if(!k&&(r.fight.slot||r.fight.special41))return 15
+   return (!r.fight.slot&&!r.fight.special41&&enemies.length>=5&&k===1)||/護衛|近衛/.test(e.title)?10:0
+  }
   for(const p of r.players)p.time29=r.battleMs
   if(b?.lord){
     if(!b.wait)field(r,emit,rand,mitigate)
@@ -151,15 +157,16 @@ function attack(r) {
       p.wait=Math.round(interval(p.build)/(p.spirit31?.fast?1.15:1)/(1+boost29(p,"wind"))*(b?.bad.slow?.until>r.battleMs&&chief.hp?1/.7:1))
     }
     for(const u of p.pets)if(u.hp&&!u.wait){
+      u.goal42=p.build.dao42?.includes(119)?2:3
       const actPet=()=>{
-        const cast=u.charge===4
+        const cast=u.charge>=u.goal42
         const event=petAct(p,u,enemies,rand,mitigate,r.players,r.battleMs)
         if(cast&&event)trigger31(p,r.players,enemies,rand,mitigate,event,{type:'獸'})
         emit(event,index)
         checkPhase(r)
       }
       actPet()
-      if(u.charge===4&&p.hp&&u.hp&&enemies.some(e=>e.hp))actPet()
+      if(u.charge>=u.goal42&&p.hp&&u.hp&&enemies.some(e=>e.hp))actPet()
       u.wait=petTempo21(u.id)[0]
     }
   }

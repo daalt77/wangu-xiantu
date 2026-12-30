@@ -23,7 +23,7 @@ test('all eight roots, no repeated grants, legacy pets and fragment persistence'
  }
  assert.equal(wild29.length,13)
 })
-test('all 78 stage names, art, four basics, skill, taunt, ignition and chill',()=>{
+test('all 78 stage names, art, three basics, skill, taunt, ignition and chill',()=>{
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8')
  assert.ok(html.includes(readFileSync(new URL('./beast29.mjs',import.meta.url),'utf8').replaceAll('export ','')))
  assert.equal(new Set(routes29.flat()).size,78)
@@ -34,7 +34,7 @@ test('all 78 stage names, art, four basics, skill, taunt, ignition and chill',()
   reset(p);const u=p.pets[0];assert.equal(u.name,name)
   const f=[0,1,2].map(cell=>({cell,hp:100000,max:100000}))
   const run=()=>petAct(p,u,f,()=>.1,null,[p],1000)
-  for(let j=0;j<4;j++)assert.equal(run().name,'普攻')
+  for(let j=0;j<3;j++)assert.equal(run().name,'普攻')
   const ev=run()
   assert.equal(ev.name,titles29[id][l]);assert.ok(effects29[id][l])
   assert.ok(f.every(x=>Number.isFinite(x.hp)))
