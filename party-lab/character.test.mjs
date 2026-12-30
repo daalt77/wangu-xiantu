@@ -60,3 +60,12 @@ test('圓滿可傳承集中攻擊與九幽雙召，未圓滿不生效',()=>{
  assert.equal(character('a',doc).single30,true)
  assert.deepEqual(character('a',doc).companions,[9,10])
 })
+test('accuracy reserve retained in new snapshots, legacy snapshots still work',()=>{
+ const d=fixture(),v={hit:1,mult:1,crit:0,cut:0,status:.45}
+ d.calculated.rates42={0:v}
+ assert.equal(character('a',d).rates42[0].reserve44,0)
+ v.reserve44=.08
+ assert.equal(character('a',d).rates42[0].reserve44,.08)
+ v.reserve44=.09
+ assert.throws(()=>character('a',d))
+})

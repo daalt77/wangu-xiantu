@@ -1,4 +1,4 @@
-import {charged44,drain44,hard44,resistance44,speed44,shred44} from './control44.mjs'
+import {defenses44,charged44,drain44,hard44,resistance44,speed44,shred44} from './control44.mjs'
 import {context44} from './dot44.mjs'
 import {foeDefense37} from './rules37.mjs'
 import {teamPeriod33} from './encounter.mjs'
@@ -140,12 +140,9 @@ function attack(r) {
   mitigate.dot44=e=>context44(e,e===chief&&b?.lord?b:null,r.battleMs,r.fight.realm,!!(e.chief||e===chief&&r.fight.special41))
   mitigate.foes=enemies
   mitigate.slot44=p=>r.players.indexOf(p)
-  mitigate.guard42=e=>{
-   if(r.zone===1)return 0
-   const k=enemies.indexOf(e)
-   if(!k&&(r.fight.slot||r.fight.special41))return 15
-   return (!r.fight.slot&&!r.fight.special41&&enemies.length>=5&&k===1)||/護衛|近衛/.test(e.title)?10:0
-  }
+  const defense=e=>defenses44(r.zone,slot,r.fight.special41,enemies.indexOf(e),enemies.length,e.title)
+  mitigate.guard42=e=>defense(e).guard
+  mitigate.evasion44=e=>defense(e).dodge
   for(const p of r.players)p.time29=r.battleMs
   if(b?.lord){
     if(!b.wait)field(r,emit,rand,mitigate)

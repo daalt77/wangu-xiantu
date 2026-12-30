@@ -12,7 +12,17 @@ data.created=true;current=0;document.querySelector('#gate')?.remove();M.hidden=f
  const ensure=(ok,label)=>{if(!ok)throw Error(label)}
  data.moves=[33,-1,-1,-1];data.slots=[-1,-1,-1];data.knownBooks=[6,119];data.practice=[];data.bookRanks=[];data.practice[119]=24;data.support=[];data.master=6;data.practice[6]=100
  const projection=window.test42()
- ensure(projection.rates42[0].hit===hitRate188(true)&&projection.rates42[0].crit===critRate(true),'rates')
+ ensure(projection.rates42[0].hit===Math.min(1,hitRate188(true))&&projection.rates42[0].crit===critRate(true),'rates')
+ const saved=[en,battle,data.zone,boost31]
+ try{
+  data.zone=trail[1];battle=0;en=['沙狼','精英','影衛','靈猿','山鷹'].map(n=>({n,v:1}))
+  ensure([.02,.03,.08,.08,.08].every((d,k)=>defenseTarget44(k).dodge===d),'patrol evasion')
+  battle=2;ensure(enemyGuard(0)===15&&defenseTarget44(0).dodge===.03,'lord rates')
+  battle=3;ensure(defenseTarget44(0).dodge===.05,'demon')
+  battle=0;en[0].pass74=1;ensure(defenseTarget44(0).dodge===.04,'pass')
+  boost31=(key,...args)=>key==='命中'?20:saved[3](key,...args)
+  ensure(window.test42().rates42[0].reserve44===.08&&aim44(hitRate188(),en[0],.08)===1,'reserve')
+ }finally{[en,battle,data.zone,boost31]=saved}
  const base=dodgeChance(),block=block188()
  clock89.buff29={dodge:{v:.1,end:1e9},block:{v:.2,end:1e9}}
  ensure(Math.abs(dodgeChance()-Math.min(.6,base+.1))<.0001,'dodge')

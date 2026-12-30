@@ -1624,7 +1624,7 @@ const Party246=(()=>{
   const books=[...new Set([45,64,83,82,84,112,105,106,108,119,...inherited30(),data.master,...(data.support||[]),...b.skills.map(([i])=>volume221(i)?.id),...b.pets.map(([i])=>studyBook57(i))])].filter(i=>Number.isInteger(i)&&library[i]&&data.knownBooks.includes(i))
   return {revision:rev,strength,root,agility,magic,mind,wisdom,maxHP:b.hp,maxMP:b.mp,attack:b.attack,
    other40:Object.fromEntries(keys.map(k=>[k,Math.max(0,mod(k,true))])),guard37:projectedGuard37(),bleedStyle:style188(1),status43:{fireRune:rune(9),dazeRune:rune(3),poisonGift:pD(9)*.25,fireGift:pD(14)*.30},rates42:Object.fromEntries([0,...b.skills.map(x=>x[0])].map(i=>[i,skillScope40(i,()=>({
-    dart:Math.max(0,mod('dart184')),cutDot:Math.max(0,mod('cut184')),expose:Math.max(0,mod('break184')),linked9:i===9&&!!linked(i),hit:hitRate188(true),cut:breakPassive()+breakSkill(i),bypass:!!(i&&pD(2)),crit:Math.min(80,critRate(true)+bladeCrit(i)+(augment(i,3)?12:0)),mult:critMultiplier(i),status:.45+boost31('異常命中')/100+.10*pD(45)+stat('神識')/(300+stat('神識'))*.35
+    dart:Math.max(0,mod('dart184')),cutDot:Math.max(0,mod('cut184')),expose:Math.max(0,mod('break184')),linked9:i===9&&!!linked(i),hit:Math.min(1,hitRate188(true)),reserve44:Math.min(.08,Math.max(0,hitRate188(true)-1)),cut:breakPassive()+breakSkill(i),bypass:!!(i&&pD(2)),crit:Math.min(80,critRate(true)+bladeCrit(i)+(augment(i,3)?12:0)),mult:critMultiplier(i),status:.45+boost31('異常命中')/100+.10*pD(45)+stat('神識')/(300+stat('神識'))*.35
    }))])),unlocked:b.skills.map(x=>x[0]),bloodLevel:b.skills.find(x=>x[0]>=14&&x[0]<=21)?.[1]||1,
    stages:Object.fromEntries(books.map(i=>[i,bookStage(i)])),mods:Object.fromEntries(keys.map(k=>[k,Math.max(0,mod(k))]))}
  }
@@ -2912,7 +2912,7 @@ function releaseNotes(){
  show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
- '<h3>2.0.44 ・ 持續傷害與控制</h3><p>流血倍率 10%。失神 3 回合，命中 −40、迴避 −20 個百分點，無法暴擊，首次扣一格蓄力，王受連續硬控效果遞減。封招可普攻，禁錮清空蓄力。燃燒滿層保留強火，中毒隨攻擊成長，流血兼計招式與目標氣血。單人、雲端共用特殊王減傷。</p>'+
+ '<h3>2.0.44 ・ 持續傷害與控制</h3><p>流血倍率 10%。失神 3 回合，命中 −40、迴避 −20 個百分點，命中懲罰與角色閃避合計最多 90%，無法暴擊，首次扣一格蓄力，王受連續硬控效果遞減。封招可普攻，禁錮清空蓄力。燃燒滿層保留強火，中毒隨攻擊成長，流血兼計招式與目標氣血。單人、雲端共用特殊王減傷。</p>'+
  '<h3>2.0.43 ・ 戰鬥狀態</h3><p>修正雲端流血、燃燒、失神、易傷等判定及單人中毒重複判定。點選狀態可查看層數與剩餘次數。</p>'+
  '<h3>2.0.42 ・ 天生道韻與功法比較</h3><p>靈獸普攻 3 次即施招，萬靈同契改為 2 次。格擋抵擋 80% 直接傷害，反擊採來傷一半加物防。18 本原生天品於主輔修入門啟用道韻，升品倍率每品加 10%，保留點數與解鎖。配置功法及換招時，修煉中的功法與關聯招式置頂，再依天、地、玄、黃排列。主輔修更換前可預覽屬性差異。</p><h3>2.0.41 ・ 火雷招式與功法排序</h3><p>單人與雲端統一線上掉落。領地王必掉裝備與功法，取消地品保底。重複靈獸給 1 片，滿額轉萬用。離線按一般巡遊估算。火雷術法依招式顯示流火或落雷，劍一保留化劍。功法圖鑑與藏經秘攤依重數、專屬殘頁降序排列。停用舊骨文、寶術、地圖秘典、秘境寶箱及末層天品功法掉落。既有收藏與招式保留。</p><h3>2.0.40 ・ 功法與靈獸</h3><p>招式流派固定，劍一保留化劍。武器專屬詞綴只適用普攻與同流派招式，基礎攻擊及一般屬性保留。雲端每勝，出戰主修與輔修各增 1 點熟練度。靈獸每階消耗 100 碎片，二階需鍛骨、三階需金丹。既有進化保留。</p><h3>2.0.39 ・ 戰鬥節奏</h3><p>單人與雲端戰鬥速度為原速 75%，戰鬥勝利經驗與靈石加三分之一，零頭累計。離線收益不變。招式特效放慢，傷害數字延長顯示。</p><h3>2.0.38 ・ 冒險畫面</h3><p>查看其他分頁或明細時暫停戰場刷新，返回時重新取得戰況。減少血條與文字重繪。單人與雲端戰鬥速度調至原本的 85%，每場獎勵不變。</p><h3>2.0.37 ・ 裝備與戰鬥</h3><p>修復雲端結算後裝備明細無法開啟的問題。角色和背包使用相同的換裝比較。格擋反擊顯示金色護盾與傷害，嘲諷顯示倒數和效果。</p><h3>靈獸進化</h3><p>選定後天體即結契本命靈獸。26 種靈獸各有三階，重複取得獲得 10 碎片，集滿 100 片可在靈獸圖鑑中進化。</p><h3>雲端戰場</h3><p>點選戰場右上角的收益即可查看掛機報告。冒險 → 同行，即可進入雲端戰場。建房即開始掛機，分享新 W- 邀請碼給好友。每人獨立結算經驗、靈石與裝備。雙方皆能推圖，換裝和招式於同步後下一場生效。雙方離線時依時間補算，最多 24 小時。</p><h3>雲端優先</h3><p>雲端版次較新且核對通過時，自動備份手機未同步的存檔，再載入雲端。未同步物品不合併。帳號設定可下載最近一次衝突備份。</p><h3>背包整理</h3><p>一鍵出售可查看保留原因。核對通過的舊裝需手動納入，再確認件數與靈石。鎖定和自訂保護仍有效。</p><h3>同行與打寶</h3><p>雙方在線時加快隊友帶隊畫面更新。巡邏掉裝基礎 8%，菁英傳說基礎 0.05%，小關王傳說基礎 1%。領地王傳說 5%、史詩 45%，每勝獨立抽取，無裝備保底。天運石及功法機率維持原設定。</p><h3>背包出售明細</h3><p>自動出售頁列出各品質可售件數和保留原因。現有裝備仍須確認才出售。</p><h3>舊版隊伍</h3><p>若顯示「寫入暫停」，請保留本機資料，記下錯誤碼並使用「安全重連」。請勿清除網站資料或退出隊伍。</p><h3>啟動畫面與存檔讀取</h3><p>開啟遊戲時先顯示載入狀態。登入或讀取存檔失敗時，可重試登入或選擇本機單機試玩。本機角色與 Google 角色分開保存。</p><h3>Google 登入與重試</h3><p>Google 登入會保存登入狀態。等待超過 10 秒時，遊戲頁會顯示卡住的步驟和錯誤代碼。若登入視窗仍開著，請先關閉，再回遊戲按「重試登入」。</p><h3>破擋與總數值表</h3><p>角色頁可查看傷害、命中、八系增傷和防禦。武器、指環與拳掌型功法可破擋。攻擊與法術格擋上限改為 75%，煉體型功法與檮杌斬可提高上限。青石村小關不新增敵方格擋。</p><h3>掛機收益修正</h3><p>組隊掛機經驗與靈石改按右上角的每分鐘數值計算。戰鬥期間不再因同步延遲補發掛機收益。點選收益欄可查看規則。</p><h3>同行戰鬥修正</h3><p>一人倒地後，存活隊友可繼續戰鬥。降低雙人敵方氣血，青石村第一關雙人巡邏最多三敵。同行選單可直接退隊，線上退隊會解散房間。</p><h3>功法升品</h3><p>本次更新沿用 2.0 存檔。功法十重後可在功法詳情突破，升品保留修習進度。招式不再分品階。</p><h3>十二流派</h3><p>單欄招式詳情、屬性徽章與戰術提示。空手可用拳法。</p><h3>三擊蓄力</h3><p>普攻三下，第四下施放招式。蓄力減一效果仍可提前出招。</p><h3>三書鼎立</h3><p>點兩側典籍移到中央，點中央查看圓滿加成。裝備圖示依品階發光。</p><h3>方格背包</h3><p>每頁 20 件，點選比較與出售。底部可批次出售史詩及以下裝備。</p><h3>藏經秘攤</h3><p>仙途可切換已解鎖領地。每本功法 50 張殘頁合成，同品萬能殘頁可補足。重複取得功法會轉成一張殘頁。已達天品十層時，改送一張原始品階的萬用殘頁。</p><h3>七界推圖</h3><p>過五關，戰領地王，解鎖下一圖。小關首通自動發獎。隊友登入後同步同行進度，掉落分開結算。</p>'+btn('備份與角色管理','slotMenu()','action'))
 }
@@ -4271,7 +4271,7 @@ const statusFX197=makeFX197(document.createElement("canvas"))
 </script><script>
 const legend196={
  致盲:['盲','#696380','攻擊有 15% 機率落空。'],寒氣:['寒','#206985','每層減速 5%，維持 8 戰鬥秒。五層清空並冰凍 2 秒，受控制抗性影響。'],雷印:['印','#765093','供靈獸引爆。'],助燃:['焰','#b84811','燃燒傷害增加 30%。'],霜印:['霜','#3388ad','持續 6 戰鬥秒，冰凍期間受到的非真實傷害提高 30%。'],
- 失神:['◎','#763ca2','命中 −40、迴避 −20 個百分點，無法暴擊，首次扣一格蓄力，持續 3 回合，重複刷新。'],已失神:['◎','#625079','剛才因失神而中斷行動，效果已結束。'],
+ 失神:['◎','#763ca2','命中 −40、迴避 −20 個百分點，命中懲罰與角色閃避合計最多 90%，無法暴擊，首次扣一格蓄力，持續 3 回合，重複刷新。'],已失神:['◎','#625079','剛才因失神而中斷行動，效果已結束。'],
  冰凍:['❄','#176596','暫停行動。'],暈眩:['✦','#98560c','暫停行動。'],感電:['電','#773599','每層承傷 +5%，最多 5 層，8 戰鬥秒，與易傷相加，中毒除外。'],麻痺:['ϟ','#773599','每次判定有 40% 機率無法行動。'],封招:['⊘','#834027','僅能普攻，可蓄力。'],禁錮:['鎖','#32586b','打斷蓄力且期間無法蓄力。'],
  混亂:['亂','#684388','轉為攻擊自身。'],緩速:['緩','#215a85','降低行動速度。'],衰弱:['衰','#606336','攻擊威力降低 25%。'],衰老:['老','#735936','攻速降低 15%，持續 3 回合。'],易傷:['傷','#aa4026','直接傷害與流血提高 20%，重複施加刷新。'],
  中毒:['毒','#477032','每層基礎傷害 8%＋境界真傷，5 回合，基礎 10 層，上限 25 層。'],流血:['滴','#aa1f36','每層基礎傷害 10%＋最大氣血 0.3%（王 0.08%），4 回合，基礎 6 層，上限 20 層。'],燃燒:['焰','#bb4516','每層造成點燃招式基礎傷害的 25%，3 回合，基礎 4 層，上限 15 層。'],
@@ -9962,7 +9962,7 @@ function deal45(k,d,skill,who=data.name,meta){
 }
 function extra45(i,k,v){
  const a=en[k];if(!a.v)return
- if(R()>=aim44(hitRate188(),a)){damage120(a.cell,0,false,false,'MISS');return false}
+ if(R()>=aim44(hitRate188(),a,defenseTarget44(k).dodge)){damage120(a.cell,0,false,false,'MISS');return false}
  if(testGuard(k,i))return false
  if(i===9||bookKind(i)===13)applyBleed(a,4,data.name,v)
  clock89.targets49?.push(k)
@@ -10828,14 +10828,27 @@ function drain44(e,boss){
  else if(e.charge84)e.charge84--
 }
 function miss44(e,now,dodge=0){
- return Math.min(1,dodge+(e.daze?.4:0)+(e.blind29>now?.15:0))
+ return Math.min(.90,dodge+(e.daze?.4:0)+(e.blind29>now?.15:0))
 }
 
-// Accuracy and target evasion are fractions. No monster gets a default
-// evasion bonus. Evasion never consumes guard or changes the guard rate.
-function aim44(chance,e){
- const evade=Math.max(0,(e.dodge44||0)-(e.daze?.20:0))
- return Math.max(0,Math.min(1,chance)-evade)
+// Only equipment and temporary buffs can compensate for target evasion
+// beyond 100%. Keep the pre-evasion total separate from the final chance.
+function hitBudget44(wisdom,bonus=0){
+ return Math.max(0,Math.min(1,.93+.002*wisdom)+bonus)
+}
+function defenses44(zone,slot,special,k,count,name){
+ const patrol=!slot&&!special
+ const chief=k===0&&!patrol,elite=patrol&&k===1&&count>=5
+ const guard=zone===1?0:chief?15:elite||/護衛|近衛/.test(name)?10:0
+ const dodge=chief?(slot===6?3:special?5:4):elite?3:zone===1?1:
+  patrol&&/(影衛|鷹|靈猿)$/.test(name)?8:2
+ return {guard,dodge:dodge/100}
+}
+function evade44(e,rate=e.dodge44||0){
+ return Math.max(0,rate-(e.daze?.20:0))
+}
+function aim44(chance,e,rate){
+ return Math.max(0,Math.min(1,chance-evade44(e,rate)))
 }
 
 // Each tier row is the full effective bonus, not a delta.
@@ -12810,14 +12823,13 @@ function breakSkill(i){
  if(i===6)return 20
  return reply128(i)==='破甲'?10:0
 }
-function enemyGuard(k){
+function defenseTarget44(k){
  const a=en[k]
- if(!a)return 0
- if(!k&&battle===2)return 25
- if(data.zone===0)return 0
- if(a.pass74||!k&&battle)return 15
- return veteran104(k)||/護衛|近衛/.test(a.n)?10:0
+ if(!a)return {guard:0,dodge:0}
+ const slot=battle===2?6:en[0]?.pass74||0
+ return defenses44(routeIndex101(data.zone)+1,slot,!slot&&!!battle,k,en.length,a.n)
 }
+function enemyGuard(k){return defenseTarget44(k).guard}
 function guardAfterBreak(chance,cut){return Math.max(0,chance-cut)}
 function testGuard(k,i){
  const a=en[k],base=enemyGuard(k)
@@ -12928,10 +12940,10 @@ function abilityPage(){
  head('八系增傷')+'<div class="aGrid">'+Object.keys(colors).map(element).join('')+'</div>'+
  note('點選屬性查看來源。僅試算各系專屬倍率，通用和條件增傷另計。')+
  head('攻擊與暴擊')+grid([['普攻間隔',(2.07/speed84()).toFixed(2)+' 秒'],['普攻暴擊率',pct(actualCrit(0))],['暴擊倍率',pct(critMultiplier(0)*100)],['招式威力下限',pct(stability188()*100)],['物攻加值',points10(Math.round(stat('力量')*1.6))],['魔攻加值',points10(Math.round(stat('靈力')*1.6))],['單體附傷',points10(mod('hunt'))],['範圍附傷',points10(mod('cleave'))],['武器攻擊',points10(gear188(0))],['境界穿透',pct(Math.min(100,mod('pierce')))],['普攻增傷',add(mod('basic79'))],['招式增傷',add(mod('art79'))],['屬性招式',add(mod('spell184'))],['魔法增傷',add(gear188(3)*2)],['全傷裝備',add(gear188(5)+gear188(6))],['首領增傷',add(mod('boss79'))],['高血增傷',add(mod('opening79'))],['半血增傷',add(mod('finish'))],['虛弱增傷',add(mod('weak79'))],['異常機率',pct(chance188()*100)]])+
- (k<0?'':head('對戰試算・'+plain73(en[k].n))+grid([['普攻命中',preview(false)],['暴擊命中',preview(true)],['敵方格擋',pct(enemy)],['破擋後',pct(guardAfterBreak(enemy,cut))]])+note('依目前狀態試算單次普攻，未扣敵方減傷，不含追擊。')+(moves.length?head('出戰招式・單擊傷害')+moves.map(moveRow).join('')+note('以目前目標試算非暴擊單段範圍，未扣減傷，不含持續傷害與後續連擊。'):''))+
+ (k<0?'':head('對戰試算・'+plain73(en[k].n))+grid([['普攻傷害',preview(false)],['暴擊傷害',preview(true)],['敵方迴避',pct(100*evade44(en[k],defenseTarget44(k).dodge))],['實際命中',pct(100*aim44(hitRate188(),en[k],defenseTarget44(k).dodge))],['敵方格擋',pct(enemy)],['破擋後',pct(guardAfterBreak(enemy,cut))]])+note('依目前狀態試算單次普攻，未扣敵方減傷，不含追擊。')+(moves.length?head('出戰招式・單擊傷害')+moves.map(moveRow).join('')+note('以目前目標試算非暴擊單段範圍，未扣減傷，不含持續傷害與後續連擊。'):''))+
  head('破擋')+grid([['常駐破擋',pct(cut)],['常駐上限','50%'],['武器',pct(mod('weaponBreak'))],['指環',pct(mod('ringBreak'))],['功法',pct(breakFromBooks())],['上蒼之手',pD(2)?'20%':'未啟用']])+
  moves.filter(breakSkill).map(i=>pair([plain73(skills[i][0])+'・本招破擋',add(breakSkill(i))])).join('')+
- note('命中後以常駐與本招破擋扣除目標格擋率，最低 0%。上蒼之手觸發時可無視一次格擋。')+
+ note('命中 93% 起，每點悟性 +0.2 個百分點，最多加 7。裝備與增益可超過 100% 抵銷迴避，實際命中最高 100%。命中後另判格擋，破擋最低減至 0%。上蒼之手觸發時可無視一次格擋。')+
  head('防禦與回復')+grid([['通用招式治療',points10(mod('heal'))],['青木回春專屬',points10(mod('jadeHeal30'))],['氣血上限',points10(hpMax())],['靈力上限',mpMax()],['物理減傷',pct(reduction188(false))],['魔法減傷',pct(reduction188(true))],['攻擊格擋',pct(block188())],['法術格擋',pct(block188(true))],['格擋上限',cap],['閃避率',pct(dodgeChance()*100)],['格擋回血',points10(recovery.hp)],['格擋回靈',recovery.mp],['攻擊回血',points10(attackHeal())],['普攻回靈',basicMana()]])+
  note('減傷以普通攻擊計算，首領與重擊會削弱防禦效果。格擋成功抵擋普攻與招式直接傷害的 80%，剩餘 20% 先由既有護盾吸收，法術另計法術格擋。反擊取減傷前傷害 50%＋物防。九劫另加最大氣血 3%，再套用反擊增傷，兩本合計 +80%。')+
  head('六項屬性')+grid(old188.map((s,i)=>[fields188[i],[86,73,102,65,42,58][i]+stat(s)]))+
@@ -13169,7 +13181,7 @@ function buffs188(){return (clock89.buffs188??={})[echo86?1:0]??=(({}))}
 function live188(k){return !!clock89&&buffs188()[k]>clock89.ms}
 function chance188(){return Math.min(.95,.45+boost31('異常命中')/100+.10*pD(45)+stat('神識')/(300+stat('神識'))*.35+(live188('luck')?.3:0))}
 function proc188(){return R()<chance188()}
-function hitRate188(static42=false){return Math.max(0,Math.min(1,.93+boost31('命中')/100+(static42?0:value29(clock89,'aim'))+stat('悟性')*.002))}
+function hitRate188(static42=false){return hitBudget44(stat('悟性'),boost31('命中')/100+(static42?0:value29(clock89,'aim')))}
 function stability188(){return Math.min(1,.9+stat('悟性')*.002)}
 function useGift188(i){
  const j=i-252,b=buffs188(),a=giftArts188[j],now=clock89.ms
@@ -13258,7 +13270,7 @@ function nextTarget188(){
 }
 function status188(states,a,k){
  const icons={paralysis55:'ϟ',daze:'◎',blood:'滴',fire:'焰',ice55:'❄',weak:'↓',lock:'⊘',shield:'盾',poison55:'毒',frail55:'衰',bind55:'鎖',age:'老'}
- const info={paralysis55:'雷系麻痺・行動時 40% 無法行動',daze:'失神・命中 −40、迴避 −20 個百分點，無法暴擊，扣一格蓄力',blood:'流血・基礎傷害 10% 加氣血比例',fire:'燃燒・火焰持續傷害',ice55:'冰凍・停止行動',weak:'易傷・承傷增加20%',lock:'封招・不可施招',shield:'先抵消受到的傷害',poison55:'中毒・基礎傷害 8% 加境界真傷'}
+ const info={paralysis55:'雷系麻痺・行動時 40% 無法行動',daze:'失神・命中 −40、迴避 −20 個百分點，命中懲罰與角色閃避合計最多 90%，無法暴擊，扣一格蓄力',blood:'流血・基礎傷害 10% 加氣血比例',fire:'燃燒・火焰持續傷害',ice55:'冰凍・停止行動',weak:'易傷・承傷增加20%',lock:'封招・不可施招',shield:'先抵消受到的傷害',poison55:'中毒・基礎傷害 8% 加境界真傷'}
  if(!k&&lord128()?.shield)states.push({id:'shield',name:'護盾 '+points10(lord128().shield)})
  return '<span class="tell ailments flags188">'+states.map(x=>'<strong class="st-'+x.id+'" data-help188="'+x.name+' '+(info[x.id]||'')+'">'+(icons[x.id]||'◆')+'<small>'+x.name+'</small></strong>').join('')+'</span>'
 }

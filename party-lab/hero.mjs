@@ -1,4 +1,4 @@
-import {voidTurns44,aim44,discharge44,charged44} from './control44.mjs'
+import {hitBudget44,voidTurns44,aim44,discharge44,charged44} from './control44.mjs'
 import {bonus31,pulse31,effects31} from './spirits31.mjs'
 import {effects} from './catalog.mjs'
 import {stack} from './battle-effects.mjs?pets=1'
@@ -130,7 +130,7 @@ function act40(p,party,enemies,rand,mitigate,a){
   const has42=i=>c.dao42?.includes(i),low42=p.mp<c.maxMP/2
   let over42=0
   const rates=c.rates42?.[id]
-  const accuracy=Math.max(0,Math.min(1,(rates?.hit??(c.wisdom==null?1:.93+.002*c.wisdom+(kit?.stats.命中||0)/100))+boost29(p,'aim')))
+  const accuracy=(rates?.hit??hitBudget44(c.wisdom??35,(kit?.stats.命中||0)/100))+(rates?.reserve44||0)+boost29(p,'aim')
   let bypass=!!rates?.bypass&&rand()<.2
   const critRate=Math.min(80,(rates?.crit??kit?.stats.暴擊??0)+(p.eyesUntil37>p.time29?25:0)+(p.pets?.some(u=>u.hp&&u.id===17)?5:0)+100*boost29(p,'crit'))+(c.physique===40&&id?20:0)
   const crit=!!(s.crit||(!s.started&&kit?.levels.裂雲長弓>=3)||critRate>0&&rand()*100<critRate)
@@ -171,7 +171,7 @@ function act40(p,party,enemies,rand,mitigate,a){
       const live=enemies.filter(e=>e.hp>0)
       if(!live.length)break
       for(const foe of targets(live,scope,rand)){
-        const hitChance=aim44(accuracy,foe)
+        const hitChance=aim44(accuracy,foe,mitigate?.evasion44?.(foe))
         if(hitChance<1&&rand()>=hitChance){(event.misses42??=[]).push({cell:foe.cell});continue}
         const guard=mitigate?.guard42?.(foe)||0
         if(guard){

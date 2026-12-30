@@ -1,3 +1,4 @@
+import {defenses44,evade44} from './control44.mjs'
 import {css} from './online21.mjs?v=25'
 import {arts} from './hero.mjs?pets=1'
 const layout=`
@@ -145,9 +146,10 @@ function badges43(node,list,title,wide=false){
    const dialog=document.createElement('dialog')
    dialog.style.cssText='background:#101927;color:#f6e6bf;border:1px solid #ccab66;border-radius:12px;padding:18px;max-height:75dvh;overflow:auto;font:16px/1.8 system-ui'
    const head=document.createElement('strong');head.textContent=title+' · 戰鬥狀態';dialog.append(head)
+   if(node.defense44){const line=document.createElement('p');line.textContent=node.defense44;dialog.append(line)}
    for(const s of node.states43){
     const line=document.createElement('div');line.style.color=palette43[s.name]||'#badeff'
-    const hint=({寒氣:'每層減速 5%，8 戰鬥秒內滿 5 層轉冰凍',霜印:'冰凍期間非真實傷害 +30%',冰凍:'延後下次行動，首領連續受控時效果遞減',失神:'命中 −40、迴避 −20 個百分點，禁暴擊，首次扣一格蓄力',感電:'每層承傷 +5%，最多五層，中毒除外',麻痺:'每回合 40% 機率停動',封招:'只能普攻，可蓄力',禁錮:'打斷並禁止蓄力',衰老:'攻速 −15%',衰弱:'傷害 −25%',易傷:'直接傷害及流血 +20%',破甲:'防禦 −40%',強力破甲:'防禦 −70%'})[s.name]
+    const hint=({寒氣:'每層減速 5%，8 戰鬥秒內滿 5 層轉冰凍',霜印:'冰凍期間非真實傷害 +30%',冰凍:'延後下次行動，首領連續受控時效果遞減',失神:'命中 −40、迴避 −20 個百分點，命中懲罰與角色閃避合計最多 90%，禁暴擊，首次扣一格蓄力',感電:'每層承傷 +5%，最多五層，中毒除外',麻痺:'每回合 40% 機率停動',封招:'只能普攻，可蓄力',禁錮:'打斷並禁止蓄力',衰老:'攻速 −15%',衰弱:'傷害 −25%',易傷:'直接傷害及流血 +20%',破甲:'防禦 −40%',強力破甲:'防禦 −70%'})[s.name]
     line.textContent=s.name+(s.count?' ×'+s.count:'')+' '+s.detail+(hint?' · '+hint:'');dialog.append(line)
    }
    const close=document.createElement('button');close.textContent='關閉';close.onclick=()=>dialog.close();dialog.append(close)
@@ -178,6 +180,9 @@ function taunt37(arena,v,api,now){
   const node=arena.children[1].querySelector('[data-cell="'+e.cell+'"]')
   if(!node)continue
   const list=statusList43(e,b,now)
+  const def=defenses44(v.zone,v.fight.slot,v.fight.special41,i,v.fight.enemies.length,e.title)
+  node.defense44='迴避 '+Math.round(100*evade44(e,def.dodge))+'%　格擋 '+def.guard+'%'
+  node.title=node.defense44
   const label=node.querySelector('em')
   const text=sec?'怒 '+sec:b?.cast!=null?'施法中':'普攻'
   update38(label,'textContent',text)

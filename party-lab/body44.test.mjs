@@ -52,7 +52,7 @@ test('single attacks can land, only true evasion triggers the 30 percent roll',(
  const other=unit(48)
  defend37(e,other,100,()=>.4,()=>assert.fail('a miss is not an evade'))
  assert.equal(e.hp,10000)
- assert.equal(miss44(e,0,.6),1)
+ assert.equal(miss44(e,0,.6),.90)
 })
 test('one counter per defender per enemy turn including multi-hit and serialized state',()=>{
  let e=foe();const a=unit(48),b=unit(48),events=[]

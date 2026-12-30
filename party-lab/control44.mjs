@@ -67,14 +67,27 @@ export function drain44(e,boss){
  else if(e.charge84)e.charge84--
 }
 export function miss44(e,now,dodge=0){
- return Math.min(1,dodge+(e.daze?.4:0)+(e.blind29>now?.15:0))
+ return Math.min(.90,dodge+(e.daze?.4:0)+(e.blind29>now?.15:0))
 }
 
-// Accuracy and target evasion are fractions. No monster gets a default
-// evasion bonus. Evasion never consumes guard or changes the guard rate.
-export function aim44(chance,e){
- const evade=Math.max(0,(e.dodge44||0)-(e.daze?.20:0))
- return Math.max(0,Math.min(1,chance)-evade)
+// Only equipment and temporary buffs can compensate for target evasion
+// beyond 100%. Keep the pre-evasion total separate from the final chance.
+export function hitBudget44(wisdom,bonus=0){
+ return Math.max(0,Math.min(1,.93+.002*wisdom)+bonus)
+}
+export function defenses44(zone,slot,special,k,count,name){
+ const patrol=!slot&&!special
+ const chief=k===0&&!patrol,elite=patrol&&k===1&&count>=5
+ const guard=zone===1?0:chief?15:elite||/護衛|近衛/.test(name)?10:0
+ const dodge=chief?(slot===6?3:special?5:4):elite?3:zone===1?1:
+  patrol&&/(影衛|鷹|靈猿)$/.test(name)?8:2
+ return {guard,dodge:dodge/100}
+}
+export function evade44(e,rate=e.dodge44||0){
+ return Math.max(0,rate-(e.daze?.20:0))
+}
+export function aim44(chance,e,rate){
+ return Math.max(0,Math.min(1,chance-evade44(e,rate)))
 }
 
 // Each tier row is the full effective bonus, not a delta.
