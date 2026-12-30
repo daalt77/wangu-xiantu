@@ -6768,6 +6768,7 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  const targets=basic||wave?targets177(a,b||a,basic):null
  if(targets)count=targets.length
  if(boss)raw=Math.round(power177(raw,basic,wave,heavy,id,count,a,scale177)*difficulty187())
+ if(b)raw=Math.round(raw*1.2)
  if(battle<4&&pair109())raw=teamPower37(raw,true,battle||en[0]?.pass74)
 
  if(a.frail188>clock89.ms&&scale177===1&&!(id>=0&&a.frail55))raw=Math.round(raw*.75)
@@ -12025,7 +12026,7 @@ function banner128(){
  node.textContent=time+' ｜ '+(casting?'可打斷・':'')+(b.phase?'第'+(b.phase+1)+'階・':'')+(b.cast!=null?(b.pulses?'施放':'詠唱')+' '+rites128[b.cast][0]+' '+Math.max(0,((clock89.due.e0-ms)/1000)+(b.pulses||1)-1).toFixed(1)+'秒':b.until>ms?b.note:'將施 '+rites128[id][0]+' '+(a.charge84||0)+'/'+needLord128(b))
 }
 function needLord128(b){return b.phase&&(b.id===10||b.r<4)?2:3}
-function interval128(b){return (en[0]?.slow188>clock89.ms?1/.7:1)*(b.id===10?1550:2250)/(1+b.rush*.08+(b.id===10&&b.phase?.25:0)+(b.phase===2?.2:0))}
+function interval128(b){return (en[0]?.slow188>clock89.ms?1/.7:1)*(b.id===10?1550:2250)/1.05/(1+b.rush*.08+(b.id===10&&b.phase?.25:0)+(b.phase===2?.2:0))}
 function cancel128(b){
  if(b.cast==null)return
  tell128(b,'打斷・'+rites128[b.cast][0])
@@ -12207,7 +12208,7 @@ function castEffect128(b,id,power){
 function badTick128(b){
  const now=clock89.ms
  const fixed=(b.bad.毒>now?b.poison*Math.round(30+15*b.r):0)+(b.bad.火>now?b.burn*Math.max(1,Math.round(b.fireBase197*.2)):0)
- const damage=max=>fixed+(b.bad.血>now?b.cuts197*Math.max(1,Math.round(max*.01)):0)
+ const damage=max=>Math.round(1.2*(fixed+(b.bad.血>now?b.cuts197*Math.max(1,Math.round(max*.01)):0)))
  const d=damage(hpMax())
  if(!d)return
  h=Math.max(0,h-d)
