@@ -165,7 +165,7 @@ export function defend37(e,p,d,rng,emit,name='',mitigate,single=true){
   e.hp-=damage;hits.push({cell:e.cell,damage});emit({counter:true,name,hits})
  }
  if(roll==='完全閃避'){
-  if(p.build.physique===30&&firstRoll44<foeEvade44(dodge,mitigate?.monster?.(e)))wind44(p,p.build.maxHP,now)
+  if(p.build.physique===30&&firstRoll44<foeEvade44(dodge,mitigate?.monster?.(e)))p.hp=wind44(p,p.build.maxHP,now,p.hp)
   if(p.evadeDiv44){p.evadeDiv44=false;counterDiv(2*(p.build.attack+(p.build.gear?.attack||0)),'歸墟反擊')}
   p.guard31='閃'
   if(firstRoll44<dodge&&e.hp&&voidEvade44(e,p.build.physique,mitigate?.slot44?.(p)??0,rng)){

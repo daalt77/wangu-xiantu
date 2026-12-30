@@ -1,3 +1,4 @@
+import {lordGear44} from './encounter.mjs'
 // All time values are combat milliseconds. One bar is one normal action interval.
 export function speed44(e,now){
  return (e.age>0?.85:1)*(e.coldEnd29>now?1-.05*e.cold29:1)
@@ -92,10 +93,11 @@ export function monster44(zone,realm,slot,special,k,count,name){
  // Native lord progression, independent of the attacking player.
  const lord=slot===6&&chief
  const [atk,armor,speed,aim]=lord?[[1.05,1.1,1.1,1.1],[1.15,1.25,1.25,1.25],[1.4,1.5,1.5,1.5],[2,2,2,2],[4,3,3,3],[7,4,4,4]][Math.max(0,Math.min(5,r-5))]:[1,1,1,1]
+ const gear=lord?lordGear44(r):[],armorBonus=lord?1+gear[0].pct/100:1
  const agi=Math.round(initial.dodge*1000*speed),base=100+2*r+quality
  return {base,str:Math.round((base+3*type)*atk),int:Math.round((base-3*type)*atk),
-  def:Math.round((20*r*(1+.12*type)+quality)*armor),mdef:Math.round((20*r*(1-.12*type)+quality)*armor),
-  agi,dex:Math.round((r*4+quality*2)*aim),guard:initial.guard,dodge:agi/1000}
+  def:Math.round((20*r*(1+.12*type)+quality)*armor*armorBonus),mdef:Math.round((20*r*(1-.12*type)+quality)*armor*armorBonus),
+  gear,agi,dex:Math.round((r*4+quality*2)*aim),guard:initial.guard,dodge:agi/1000}
 }
 export function foePower44(d,m,magic){
  // Map scaling already includes level and class. Apply specialization and the intrinsic lord multiplier once.

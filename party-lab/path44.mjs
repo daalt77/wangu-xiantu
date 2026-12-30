@@ -56,9 +56,10 @@ export function thunderWard44(x,max,now){
  x.thunder44=Math.round(max*.1)
  x.thunderEnd44=now+4000
 }
-export function wind44(x,max,now){
- x.windHP44=Math.min(Math.floor(max*.15),(x.windEnd44>now?x.windHP44:0)+Math.round(max*.03))
+export function wind44(x,max,now,hp=0){
+ x.windHP44=Math.min(Math.floor(max*.20),(x.windEnd44>now?x.windHP44:0)+Math.round(max*.05))
  x.windEnd44=now+5000
+ return hp>0?Math.min(max,hp+Math.round(max*.01)):0
 }
 export function fireHeal44(x,now,damage,hp,max){
  if(!hp||hp>=max||!damage)return 0
@@ -85,7 +86,7 @@ export function pathDescription44(id){
  if(a.dualShock)v.push('全體格擋反震（物理防禦力＋魔法防禦力）×10000%，格擋存活回復最大氣血1%，體擊術每5戰鬥秒對全體造成雙防總和1000%傷害')
  if(a.mpHit)v.push(id===7?'命中附加目前靈力 ×30 傷害':'命中附加最大靈力 '+a.mpHit+'% 傷害')
  if(a.mixed)v.push('攻擊招式隨機附一層燃燒、中毒或流血')
- if(id===30)v.push('風影脫身，成功迴避獲得3%氣血護盾，上限15%，刷新5秒')
+ if(id===30)v.push('風影脫身，成功迴避回復1%氣血並獲得5%氣血護盾，上限20%，刷新5秒')
  if(a.regen)v.push('燃燒實傷回復2%，每秒至多5%最大氣血','命中回復最大氣血 '+a.regen+'%')
  if(a.save)v.push('每場免死一次，保留 '+a.save+'% 氣血')
  if(a.hpHit)v.push('命中附加最大氣血4%至62%，焚生每秒耗血2%傷全敵5%至40%最大氣血，套用木系增傷，扣血後將低於35%時暫停，回到45%重啟')

@@ -17,10 +17,15 @@ export function depth(n,slot){
 }
 const patrolCells=[[],[7],[6,8],[7,3,5],[6,8,3,5],[6,7,3,5,1],[6,3,5,1,7,8],[6,3,5,1,7,8,0]]
 // zone is always a 1-based route number. slot 0 = patrol, 1..5 = pass, 6 = lord.
+export function lordGear44(r){
+ const pct=[2,3,4,5,6,8,10,15,20,22,25][r]
+ return [{name:'玄武重鎧',stat:'雙防',pct},{name:'長生玉璽',stat:'氣血',pct}]
+}
 export function lordScale44(r){
  // Only territory lords. Realm 8 is 合道. Do not stack another party multiplier.
  const ramp=[0,0,0,0,0,.08,.25,.55,1,1,1][r]||0
- return [[1+5.5*ramp,1+2*ramp],[10,3],[16,3],[24,3]][Math.max(0,r-7)]
+ const hp=r<8?(1+5.5*ramp)*(1+[.01,.02,.03,.05,.1,.2,.4,.8][r]):[37,52,80][r-8]
+ return [hp*(1+lordGear44(r)[1].pct/100),1+2*ramp]
 }
 export function encounter(zone,slot,rank,paired,pets,pass,size=6,special41=0){
   const r=realm(zone),[map,name,lord,minis,rite]=route[zone-1]

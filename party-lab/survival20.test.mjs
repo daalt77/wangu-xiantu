@@ -11,8 +11,10 @@ test('焚生暫停與重啟',()=>{
 })
 test('風影護盾刷新、上限、扣除與消失',()=>{
  const p={}
+ assert.equal(wind44(p,1000,0,950),960)
+ assert.equal(wind44(p,1000,0,999),1000)
  for(let i=1;i<=6;i++)wind44(p,1000,i)
- assert.equal(wardLeft44(p,5005),150)
+ assert.equal(wardLeft44(p,5005),200)
  assert.equal(wardAbsorb44(p,90,5005),0)
  assert.equal(wardAbsorb44(p,90,5006),90)
 })

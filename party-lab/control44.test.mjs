@@ -8,7 +8,7 @@ import {tick44,context44} from './dot44.mjs'
 import {step,nextWave,advance} from './room.mjs'
 test('offline control code and clock agree with worker',()=>{
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8')
- assert.ok(html.includes(readFileSync(new URL('./control44.mjs',import.meta.url),'utf8').replaceAll('export ','')))
+ assert.ok(html.includes(readFileSync(new URL('./control44.mjs',import.meta.url),'utf8').split('\n').slice(1).join('\n').replaceAll('export ','')))
  assert.deepEqual([[0,0,0,false],[0,0,1,true],[0,3,0,false],[3,0,0,false],[6,0,0,false]].map(a=>resistance44(...a)),[1,.8,.7,.6,.5])
 })
 test('ice, boss diminishing returns, refresh and restore',()=>{

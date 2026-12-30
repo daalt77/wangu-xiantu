@@ -43,7 +43,7 @@ test('天外行藏錄與御靈增傷觸發條件',()=>{
 })
 test('領地王合道六維，護衛與原巡遊不套倍率',()=>{
  const m=monster44(93,8,6,false,0,5,'王')
- assert.deepEqual([m.str,m.int,m.def,m.mdef,m.agi,m.dex],[234,246,290,366,60,80])
+ assert.deepEqual([m.str,m.int,m.def,m.mdef,m.agi,m.dex],[234,246,348,440,60,80])
  const g=monster44(93,8,6,false,1,5,'護衛')
  assert.deepEqual([g.str,g.int,g.def,g.mdef,g.agi,g.dex],[116,116,160,160,20,32])
 })
