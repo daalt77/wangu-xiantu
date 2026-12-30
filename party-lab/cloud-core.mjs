@@ -38,7 +38,7 @@ export function command(sql,uid,input,kit,time,random){
   if(action==='join')requireOK(r&&!r.closed&&r.players.length===1&&(kit.formal||now-r.created<86400000),'invite')
   else requireOK(!r,'reopen')
  }else{
-  requireOK(['sync','leave','push','next','pause'].includes(action))
+  requireOK(['sync','leave','push','retreat','next','pause'].includes(action))
   const me=r?.players.find(p=>p.uid===uid)
   requireOK(me&&seq===me.lastSeq+1,'reopen')
  }
@@ -58,7 +58,7 @@ export function command(sql,uid,input,kit,time,random){
     next.cleared=next.cleared&&kit.cleared&&next.pass===5
    }
    next.created??=now
-   next.push=!next.cleared
+   next.push=false
    nextWave(next)
  }else if(action==='create'){
    next.created=now
