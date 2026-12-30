@@ -1,0 +1,56 @@
+# 萬古仙途｜開發紀錄
+
+[交接](HANDOFF.md) · [數值](BALANCE.md) · [待辦](TODO.md)
+
+涵蓋截至 2026-12-30 交接的全部 33 筆已合併 PR。標題沿用原始紀錄，日期換算台灣時間。每筆可點入 PR 看描述、測試和變更檔，或點提交看實際差異。合併不等於各版本均已逐一驗證正式環境。未經 PR 的早期討論和原型無法靠編號還原，另見 [完整提交歷史](https://github.com/daalt77/wangu-xiantu/commits/main/)。
+
+## 開發脈絡
+
+- 早期設計從文字戰鬥逐步改為直式即時掛機卡牌。舊稿的 25 小關、8 境、任務鎖圖與長期只限隊長推圖，均不再作為正式版驗收依據。
+- #1–9 奠定裝備實例、仙鑄、同行結算與試戰。#5 名稱中的 v2.1.0 指當時原型，不是正式版升級目標。
+- #10–21 從舊同行轉向雲端試戰和正式角色結算。舊文件仍可協助修復舊存檔，建新房請走 W- 流程。
+- #22–27 加入靈獸進化、欄位強化、傳承、器靈、好友及功法殘頁。#22 的入門常駐被動後來改成主輔修和圓滿傳承。#25 的強化費用已包含十倍調整。
+- #28–31 回復手動推圖和戰場細節，處理裝備明細、雲端格擋及嘲諷。#30 的裝備保護頁仍可能讓舊裝無法操作，#31 進一步修正資料還原。
+- #32–33 先把戰鬥調至原速 85%，再改為原速 75%，非連續相乘。#33 增加每勝獎勵，更新比對腳本。
+
+## 最新版交付紀錄
+
+**2.0.39 / Build 179**。最初的關卡比對缺少新版收益依賴。補入 replay73 與 tempoReward39，分開檢查基本經驗及補償後金額。最後分支提交 [4bfd3b3](https://github.com/daalt77/wangu-xiantu/commit/4bfd3b3aee90b6ff521f21ad468755435396f0ef) 建置成功才合併。完整測試範圍見 [交接手冊](HANDOFF.md)。沒有對歷史收益補發或清檔。
+
+## 合併清單
+
+| 日期 | PR | 原始標題 | 合併提交 |
+|---|---|---|---|
+| 2026-12-30 | [#33](https://github.com/daalt77/wangu-xiantu/pull/33) | 萬古仙途 2.0.39｜戰鬥速度 75%、勝利經驗與靈石補償 | [e5199f9](https://github.com/daalt77/wangu-xiantu/commit/e5199f938ddce395fa68d174fbffb814ffa25171) |
+| 2026-12-30 | [#32](https://github.com/daalt77/wangu-xiantu/pull/32) | 萬古仙途 2.0.38｜冒險區域更新、戰鬥速度調為 85% | [48ebf68](https://github.com/daalt77/wangu-xiantu/commit/48ebf682ea420d11ad361a8bf6ccdce2dc8abcec) |
+| 2026-12-30 | [#31](https://github.com/daalt77/wangu-xiantu/pull/31) | 萬古仙途 2.0.37｜裝備明細、雲端格擋反擊與嘲諷提示 | [c0e8844](https://github.com/daalt77/wangu-xiantu/commit/c0e8844a479b1f2588a9d5da4d8337ce45bf73d5) |
+| 2026-12-30 | [#30](https://github.com/daalt77/wangu-xiantu/pull/30) | 萬古仙途 2.0.36｜王關排版、雙人難度與裝備明細 | [bdd5ebb](https://github.com/daalt77/wangu-xiantu/commit/bdd5ebbd13e3733d154a643e8287222c92745c58) |
+| 2026-12-30 | [#29](https://github.com/daalt77/wangu-xiantu/pull/29) | 萬古仙途 2.0.35｜縮短戰場同步間隔、切頁暫停輪詢、恢復靈獸血條 | [38e1aea](https://github.com/daalt77/wangu-xiantu/commit/38e1aea84e59c6c2eb1777ed47d0af48c03d923c) |
+| 2026-12-30 | [#28](https://github.com/daalt77/wangu-xiantu/pull/28) | 萬古仙途 2.0.34｜手動推圖、雙方撤退、怪物靈力與裝備確認 | [bd7e7ea](https://github.com/daalt77/wangu-xiantu/commit/bd7e7ea8a382a1f1dee516ae91f55f9e168d0fc9) |
+| 2026-12-30 | [#27](https://github.com/daalt77/wangu-xiantu/pull/27) | 萬古仙途 2.0.33｜雲端同行、好友、功法殘頁與冒險介面 | [fc077b6](https://github.com/daalt77/wangu-xiantu/commit/fc077b6be5a85efbd0e3a846c7ddb10418138f1d) |
+| 2026-12-30 | [#26](https://github.com/daalt77/wangu-xiantu/pull/26) | 萬古仙途 2.0.32｜統一雲端戰場、同行經驗同步與分段載入 | [0ef91f9](https://github.com/daalt77/wangu-xiantu/commit/0ef91f9f1a1eeceedd67446e8d71dfe5301dd74b) |
+| 2026-12-30 | [#25](https://github.com/daalt77/wangu-xiantu/pull/25) | 萬古仙途 2.0.31｜傳說圖鑑、器靈修習與追擊、仙鑄鎖定 | [d4669a0](https://github.com/daalt77/wangu-xiantu/commit/d4669a0cb250ef86b98bdd48c50a693f60af9238) |
+| 2026-12-29 | [#24](https://github.com/daalt77/wangu-xiantu/pull/24) | 萬古仙途 2.0.30｜雙方推圖、欄位強化、圓滿傳承與戰鬥介面修正 | [c2f577c](https://github.com/daalt77/wangu-xiantu/commit/c2f577c2534082fdc2bae36bbbe2c03e65dc3e1a) |
+| 2026-12-29 | [#23](https://github.com/daalt77/wangu-xiantu/pull/23) | 萬古仙途 2.0.29｜本命靈獸、三階進化與 78 張橫幅 | [42f8885](https://github.com/daalt77/wangu-xiantu/commit/42f8885e3e77d2ae8b36cb88bba6e734264b71be) |
+| 2026-12-29 | [#22](https://github.com/daalt77/wangu-xiantu/pull/22) | 萬古仙途 2.0.28｜修正靈獸氣血、功法被動、武器配招與木樁，試調健體節奏 | [0073d86](https://github.com/daalt77/wangu-xiantu/commit/0073d867d075089ef175654ee92c5040de083db2) |
+| 2026-12-29 | [#21](https://github.com/daalt77/wangu-xiantu/pull/21) | v2.0.27 恢復靈獸與敵方攻擊軌跡 | [6ebd56f](https://github.com/daalt77/wangu-xiantu/commit/6ebd56f699592eac538def6df9f41d33b342be27) |
+| 2026-12-29 | [#20](https://github.com/daalt77/wangu-xiantu/pull/20) | v2.0.26 雲端同行同步、離線結算與登入修正 | [4af9ec0](https://github.com/daalt77/wangu-xiantu/commit/4af9ec0de02d07d38fec6aa748625f15a86f17bd) |
+| 2026-12-29 | [#19](https://github.com/daalt77/wangu-xiantu/pull/19) | v2.0.25 雲端同行與正式角色結算 | [365a92a](https://github.com/daalt77/wangu-xiantu/commit/365a92a895bb8e7e7e9a7858d9377a492f409c34) |
+| 2026-12-29 | [#18](https://github.com/daalt77/wangu-xiantu/pull/18) | v2.0.24 雲端優先登入與手機自動備份 | [6405172](https://github.com/daalt77/wangu-xiantu/commit/6405172fc79ba2633d24a17bd82f4817c03ef28f) |
+| 2026-12-29 | [#17](https://github.com/daalt77/wangu-xiantu/pull/17) | v2.0.23 開放雲端伺服器試戰 | [85ab54d](https://github.com/daalt77/wangu-xiantu/commit/85ab54de81dc18ea1202e547846d35f9a98d3cc4) |
+| 2026-12-29 | [#16](https://github.com/daalt77/wangu-xiantu/pull/16) | 伺服器試戰準備與正式存檔唯讀接入 | [5c35e4b](https://github.com/daalt77/wangu-xiantu/commit/5c35e4bc9350994f3af7f961c09465f078a3c78e) |
+| 2026-12-29 | [#15](https://github.com/daalt77/wangu-xiantu/pull/15) | v2.0.22 精簡登入核對 | [d02093f](https://github.com/daalt77/wangu-xiantu/commit/d02093fa69e2e05b31bdfbecb696d50b08fb6fc8) |
+| 2026-12-29 | [#14](https://github.com/daalt77/wangu-xiantu/pull/14) | v2.0.21 登入版本衝突核對及手機備份 | [ca94575](https://github.com/daalt77/wangu-xiantu/commit/ca945754e3e0ec4e7e9f4f1380264a23215f45a5) |
+| 2026-12-29 | [#13](https://github.com/daalt77/wangu-xiantu/pull/13) | v2.0.20 一鍵出售可核對舊裝與查看保留原因 | [8eeec8e](https://github.com/daalt77/wangu-xiantu/commit/8eeec8eff8a216ef2cd6c605820b31ff1c24b1df) |
+| 2026-12-29 | [#12](https://github.com/daalt77/wangu-xiantu/pull/12) | v2.0.19 同行戰況、隊友立繪及裝備掉落 | [3a8c74f](https://github.com/daalt77/wangu-xiantu/commit/3a8c74f77df45219a05ecbd2726ea0060e54750d) |
+| 2026-12-29 | [#11](https://github.com/daalt77/wangu-xiantu/pull/11) | v2.0.18 背包可售件數與保留原因 | [09fc870](https://github.com/daalt77/wangu-xiantu/commit/09fc870fcd1148456532ca5cf9ef1235ab00ff76) |
+| 2026-12-29 | [#10](https://github.com/daalt77/wangu-xiantu/pull/10) | v2.0.17 角色獨立掛機與雲端共用戰場測試 | [58f964f](https://github.com/daalt77/wangu-xiantu/commit/58f964f58ccc6ead2e183c56ff9d5a1849056e2f) |
+| 2026-12-29 | [#9](https://github.com/daalt77/wangu-xiantu/pull/9) | 功法彩繪封面、被動摘要與升品缺額 | [793d273](https://github.com/daalt77/wangu-xiantu/commit/793d273f30e85c0485fe4ad57c02a60aa74b6b09) |
+| 2026-12-29 | [#8](https://github.com/daalt77/wangu-xiantu/pull/8) | 靈獸獨立攻速、普攻及小型傷害字，修正中途加入補打 | [dd24f49](https://github.com/daalt77/wangu-xiantu/commit/dd24f49116c6de3aecc06560b5f45d6be52daa49) |
+| 2026-12-29 | [#7](https://github.com/daalt77/wangu-xiantu/pull/7) | 修正單人建房顯示隊友帶隊及空位覆蓋房主血量 | [6842113](https://github.com/daalt77/wangu-xiantu/commit/68421138e3ba3db10c079f7066a5b8277e7af6ea) |
+| 2026-12-29 | [#6](https://github.com/daalt77/wangu-xiantu/pull/6) | 同行內加入新版雙人試戰與結果核對 | [73e49ae](https://github.com/daalt77/wangu-xiantu/commit/73e49ae93e8792481b8fe7f23228fc727f657206) |
+| 2026-12-29 | [#5](https://github.com/daalt77/wangu-xiantu/pull/5) | v2.1.0 雙人房間原型｜伺服器分段運算、離線補算與退隊測試 | [341a3c5](https://github.com/daalt77/wangu-xiantu/commit/341a3c57b4a0824ff985e257feb2e3b913909377) |
+| 2026-12-29 | [#4](https://github.com/daalt77/wangu-xiantu/pull/4) | 戰鬥顯示修復｜武器起手、三連擊、靈獸傷害與同行回放 | [cac04f7](https://github.com/daalt77/wangu-xiantu/commit/cac04f7155acbed167f0327bece46ed5a01373a9) |
+| 2026-12-29 | [#3](https://github.com/daalt77/wangu-xiantu/pull/3) | PR-2｜210 個裝備基底、六種仙鑄材料、批次打造與防誤售 | [6130195](https://github.com/daalt77/wangu-xiantu/commit/61301958773c4b39259db12954abe6e8392c3679) |
+| 2026-12-29 | [#2](https://github.com/daalt77/wangu-xiantu/pull/2) | PR-1｜裝備實例、穿戴驗證、舊檔遷移與普攻特效 | [0bc7b56](https://github.com/daalt77/wangu-xiantu/commit/0bc7b56528d8e07a19a6bd8f0343db050b63eed2) |
+| 2026-12-29 | [#1](https://github.com/daalt77/wangu-xiantu/pull/1) | 同行修復｜獨立退出隊伍、房主解散與斷線待結算 | [1e6a51b](https://github.com/daalt77/wangu-xiantu/commit/1e6a51b4159dfe297e7812f2a2260eb2ca435777) |
