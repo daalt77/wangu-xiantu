@@ -1,5 +1,5 @@
 import {giftBuff44} from './divine44.mjs'
-import {path44,pathFactor44,pathBonus44,bodyHit44,bodyDefense44,gust44} from './path44.mjs'
+import {path44,pathFactor44,pathBonus44,bodyHit44,bodyDefense44,gust44,wardAbsorb44,frostHit44} from './path44.mjs'
 import {discharge44,voidDodge44,voidDamage44,voidTurns44,voidHeal44,voidEvade44,endDaze44,addVolt44,charged44,electric44,daze44,miss44} from './control44.mjs'
 import {cap44,add44,value44,context44,tick44} from './dot44.mjs'
 import {guardedDamage42,shock37,guardCheck37,counter37,spellHits188} from './rules37.mjs'
@@ -36,7 +36,7 @@ export function factor(p,a,e){
  if(e.chief)keys.push('boss79')
  const body=(1+giftBuff44(p,el,p.time29))*pathFactor44(b,i,el,(i?a.school:c.weapon)==='劍法')
  const pet=active(p,({空間:12,雷:15,水:21})[el])?1.1:1
- return voidDamage44(b,e.daze)*(i&&c.skill37?1.05:1)*(c.daze37&&(e.daze||e.daze29>p.time29)?2:1)*body*pet*(active(p,8)&&a.school==='劍法'?1.1:1)*(1+keys.reduce((v,k)=>v+mod(c,k),0)/100)
+ return frostHit44(b,e,p.time29)*voidDamage44(b,e.daze)*(i&&c.skill37?1.05:1)*(c.daze37&&(e.daze||e.daze29>p.time29)?2:1)*body*pet*(active(p,8)&&a.school==='劍法'?1.1:1)*(1+keys.reduce((v,k)=>v+mod(c,k),0)/100)
 }
 export function stack(c,e,key,rng,base=c.attack+(c.gear?.attack||0)||0,count=1,left=3,forced=false){
  if(!e.hp||!forced&&!proc(c,rng))return
@@ -260,6 +260,7 @@ export function enemyTurn(e,p,rng,emit,chief=null,casting=false,mitigate){
  endDaze44(e)
 }
 export function receive(e,p,d,emit){
+ d=wardAbsorb44(p,d,p.time29)
  p.shield??=0
  const absorbed=Math.min(d,p.shield)
  p.shield-=absorbed;d-=absorbed

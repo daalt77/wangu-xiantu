@@ -1,21 +1,32 @@
 // Percent values are percentage points. HP and damage are stored in tenths
 // of the displayed number. MP is already in display units.
 export const paths44=[
- {guard:5},{guard:8,def:15,dr:5},{guard:10,def:20,dr:8,shock:15},{guard:12,def:25,dr:10,shock:30},{guard:15,def:30,dr:15,shock:50},
- {noGuard:1,hp:30,all:20},{noGuard:1,hp:50,all:30,mpHit:10},{noGuard:1,hp:75,all:35,mpHit:10,mixed:1},
+ {guard:5},{guard:8,def:15,dr:5},{guard:10,def:20,dr:8,shock:15},{guard:12,def:25,dr:10,shock:30},{guard:15,def:30,dr:15,shock:65},
+ {noGuard:1,hp:30,all:20},{noGuard:1,hp:50,all:30,mpHit:10},{noGuard:1,hp:75,all:35,mpHit:8.5,mixed:1},
  {hp:15},{hp:25,regen:2},{hp:50,regen:3},{hp:75,regen:3,save:1},{hp:100,regen:4,save:30,hpHit:2},
  {火:15},{火:20,cap:1},{火:25,cap:2,ignite:1},{火:30,cap:3,ignite:1,burnBack:1},{火:40,cap:4,ignite:1,burnBack:1,trueFire:1},
- {火:15,水:15,cross:1},{火:25,水:25,cross:1,blast:100},{火:35,水:35,cross:1,blast:180,reflect:15,attributes:10},
+ {火:15,水:15,cross:1},{火:25,水:25,cross:1,blast:100},{火:35,水:35,cross:1,blast:180,reflect:15,attributes:15},
  {水:15,heal:10},{水:20,heal:20,fast:1},{水:25,heal:25,fast:1,over:100},{水:30,heal:30,fast:1,over:120,toxin:1},{水:40,heal:40,fast:1,over:150,toxin:1,mana:10},
  {風:15,speed:5},{風:20,agi:15,speed:8},{風:25,agi:20,speed:10,gust:1},{風:30,agi:25,speed:12,gust:1,swift:1},{風:35,agi:30,speed:15,gust:1,swift:1,repeat:20},
  {agi:10,雷:15,cut:1},{agi:20,雷:25,cut:1,pierce:60},{agi:30,雷:35,cut:1,shatter:1,short:1,purple:1},
  {雷:15},{雷:20,basic:15,volt:20},{雷:25,basic:20,volt:25,bolt:20,zap:100},{雷:30,basic:25,volt:30,bolt:25,zap:130,charge:1},{雷:40,str:50,convert:1,bolt:30,zap:160,charge:2,detonate:1},
- {sword:15},{sword:20,crit:15},{sword:25,crit:20,pierce:50},{sword:30,crit:20,burst:40,pierce:75},{sword:35,crit:25,burst:60,pierce:100}
+ {sword:15},{sword:20,crit:15},{sword:25,crit:20,pierce:50},{sword:30,crit:20,burst:40,pierce:75},{sword:30,crit:25,burst:40,pierce:100}
 ]
 export function path44(id){return paths44[id]||{}}
 export function pathFactor44(id,i,el,sword){
  const a=path44(id)
  return 1+((a.all||0)+(a[el]||0)+(!i?a.basic||0:0)+(sword?a.sword||0:0))/100
+}
+export function frostHit44(id,e,now){return id===25&&e?.cold29>0&&e.coldEnd29>now?1.25:1}
+export function thunderWard44(x,max,now){
+ x.thunder44=Math.round(max*.1)
+ x.thunderEnd44=now+4000
+}
+export function wardLeft44(x,now){return x?.thunderEnd44>now?x.thunder44:0}
+export function wardAbsorb44(x,d,now){
+ const n=Math.min(d,wardLeft44(x,now))
+ if(n)x.thunder44-=n
+ return d-n
 }
 export function pathDescription44(id){
  const a=path44(id),v=[]
@@ -24,7 +35,7 @@ export function pathDescription44(id){
  pct('guard','格擋');pct('def','防禦');pct('dr','減傷')
  if(a.shock)v.push((id===4?'全體':'')+'格擋反震 '+a.shock+'%')
  pct('hp','氣血');pct('all','傷害')
- if(a.mpHit)v.push('命中附加最大靈力 10% 傷害')
+ if(a.mpHit)v.push('命中附加最大靈力 '+a.mpHit+'% 傷害')
  if(a.mixed)v.push('攻擊招式隨機附一層燃燒、中毒或流血')
  if(a.regen)v.push('命中回復最大氣血 '+a.regen+'%')
  if(a.save)v.push('每場免死一次，保留 '+a.save+'% 氣血')
@@ -50,12 +61,13 @@ export function pathDescription44(id){
  if(a.cut)v.push('攻擊招式流血 +1')
  if(a.shatter)v.push('攻擊招式破甲 40% 六秒')
  if(a.short)v.push('緩速與封招減半')
- if(a.purple)v.push('流血兼感電觸發紫金渾雷 120%，刷新流血、感電 +1')
+ if(a.purple)v.push('流血兼感電觸發紫金渾雷 102%，刷新流血、感電 +1')
  pct('basic','普攻');pct('str','力量')
  if(a.convert)v.push('雷系魔法招式取物攻或魔攻較高者')
  if(a.volt)v.push('普攻 '+a.volt+'% 感電')
  if(a.bolt)v.push('受擊 '+a.bolt+'% 落雷，威力 '+a.zap+'%'+(a.charge?'，感電 +'+a.charge:''))
- if(a.detonate)v.push('落雷滿層引爆')
+ if(id===25)v.push('對寒氣目標直接攻擊傷害 +25%')
+ if(a.detonate)v.push('落雷滿層引爆、施放雷招獲氣血上限10%護盾4秒，刷新不疊加')
  pct('sword','劍法傷害');pct('crit','招式暴擊率');pct('burst','暴擊倍率')
  if(a.pierce)v.push('物理護甲穿透 '+a.pierce+'%')
  return v.join('、')
@@ -88,7 +100,7 @@ export function bodyHit44(id,i,el,e,now,rng,io){
   }
  }
  if(a.purple&&!e.purple44&&io.layers('bleed')&&e.voltEnd44>now&&e.volt44){
-  e.purple44=true;io.refresh();io.volt(1);io.hit(120,'紫金渾雷')
+  e.purple44=true;io.refresh();io.volt(1);io.hit(102,'紫金渾雷')
  }
 }
 export function bodyDefense44(id,e,now,rng,d,io){

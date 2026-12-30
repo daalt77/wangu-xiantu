@@ -3882,7 +3882,7 @@ function start(first,mode=0){begin183();reset89();pos84=charge84=0;auto=true;if(
 function draw(){if(clock89.fx||current)return;backdrop202();banner128();drawXP63();objective66();$('fightRows').hidden=false;$("loot").classList.remove("rise");$("loot").textContent='推圖';$('loot').classList.toggle('new',teamStage80()>=5);
 $('round').textContent='即時戰鬥　'+(clock89.ms/1000).toFixed(1)+' 秒'
 grid()
-$('hp').textContent=points10(h)+' / '+points10(hpMax())+(shield45?' 盾'+points10(shield45):'');$('mp').textContent=m+' / '+mpMax();$('life').style.width=100*h/hpMax()+'%';$('mana').style.width=100*m/mpMax()+'%'
+$('hp').textContent=points10(h)+' / '+points10(hpMax())+((shield45+wardLeft44(clock89,clock89?.ms))?' 盾'+points10(shield45+wardLeft44(clock89,clock89?.ms)):'');$('mp').textContent=m+' / '+mpMax();$('life').style.width=100*h/hpMax()+'%';$('mana').style.width=100*m/mpMax()+'%'
 yields84();
 $('round').innerHTML=Party246.battleLabel()||'即時戰鬥 <span id="elapsed89">'+(clock89.ms/1000).toFixed(1)+'</span> 秒'+(aura?'　法相 '+aura:'')
 $('note').textContent=signMessage||'靈石 '+data.g+'　・　武器傷害 ＋'+value10(worn(0))+'　・　行囊 '+data.items.length
@@ -3977,7 +3977,7 @@ function playNode(el,frames,ms){
  a.onfinish=()=>el.remove()
 }
 function powerAt(k,v){return directPower(k,v,casting,critical)}
-function directPower(k,v,casting,critical,stability,prior42){return Math.round(v*voidDamage44(id49(),prior42?.[0]??en[k].daze)*factor49(casting,critical)*factor188(casting,k,critical,stability,prior42)*passive94(casting,k,critical)*strikeFactor79(casting,k)*earthFactor(casting)*mult45(casting,k)*(branchChoice(casting)===1?1.2:1)*setFactor(casting)*(clan188()===6&&en[k].v<=en[k].max/2?1.12:1)*(bookKind(casting)===1&&en[k].v<=en[k].max/2?1.5:bookKind(casting)===12&&beast56()?1.3:1)*factor221(casting)*(casting===25&&(en[k].weak||en[k].bleed)?1.5:1)*(casting===17&&en[k].v<=en[k].max/2?1.5:1)*(casting===1&&linked(1)&&en[k].v<=en[k].max/2?1.25:1)*(critical?critMultiplier(casting):1)*(en[k].v<=en[k].max/2?1+mod('finish')/100:1)*(aura?1.25:1))}
+function directPower(k,v,casting,critical,stability,prior42){return Math.round(v*frostHit44(id49(),en[k],clock89.ms)*voidDamage44(id49(),prior42?.[0]??en[k].daze)*factor49(casting,critical)*factor188(casting,k,critical,stability,prior42)*passive94(casting,k,critical)*strikeFactor79(casting,k)*earthFactor(casting)*mult45(casting,k)*(branchChoice(casting)===1?1.2:1)*setFactor(casting)*(clan188()===6&&en[k].v<=en[k].max/2?1.12:1)*(bookKind(casting)===1&&en[k].v<=en[k].max/2?1.5:bookKind(casting)===12&&beast56()?1.3:1)*factor221(casting)*(casting===25&&(en[k].weak||en[k].bleed)?1.5:1)*(casting===17&&en[k].v<=en[k].max/2?1.5:1)*(casting===1&&linked(1)&&en[k].v<=en[k].max/2?1.25:1)*(critical?critMultiplier(casting):1)*(en[k].v<=en[k].max/2?1+mod('finish')/100:1)*(aura?1.25:1))}
 function powerPerHit(i,v,scatter){return scatter?Math.round(v*(i===171?.54:.48)):v}
 function attackHeal(){return trait(9)+(data.race===6?5:0)+(innate(4)?8:0)+mod("drain")+(hasP(122)?12:0)}
 function basicMana(){return 20+trait(10)+(data.race===11?8:0)+(innate(5)?8:0)+mod("spirit")+(hasP(121)?8:0)}
@@ -6741,7 +6741,7 @@ function foeDefense37(d,realm,shred=0,pierce=0){
  return d<=0?0:Math.max(1,Math.round(d/(1+.02*realm*(1-shred)*(1-Math.min(100,pierce)/100))))
 }
 function shock37(id,power,root){
- return id>=2&&id<=4?Math.round((power+root)*[.15,.30,.5][id-2]):0
+ return id>=2&&id<=4?Math.round((power+root)*[.15,.30,.65][id-2]):0
 }
 function guardCheck37(g,magic,bonus,forced,dodge,rng){
  if(forced&&!g.disabled)return '格擋'
@@ -10037,6 +10037,7 @@ function retaliation(k,d,name,outcome={}){
  if(p<.15){outcome.text='吸收';skyNotice(128,'吸收');m=Math.min(mpMax(),m+d);d=0}
  else if(p<.30){outcome.text='反彈';strike(k,d,'吞天反彈');d=0}
  }
+ const preWard44=d;d=wardAbsorb44(clock89,d,clock89.ms);if(d<preWard44)outcome.text="雷盾"
  const saved=Math.min(shield45,d);shield45-=saved;d-=saved;if(saved)outcome.text="護盾"
  if(hasP(0)&&raw){
  let j=Math.floor(R()*9);strike(en.findIndex(a=>a.cell===j&&a.v)>=0?en.findIndex(a=>a.cell===j&&a.v):k,65+atk(11),'落雷')
@@ -12333,21 +12334,32 @@ function describe10(){
 // Percent values are percentage points. HP and damage are stored in tenths
 // of the displayed number. MP is already in display units.
 const paths44=[
- {guard:5},{guard:8,def:15,dr:5},{guard:10,def:20,dr:8,shock:15},{guard:12,def:25,dr:10,shock:30},{guard:15,def:30,dr:15,shock:50},
- {noGuard:1,hp:30,all:20},{noGuard:1,hp:50,all:30,mpHit:10},{noGuard:1,hp:75,all:35,mpHit:10,mixed:1},
+ {guard:5},{guard:8,def:15,dr:5},{guard:10,def:20,dr:8,shock:15},{guard:12,def:25,dr:10,shock:30},{guard:15,def:30,dr:15,shock:65},
+ {noGuard:1,hp:30,all:20},{noGuard:1,hp:50,all:30,mpHit:10},{noGuard:1,hp:75,all:35,mpHit:8.5,mixed:1},
  {hp:15},{hp:25,regen:2},{hp:50,regen:3},{hp:75,regen:3,save:1},{hp:100,regen:4,save:30,hpHit:2},
  {火:15},{火:20,cap:1},{火:25,cap:2,ignite:1},{火:30,cap:3,ignite:1,burnBack:1},{火:40,cap:4,ignite:1,burnBack:1,trueFire:1},
- {火:15,水:15,cross:1},{火:25,水:25,cross:1,blast:100},{火:35,水:35,cross:1,blast:180,reflect:15,attributes:10},
+ {火:15,水:15,cross:1},{火:25,水:25,cross:1,blast:100},{火:35,水:35,cross:1,blast:180,reflect:15,attributes:15},
  {水:15,heal:10},{水:20,heal:20,fast:1},{水:25,heal:25,fast:1,over:100},{水:30,heal:30,fast:1,over:120,toxin:1},{水:40,heal:40,fast:1,over:150,toxin:1,mana:10},
  {風:15,speed:5},{風:20,agi:15,speed:8},{風:25,agi:20,speed:10,gust:1},{風:30,agi:25,speed:12,gust:1,swift:1},{風:35,agi:30,speed:15,gust:1,swift:1,repeat:20},
  {agi:10,雷:15,cut:1},{agi:20,雷:25,cut:1,pierce:60},{agi:30,雷:35,cut:1,shatter:1,short:1,purple:1},
  {雷:15},{雷:20,basic:15,volt:20},{雷:25,basic:20,volt:25,bolt:20,zap:100},{雷:30,basic:25,volt:30,bolt:25,zap:130,charge:1},{雷:40,str:50,convert:1,bolt:30,zap:160,charge:2,detonate:1},
- {sword:15},{sword:20,crit:15},{sword:25,crit:20,pierce:50},{sword:30,crit:20,burst:40,pierce:75},{sword:35,crit:25,burst:60,pierce:100}
+ {sword:15},{sword:20,crit:15},{sword:25,crit:20,pierce:50},{sword:30,crit:20,burst:40,pierce:75},{sword:30,crit:25,burst:40,pierce:100}
 ]
 function path44(id){return paths44[id]||{}}
 function pathFactor44(id,i,el,sword){
  const a=path44(id)
  return 1+((a.all||0)+(a[el]||0)+(!i?a.basic||0:0)+(sword?a.sword||0:0))/100
+}
+function frostHit44(id,e,now){return id===25&&e?.cold29>0&&e.coldEnd29>now?1.25:1}
+function thunderWard44(x,max,now){
+ x.thunder44=Math.round(max*.1)
+ x.thunderEnd44=now+4000
+}
+function wardLeft44(x,now){return x?.thunderEnd44>now?x.thunder44:0}
+function wardAbsorb44(x,d,now){
+ const n=Math.min(d,wardLeft44(x,now))
+ if(n)x.thunder44-=n
+ return d-n
 }
 function pathDescription44(id){
  const a=path44(id),v=[]
@@ -12356,7 +12368,7 @@ function pathDescription44(id){
  pct('guard','格擋');pct('def','防禦');pct('dr','減傷')
  if(a.shock)v.push((id===4?'全體':'')+'格擋反震 '+a.shock+'%')
  pct('hp','氣血');pct('all','傷害')
- if(a.mpHit)v.push('命中附加最大靈力 10% 傷害')
+ if(a.mpHit)v.push('命中附加最大靈力 '+a.mpHit+'% 傷害')
  if(a.mixed)v.push('攻擊招式隨機附一層燃燒、中毒或流血')
  if(a.regen)v.push('命中回復最大氣血 '+a.regen+'%')
  if(a.save)v.push('每場免死一次，保留 '+a.save+'% 氣血')
@@ -12382,12 +12394,13 @@ function pathDescription44(id){
  if(a.cut)v.push('攻擊招式流血 +1')
  if(a.shatter)v.push('攻擊招式破甲 40% 六秒')
  if(a.short)v.push('緩速與封招減半')
- if(a.purple)v.push('流血兼感電觸發紫金渾雷 120%，刷新流血、感電 +1')
+ if(a.purple)v.push('流血兼感電觸發紫金渾雷 102%，刷新流血、感電 +1')
  pct('basic','普攻');pct('str','力量')
  if(a.convert)v.push('雷系魔法招式取物攻或魔攻較高者')
  if(a.volt)v.push('普攻 '+a.volt+'% 感電')
  if(a.bolt)v.push('受擊 '+a.bolt+'% 落雷，威力 '+a.zap+'%'+(a.charge?'，感電 +'+a.charge:''))
- if(a.detonate)v.push('落雷滿層引爆')
+ if(id===25)v.push('對寒氣目標直接攻擊傷害 +25%')
+ if(a.detonate)v.push('落雷滿層引爆、施放雷招獲氣血上限10%護盾4秒，刷新不疊加')
  pct('sword','劍法傷害');pct('crit','招式暴擊率');pct('burst','暴擊倍率')
  if(a.pierce)v.push('物理護甲穿透 '+a.pierce+'%')
  return v.join('、')
@@ -12420,7 +12433,7 @@ function bodyHit44(id,i,el,e,now,rng,io){
   }
  }
  if(a.purple&&!e.purple44&&io.layers('bleed')&&e.voltEnd44>now&&e.volt44){
-  e.purple44=true;io.refresh();io.volt(1);io.hit(120,'紫金渾雷')
+  e.purple44=true;io.refresh();io.volt(1);io.hit(102,'紫金渾雷')
  }
 }
 function bodyDefense44(id,e,now,rng,d,io){
@@ -12789,12 +12802,12 @@ const divine44={}
 for(const [first,names,element,scope,power,counts,details] of [
  [2,'鎮山印 金剛伏魔印 不滅金身','土','全體',[160,220,300],null,['防禦80%附傷、護盾10%、格擋+10% 6秒','防禦150%附傷、護盾15%、格擋+15%與反擊80%防禦 6秒','防禦250%附傷、護盾25%、格擋+20%與反擊150%防禦 8秒、下次必格擋']],
  [5,'霸泉崩 怒海霸拳 混元開天拳','','單體',[320,450,600],null,['靈力上限20%附傷、易傷10% 6秒','靈力上限35%附傷、易傷15% 6秒、回靈10%','靈力上限50%附傷、易傷20% 6秒、回靈15%、燃燒中毒流血各2層']],
- [10,'生命之泉 生命之河 生命長河','木','全體',[100,150,200],null,Array(3).fill('消耗最大氣血20%，以消耗量計傷，氣血不足保留蓄力')],
+ [10,'生命之泉 生命之河 生命長河','木','全體',[100,150,320],null,Array(3).fill('消耗最大氣血20%，以消耗量計傷，氣血不足保留蓄力')],
  [15,'烈日焚空 大日金烏 焚天滅世','火','全體',[200,280,360],null,['燃燒2層、火傷+15% 6秒','燃燒3層、立即結算1次、火傷+25% 6秒','燃燒4層、立即結算2次、火傷+30% 8秒']],
  [18,'冰火雙生 兩儀輪轉 陰陽逆轉','火','全體',[100,140,180],[2,2,2],['燃燒寒氣各1、爆裂80%','燃燒寒氣各2、爆裂150%、降攻15% 6秒','燃燒寒氣各3、爆裂250%不耗層、降攻20% 6秒、回血10%']],
  [23,'靈泉洗髓 月華聖泉 天降甘霖','水','全體',[120,170,220],null,['全隊治療150%、淨化1、自回靈5%','全隊治療220%、淨化2、自回靈10%、中毒2層','全隊治療300%、淨化、回靈10%、護盾10%、中毒3層']],
  [28,'風刃連斬 神行無影 神行百變','風','隨機',[90,90,90],[4,6,8],['身法+15%、攻速+10% 6秒','身法+20%、攻速+15% 6秒、疾風+2','身法+25%、攻速+10%、迴避+10百分點（可達70%）8秒、疾風滿層、下次一般攻擊招式追加50%']],
- [31,'破空雷刃 墮天雷獄 太初寂滅','雷','全體',[190,260,340],null,['流血2、感電1、破甲40% 6秒','流血3、感電2、破甲40% 8秒、紫金渾雷120%','流血4、感電3、破甲70% 6秒、結算流血、紫金渾雷200%']],
+ [31,'破空雷刃 墮天雷獄 太初寂滅','雷','全體',[190,260,340],null,['流血2、感電1、破甲40% 6秒','流血3、感電2、破甲40% 8秒、紫金渾雷120%','流血4、感電3、破甲70% 6秒、結算流血、紫金渾雷170%']],
  [36,'萬鈞落雷 天雷鎮魔 九天鎮魔雷','雷','全體',[220,300,400],null,['感電2、雷傷+15% 6秒','感電3、滿層引爆、主目標落雷80%×2','感電5、引爆後留2層、主目標落雷100%×3']],
  [41,'劍氣化形 一劍化千 劍一','金','單體',[130,120,900],[3,5,1],['暴擊率+10%','暴擊率+15%、末擊必暴','一擊必定暴擊']],
  [46,'虛空裂隙 虛空放逐 萬界歸墟','空間','全體',[180,250,330],null,['流血2層、失神2回合','失神4回合、已失神追加150%、迴避+15% 6秒','失神4回合、已失神追加250%、迴避+20% 8秒、下次閃避反擊200%、回血8%']]
@@ -12813,6 +12826,7 @@ function divineTurn44(x,basic,io){
  if(basic)x.chargeDiv44=Math.min(4,(x.chargeDiv44||0)+1)
  if(x.chargeDiv44!==4||!foes.some(io.alive))return
  const {first:f,j,name,element,scope,power,times}=d,cost=f===10?Math.ceil(max/5):0
+ if(id===38)thunderWard44(x,max,now)
  if(id===12)io.heal(.5)
  else if(hp<=cost)return
  x.chargeDiv44=0
@@ -12834,7 +12848,7 @@ function divineTurn44(x,basic,io){
    if(guard&&rng()*100<guard){io.miss(e,true);continue}
    const el=f===18&&n?'水':element
    const critical=id===43||id===42&&n===4||rng()*100<Math.min(80,crit+(path44(id).crit||0)+(id===41?10:id===42?15:0))
-   const scale=pathFactor44(id,1,el,f===41)*voidDamage44(id,e.daze)*(1+giftBuff44(x,el,now)+io.element(el))
+   const scale=frostHit44(id,e,now)*pathFactor44(id,1,el,f===41)*voidDamage44(id,e.daze)*(1+giftBuff44(x,el,now)+io.element(el))
    const damage=Math.round((base*power/100+bonus)*scale*(critical?mult:1))
    io.damage(e,damage,critical,phys,el)
    if(f===18)(n?cold:fire).add(e)
@@ -12866,7 +12880,7 @@ function divineTurn44(x,basic,io){
    const key=j===2?'strongDiv44':'break29'
    e[key]=Math.max(e[key]||0,now+(j===1?8000:6000))
    if(j===2)io.tick(e,'bleed')
-   if(j)extra(e,base*(j===1?1.2:2))
+   if(j)extra(e,base*(j===1?1.2:1.7))
   }
   if(f===36){
    addVolt44(e,now,[2,3,5][j])
@@ -12984,6 +12998,7 @@ function after49(i,before,targets){
  const id=id49(),e=i?moveElement(i):''
  if(id<0)return
  const card=path44(id),now=clock89.ms
+ if(id===38&&i&&e==='雷')thunderWard44(clock89,hpMax(),now)
  if(i&&card.gust&&e==='風')gust44(clock89,now,true)
  if(i&&[25,47,48].includes(id)){m=Math.min(mpMax(),m+10);if(id===48&&h>0)h=Math.min(hpMax(),h+voidHeal44(hpMax()))}
  if(i&&card.fast&&clock89.activeHeal44)buffs188().fast=true

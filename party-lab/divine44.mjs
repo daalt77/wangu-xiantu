@@ -1,16 +1,16 @@
-import {path44,pathFactor44,pathBonus44,gust44} from './path44.mjs'
+import {path44,pathFactor44,pathBonus44,gust44,thunderWard44,frostHit44} from './path44.mjs'
 import {aim44,daze44,addVolt44,discharge44,voidDamage44} from './control44.mjs'
 // Form IDs are authoritative. Never persist or accept a selected power.
 export const divine44={}
 for(const [first,names,element,scope,power,counts,details] of [
  [2,'鎮山印 金剛伏魔印 不滅金身','土','全體',[160,220,300],null,['防禦80%附傷、護盾10%、格擋+10% 6秒','防禦150%附傷、護盾15%、格擋+15%與反擊80%防禦 6秒','防禦250%附傷、護盾25%、格擋+20%與反擊150%防禦 8秒、下次必格擋']],
  [5,'霸泉崩 怒海霸拳 混元開天拳','','單體',[320,450,600],null,['靈力上限20%附傷、易傷10% 6秒','靈力上限35%附傷、易傷15% 6秒、回靈10%','靈力上限50%附傷、易傷20% 6秒、回靈15%、燃燒中毒流血各2層']],
- [10,'生命之泉 生命之河 生命長河','木','全體',[100,150,200],null,Array(3).fill('消耗最大氣血20%，以消耗量計傷，氣血不足保留蓄力')],
+ [10,'生命之泉 生命之河 生命長河','木','全體',[100,150,320],null,Array(3).fill('消耗最大氣血20%，以消耗量計傷，氣血不足保留蓄力')],
  [15,'烈日焚空 大日金烏 焚天滅世','火','全體',[200,280,360],null,['燃燒2層、火傷+15% 6秒','燃燒3層、立即結算1次、火傷+25% 6秒','燃燒4層、立即結算2次、火傷+30% 8秒']],
  [18,'冰火雙生 兩儀輪轉 陰陽逆轉','火','全體',[100,140,180],[2,2,2],['燃燒寒氣各1、爆裂80%','燃燒寒氣各2、爆裂150%、降攻15% 6秒','燃燒寒氣各3、爆裂250%不耗層、降攻20% 6秒、回血10%']],
  [23,'靈泉洗髓 月華聖泉 天降甘霖','水','全體',[120,170,220],null,['全隊治療150%、淨化1、自回靈5%','全隊治療220%、淨化2、自回靈10%、中毒2層','全隊治療300%、淨化、回靈10%、護盾10%、中毒3層']],
  [28,'風刃連斬 神行無影 神行百變','風','隨機',[90,90,90],[4,6,8],['身法+15%、攻速+10% 6秒','身法+20%、攻速+15% 6秒、疾風+2','身法+25%、攻速+10%、迴避+10百分點（可達70%）8秒、疾風滿層、下次一般攻擊招式追加50%']],
- [31,'破空雷刃 墮天雷獄 太初寂滅','雷','全體',[190,260,340],null,['流血2、感電1、破甲40% 6秒','流血3、感電2、破甲40% 8秒、紫金渾雷120%','流血4、感電3、破甲70% 6秒、結算流血、紫金渾雷200%']],
+ [31,'破空雷刃 墮天雷獄 太初寂滅','雷','全體',[190,260,340],null,['流血2、感電1、破甲40% 6秒','流血3、感電2、破甲40% 8秒、紫金渾雷120%','流血4、感電3、破甲70% 6秒、結算流血、紫金渾雷170%']],
  [36,'萬鈞落雷 天雷鎮魔 九天鎮魔雷','雷','全體',[220,300,400],null,['感電2、雷傷+15% 6秒','感電3、滿層引爆、主目標落雷80%×2','感電5、引爆後留2層、主目標落雷100%×3']],
  [41,'劍氣化形 一劍化千 劍一','金','單體',[130,120,900],[3,5,1],['暴擊率+10%','暴擊率+15%、末擊必暴','一擊必定暴擊']],
  [46,'虛空裂隙 虛空放逐 萬界歸墟','空間','全體',[180,250,330],null,['流血2層、失神2回合','失神4回合、已失神追加150%、迴避+15% 6秒','失神4回合、已失神追加250%、迴避+20% 8秒、下次閃避反擊200%、回血8%']]
@@ -29,6 +29,7 @@ export function divineTurn44(x,basic,io){
  if(basic)x.chargeDiv44=Math.min(4,(x.chargeDiv44||0)+1)
  if(x.chargeDiv44!==4||!foes.some(io.alive))return
  const {first:f,j,name,element,scope,power,times}=d,cost=f===10?Math.ceil(max/5):0
+ if(id===38)thunderWard44(x,max,now)
  if(id===12)io.heal(.5)
  else if(hp<=cost)return
  x.chargeDiv44=0
@@ -50,7 +51,7 @@ export function divineTurn44(x,basic,io){
    if(guard&&rng()*100<guard){io.miss(e,true);continue}
    const el=f===18&&n?'水':element
    const critical=id===43||id===42&&n===4||rng()*100<Math.min(80,crit+(path44(id).crit||0)+(id===41?10:id===42?15:0))
-   const scale=pathFactor44(id,1,el,f===41)*voidDamage44(id,e.daze)*(1+giftBuff44(x,el,now)+io.element(el))
+   const scale=frostHit44(id,e,now)*pathFactor44(id,1,el,f===41)*voidDamage44(id,e.daze)*(1+giftBuff44(x,el,now)+io.element(el))
    const damage=Math.round((base*power/100+bonus)*scale*(critical?mult:1))
    io.damage(e,damage,critical,phys,el)
    if(f===18)(n?cold:fire).add(e)
@@ -82,7 +83,7 @@ export function divineTurn44(x,basic,io){
    const key=j===2?'strongDiv44':'break29'
    e[key]=Math.max(e[key]||0,now+(j===1?8000:6000))
    if(j===2)io.tick(e,'bleed')
-   if(j)extra(e,base*(j===1?1.2:2))
+   if(j)extra(e,base*(j===1?1.2:1.7))
   }
   if(f===36){
    addVolt44(e,now,[2,3,5][j])

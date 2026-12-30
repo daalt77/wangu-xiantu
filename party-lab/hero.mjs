@@ -1,5 +1,5 @@
 import {giftBuff44} from './divine44.mjs'
-import {path44,gust44} from './path44.mjs'
+import {path44,gust44,thunderWard44} from './path44.mjs'
 import {hitBudget44,voidTurns44,aim44,discharge44,charged44} from './control44.mjs'
 import {bonus31,pulse31,effects31} from './spirits31.mjs'
 import {effects} from './catalog.mjs'
@@ -47,7 +47,7 @@ export function speed(c) {
 export const interval=c=>Math.max(1,Math.round(2070/speed(c)))
 export function reset(p){
   p.hp=p.build.maxHP;p.mp=p.build.maxMP;p.pos=0;p.swings=0;p.fast=false;p.aura=0
-  p.chargeDiv44=0;p.gifts44={};p.evadeDiv44=p.forceDiv44=p.repeatDiv44=false
+  p.thunder44=p.thunderEnd44=0;p.chargeDiv44=0;p.gifts44={};p.evadeDiv44=p.forceDiv44=p.repeatDiv44=false
   p.saved44=false;p.gust44=p.gustEnd44=0;p.spirit31={}
   startPets(p)
   p.wait=interval(p.build)
@@ -237,6 +237,7 @@ function act40(p,party,enemies,rand,mitigate,a){
    const foe=enemies.find(e=>e.cell===event.hits[0]?.cell)||first
    trigger31(p,party,enemies,rand,mitigate,event,{...ctx,...target31(foe),kill:!foe.hp,foe})
   }
+  if(c.physique===38&&id&&effects[id]?.[0]==='雷')thunderWard44(p,c.maxHP,p.time29)
   return event
 }
 export function trigger31(p,party,enemies,rng,mitigate,event,x){
