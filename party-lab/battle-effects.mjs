@@ -31,6 +31,7 @@ export function factor(p,a,e){
  if([6,7,8].includes(i))keys.push('blood79')
  if(i>=147&&i<219||i>=22&&i<30)keys.push('bone79')
  if(el)keys.push('e79'+el,'spell184')
+ if(i&&b===20&&(el==='火'||el==='水'))keys.push(el==='火'?'e79水':'e79火')
  if(e.hp>.8*e.max)keys.push('opening79')
  if(e.weak)keys.push('weak79')
  if(e.chief)keys.push('boss79')

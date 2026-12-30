@@ -22,10 +22,10 @@ function once(key,n,want){
 }
 addVolt44(a,0,5)
 once('fire',4,12500)
-once('poison55',10,8300+150*rank())
+once('poison55',15,15450+225*rank())
 ensure(discharge44(a,1,100)===200,'five stacks')
 once('fire',4,10000)
-once('poison55',10,8300+150*rank())
+once('poison55',15,15450+225*rank())
 once('bleed',6,3780)
 clock89.lord128.break=5000;a.weak=2;once('bleed',6,9882)
 for(const v of [400,800,1200,1600,2000,40])stack124(a,'fire',1,3,data.name,v,true)

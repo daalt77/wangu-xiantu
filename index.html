@@ -7120,6 +7120,7 @@ function strikeKeys79(i){
  const e=moveElement(i)
  if(e)keys.push('e79'+e)
  if(i&&e)keys.push('spell184')
+ if(i&&id49()===20&&(e==='火'||e==='水'))keys.push(e==='火'?'e79水':'e79火')
  return keys
 }
 function strikeFactor79(i,k){return affixFactor28(i,en[k],battle&&k===0)}
@@ -8441,7 +8442,7 @@ function effect55(i){
 function describe55(i){
  const b=combatArt(i),p=pattern55(i),e=effect55(i)
  const range={'十字':'目標與上下左右相鄰格','周圍':'目標與周圍八格','隨機五連擊':'每擊重抽存活敵人，可重複，每擊 '+(i===171?54:48)+'% 傷害','2～3體':'選定目標與隨機 1～2 名其他敵人，不重複'}[p]
- const note={'失神':'空間系，使目標失神三回合','護盾':'獲得氣血上限 12% 的護盾，累積上限 40%','禁錮':'兩回合內敵方招式改為普攻','中毒':'每層基礎傷害 8% 加真傷，練皮境 30，每大境界提升 15，持續五回合，再次施加刷新全部層數','感電':'雷系，每層承傷 +5%，最多五層，8 戰鬥秒','冰凍':'本回合無法行動','衰弱':'兩回合內造成的傷害降低 25%','燃燒':'每層造成點燃一擊基礎傷害 25% 的火焰傷害，持續三回合，再次施加刷新全部層數'}[e]
+ const note={'失神':'空間系，使目標失神三回合','護盾':'獲得氣血上限 12% 的護盾，累積上限 40%','禁錮':'兩回合內敵方招式改為普攻','中毒':'每層基礎傷害 10% 加真傷，練皮境 30，每大境界提升 15，持續五回合，再次施加刷新全部層數','感電':'雷系，每層承傷 +5%，最多五層，8 戰鬥秒','冰凍':'本回合無法行動','衰弱':'兩回合內造成的傷害降低 25%','燃燒':'每層造成點燃一擊基礎傷害 25% 的火焰傷害，持續三回合，再次施加刷新全部層數'}[e]
  return atlasElements[b.element]+'系寶術・'+(p||(b.area?'全體':'單體'))+' '+b.power+'，'+(e==='感電'&&[3,7].includes(b.kind)?'雷擊':bookEffects[b.kind].replace('全敵','命中目標'))+'。'+(range?range+'。':'')+(note?e+'・'+note+'。':'')
 }
 let picked55=[]
@@ -10608,7 +10609,7 @@ function passiveMenu(){
  const caps=Object.entries(dots124).map(([key,[,,,name]],j)=>'<span style="color:'+['#abe798','#ff9b94','#ffbf72'][j]+'">'+name+' '+limit124(key)+' 層</span>').join('')
  show(detailStyle23()+'<div class="ink23"><h2>功法被動　'+ids.length+' / '+(3+capacity30())+'</h2>'+btn('管理圓滿傳承　'+inherited30().length+' / '+capacity30(),'manage30()','gold action')+(rows||'<p>暫無生效被動，入門後設為主修或輔修即可啟用。</p>')+
  '<b>每名敵人的疊層上限</b><div class="chips23">'+caps+'</div>'+btn('更換功法','changeManual()','action')+
- '<details><summary>傷害與持續時間</summary><p>中毒　基礎傷害 8%＋30＋每大境界 15，真傷 5 回合。</p><p>流血　基礎傷害 10%＋最大氣血 0.3%（王 0.08%，每回合比例合計至多 1.5%），4 回合。易傷增傷 20%，破甲增傷 25%。</p><p>燃燒　基礎傷害 25%，3 回合，滿層強火取代弱火。</p><p>一回合按目標的一次正常行動計算，追加攻擊與吟唱不另扣回合。戰鬥時間按 75% 推進。寒氣每層減速 5%，8 戰鬥秒內疊滿 5 層轉冰凍。同類一起刷新，同行取較高上限。燃燒、中毒、流血最多 15、25、20 層。</p></details></div>')
+ '<details><summary>傷害與持續時間</summary><p>中毒　基礎傷害 10%＋30＋每大境界 15，真傷 5 回合。</p><p>流血　基礎傷害 10%＋最大氣血 0.3%（王 0.08%，每回合比例合計至多 1.5%），4 回合。易傷增傷 20%，破甲增傷 25%。</p><p>燃燒　基礎傷害 25%，3 回合，滿層強火取代弱火。</p><p>一回合按目標的一次正常行動計算，追加攻擊與吟唱不另扣回合。戰鬥時間按 75% 推進。寒氣每層減速 5%，8 戰鬥秒內疊滿 5 層轉冰凍。同類一起刷新，同行取較高上限。燃燒、中毒、流血最多 15、30、20 層。</p></details></div>')
 }
 function passiveInfo(i){
  const b=library[i]
@@ -10902,19 +10903,19 @@ function endDaze44(e){
 }
 
 // Also embedded verbatim (without exports) for the offline entry. See dot44.test.mjs.
-const rules44={fire:[4,15,3],poison:[10,25,5],bleed:[6,20,4]}
+const rules44={fire:[4,15,3],poison:[15,30,5],bleed:[6,20,4]}
 function cap44(key,bonus){const [base,limit]=rules44[key];return Math.min(limit,base+bonus)}
 function value44(key,base,rank,strong,fire,rune){
  const boost=strong?1.15:1
  if(key==='bleed')return Math.round(base*.10)
- return Math.max(1,Math.round(boost*(key==='poison'?base*.08+30+15*rank:base*.25*(1+fire/100)*(1+rune/100))))
+ return Math.max(1,Math.round(boost*(key==='poison'?base*.10+30+15*rank:base*.25*(1+fire/100)*(1+rune/100))))
 }
 function add44(d,key,cap,n,value,body){
- if(body===25&&key==='poison')value*=2
+ if(body===25&&key==='poison')value*=4
  const flags=d.bypass??=d.values.map(()=>false)
  d.cap=Math.min(rules44[key][1],Math.max(d.cap||0,cap))
  d.left=rules44[key][2]
- const bypass=key==='fire'?body===17:key==='bleed'?({32:.6,41:.5,42:.75,43:.8}[body]||0):0
+ const bypass=key==='fire'?body===17:key==='bleed'?({32:.6,41:.5,42:.70,43:.75}[body]||0):0
  while(n-->0){
   let j=d.values.length
   if(j>=d.cap){
@@ -10970,7 +10971,7 @@ function context44(e,b,now,realm,king){
   shred:broken}
 }
 function kind44(key){return key==='poison55'?'poison':key}
-const dots124={poison55:[10,82,105,'中毒'],bleed:[6,84,106,'流血'],fire:[4,83,112,'燃燒']}
+const dots124={poison55:[15,82,105,'中毒'],bleed:[6,84,106,'流血'],fire:[4,83,112,'燃燒']}
 function limit124(key){
  const [base,minor,major]=dots124[key]
  return cap44(kind44(key),(key==='fire'&&dao42(112)?1:0)+cap31(load31(),key)+(key==="fire"?path44(id49()).cap||0:0)+(key==="bleed"?style188(1):0)+(key==="poison55"?Math.floor(mod("venom184")):0)+Number(hasP(minor))+2*Number(hasP(major)))
@@ -11608,7 +11609,7 @@ function merge123(x,y,who){
   const vals=y.dots?.[key]
   if(!Array.isArray(vals)||vals.length!==4||!vals.slice(0,3).every(Number.isInteger))continue
   const [count,left,cap]=vals
-  if(cap<base||cap>({fire:15,bleed:20,poison55:25})[key]||count<1||count>cap||left<1||left>rules44[kind44(key)][2])continue
+  if(cap<(key==='poison55'?10:base)||cap>rules44[kind44(key)][1]||count<1||count>cap||left<1||left>rules44[kind44(key)][2])continue
   if(key!=='bleed'||vals[3]?.length){
    const values=vals[3]
    if(!Array.isArray(values)||values.length!==count||values.some(n=>!Number.isInteger(n)||n<1||n>1000000))continue
@@ -11616,7 +11617,7 @@ function merge123(x,y,who){
    local.push(...values.slice(local.length))
   }
   const state=x.dot124?.[key]
-  write124(x,key,Math.max(x[key]||0,count),Math.max(state?.left||0,left),Math.max(state?.cap||0,cap),who)
+  write124(x,key,Math.max(x[key]||0,count),Math.max(state?.left||0,left),Math.max(base,state?.cap||0,cap),who)
  }
 }
 async function hit68(r){
@@ -12352,17 +12353,17 @@ const paths44=[
  {noGuard:1,hp:30,all:20},{noGuard:1,hp:50,all:30,mpHit:10},{noGuard:1,hp:75,all:35,mpHit:30,mixed:1},
  {hp:15},{hp:25,regen:2},{hp:50,regen:3},{hp:75,regen:3,save:1},{hp:100,regen:4,save:30,hpHit:2},
  {火:15},{火:20,cap:1},{火:25,cap:2,ignite:1},{火:30,cap:3,ignite:1,burnBack:1},{火:40,cap:4,ignite:1,burnBack:1,trueFire:1,regen:1},
- {火:15,水:15,cross:1},{火:25,水:25,cross:1,blast:100},{火:35,水:35,cross:1,blast:180,reflect:15,attributes:15},
+ {火:15,水:15,cross:1},{火:25,水:25,cross:1,blast:100},{火:35,水:35,cross:1,blast:180,reflect:15,attributes:15,twin:1},
  {水:15,heal:10},{水:20,heal:20,fast:1},{水:25,heal:25,fast:1,over:100},{水:30,heal:30,fast:1,over:120,toxin:1},{水:40,heal:40,fast:1,over:1000,toxin:1,mana:10},
  {風:15,speed:5},{風:20,agi:15,speed:8},{風:25,agi:20,speed:10,gust:1},{風:30,agi:25,speed:12,gust:1,swift:1},{風:35,agi:30,speed:15,gust:1,swift:1,repeat:20},
  {agi:10,雷:15,cut:1},{agi:20,雷:25,cut:1,pierce:60},{agi:30,雷:35,cut:1,shatter:1,short:1,purple:1},
  {雷:15},{雷:20,basic:15,volt:20},{雷:25,basic:20,volt:25,bolt:20,zap:100},{雷:30,basic:25,volt:30,bolt:25,zap:130,charge:1},{雷:40,str:50,convert:1,bolt:30,zap:160,charge:2,detonate:1},
- {sword:15},{sword:20,crit:15},{sword:25,crit:20,pierce:50},{sword:30,crit:20,burst:40,pierce:75},{sword:30,crit:20,burst:40,pierce:80}
+ {sword:15},{sword:20,crit:15},{sword:20,crit:20,pierce:50},{sword:20,crit:20,burst:20,pierce:70},{sword:20,crit:20,burst:25,pierce:75}
 ]
 function path44(id){return paths44[id]||{}}
 function pathFactor44(id,i,el,sword){
  const a=path44(id)
- return 1+((a.all||0)+(a[el]||0)+(!i?a.basic||0:0)+(sword?a.sword||0:0))/100
+ return 1+((a.all||0)+(a[el]||0)+(i&&a.twin?(el==='火'?a.水:el==='水'?a.火:0):0)+(!i?a.basic||0:0)+(sword?a.sword||0:0))/100
 }
 function weaponEl44(w){
  const e=w?.element??w?.element188
@@ -12387,7 +12388,7 @@ function grove44(hp,max,rank){
 }
 function thorns44(def,mdef){
  // Ratings are displayed as-is, damage uses ten displayed points per internal unit.
- return Math.round((Math.max(0,def)+Math.max(0,mdef))*2/10)
+ return Math.round((Math.max(0,def)+Math.max(0,mdef))*20/10)
 }
 function confuseTaiji44(id,e,now,boss){
  if(id!==20||e.taijiReady44>now)return
@@ -12412,7 +12413,7 @@ function pathDescription44(id){
  pct('guard','格擋');pct('def','防禦');pct('dr','減傷')
  if(a.shock)v.push((id===4?'全體':'')+'格擋反震 '+a.shock+'%')
  pct('hp','氣血');pct('all','傷害')
- if(a.dualShock)v.push('全體格擋反震（物理防禦力＋魔法防禦力）×200%')
+ if(a.dualShock)v.push('全體格擋反震（物理防禦力＋魔法防禦力）×2000%')
  if(a.mpHit)v.push(id===7?'命中附加目前靈力 ×30 傷害':'命中附加最大靈力 '+a.mpHit+'% 傷害')
  if(a.mixed)v.push('攻擊招式隨機附一層燃燒、中毒或流血')
  if(a.regen)v.push('命中回復最大氣血 '+a.regen+'%')
@@ -12423,6 +12424,7 @@ function pathDescription44(id){
  if(a.ignite)v.push('火招命中全敵燃燒 +1')
  if(a.burnBack)v.push('受擊反燒')
  if(a.trueFire)v.push('燃燒真傷，保留王轉階保護')
+ if(a.twin)v.push('水火招式合計水傷與火傷加成')
  if(a.cross)v.push('火攻附寒氣、水攻附燃燒')
  if(a.blast)v.push('冰火爆裂 '+a.blast+'%')
  if(id===20)v.push('冰火爆裂使敵混亂4秒，首領2秒，同目標冷卻8秒')
@@ -12431,7 +12433,7 @@ function pathDescription44(id){
  pct('heal','主動治療')
  if(a.fast)v.push('治療後下次蓄力 −1')
  if(a.over)v.push('自身主動治療及神通全隊溢療轉傷 '+a.over+'%')
- if(a.toxin)v.push(id===25?'水攻附毒、中毒傷害 +100%':'水攻附毒')
+ if(a.toxin)v.push(id===25?'水攻附毒、中毒傷害 +300%':'水攻附毒')
  if(a.mana)v.push('施招回靈 10')
  pct('agi','身法');pct('speed','攻速')
  if(a.gust)v.push('風招疾風 +5% 身法，10 秒至多 5 層')
@@ -12896,7 +12898,7 @@ function divineTurn44(x,basic,io){
    if(guard&&rng()*100<guard){io.miss(e,true);continue}
    const el=f===18&&n?'水':element
    const critical=id===43||id===42&&n===4||rng()*100<Math.min(80,crit+(path44(id).crit||0)+(id===41?10:id===42?15:0))
-   const scale=frostHit44(id,e,now)*pathFactor44(id,1,el,f===41)*voidDamage44(id,e.daze)*(1+giftBuff44(x,el,now)+io.element(el))
+   const scale=frostHit44(id,e,now)*pathFactor44(id,1,el,f===41)*voidDamage44(id,e.daze)*(1+giftBuff44(x,el,now)+io.element(el)+(id===20&&(el==='火'||el==='水')?io.element(el==='火'?'水':'火'):0))
    const damage=Math.round(divineScale44(id,io.rank)*(base*power/100+bonus)*scale*(critical?mult:1))
    io.damage(e,damage,critical,phys,el)
    if(f===18)(n?cold:fire).add(e)
@@ -13610,7 +13612,7 @@ function nextTarget188(){
 }
 function status188(states,a,k){
  const icons={paralysis55:'ϟ',daze:'◎',blood:'滴',fire:'焰',ice55:'❄',weak:'↓',lock:'⊘',shield:'盾',poison55:'毒',frail55:'衰',bind55:'鎖',age:'老'}
- const info={paralysis55:'雷系麻痺・行動時 40% 無法行動',daze:'失神・命中 −40、迴避 −20 個百分點，命中懲罰與角色閃避合計最多 90%，無法暴擊，扣一格蓄力',blood:'流血・基礎傷害 10% 加氣血比例',fire:'燃燒・火焰持續傷害',ice55:'冰凍・停止行動',weak:'易傷・承傷增加20%',lock:'封招・不可施招',shield:'先抵消受到的傷害',poison55:'中毒・基礎傷害 8% 加境界真傷'}
+ const info={paralysis55:'雷系麻痺・行動時 40% 無法行動',daze:'失神・命中 −40、迴避 −20 個百分點，命中懲罰與角色閃避合計最多 90%，無法暴擊，扣一格蓄力',blood:'流血・基礎傷害 10% 加氣血比例',fire:'燃燒・火焰持續傷害',ice55:'冰凍・停止行動',weak:'易傷・承傷增加20%',lock:'封招・不可施招',shield:'先抵消受到的傷害',poison55:'中毒・基礎傷害 10% 加境界真傷'}
  if(!k&&lord128()?.shield)states.push({id:'shield',name:'護盾 '+points10(lord128().shield)})
  return '<span class="tell ailments flags188">'+states.map(x=>'<strong class="st-'+x.id+'" data-help188="'+x.name+' '+(info[x.id]||'')+'">'+(icons[x.id]||'◆')+'<small>'+x.name+'</small></strong>').join('')+'</span>'
 }

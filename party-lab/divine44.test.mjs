@@ -44,7 +44,7 @@ for(const [k,i] of ids.entries())test('duo fourth basic and reconnect '+divine44
 test('劍一 resolves one crit only, blocked hit cannot deal damage',()=>{
  const hits=[],x={chargeDiv44:3},io={id:43,hp:10,max:10,mp:1,now:0,foes:[{},{}],rng:()=>.9,alive:()=>true,defense:()=>({guard:0,dodge:0}),atk:100,magic:20,crit:0,mult:2.1,hit:1,element:()=>0,damage:(e,n,crit)=>hits.push([n,crit]),miss:()=>{}}
  divineTurn44(x,false,io);assert.equal(x.chargeDiv44,3)
- divineTurn44(x,true,io);assert.deepEqual(hits,[[Math.round(100*8*1.30*2.1),true]])
+ divineTurn44(x,true,io);assert.deepEqual(hits,[[Math.round(100*8*1.20*2.1),true]])
  x.chargeDiv44=3;divineTurn44(x,true,{...io,defense:()=>({guard:100,dodge:0})});assert.equal(hits.length,1)
 })
 test('生命長河 heal capped before payment, no overflow damage at full health',()=>{

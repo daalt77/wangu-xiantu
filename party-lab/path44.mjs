@@ -5,17 +5,17 @@ export const paths44=[
  {noGuard:1,hp:30,all:20},{noGuard:1,hp:50,all:30,mpHit:10},{noGuard:1,hp:75,all:35,mpHit:30,mixed:1},
  {hp:15},{hp:25,regen:2},{hp:50,regen:3},{hp:75,regen:3,save:1},{hp:100,regen:4,save:30,hpHit:2},
  {火:15},{火:20,cap:1},{火:25,cap:2,ignite:1},{火:30,cap:3,ignite:1,burnBack:1},{火:40,cap:4,ignite:1,burnBack:1,trueFire:1,regen:1},
- {火:15,水:15,cross:1},{火:25,水:25,cross:1,blast:100},{火:35,水:35,cross:1,blast:180,reflect:15,attributes:15},
+ {火:15,水:15,cross:1},{火:25,水:25,cross:1,blast:100},{火:35,水:35,cross:1,blast:180,reflect:15,attributes:15,twin:1},
  {水:15,heal:10},{水:20,heal:20,fast:1},{水:25,heal:25,fast:1,over:100},{水:30,heal:30,fast:1,over:120,toxin:1},{水:40,heal:40,fast:1,over:1000,toxin:1,mana:10},
  {風:15,speed:5},{風:20,agi:15,speed:8},{風:25,agi:20,speed:10,gust:1},{風:30,agi:25,speed:12,gust:1,swift:1},{風:35,agi:30,speed:15,gust:1,swift:1,repeat:20},
  {agi:10,雷:15,cut:1},{agi:20,雷:25,cut:1,pierce:60},{agi:30,雷:35,cut:1,shatter:1,short:1,purple:1},
  {雷:15},{雷:20,basic:15,volt:20},{雷:25,basic:20,volt:25,bolt:20,zap:100},{雷:30,basic:25,volt:30,bolt:25,zap:130,charge:1},{雷:40,str:50,convert:1,bolt:30,zap:160,charge:2,detonate:1},
- {sword:15},{sword:20,crit:15},{sword:25,crit:20,pierce:50},{sword:30,crit:20,burst:40,pierce:75},{sword:30,crit:20,burst:40,pierce:80}
+ {sword:15},{sword:20,crit:15},{sword:20,crit:20,pierce:50},{sword:20,crit:20,burst:20,pierce:70},{sword:20,crit:20,burst:25,pierce:75}
 ]
 export function path44(id){return paths44[id]||{}}
 export function pathFactor44(id,i,el,sword){
  const a=path44(id)
- return 1+((a.all||0)+(a[el]||0)+(!i?a.basic||0:0)+(sword?a.sword||0:0))/100
+ return 1+((a.all||0)+(a[el]||0)+(i&&a.twin?(el==='火'?a.水:el==='水'?a.火:0):0)+(!i?a.basic||0:0)+(sword?a.sword||0:0))/100
 }
 export function weaponEl44(w){
  const e=w?.element??w?.element188
@@ -40,7 +40,7 @@ export function grove44(hp,max,rank){
 }
 export function thorns44(def,mdef){
  // Ratings are displayed as-is, damage uses ten displayed points per internal unit.
- return Math.round((Math.max(0,def)+Math.max(0,mdef))*2/10)
+ return Math.round((Math.max(0,def)+Math.max(0,mdef))*20/10)
 }
 export function confuseTaiji44(id,e,now,boss){
  if(id!==20||e.taijiReady44>now)return
@@ -65,7 +65,7 @@ export function pathDescription44(id){
  pct('guard','格擋');pct('def','防禦');pct('dr','減傷')
  if(a.shock)v.push((id===4?'全體':'')+'格擋反震 '+a.shock+'%')
  pct('hp','氣血');pct('all','傷害')
- if(a.dualShock)v.push('全體格擋反震（物理防禦力＋魔法防禦力）×200%')
+ if(a.dualShock)v.push('全體格擋反震（物理防禦力＋魔法防禦力）×2000%')
  if(a.mpHit)v.push(id===7?'命中附加目前靈力 ×30 傷害':'命中附加最大靈力 '+a.mpHit+'% 傷害')
  if(a.mixed)v.push('攻擊招式隨機附一層燃燒、中毒或流血')
  if(a.regen)v.push('命中回復最大氣血 '+a.regen+'%')
@@ -76,6 +76,7 @@ export function pathDescription44(id){
  if(a.ignite)v.push('火招命中全敵燃燒 +1')
  if(a.burnBack)v.push('受擊反燒')
  if(a.trueFire)v.push('燃燒真傷，保留王轉階保護')
+ if(a.twin)v.push('水火招式合計水傷與火傷加成')
  if(a.cross)v.push('火攻附寒氣、水攻附燃燒')
  if(a.blast)v.push('冰火爆裂 '+a.blast+'%')
  if(id===20)v.push('冰火爆裂使敵混亂4秒，首領2秒，同目標冷卻8秒')
@@ -84,7 +85,7 @@ export function pathDescription44(id){
  pct('heal','主動治療')
  if(a.fast)v.push('治療後下次蓄力 −1')
  if(a.over)v.push('自身主動治療及神通全隊溢療轉傷 '+a.over+'%')
- if(a.toxin)v.push(id===25?'水攻附毒、中毒傷害 +100%':'水攻附毒')
+ if(a.toxin)v.push(id===25?'水攻附毒、中毒傷害 +300%':'水攻附毒')
  if(a.mana)v.push('施招回靈 10')
  pct('agi','身法');pct('speed','攻速')
  if(a.gust)v.push('風招疾風 +5% 身法，10 秒至多 5 層')

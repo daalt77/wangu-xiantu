@@ -9,7 +9,7 @@ test('offline bundle includes the same rules as the Worker',()=>{
 })
 const ctx={max:1000000,hp:1000000,king:true,realm:0,shred:0,now:0}
 test('full caps, scaling, armor, true damage and aggregate bleed health ceiling',()=>{
- for(const [k,cap,max,n] of [['fire',4,15,10000],['poison',10,25,8900],['bleed',6,20,10800]]){
+ for(const [k,cap,max,n] of [['fire',4,15,10000],['poison',15,30,16350],['bleed',6,20,10800]]){
   const d={values:[]}
   assert.equal(cap44(k,0),cap);assert.equal(cap44(k,100),max)
   add44(d,k,cap,100,value44(k,10000,4,false,0,0),0)

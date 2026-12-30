@@ -93,17 +93,17 @@ import {thorns44,path44} from './path44.mjs'
 import {add44} from './dot44.mjs'
 import {enemyTurn} from './battle-effects.mjs'
 test('金身反震用雙防轉換顯示單位，低階反震維持',()=>{
- assert.equal(thorns44(320,180),100)
- assert.equal(thorns44(3672,229),780)
+ assert.equal(thorns44(320,180),1000)
+ assert.equal(thorns44(3672,229),7802)
  assert.equal(shock37(3,90,10),30)
 })
 test('道體毒傷和劍體穿透逐層保留',()=>{
  const d={values:[]}
  for(const id of [24,25,7])add44(d,'poison',10,1,100,id)
- assert.deepEqual(d.values,[100,200,100])
+ assert.deepEqual(d.values,[100,400,100])
  const b={values:[]}
  for(const id of [42,43])add44(b,'bleed',6,1,100,id)
- assert.deepEqual(b.bypass,[.75,.8])
+ assert.deepEqual(b.bypass,[.70,.75])
  assert.equal(path44(43).crit,20)
 })
 test('太極爆裂施加混亂，王半時，同目標冷卻且不吃隊友刷新',()=>{
@@ -123,4 +123,12 @@ test('太極爆裂施加混亂，王半時，同目標冷卻且不吃隊友刷�
   assert.equal(target.hp,500)
   assert.equal(e.hp,950)
  }
+})
+test('太極水火招式合計兩系，普攻和其他元素不變',()=>{
+ for(const e of ['水','火']){
+  assert.equal(pathFactor44(20,1,e,false),1.7)
+  assert.equal(pathFactor44(20,0,e,false),1.35)
+  assert.equal(pathFactor44(19,1,e,false),1.25)
+ }
+ assert.equal(pathFactor44(20,1,'雷',false),1)
 })

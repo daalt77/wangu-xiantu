@@ -25,7 +25,7 @@ test('poison rolls once, bypasses mitigation and expires after reconnect',()=>{
  assert.equal(calls,1)
  const copy=JSON.parse(JSON.stringify(e))
  for(let i=0;i<6;i++)enemyTurn(copy,{},()=>0,()=>{},()=>{},false,{dot44:()=>({hp:copy.hp,max:copy.max,realm:10,shield:50000,shred:0})})
- assert.equal(copy.hp,50000-570);assert.deepEqual(copy.dots,{})
+ assert.equal(copy.hp,50000-600);assert.deepEqual(copy.dots,{})
 })
 test('interrupt consumes ice once without advancing dots',()=>{
  const e=foe(0),blocks=[]
