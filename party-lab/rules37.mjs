@@ -7,8 +7,9 @@ const spellHits188=new Set([
 function guardRate37(g,magic,bonus=0){
  return g.disabled?0:Math.min(g.limit,Math.max(0,g.base+(magic?g.spell:0)+bonus))
 }
-function counter37(power,armor,strong,boost){
- return Math.round((strong?(power+armor)*1.3:power)*(boost?1.5:1))
+function counter37(power,def,maxHP,strong,boost){
+ // HP and damage use tenths of the displayed amounts. DEF is already displayed.
+ return Math.round((50*power+10*def+(strong?3*maxHP:0))*(100+(strong?30:0)+(boost?50:0))/10000)
 }
 function foeDefense37(d,realm,shred=0,pierce=0){
  return d<=0?0:Math.max(1,Math.round(d/(1+.02*realm*(1-shred)*(1-Math.min(100,pierce)/100))))

@@ -68,7 +68,7 @@ test('defenders absorb in order, ward counters only once',()=>{
  const p=actor({companions:[5,9]}),e=enemy()
  p.ward=true
  enemyTurn(e,p,rng,()=>{})
- assert.equal(e.hp,49900)
+ assert.equal(e.hp,50000-Math.round(100*.5+102/10))
  assert.equal(p.hp,574)
  enemyTurn(e,p,rng,()=>{})
  assert.deepEqual(p.pets.map(u=>u.max-u.hp),[14,30])

@@ -139,7 +139,7 @@ export function defend37(e,p,d,rng,emit,name='',mitigate,single=true){
    const hit=absorb(foe,mitigate?mitigate(foe,shock,p,null,ev.hits):shock)
    foe.hp-=hit;ev.hits.push({cell:foe.cell,damage:hit,shock37:true})
   }
-  const raw=counter37(power,g?.armor||0,g?.strong,g?.boost)
+  const raw=counter37(power,g?.def??Math.max(0,102+(p.build.root||0)),p.build.maxHP,g?.strong,g?.boost)
   const damage=e.hp?absorb(e,mitigate?mitigate(e,raw,p,null,ev.hits):raw):0
   e.hp-=damage
   ev.hits.push({cell:e.cell,damage});emit(ev);return
