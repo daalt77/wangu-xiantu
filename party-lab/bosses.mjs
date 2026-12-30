@@ -1,8 +1,8 @@
 import {teamPeriod33} from './encounter.mjs'
-import {protect29} from './battle-effects.mjs?pets=1'
+import {defend37} from './battle-effects.mjs'
 import rites from './rites.mjs'
 import {depth,teamAttack28} from './encounter.mjs'
-import {receive} from './battle-effects.mjs'
+
 import {effects} from './catalog.mjs'
 
 export function chiefState(r){
@@ -89,7 +89,7 @@ function units(r){
  return r.players.map((p,i)=>({p,i,slot:-1,max:p.build.maxHP})).concat(
  r.players.flatMap((x,i)=>x.pets.map(p=>({p,i,slot:p.slot,max:p.max})))).filter(x=>x.p.hp)
 }
-function volley(r,name,raw,all,emit,id=-1,rng=()=>.5){
+function volley(r,name,raw,all,emit,id=-1,rng=()=>.5,mitigate){
  const b=r.fight.boss,e=r.fight.enemies[0],now=r.battleMs,list=units(r)
  if(!list.length||!e.hp)return
  const target=list.find(x=>e.rage29>now&&x.i===e.tank29&&x.slot===-1)||list.find(x=>b.taunt>now&&x.i===b.tank&&x.slot===-1)||list[b.turn%list.length]
@@ -115,9 +115,9 @@ function volley(r,name,raw,all,emit,id=-1,rng=()=>.5){
     if(part)hits.push({i:b.guard,slot:-1,damage:part})
   }
   const hp=p.hp
-  if(slot===-1)receive(e,p,protect29(e,p,d,rng),ev=>emit(ev,i))
+  if(slot===-1)defend37(e,p,d,rng,ev=>emit(ev,i),name,mitigate,!all)
   else p.hp=Math.max(0,p.hp-Math.round(d*(p.id===23?.7:1)))
-  hits.push({i,slot,damage:hp-p.hp})
+  hits.push({i,slot,damage:Math.max(0,hp-p.hp)})
   if(slot>=0&&!p.hp&&p.id===22&&!p.reborn){p.hp=Math.ceil(max*.3);p.reborn=true}
  }
  emit({enemy:e.cell,name,rite:id,incoming:hits},null)
@@ -162,17 +162,17 @@ function erosion(r,emit){
   if(key!=='cuts'&&!--d.left)delete b.bad[key]
  }
 }
-export function field(r,emit){
+export function field(r,emit,rng,mitigate){
  const b=r.fight.boss,e=r.fight.enemies[0]
  b.wait=1000
  if(!e.hp)return
  b.history.push(e.hp);if(b.history.length>9)b.history.shift()
  if(b.t>=3&&r.battleMs%15000===0){
    if(b.t===7)shield(b,e,.05)
-   volley(r,'領域震盪',Math.max(Math.round(36*e.force),Math.round(105*(1+.1*b.depth))),true,emit,30)
+   volley(r,'領域震盪',Math.max(Math.round(36*e.force),Math.round(105*(1+.1*b.depth))),true,emit,30,rng,mitigate)
  }
 }
-export function chiefTurn(r,rng,emit,blocked,bound,weak){
+export function chiefTurn(r,rng,emit,blocked,bound,weak,mitigate){
  const b=r.fight.boss,e=r.fight.enemies[0],now=r.battleMs,slot=r.fight.slot
  if(blocked){cancel(b,e);return}
  if(bound||b.silence>now)cancel(b,e)
@@ -181,7 +181,7 @@ export function chiefTurn(r,rng,emit,blocked,bound,weak){
   if(b.lord)erosion(r,emit)
   if(!r.players.some(x=>x.hp))return
   const base=b.lord?Math.min(215,155+(r.zone-1)*6):145+Math.min(25,(Math.round(b.depth*84)+1)*2)
-  volley(r,'普攻',Math.round(base*scale),false,emit,-1,rng)
+  volley(r,'普攻',Math.round(base*scale),false,emit,-1,rng,mitigate)
   b.turn++
   b.spirit=Math.min(b.lord?180:100,b.spirit+(b.lord?25:12))
   b.charge=Math.min(3,b.charge+1)
@@ -205,7 +205,7 @@ export function chiefTurn(r,rng,emit,blocked,bound,weak){
   if(name==='攝靈嘯')r.players[0].mp=Math.max(0,r.players[0].mp-5)
   if(name==='瀾甲迴潮'&&!e.weak&&weak===1)heal(b,e,Math.ceil(e.max*.035),now)
   const raw=2*Math.round(Math.round((20+5*slot+depth(r.zone,1)*4)*pow)*weak*e.force)
-  volley(r,name,wide?Math.max(raw,Math.round(220*scale)):Math.round((510+Math.min(50,raw*.25))*scale),wide,emit,-1,rng)
+  volley(r,name,wide?Math.max(raw,Math.round(220*scale)):Math.round((510+Math.min(50,raw*.25))*scale),wide,emit,-1,rng,mitigate)
   return
  }
  const id=b.cast,[name,,pow]=rites[id]
@@ -216,7 +216,7 @@ export function chiefTurn(r,rng,emit,blocked,bound,weak){
  }
  const raw=2*Math.round((60+b.depth*4)*pow*e.force*(1+b.sword*.12)*(id===10&&b.phase?1.3:1)*weak)
  effect(r,id,raw,rng)
- volley(r,name,r.zone===1&&id===0?raw:Math.max(raw,Math.round((id===10||id===15?105:270)*scale)),true,emit,id,rng)
+ volley(r,name,r.zone===1&&id===0?raw:Math.max(raw,Math.round((id===10||id===15?105:270)*scale)),true,emit,id,rng,mitigate)
  if(b.pulses&&--b.pulses){e.wait=1000;return}
  if(b.traits.includes(2))b.sword=Math.min(5,b.sword+1)
  b.cast=null;e.wait=interval(b)
@@ -228,7 +228,7 @@ export function incoming(r,e,d,actor,art,rng,hits){
  if(!b?.lord||e!==r.fight.enemies[0])return d
  const has=i=>b.traits.includes(i),guards=r.fight.enemies.slice(1).filter(x=>x.hp)
  const physical=!art?.id||/劍|刀|拳|掌|暗器|弓|鎚|槍/.test(art.school)&&!(art.id>=147&&art.id<219||art.id>=22&&art.id<30)
- if(e.rage29>now||e.break29>now){const def=.02*r.fight.realm;d*=(1+def)/(1+def*(1-(e.rage29>now?e.shred29:.25)))}
+
  if(physical&&!(b.break>now)&&![32,41].includes(actor?.build.physique)){
    if(has(10)||has(26))d*=.7
    if(has(15))d*=.5

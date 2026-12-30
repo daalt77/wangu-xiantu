@@ -83,8 +83,9 @@ export function act(p,party,enemies,rand,mitigate){
   if(p.hp<=0||!enemies.some(e=>e.hp>0))return null
   const c=p.build,a=select(p),{id,kind}=a
   const kit=c.kit31,s=p.spirit31??={}
-  const scope=!id&&kit?.levels.佛怒金蓮!=null?'全體':c.single30&&a.scope==='全體'?'全體轉單體':a.scope
-  const {base,mult,life,mana,school}=stats(c,a)
+  const group37=id&&((c.fist37&&a.school==='拳法')||(c.hidden37&&a.school==='暗器'))
+  const scope=!id&&kit?.levels.佛怒金蓮!=null?'全體':group37||a.scope==='全體'?(c.single30?'全體轉單體':'全體'):a.scope
+  const {base,mult,life,mana,school}=stats(c,group37?{...a,scope}:a)
   const event={id,school,hits:[]}
   const crit=kit&&(s.crit||(!s.started&&kit.levels.裂雲長弓>=3)||rand()*100<(kit.stats.暴擊||0))
   const first=enemies.find(y=>y.hp)
@@ -100,6 +101,10 @@ export function act(p,party,enemies,rand,mitigate){
   const heal=(target,value)=>{
     if(target.hp>0)target.hp=Math.min(target.build.maxHP,target.hp+Math.round((value+spring)*(1+(kit?.stats.治療||0)/100)))
   }
+  p.ward=kind===6
+  if(p.guardTurns37>0)p.guardTurns37--
+  if(id===129)p.guardTurns37=3
+  if(id===265||id===254)p[id===265?'blockUntil37':'eyesUntil37']=(p.time29||0)+10000*(1+.05*((c.levels?.[id]||1)-1))
   if(id===8)p.aura=3
   else if(id===3||id===133)heal(p,id===3?135+(c.gear?.mods?.jadeHeal30||0):c.maxHP*.30)
   else {

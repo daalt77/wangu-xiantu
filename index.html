@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.36</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.37</title><style>
 #foes.hasMiniD{position:relative}
 #foes.hasMiniD::before{content:"";position:absolute;inset:1% 16% 33.6%;background:var(--miniD) center bottom/contain no-repeat;pointer-events:none;z-index:1;filter:drop-shadow(0 4px 4px #080811cc) drop-shadow(0 0 6px #ffc46270);animation:miniBreathD 3.6s ease-in-out infinite;transform-origin:bottom center;transition:opacity .35s}
 #foes.hasMiniD.downMiniD::before{opacity:0}
@@ -6,6 +6,16 @@
 #foes.hasMiniD button[data-id="0"] .foeName{color:#ffe29b!important}
 @keyframes miniBreathD{50%{transform:scale(.975)}}
 @media(prefers-reduced-motion:reduce){#foes.hasMiniD::before{animation:none}}
+
+body [data-tank37]{outline:2px solid #e95638!important;outline-offset:-2px;box-shadow:inset 0 0 16px #ed482ab3!important}
+body [data-tank37]::after,body #foes [data-rage37]::after{content:attr(data-tank37);position:absolute;pointer-events:none;z-index:8;left:50%;transform:translateX(-50%);top:30%;background:#561608ef;border:1px solid #fb8857;border-radius:6px;color:#ffdfaa;font:700 clamp(9px,2.55vw,12px)/1.6 serif;white-space:nowrap;padding:0 3px}
+body #foes [data-rage37]::after{content:attr(data-rage37);left:auto;right:0;top:0;transform:none}
+#detail223 .status37{color:#ffdf93;line-height:1.5;text-align:center}
+#detail223 .compare223{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;text-align:center;overflow-wrap:anywhere}
+#detail223 .actions223 button,#detail223 .gearline,#detail223 .action{min-height:44px!important}
+#detail223 .gearline,#detail223 .action,#detail223 .sale37 button{width:100%;margin:4px 0}
+#detail223 .sale37{border-top:1px solid #ab8959;margin:14px 0;padding-top:10px}
+#detail223 .sale37 button:not(:disabled){color:#ffb5a1!important}
 </style>
 <style>
 html{background:#0d151d}
@@ -1439,7 +1449,7 @@ const Party246=(()=>{
       local.inflightExit248===cloud?.commit248&&local.base248+1===rev){
     local.commit248=cloud.commit248;local.base248=rev;local.linkChange248=rev
     delete local.inflightExit248
-    if(scope===u.uid&&raw===expectedSave)Object.assign(data,local)
+    if(scope===u.uid&&raw===expectedSave)Object.assign(data,hydrateGear(local))
    }
    reconcile21(local,cloud,rev)
    const auto24=!!local?.dirty248&&preferCloud24(local,cloud,rev)
@@ -1610,10 +1620,10 @@ const Party246=(()=>{
   const b=cloudBuild32()
   if(!b||!rev||writing||echo86)throw Error('changed')
   const [strength,root,agility,magic,mind,wisdom]=b.stats
-  const keys=['art79','basic79','opening79','boss79','weak79','bone79','blood79','spell184','petAtk79','petLife79','petHeal79','bow184','thrift79','haste79','heal','jadeHeal30','legacyArt30',...atlasElements.map(e=>'e79'+e)]
+  const keys=['venom184','pierce','art79','basic79','opening79','boss79','weak79','bone79','blood79','spell184','petAtk79','petLife79','petHeal79','bow184','thrift79','haste79','heal','jadeHeal30','legacyArt30',...atlasElements.map(e=>'e79'+e)]
   const books=[...new Set([45,64,83,82,84,112,105,106,108,119,...inherited30(),data.master,...(data.support||[]),...b.skills.map(([i])=>volume221(i)?.id),...b.pets.map(([i])=>studyBook57(i))])].filter(i=>Number.isInteger(i)&&library[i]&&data.knownBooks.includes(i))
   return {revision:rev,strength,root,agility,magic,mind,wisdom,maxHP:b.hp,maxMP:b.mp,attack:b.attack,
-   unlocked:b.skills.map(x=>x[0]),bloodLevel:b.skills.find(x=>x[0]>=14&&x[0]<=21)?.[1]||1,
+   guard37:projectedGuard37(),unlocked:b.skills.map(x=>x[0]),bloodLevel:b.skills.find(x=>x[0]>=14&&x[0]<=21)?.[1]||1,
    stages:Object.fromEntries(books.map(i=>[i,bookStage(i)])),mods:Object.fromEntries(keys.map(k=>[k,Math.max(0,mod(k))]))}
  }
  let stop25,loadingAdventure=false
@@ -1626,7 +1636,8 @@ const Party246=(()=>{
   const before=rank(),previous=data
   // Stage the inventory and cursor together. A lost commit acknowledgement
   // leaves either the old receipt or the new receipt with all its rewards.
-  data=clone(previous)
+  // JSON drops the non-enumerable gear accessors. Restore them before applying rewards.
+  data=hydrateGear(clone(previous))
   try{
    if(rewards){
     const clears=v.teamClears28||0
@@ -1764,7 +1775,7 @@ const Party246=(()=>{
   if($('live25'))return
   loadingAdventure=true
   try{
-   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=36'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
+   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=37'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
    const info=await health.json()
    if(!health.ok||info.service!=='wangu-beta'||info.version!==25||info.adventure!==26)throw Error('server')
    if(uid!==who||atGate||rid||fieldActive())return
@@ -1772,11 +1783,11 @@ const Party246=(()=>{
    root.id='live25'
    root.style.cssText='position:absolute;inset:0;z-index:100;overflow:auto;background:linear-gradient(#101b29,#131117);padding:10px;box-sizing:border-box;pointer-events:auto'
    $('battleB').append(root)
-   stop25=client.connect({root,friendAction,oldReceipt:!!data.pendingSettlement?.length,xpStats:(xp,r)=>{r=savedRealm({xp,realmIndex:r});return {...progress63(r,xp),realm:levels[r]+'・第'+(floor73(r,xp)+1)+'層'}},invite33:tag=>callFriends33("invite",tag),petSrc,petLabel29,points10,xpLine32:(xp,realmIndex)=>{
+   stop25=client.connect({root,pulse37,tankMark37,friendAction,oldReceipt:!!data.pendingSettlement?.length,xpStats:(xp,r)=>{r=savedRealm({xp,realmIndex:r});return {...progress63(r,xp),realm:levels[r]+'・第'+(floor73(r,xp)+1)+'層'}},invite33:tag=>callFriends33("invite",tag),petSrc,petLabel29,points10,xpLine32:(xp,realmIndex)=>{
      const r=savedRealm({xp,realmIndex})
      return levels[r]+'・第'+(floor73(r,xp)+1)+'層　'+progress63(r,xp).label
     },progress:()=>progress63(rank(),data.xp).label,fx:cloudFx26,report:idleReport28,cast:(card,name)=>banner226(card,name,[],'#ffe292',document.body),
-    signature:()=>JSON.stringify([data.name,data.race,data.gender188,data.form49,rank(),data.moves,data.slots,data.sequence,data.master,data.support,data.inherit30,data.pet,data.pet2,data.evo29,data.slotForge30,data.basicOnlyG,data.worn,data.items.filter(equipped),data.points188,data.moveRanks,data.bookRanks]),
+    signature:()=>JSON.stringify([data.name,data.race,data.gender188,data.form49,rank(),data.moves,data.slots,data.sequence,data.master,data.support,data.inherit30,data.pet,data.pet2,data.evo29,data.slotForge30,data.basicOnlyG,data.worn,data.items.filter(equipped),data.points188,data.moveRanks,data.bookRanks,projectedGuard37()]),
     refresh:async()=>{
      authOK()
      if(gearSaving||busy||echo86||fault||!active25())throw Error('changed')
@@ -2890,14 +2901,14 @@ function eraseConfirmed(n){
 }
 
 // Keep this release identifier in sync with release.json when publishing.
-const gameRelease={build:176,version:'2.0.36',title:'雲端戰場'}
+const gameRelease={build:177,version:'2.0.37',title:'雲端戰場'}
 let latestRelease=null,checkingRelease=false,lastReleaseCheck=0
 function releaseNotes(){
  const next=latestRelease
  show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
- '<h3>靈獸進化</h3><p>選定後天體即結契本命靈獸。26 種靈獸各有三階，重複取得獲得 10 碎片，集滿 100 片可在靈獸圖鑑中進化。</p><h3>雲端戰場</h3><p>冒險右上角點每分鐘收益可查看掛機報告。冒險 → 同行，即可進入雲端戰場。建房即開始掛機，分享新 W- 邀請碼給好友。每人獨立結算經驗、靈石與裝備。雙方皆能推圖，換裝和招式於同步後下一場生效。雙方離線時依時間補算，最多 24 小時。</p><h3>雲端優先</h3><p>雲端版次較新且核對通過時，自動備份手機未同步的存檔，再載入雲端。未同步物品不合併。帳號設定可下載最近一次衝突備份。</p><h3>背包整理</h3><p>一鍵出售可查看保留原因。核對通過的舊裝需手動納入，再確認件數與靈石。鎖定和自訂保護仍有效。</p><h3>同行與打寶</h3><p>雙方在線時加快隊友帶隊畫面更新。巡邏掉裝基礎 8%，菁英傳說基礎 0.05%，小關王傳說基礎 1%。領地王傳說 5%、史詩 25%，每勝獨立抽取，無裝備保底。天運石及功法機率維持原設定。</p><h3>背包出售明細</h3><p>自動出售頁列出各品質可售件數和保留原因。現有裝備仍須確認才出售。</p><h3>雲端戰場測試</h3><p>沒有舊隊伍時，到同行建立雲端戰場，分享 X 開頭的邀請碼。兩人的個人冒險獨立結算。共戰使用入場配裝，另計戰績，不重複發獎。</p><h3>舊版隊伍</h3><p>若顯示「寫入暫停」，請保留本機資料，記下錯誤碼並使用「安全重連」。請勿清除網站資料或退出隊伍。</p><h3>啟動畫面與存檔讀取</h3><p>開啟遊戲時先顯示載入狀態。登入或讀取存檔失敗時，可重試登入或選擇本機單機試玩。本機角色與 Google 角色分開保存。</p><h3>Google 登入與重試</h3><p>Google 登入會保存登入狀態。等待超過 10 秒時，遊戲頁會顯示卡住的步驟和錯誤代碼。若登入視窗仍開著，請先關閉，再回遊戲按「重試登入」。</p><h3>破擋與總數值表</h3><p>角色頁可查看傷害、命中、八系增傷和防禦。武器、指環與拳掌型功法可破擋。攻擊與法術格擋上限改為 75%，煉體型功法與檮杌斬可提高上限。青石村小關不新增敵方格擋。</p><h3>掛機收益修正</h3><p>組隊掛機經驗與靈石改按右上角的每分鐘數值計算。戰鬥期間不再因同步延遲補發掛機收益。點選收益欄可查看規則。</p><h3>同行戰鬥修正</h3><p>一人倒地後，存活隊友可繼續戰鬥。降低雙人敵方氣血，青石村第一關雙人巡邏最多三敵。同行選單可直接退隊，線上退隊會解散房間。</p><h3>功法升品</h3><p>本次更新沿用 2.0 存檔。功法十重後可在功法詳情突破，升品保留修習進度。招式不再分品階。</p><h3>十二流派</h3><p>單欄招式詳情、屬性徽章與戰術提示。空手可用拳法。</p><h3>三擊蓄力</h3><p>普攻三下，第四下施放招式。蓄力減一效果仍可提前出招。</p><h3>三書鼎立</h3><p>點兩側典籍移到中央，點中央查看圓滿加成。裝備圖示依品階發光。</p><h3>方格背包</h3><p>每頁 20 件，點選比較與出售。底部可批次出售史詩及以下裝備。</p><h3>藏經秘攤</h3><p>仙途可切換已解鎖領地。每本功法 50 張殘頁合成，同品萬能殘頁可補足。重複功法自動升重。</p><h3>七界推圖</h3><p>過五關，戰領地王，解鎖下一圖。小關首通自動發獎。隊友登入後同步同行進度，掉落分開結算。</p>'+btn('備份與角色管理','slotMenu()','action'))
+ '<h3>2.0.37 ・ 裝備與戰鬥</h3><p>修復雲端結算後裝備明細無法開啟的問題。角色和背包使用相同的換裝比較。格擋反擊顯示金色護盾與傷害，嘲諷顯示倒數和效果。</p><h3>靈獸進化</h3><p>選定後天體即結契本命靈獸。26 種靈獸各有三階，重複取得獲得 10 碎片，集滿 100 片可在靈獸圖鑑中進化。</p><h3>雲端戰場</h3><p>點選戰場右上角的收益即可查看掛機報告。冒險 → 同行，即可進入雲端戰場。建房即開始掛機，分享新 W- 邀請碼給好友。每人獨立結算經驗、靈石與裝備。雙方皆能推圖，換裝和招式於同步後下一場生效。雙方離線時依時間補算，最多 24 小時。</p><h3>雲端優先</h3><p>雲端版次較新且核對通過時，自動備份手機未同步的存檔，再載入雲端。未同步物品不合併。帳號設定可下載最近一次衝突備份。</p><h3>背包整理</h3><p>一鍵出售可查看保留原因。核對通過的舊裝需手動納入，再確認件數與靈石。鎖定和自訂保護仍有效。</p><h3>同行與打寶</h3><p>雙方在線時加快隊友帶隊畫面更新。巡邏掉裝基礎 8%，菁英傳說基礎 0.05%，小關王傳說基礎 1%。領地王傳說 5%、史詩 25%，每勝獨立抽取，無裝備保底。天運石及功法機率維持原設定。</p><h3>背包出售明細</h3><p>自動出售頁列出各品質可售件數和保留原因。現有裝備仍須確認才出售。</p><h3>舊版隊伍</h3><p>若顯示「寫入暫停」，請保留本機資料，記下錯誤碼並使用「安全重連」。請勿清除網站資料或退出隊伍。</p><h3>啟動畫面與存檔讀取</h3><p>開啟遊戲時先顯示載入狀態。登入或讀取存檔失敗時，可重試登入或選擇本機單機試玩。本機角色與 Google 角色分開保存。</p><h3>Google 登入與重試</h3><p>Google 登入會保存登入狀態。等待超過 10 秒時，遊戲頁會顯示卡住的步驟和錯誤代碼。若登入視窗仍開著，請先關閉，再回遊戲按「重試登入」。</p><h3>破擋與總數值表</h3><p>角色頁可查看傷害、命中、八系增傷和防禦。武器、指環與拳掌型功法可破擋。攻擊與法術格擋上限改為 75%，煉體型功法與檮杌斬可提高上限。青石村小關不新增敵方格擋。</p><h3>掛機收益修正</h3><p>組隊掛機經驗與靈石改按右上角的每分鐘數值計算。戰鬥期間不再因同步延遲補發掛機收益。點選收益欄可查看規則。</p><h3>同行戰鬥修正</h3><p>一人倒地後，存活隊友可繼續戰鬥。降低雙人敵方氣血，青石村第一關雙人巡邏最多三敵。同行選單可直接退隊，線上退隊會解散房間。</p><h3>功法升品</h3><p>本次更新沿用 2.0 存檔。功法十重後可在功法詳情突破，升品保留修習進度。招式不再分品階。</p><h3>十二流派</h3><p>單欄招式詳情、屬性徽章與戰術提示。空手可用拳法。</p><h3>三擊蓄力</h3><p>普攻三下，第四下施放招式。蓄力減一效果仍可提前出招。</p><h3>三書鼎立</h3><p>點兩側典籍移到中央，點中央查看圓滿加成。裝備圖示依品階發光。</p><h3>方格背包</h3><p>每頁 20 件，點選比較與出售。底部可批次出售史詩及以下裝備。</p><h3>藏經秘攤</h3><p>仙途可切換已解鎖領地。每本功法 50 張殘頁合成，同品萬能殘頁可補足。重複取得功法會轉成一張殘頁。已達天品十層時，改送一張原始品階的萬用殘頁。</p><h3>七界推圖</h3><p>過五關，戰領地王，解鎖下一圖。小關首通自動發獎。隊友登入後同步同行進度，掉落分開結算。</p>'+btn('備份與角色管理','slotMenu()','action'))
 }
 function applyRelease(){
  if(!latestRelease||movingSlot)return
@@ -3490,7 +3501,7 @@ function viewGear(a){
  return Object.defineProperties(a,gearView)
 }
 function hydrateGear(s){
- for(const a of [...s.items,...(s.stash||[])])viewGear(a)
+ for(const list of [s.items,s.stash])if(Array.isArray(list))for(const a of list)viewGear(a)
  return s
 }
 function bindBase(a,base,legend=null,legacy=false){
@@ -3986,7 +3997,7 @@ const potency=powerForArt(i)
 let v=attack?base122(i,potency,(i&&hasP(128)?Math.floor(m*.3):0)+(revived45?armor():0)):i===3?Math.min(Math.round((135+bonus(3)+mod("jadeHeal30")+(hasP(123)?65:0))),hpMax()-h):0
 const heal56=n=>{const value=Math.round((1+boost31("治療")/100)*(n+mod("heal"))*(hasP(107)?1.1:1)*(id49()===22?1.2:1));clock89.over49+=Math.max(0,h+value-hpMax());return value}
 if(i===133||i===3)v=Math.min(hpMax()-h,heal56(i===133?hpMax()*.30:v))
-if(i===129){guard56=3;skyNotice(102,'格擋反擊・三回合')}
+if(i===129){guard56=4;skyNotice(102,'格擋反擊・三回合')}
 const repeat=triggered==='雙擊'||boneProc==='再施放'
 const scatter=pattern55(i)==='隨機五連擊'
 const baseHits=i===247?3:scatter?5:1
@@ -4302,19 +4313,24 @@ function flags196(node,list,hero){
  }
 }
 function badges196(){
- const active=[]
+ const active=[],holders=new Map()
  for(const node of $('foes').querySelectorAll('button[data-id]')){
   const k=+node.dataset.id,a=en[k],list=a?.v?states196(a,k):[]
+  const left=a?.v?Math.ceil((Math.max(a.rage29||0,a.taunt||0,k?0:lord128()?.taunt||0)-clock89.ms)/1000):0
+  if(left>0)node.dataset.rage37='怒 '+left
+  else delete node.dataset.rage37
   flags196(node,list,false)
   if(list.length){
    const b=(!k&&lord128())||a
    const tank=b.taunt>clock89.ms?((b.tank===0)!==!!(duo68&&!duo68.host)?$('peer93'):$('self93')):null
+   if(tank&&left>0)holders.set(tank,[left,a.rage29>clock89.ms?a.shred29:0])
    active.push({node,list,tank})
   }
  }
  for(const id of ['self93','peer93']){
   const node=$(id)
   if(!node)continue
+  tankMark37(node,...(holders.get(node)||[0,0]))
   const list=node.hidden?[]:states196(null)
   flags196(node,list,true)
   if(list.length)active.push({node,list})
@@ -4423,9 +4439,9 @@ function defend86(a,k,amount,name,outcome){
   const i=casting
   let d=amount
   const dodge=dodgeChance()
-  const sign=ward||guard56?'格擋':R()<dodge?'完全閃避':R()*100<block188(spellHits188.has(name))?'格擋':awakenSign('受擊',i,k)
+  const sign=guardCheck37(baseGuard37(),spellHits188.has(name),live188('block')?20:0,ward||guard56,dodge,R)||awakenSign('受擊',i,k)
   if(sign==='完全閃避'){outcome.text='閃避';awakenSign('閃避',i,k);return 0}
-  if(sign==='格擋'){ward=false;onGuard();defend49(k,0,amount,true);outcome.text='格擋';strike(k,Math.round(d+armor()),'格擋反擊');return 0}
+  if(sign==='格擋'){ward=false;onGuard();defend49(k,0,amount,true);outcome.text='格擋';strike(k,counter37(d,armor(),hasP(115),hasP(102)),'格擋反擊');return 0}
   if(sign==='減半')d=Math.ceil(d/2)
   d=guard57(retaliation(k,d,name,outcome),en[k].n)
   d=Math.min(h,d);h-=d;lost56(d)
@@ -6006,6 +6022,36 @@ function spark31(node,kind,peer=false){
  const anim=fx.animate([{opacity:0,transform:'scale(.55)'},{opacity:1,transform:'scale(1)',offset:.18},{opacity:.88,transform:'scale(.95)',offset:.5},{opacity:0,transform:'scale(1.06)'}],390)
  anim.onfinish=anim.oncancel=()=>fx.remove()
 }
+// Shared presentation for local hits and authoritative battle events.
+function pulse37(from,to,guard){
+ if(!from?.offsetWidth||document.hidden||current||D.open)return
+ const r=from.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.46
+ const gold='#ffe191',red='#ff8768',color=guard?gold:red
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ function draw(text,css,frames,ms){
+  const el=document.createElement('div')
+  el.className='battlePulse37';el.textContent=text
+  el.style.cssText='pointer-events:none;position:fixed;z-index:149;left:'+x+'px;top:'+y+'px;color:'+color+';font:bold 15px/1.4 serif;text-shadow:0 2px 3px #000,0 0 5px #190703;white-space:nowrap;text-align:center;'+css
+  document.body.append(el)
+  const anim=el.animate(frames,{duration:ms,easing:'ease-out',fill:'both'})
+  anim.onfinish=anim.oncancel=()=>el.remove()
+ }
+ const center='translate(-50%,-50%)'
+ draw(guard?'格擋':'嘲諷', '',[{transform:center},{transform:center+(reduced?'':' translateY(-30px)'),opacity:0}],900)
+ if(reduced)return
+ draw('','width:68px;height:68px;border:2px solid '+color+';box-shadow:inset 0 0 20px '+color+',0 0 12px '+color+';border-radius:'+(guard?'45% 45% 75% 75%':'50%'),[{transform:center+' scale(.5)'},{transform:center+' scale('+(guard?1.3:6)+')',opacity:0}],580)
+ if(guard&&to?.offsetWidth){
+  const b=to.getBoundingClientRect(),dx=b.left+b.width/2-x,dy=b.top+b.height/2-y
+  draw('','width:36px;height:10px;border-radius:50%;background:#fff8cd;box-shadow:0 0 12px 5px #ffbd40',[{transform:center+' rotate('+Math.atan2(dy,dx)+'rad)'},{transform:center+' translate('+dx+'px,'+dy+'px) rotate('+Math.atan2(dy,dx)+'rad)',opacity:.3}],260)
+ }
+}
+function tankMark37(card,seconds,shred){
+ if(!card)return
+ const label=seconds?'嘲諷 '+seconds+'秒'+(shred?'・敵傷+10% 防−'+Math.round(shred*100)+'%':''):''
+ if((card.dataset.tank37||'')===label)return
+ if(label)card.dataset.tank37=label
+ else delete card.dataset.tank37
+}
 function cloudFx26(actor,target,p,event,damage,name,targets,spirit31){
  if(current||D.open||atGate||document.hidden||!target.offsetWidth)return
  const pet=event.pet!=null
@@ -6015,6 +6061,10 @@ function cloudFx26(actor,target,p,event,damage,name,targets,spirit31){
    if(spirit31)spark31(target,spirit31,!p?.self)
    if(target.isConnected&&target.offsetWidth)number212(target.getBoundingClientRect(),text+'−'+points10(damage),color,crit,document.body,pet)
   })
+ }
+ if(event.guard37){
+  if(damage)setTimeout(()=>{if(target.isConnected&&target.offsetWidth&&!document.hidden&&!current&&!D.open)number212(target.getBoundingClientRect(),'反擊 −'+points10(damage),'#ffe191',false,document.body,false)},260)
+  return
  }
  if(event.dot){
   const label=({fire:'燃燒',poison:'中毒',bleed:'流血'})[event.dot]
@@ -6575,6 +6625,26 @@ const spellHits188=new Set([
  '蛇蛻重生','幻影狼群','玄海迴旋','深海吞噬','震魂鐘鳴','天火滅世','金剛法印','龜息回天',
  '五行逆轉','極寒領域','腐朽詛咒','血祭','招魂幡','時光倒流','陰陽輪轉','遁入虛空','天道反噬','封靈咒'
 ])
+function guardRate37(g,magic,bonus=0){
+ return g.disabled?0:Math.min(g.limit,Math.max(0,g.base+(magic?g.spell:0)+bonus))
+}
+function counter37(power,armor,strong,boost){
+ return Math.round((strong?(power+armor)*1.3:power)*(boost?1.5:1))
+}
+function foeDefense37(d,realm,shred=0,pierce=0){
+ return d<=0?0:Math.max(1,Math.round(d/(1+.02*realm*(1-shred)*(1-Math.min(100,pierce)/100))))
+}
+function shock37(id,power,root){
+ return id>=2&&id<=4?Math.round((power+root)*[.1,.2,.5][id-2]):0
+}
+function guardCheck37(g,magic,bonus,forced,dodge,rng){
+ if(forced)return '格擋'
+ if(dodge>0&&rng()<dodge)return '完全閃避'
+ const rate=guardRate37(g,magic,bonus)
+ return rate>0&&rng()*100<rate?'格擋':''
+}
+function teamPower37(raw,paired,boss){return paired?Math.round(raw*(boss?1.05:1.26)):raw}
+function teamHealth37(paired,boss){return paired?(boss?1.65:2.376):1}
 function defenseFactor188(j,name,scale){
  const magic=spellHits188.has(name)
  const pct=j===3?reduction188(magic):j===0?((magic?team[0].magicDef:team[0].def)??team[0].def??0):0
@@ -6592,7 +6662,7 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  const targets=basic||wave?targets177(a,b||a,basic):null
  if(targets)count=targets.length
  if(boss)raw=Math.round(power177(raw,basic,wave,heavy,id,count,a,scale177)*difficulty187())
- if(battle<4&&pair109())raw=Math.round(raw*(battle||en[0]?.pass74?1.05:1.26))
+ if(battle<4&&pair109())raw=teamPower37(raw,true,battle||en[0]?.pass74)
  if(a.age){raw=Math.round(raw*.9);a.age=0}
  if(a.frail188>clock89.ms&&scale177===1&&!(id>=0&&a.frail55))raw=Math.round(raw*.7)
  if(a.confuse188>clock89.ms){
@@ -6622,9 +6692,10 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  if(name)hits108.push(j)
  if(!name)lunge99(a.cell,target.getBoundingClientRect().left+target.getBoundingClientRect().width/2>innerWidth/2,j)
  const guaranteed=j===3&&(ward||guard56)
- let evade=j===3&&!guaranteed&&((id49()===46&&!wave&&count===1)||R()<dodgeChance())
+ const rolled37=j===3?guardCheck37(baseGuard37(),spellHits188.has(name),live188('block')?20:0,guaranteed,id49()===46&&!wave&&count===1?1:dodgeChance(),R):''
+ let evade=rolled37==='完全閃避'
  if(j===1||j===2)evade=R()<petStats57().speed
- const guardSign=j!==3||evade?'':guaranteed||R()*100<block188(spellHits188.has(name))?'格擋':awakenSign('受擊',i,k)
+ const guardSign=j!==3||evade?'':rolled37||awakenSign('受擊',i,k)
  if(guardSign==='完全閃避')evade=true
  if(j===3&&evade)awakenSign('閃避',i,k)
  const armorScale=heavy?.2:boss?.55:1
@@ -6652,8 +6723,9 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  let label=guardSign==='格擋'?'格擋':evade?'閃避':d?'−'+d:outcome.text||'抵消'
  if(guardSign==='格擋'){
  ward=false;onGuard()
- const counter=Math.round((hasP(115)?(power+armor())*1.3:power)*(hasP(102)?1.5:1))
+ const counter=counter37(power,armor(),hasP(115),hasP(102))
  const before=a.v
+ pulse37(target,$('foes').querySelector('[data-id="'+k+'"]'),true)
  strike(k,counter,'格擋反擊')
  report.push('反擊 '+a.n+' −'+points10(before-a.v))
  }
@@ -7178,7 +7250,7 @@ function difficulty187(z=data.zone){
  return Math.min(1,.42+.15*r+.09*(depth-r))*(rank()>=r+2?.6:1)
 }
 function health101(a,k){
- const multiplier=pair109()?(battle>=4?1.5:battle||en[0]?.pass74?1.65:2.376):1
+ const multiplier=battle>=4?(pair109()?1.5:1):teamHealth37(pair109(),battle||en[0]?.pass74)
  if(battle>=4)return Math.round(a.max*1.65*multiplier)
  const depth=combatDepth206()
  const regular=210+20*k,highest=210+20*(en.length-1)
@@ -7526,6 +7598,7 @@ function castLocal29(unit,live){
  const max=x=>x===owner?hpMax():x.max
  const health=x=>x===owner?h:x.hp
  const title=titles29[id][l]
+ if(id===5)pulse37($(echo86?'peer93':'self93'))
  const heal=(x,d,flat)=>{if(!health(x))return;const v=Math.min(max(x),health(x)+(flat?Math.round(d):petHeal57(d,id)));if(x===owner)h=v;else x.hp=v}
  const hit=(x,v)=>{if(!x.v)return 0;const k=en.indexOf(x),old=x.v;strike(k,Math.round(petDmg57(id,k,v,true)*(1+(unit.growth29||0))),title,unit.name,true);return old-x.v}
  cast29({id,l,foes,party,p:owner,now,rng:R,hit,heal,ratio:x=>health(x)/max(x),alive:x=>x.v>0,stunned:x=>x.shock29>now||x.paralysis55>0,boss:x=>x===en[0]&&!!battle,
@@ -7771,16 +7844,7 @@ function inspectGear(){
  const a=selected()
  if(a?.repairPending)return show('<h2>'+plain73(a.name||'待辨識裝備')+'</h2>原值及詞綴已保留。待核對，暫停穿戴、出售與吞噬。')
  if(!a)return
- if(current===3&&!equipped(a)&&a.slot!==7)return detail223(a)
- let active=worn(gearTarget(a)),diff=+(value10(a)-value10(active)).toFixed(2),friend=equipped(a)&&active!==a
- const openSlot=equipped(a)?Number(Object.keys(data.worn).find(i=>data.worn[i]===a.id)):gearTarget(a)
- const change=friend&&current!==1?'請至角色頁更換':equipped(a)?btn('更換','findGear('+openSlot+')','gold'):gearTier77(a)>rank()?'<button disabled>需達'+gearName77(a)+'</button>':btn('換上','wear()','gold')
- const comparison=active&&active!==a?'<details><summary>比較現裝・'+plain73(active.name)+'　評分差 '+(score66(a)-score66(active))+'　主屬性差 '+diff+'</summary>'+describeGear(active)+'</details>':''
- show('<div class="gearDetail"><h2>'+a.q+'・'+plain73(a.name)+'</h2>'+swapSheet30(a)+sealNote(a)+describeGear(a)+comparison+
-  '<div class="ribbon">'+change+btn(a.lock?'解鎖':'鎖定','lock()')+'</div>'+
-  btn('仙鑄打造','forgeMenu()','gold action')+btn(a.craftProtected?'解除打造保護':'保護此裝備','toggleCraftProtection()','gearline')+
-  progress77(a)+btn(a.pendingRune?'查看洗煉結果':'強化・洗煉','forge()','gearline')+
-  (current===1?btn('‹ 返回'+slotTitle(heroSlot)+'清單','findGear('+heroSlot+')','gearline'):'')+'</div>')
+ return detail223(a,current===3&&!equipped(a)&&a.slot!==7)
 }
 function protected184(a){return data.keep184&&a.mods?.some(x=>x[2]===1||bonus184[x[0]])}
 function canSell(a){
@@ -9642,7 +9706,7 @@ function deal45(k,d,skill,who=data.name,meta){
  if(a.flame29>clock89.ms&&skill.startsWith('燃燒'))d=Math.round(d*1.3)
  if(a.frost29>clock89.ms&&a.ice29>clock89.ms)d=Math.round(d*1.3)
  if(meta?.crit&&value29(clock89,'critical'))d=Math.round(d*1.3)
- if(battle<4&&!meta?.peer&&!/^中毒/.test(skill)&&!(k===0&&lord128()?.break>clock89.ms))d=Math.max(1,Math.round(d/(1+.02*tier(data.zone)*(1-(a.rage29>clock89.ms?a.shred29:a.break29>clock89.ms?.25:0))*(meta?.direct187?1-Math.min(100,mod('pierce'))/100:1))))
+ if(battle<4&&!meta?.peer&&!/^中毒/.test(skill)&&!(k===0&&lord128()?.break>clock89.ms))d=foeDefense37(d,tier(data.zone),a.rage29>clock89.ms?a.shred29:a.break29>clock89.ms?.25:0,meta?.direct187?mod('pierce'):0)
  const source=skyHits[skill]
  if(source!==undefined&&hasP(source))skyNotice(source,skill)
  if(skill.startsWith('燃燒 ×')&&hasP(112))skyNotice(112,skill)
@@ -12274,7 +12338,7 @@ function after49(i,before,targets){
 }
 function defend49(k,d,power,blocked){
  const id=id49(),a=en[k]
- if(blocked&&id>=2&&id<=4)en.forEach((u,j)=>{if(u.v&&(j===k||id===4))strike(j,Math.round((power+stat('根骨'))*[.1,.2,.5][id-2]),'格擋反震')})
+ if(blocked&&id>=2&&id<=4)en.forEach((u,j)=>{if(u.v&&(j===k||id===4))strike(j,shock37(id,power,stat('根骨')),'格擋反震')})
  if(!d)return d
  if(id===1)d=Math.round(d*.9)
  if(id===11&&d>=h&&!clock89.saved49){clock89.saved49=true;return Math.max(0,h-1)}
@@ -12329,13 +12393,18 @@ function guardBooks(){
 function blockLimit(){
  return Math.min(85,75+5*guardBooks())+(pD(19)?5:0)
 }
-function block188(magic=false){
- if([5,6].includes(id49()))return 0
- const common=10*pD(19)+(id49()===0?5:0)+stat('根骨')*.18+gear188(1)+boost31('格擋')+mod('guard')+trait(7)+rune(6)
- return Math.min(blockLimit(),common+(magic?mod('spellGuard'):0)+(live188('block')?20:0))
+function baseGuard37(){
+ return {disabled:[5,6].includes(id49()),limit:blockLimit(),spell:mod('spellGuard'),
+ base:10*pD(19)+(id49()===0?5:0)+stat('根骨')*.18+gear188(1)+boost31('格擋')+mod('guard')+trait(7)+rune(6)}
 }
-function dodgeChance(){
- return Math.min(.6,(id49()===44?.1:0)+(live188('eyes')?.25:0)+(boost31('閃避')+(echoTimers.s31?.dodge?15:0)+mod('dodge79'))/100+rune(4)/100+(spirit57(11)?.05:0)+stat('身法')/1000+(innate(1)?.05:0)+(data.slots.includes(7)?.05:0)+(data.race===2?.03:data.race===13?.05:0)+trait(8)/100)
+function block188(magic=false){
+ return guardRate37(baseGuard37(),magic,live188('block')?20:0)
+}
+function projectedGuard37(){
+ return {...baseGuard37(),dodge:dodgeChance(true),...guardRecovery(),physical:reduction188(false),magical:reduction188(true)}
+}
+function dodgeChance(static37=false){
+ return Math.min(.6,(id49()===44?.1:0)+(!static37&&live188('eyes')?.25:0)+(boost31('閃避')+(!static37&&echoTimers.s31?.dodge?15:0)+mod('dodge79'))/100+rune(4)/100+(spirit57(11)?.05:0)+stat('身法')/1000+(innate(1)?.05:0)+(data.slots.includes(7)?.05:0)+(data.race===2?.03:data.race===13?.05:0)+trait(8)/100)
 }
 function guardRecovery(){
  return {hp:Math.round(mod('recover79'))+(guardBooks()?Math.ceil(hpMax()*.02):0),mp:guardBooks()?5:0}
@@ -15266,7 +15335,7 @@ function select224(j){
  schedule224()
 }
 
-</script><script>style221("@layer bag223{\n#bag223 .forgePanel .forgeGrid button{height:auto!important;min-height:86px!important;padding:5px 0!important;font-size:13px!important;line-height:1.5!important}\n#bag223{width:100%;max-width:490px;margin:0 auto;line-height:1.25;container-type:inline-size}\n#bag223 :is(.tabs223,.filters223,.grid223,.sell223),#detail223 :is(.actions223,.compare223){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}\n#bag223 :is(button,select),#detail223 .actions223 button{box-sizing:border-box;min-width:0!important;min-height:0!important;margin:0!important;width:100%!important;letter-spacing:0!important;border:1px solid #8c7348!important;border-radius:6px!important;color:#e7d5ac!important;background:linear-gradient(#202b39,#131922)!important;padding:0!important;font:600 14px/1.2 \"Songti TC\",serif!important;text-align:center!important;height:36px!important}\n#bag223 .tabs223 button{font:700 clamp(14px,4.4cqw,18px) WanguInk,serif!important}\n#bag223 .filters223{grid-template-columns:repeat(6,minmax(0,1fr)) 32px;gap:3px;margin:6px 0 8px}\n#bag223 .filters223 button{font-size:clamp(11px,3.7cqw,14px)!important;height:32px!important;border-color:#76634477!important}\n#bag223 .filters223 button:last-child{font-size:20px!important}\n#bag223 button.on223,#detail223 .actions223 button:first-child{background:linear-gradient(#694221,#352119)!important;box-shadow:inset 0 0 9px #e9ad4338!important;border-color:#efc778!important;color:#ffe39c!important}\n#bag223 .grid223{gap:8px;padding:2px}\n#bag223 button.tile223{position:relative;display:flex!important;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;aspect-ratio:1/1;height:auto!important;padding:3px 2px!important;background:radial-gradient(ellipse at 50% 20%,#303644,#10151c 78%)!important;border-color:var(--rarity)!important;box-shadow:inset 0 0 0 2px #0b1119,inset 0 0 9px -3px var(--rarity),0 0 5px -2px var(--rarity)!important}\n#bag223 .tile223:active{filter:brightness(1.5)}\n#bag223 .tile223 svg{display:block;flex:0 0 auto;min-height:0;aspect-ratio:1;width:clamp(23px,10.8cqw,54px)!important;height:clamp(23px,10.8cqw,54px)!important;max-width:70%;color:var(--rarity)!important;filter:drop-shadow(0 1px 3px #000)}\n#bag223 .tile223 span,#bag223 .tile223 b{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f2ebdc!important;font:600 clamp(10px,3.4cqw,14px)/1.22 \"Songti TC\",serif!important}\n#bag223 .tile223 b{color:var(--rarity)!important;font:bold clamp(11px,3.6cqw,15px)/1.16 system-ui!important;font-variant-numeric:tabular-nums!important}\n#bag223 .tile223 em{position:absolute;left:1px;top:1px;background:#a02920!important;color:#fff3ca!important;font:700 11px/16px sans-serif!important;border-radius:4px 0 5px 0;width:17px;z-index:1}\n#bag223 .tile223 em.up223{background:#123429!important;color:#63ffa7!important}\n#bag223 .locked223{position:absolute;right:5px;top:9px;width:10px;height:8px;border-radius:2px;background:#ffda89;z-index:1}\n#bag223 .locked223:before{content:\"\";position:absolute;left:1px;bottom:6px;width:5px;height:6px;border-radius:6px;border:1.5px solid #ffda89}\n#bag223 .foot223{position:sticky;bottom:0;background:#10161df7!important;padding:5px 0;z-index:2;border-top:1px solid #836232;margin-top:8px}\n#bag223 .line223,#bag223 .nav223{display:flex;align-items:center;justify-content:space-between;gap:3px;font:clamp(10px,3.25cqw,14px) system-ui}\n#bag223 .nav223 button{height:30px!important;width:27px!important;font:22px/1 serif!important}\n#bag223 .nav223 select{height:30px!important;width:65px!important;font-size:12px!important;appearance:none;-webkit-appearance:none;text-align-last:center}\n#bag223 .nav223 option{background:#121b26}\n#bag223 .sell223{grid-template-columns:35fr 65fr;margin:5px 0}\n#bag223 .sell223 button:last-child,#detail223 .actions223 button:last-child{background:linear-gradient(#63251f,#361717)!important;border-color:#c79456!important}\n#bag223 .empty223{text-align:center;padding:15vh 0}\n#detail223{text-align:center;font-size:14px}\n#detail223 .compare223{grid-template-columns:1fr 1fr;margin-top:9px}\n#detail223 .compare223>div{border:1px solid #977848;border-radius:8px;background:#0e141eee!important;padding:6px 2px;line-height:1.5}\n#detail223 .compare223 b{display:block}\n#detail223 .actions223{grid-template-columns:1fr 1fr 1.6fr;margin:8px 0}\n#detail223 .runes{text-align:left}\n#detail223>.legendArt{width:80px;height:80px;object-fit:contain}\n}\n")</script><script>
+</script><script>style221("@layer bag223{\n#bag223 .forgePanel .forgeGrid button{height:auto!important;min-height:86px!important;padding:5px 0!important;font-size:13px!important;line-height:1.5!important}\n#bag223{width:100%;max-width:490px;margin:0 auto;line-height:1.25;container-type:inline-size}\n#bag223 :is(.tabs223,.filters223,.grid223,.sell223),#detail223 :is(.actions223,.compare223){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}\n#bag223 :is(button,select),#detail223 .actions223 button{box-sizing:border-box;min-width:0!important;min-height:0!important;margin:0!important;width:100%!important;letter-spacing:0!important;border:1px solid #8c7348!important;border-radius:6px!important;color:#e7d5ac!important;background:linear-gradient(#202b39,#131922)!important;padding:0!important;font:600 14px/1.2 \"Songti TC\",serif!important;text-align:center!important;height:36px!important}\n#bag223 .tabs223 button{font:700 clamp(14px,4.4cqw,18px) WanguInk,serif!important}\n#bag223 .filters223{grid-template-columns:repeat(6,minmax(0,1fr)) 32px;gap:3px;margin:6px 0 8px}\n#bag223 .filters223 button{font-size:clamp(11px,3.7cqw,14px)!important;height:32px!important;border-color:#76634477!important}\n#bag223 .filters223 button:last-child{font-size:20px!important}\n#bag223 button.on223,#detail223 .actions223 button:first-child{background:linear-gradient(#694221,#352119)!important;box-shadow:inset 0 0 9px #e9ad4338!important;border-color:#efc778!important;color:#ffe39c!important}\n#bag223 .grid223{gap:8px;padding:2px}\n#bag223 button.tile223{position:relative;display:flex!important;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;aspect-ratio:1/1;height:auto!important;padding:3px 2px!important;background:radial-gradient(ellipse at 50% 20%,#303644,#10151c 78%)!important;border-color:var(--rarity)!important;box-shadow:inset 0 0 0 2px #0b1119,inset 0 0 9px -3px var(--rarity),0 0 5px -2px var(--rarity)!important}\n#bag223 .tile223:active{filter:brightness(1.5)}\n#bag223 .tile223 svg{display:block;flex:0 0 auto;min-height:0;aspect-ratio:1;width:clamp(23px,10.8cqw,54px)!important;height:clamp(23px,10.8cqw,54px)!important;max-width:70%;color:var(--rarity)!important;filter:drop-shadow(0 1px 3px #000)}\n#bag223 .tile223 span,#bag223 .tile223 b{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f2ebdc!important;font:600 clamp(10px,3.4cqw,14px)/1.22 \"Songti TC\",serif!important}\n#bag223 .tile223 b{color:var(--rarity)!important;font:bold clamp(11px,3.6cqw,15px)/1.16 system-ui!important;font-variant-numeric:tabular-nums!important}\n#bag223 .tile223 em{position:absolute;left:1px;top:1px;background:#a02920!important;color:#fff3ca!important;font:700 11px/16px sans-serif!important;border-radius:4px 0 5px 0;width:17px;z-index:1}\n#bag223 .tile223 em.up223{background:#123429!important;color:#63ffa7!important}\n#bag223 .locked223{position:absolute;right:5px;top:9px;width:10px;height:8px;border-radius:2px;background:#ffda89;z-index:1}\n#bag223 .locked223:before{content:\"\";position:absolute;left:1px;bottom:6px;width:5px;height:6px;border-radius:6px;border:1.5px solid #ffda89}\n#bag223 .foot223{position:sticky;bottom:0;background:#10161df7!important;padding:5px 0;z-index:2;border-top:1px solid #836232;margin-top:8px}\n#bag223 .line223,#bag223 .nav223{display:flex;align-items:center;justify-content:space-between;gap:3px;font:clamp(10px,3.25cqw,14px) system-ui}\n#bag223 .nav223 button{height:30px!important;width:27px!important;font:22px/1 serif!important}\n#bag223 .nav223 select{height:30px!important;width:65px!important;font-size:12px!important;appearance:none;-webkit-appearance:none;text-align-last:center}\n#bag223 .nav223 option{background:#121b26}\n#bag223 .sell223{grid-template-columns:35fr 65fr;margin:5px 0}\n#bag223 .sell223 button:last-child,#detail223 .sale37 button:not(:disabled){background:linear-gradient(#63251f,#361717)!important;border-color:#c79456!important}\n#bag223 .empty223{text-align:center;padding:15vh 0}\n#detail223{text-align:center;font-size:14px}\n#detail223 .compare223{grid-template-columns:1fr 1fr;margin-top:9px}\n#detail223 .compare223>div{border:1px solid #977848;border-radius:8px;background:#0e141eee!important;padding:6px 2px;line-height:1.5}\n#detail223 .compare223 b{display:block}\n#detail223 .actions223{grid-template-columns:1fr 1fr 1.6fr;margin:8px 0}\n#detail223 .runes{text-align:left}\n#detail223>.legendArt{width:80px;height:80px;object-fit:contain}\n}\n")</script><script>
 // Keep the item identity stable if drops or sorting change while a grid is visible.
 let visible223=[]
 const low223=['普通','精良','稀有','史詩']
@@ -15280,8 +15349,13 @@ function tile223(a,i){
  ${symbol223(a)}<span>${name}</span><b>${score}</b></button>`
 }
 function pick223(i){
- const a=visible223[i]
- if(!a||!data.items.includes(a)||equipped(a)||current!==3)return
+ if(current!==3)return
+ const row=visible223[i]
+ if(!row)return
+ // The open page can outlive its inventory snapshot during a cloud settlement.
+ const a=data.items.find(x=>row.instanceId?x.instanceId===row.instanceId:row.id!=null&&x.id===row.id)
+ if(!a||equipped(a)){panel(3,true);show('<h2>背包已更新</h2>這件裝備已移動，請重新選擇。');return}
+ viewGear(a)
  sel=a.id;a.fresh=false;data.newDrop=data.items.some(x=>x.fresh)
  save();panel(3,true);inspectGear()
 }
@@ -15311,6 +15385,7 @@ function materialInfo(i){
  show('<h2>'+materialIcon(i)+forgeNames[i]+'</h2>'+forgeDesc[i]+'<p>每勝或掛機滿 15 分鐘獨立判定一次，機率 '+(forgeRates[i]*100)+'%。</p>'+btn('選擇裝備','bagFilter223(0,-1)'))
 }
 function describeGear(a){
+ viewGear(a)
  const b=baseOf(a),unit=gearUnit10(a.slot),fmt=n=>gearPoints10(a.slot,n)+unit
  const innate=(a.implicitRolls||[]).map((v,i)=>{
   const def=b?.implicitAffixes?.[i]
@@ -15323,8 +15398,8 @@ function describeGear(a){
   innate.push(title+'・'+effect+' ＋'+v+'（'+l+'～'+h+'）')
  }
  if(a.skill&&a.q!=='傳說'&&a.slot<7)innate.push('舊裝通用・'+(a.skill===3?'治療招式回復量':'攻擊招式威力')+' ＋'+points10(a.slot?12:30))
- const rolls=rows=>rows.map(x=>{
-  if(!traits[x[0]])return '舊版詞綴・原值保留'
+ const rolls=rows=>(rows||[]).map(x=>{
+  if(!Array.isArray(x)||!traits[x[0]])return '舊版詞綴・原值保留'
   const [l,h]=affixRange(x)
   return traitText(x,a)+(x[2]?'':'（'+statUnit10(x[0],l)+'～'+statUnit10(x[0],h)+'）')
  }).join('<br>')||'無'
@@ -15501,19 +15576,24 @@ function offer223(bulk){
  saleBatch=[a]
  show('<h2>出售裝備</h2>'+plain73(a.name)+' ・ '+score66(a)+' 分<p>出售後無法復原。</p>'+btn('取消出售','saleBatch=null;pop.close()','gearline')+btn('確認出售 1 件・＋'+saleTotal([a])+' 靈石','finishSale(2)','gold action gearline'))
 }
-function detail223(a){
- const active=worn(gearTarget(a)),delta=score66(a)-score66(active)
- const col=(x,label)=>'<div><small>'+label+'</small><b>'+ (x?plain73(x.name):'未裝備')+'</b>'+(x?gearLabels188[x.slot]+' +'+value10(x)+gearUnit10(x.slot)+'<br>評分 '+score66(x):'')+'</div>'
- const equip=gearTier77(a)>rank()?'<button disabled>需達'+gearName77(a)+'</button>':btn(active?'替換':'裝備','wear()')
- const sale=tradeable223(a)?btn('出售 ＋'+saleTotal([a])+' 靈石','offer223(false)'):'<button disabled>'+(a.lock?'已鎖定':saleHold18(a)||'特殊品質')+'</button>'
+function detail223(a,bag=false){
+ const active=worn(gearTarget(a)),on=equipped(a),compare=!on&&active,delta=score66(a)-score66(active)
+ const slot=on?Number(Object.keys(data.worn).find(i=>data.worn[i]===a.id)):gearTarget(a)
+ const col=(x,label)=>'<div><small>'+label+' · '+gearName77(x)+'</small><b>'+plain73(x.name)+'</b>'+gearLabels188[x.slot]+' +'+value10(x)+gearUnit10(x.slot)+'<br>評分 '+score66(x)+'</div>'
+ const equip=on?(active!==a&&current!==1?'請至角色頁更換':btn('更換','findGear('+slot+')','gold')):gearTier77(a)>rank()?'<button disabled>需達'+gearName77(a)+'</button>':btn(active?'換上':'穿戴','wear()','gold')
+ const sale=!bag?'':tradeable223(a)?btn('出售 ＋'+saleTotal([a])+' 靈石','offer223(false)'):'<button disabled>'+(a.lock?'已鎖定':saleHold18(a)||'特殊品質')+'</button>'
  const diff=+(value10(a)-value10(active)).toFixed(2)
- show(`<div id="detail223"><h2>${a.q}・${plain73(a.name)}</h2>${swapSheet30(a)}${describeGear(a)}
- <div class="compare223">${col(active,'身上裝備')}${col(a,'選取裝備')}</div>
- <p style="color:${delta>=0?'#82eeb2':'#ff968a'}">評分 ${delta>0?'+':''}${delta}　${gearLabels188[a.slot]} ${diff>0?'+':''}${diff}${gearUnit10(a.slot)}</p>
- <div class="actions223">${equip}${btn(a.lock?'解鎖':'鎖定','lock()')}${sale}</div>
- ${btn('仙鑄打造','forgeMenu()','gold action')+btn(a.craftProtected?'解除打造保護':'保護此裝備','toggleCraftProtection()','gearline')}
- ${active?'<details><summary>現裝詞條・'+plain73(active.name)+'</summary>'+styleSet188(active)+soulText(active)+setText(active.setId)+echoText(active)+imprint(active)+runes(active)+'</details>':''}
- ${progress77(a)+btn(a.pendingRune?'查看洗煉結果':'強化・洗煉','forge()','gearline')+symbol223(a)}</div>`)
+ const signed=(x,unit='')=>'<b style="color:'+(x>0?'#82eeb2':x<0?'#ff968a':'#d5dae3')+'">'+(x>0?'+':'')+x+unit+'</b>'
+ const summary=compare?'<div class="compare223">'+col(active,'現裝')+col(a,'選取')+'</div><p>評分 '+signed(delta)+'　'+gearLabels188[a.slot]+' '+signed(diff,gearUnit10(a.slot))+'</p>':''
+ const back=current===1?btn('‹ 返回'+slotTitle(heroSlot)+'清單','findGear('+heroSlot+')','gearline'):bag?btn('‹ 返回背包','pop.close()','gearline'):''
+ show('<div id="detail223" class="gearDetail"><h2>'+a.q+'・'+plain73(a.name)+'</h2>'+
+ '<div class="status37">'+xpText94(a)+'</div>'+summary+swapSheet30(a)+
+ '<div class="actions223" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+equip+btn(a.lock?'解鎖':'鎖定','lock()')+'</div>'+
+ sealNote(a)+describeGear(a)+(compare?'<details><summary>比較現裝・'+plain73(active.name)+'</summary>'+describeGear(active)+'</details>':'')+
+ btn('強化・洗煉'+(a.pendingRune?'（查看結果）':''),'forge()','gearline')+
+ btn('仙鑄打造','forgeMenu()','gold action')+btn(a.craftProtected?'解除打造保護':'保護此裝備','toggleCraftProtection()','gearline')+
+ progress77(a)+(bag?'<div class="sale37">'+sale+'</div>':'')+back+'</div>')
+
 }
 
 </script><script>style221("@layer sutra221{\n#path221{width:100%;max-width:520px;margin:auto;text-align:center;line-height:1.45;font-size:15px;padding:4px 0 22px;--edge:#be9855}\n#path221 button,#path221 select{min-width:0!important;width:auto;margin:0!important;padding:7px 5px!important;font-size:15px!important;line-height:1.4!important;min-height:38px;border:1px solid #b19359!important;border-radius:7px!important;background:linear-gradient(#25374b,#101b2c)!important;color:#f7d997!important}\n#path221 button:disabled{opacity:.48}\n#path221 small,#turn221 small{display:block!important;font:12px/1.5 system-ui!important;color:#e3d7c3!important}\n#path221 .top221{display:flex;align-items:center;gap:9px;margin:0 0 7px}\n#path221 .top221 b{font:700 25px WanguInk,serif!important;letter-spacing:3px;color:#ffdf99!important}\n#path221 .top221 span{margin-left:auto;display:flex;align-items:center;gap:4px;font-weight:bold}\n#path221 .top221 svg{width:22px}\n#path221 .top221 button{padding-inline:12px!important}\n#path221 .vista221,#path221 .stall221{isolation:isolate;position:relative;overflow:hidden;border:3px double var(--edge)!important;border-radius:12px;box-shadow:inset 0 0 18px #090e18,0 3px 9px #0005;padding:10px;margin-bottom:9px;background-size:cover!important;background-position:center!important}\n#path221 .vista221{text-align:left}\n#path221 .vista221 select{display:block;margin:4px 0 8px!important;font:bold clamp(16px,4.5vw,21px) WanguInk,serif!important;background:#07141bb8!important;max-width:69%;color:#ffe9b3!important}\n#path221 .vista221 option{background:#141b24}\n#path221 .vista221>button{background:#321814bc!important;padding:5px 12px!important}\n#path221 .king221{position:absolute;right:0;top:0;width:48%;height:79%;z-index:-1;animation:breathe221 5s ease-in-out infinite;transform-origin:bottom}\n#path221 .king221 :is(img,svg){width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 5px #ffd58766)}\n#path221 .king221 [hidden]{display:none!important}\n#path221 .pair221{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}\n#path221 .pair221 button{width:100%!important;display:block!important;text-align:center!important}\n#path221 .stall221{background:linear-gradient(#0c1523ab,#101821 46%),url('./領地場景/青禾宗.webp') center/cover!important}\n#path221 details{background:#0b121bbf!important;font-size:13px;line-height:1.7;border:1px solid #ab894e77!important;padding:3px 7px!important;margin:6px 0 0!important;border-radius:5px}\n#path221 summary{display:list-item!important;cursor:pointer;padding:4px!important;color:#efd199!important}\n#path221 .bar221{text-align:left;font-size:13px;margin-top:7px}\n#path221 strong{float:right;font-variant-numeric:tabular-nums}\n#path221 progress{display:block;width:100%;height:8px;margin:4px 0;accent-color:#e5ba60;border:0;background:#070e17;border-radius:9px;overflow:hidden}\n#path221 progress::-webkit-progress-bar{background:#060e14}\n#path221 progress::-webkit-progress-value{background:linear-gradient(90deg,#9f541d,#ffdc76)}\n#path221 button.ready221,#path221 button.litUI{background:linear-gradient(#824022,#421715)!important;border-color:#f5c96c!important;box-shadow:inset 0 0 10px #e7923544,0 0 7px #ffbc4555!important}\n#path221 .list221{max-height:42vh;overflow:auto}\n#path221 .list221>div{display:grid;grid-template-columns:38px 1fr 78px;align-items:center;text-align:left;gap:8px;padding:7px 0;border-bottom:1px solid #b9955344}\n#path221 .list221 button{padding:2px!important;font-size:12px!important}\n#path221 .list221 :is(svg,img),#turn221 :is(svg,img){position:static!important;width:32px!important;height:42px!important;object-fit:cover}\n#turn221{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:center}\n#turn221>div{background:radial-gradient(ellipse at top,#684c24,#131923 74%)!important;border:1px solid #ca9b51;padding:7px 2px;border-radius:6px;animation:flip221 .52s ease-out both}\n#turn221>div:only-child{grid-column:1/-1}\n#turn221 b{display:block;font-size:14px}\n@keyframes flip221{from{transform:perspective(350px) rotateY(90deg);opacity:0}60%{filter:brightness(2);box-shadow:0 0 16px #ffbf46}to{transform:none}}\n@keyframes breathe221{50%{transform:scale(1.04) translateY(-2px)}}\n@media(prefers-reduced-motion:reduce){#turn221>div,#path221 .king221{animation:none}}\n\n#path221 button.arenaBanner221{display:block!important;width:100%!important;min-height:64px;text-align:center!important;font:700 19px/1.45 WanguInk,serif!important;letter-spacing:1px;background:radial-gradient(ellipse at top,#385166,transparent 80%),linear-gradient(#192b3c,#0a1019)!important;border:3px double #d1ab61!important;box-shadow:inset 0 0 14px #d3b26220!important}\n#path221 .list221 button.ready221{color:#fff3bb!important;border-color:#ffe080!important;background:linear-gradient(#945617,#592609)!important;box-shadow:0 0 9px #ffc746ae,inset 0 0 9px #ffda5575!important;font-weight:bold}\n#path221 .list221>div{padding-inline:5px}\n}\n")</script><script>style221("/* The first important layer supersedes earlier unlayered parchment skins.\n   Artwork, meters, moving effects and the raid header keep their own layers. */\n@layer gold217 {\n:root{color-scheme:dark;--night217:linear-gradient(155deg,#0f141c,#181d26);--panel217:rgba(22,26,34,.88);--gold217:#f3d078;--ivory217:#e8e2d5;--soft217:#9ca3af;--line217:rgba(212,175,55,.45);--glow217:inset 0 0 12px rgba(212,175,55,.12);--blue217:linear-gradient(#243952,#101d30);--red217:linear-gradient(#762f31,#40181c)}\nhtml,body,main.reading,#scroll,#gate,dialog:not(#arena199){\n background:var(--night217)!important;color:var(--ivory217)!important}\nbody :is(main,dialog,#gate .paper){--tea:var(--gold217)!important;--inkB:var(--ivory217)!important;--green:var(--gold217)!important;--paper:var(--night217)!important;--navy:var(--blue217)!important;--fine:1px solid var(--line217)!important;--foil:var(--gold217)!important}\ndialog:not(#arena199),#gate .paper,main.reading #scroll{border:1px solid var(--line217)!important;box-shadow:var(--glow217),inset 0 0 0 3px #10151c,inset 0 0 0 4px #d4af3736!important}\ndialog::backdrop{background:#04070cd4!important}\n:is(#scroll,#pop,#gate,.peek195) :is(div,section,article,header,aside,summary,details,label,p,li,td,th,table,ul,small,em,span,b,strong,h1,h2,h3,h4,button,a){\n color:var(--ivory217)!important;text-shadow:0 1px 2px #0009!important;border-color:var(--line217)!important}\n:is(#scroll,#pop,#gate,.peek195) :is(.headingUI,.daoHeading,.plate,.folioTitle,h1,h2,h3,h4,summary,b,strong,.score10,.destiny,.litUI,.gold,.levelUI,.sealUI){\n color:var(--gold217)!important}\n:is(#scroll,#pop,#gate,.peek195) small{color:var(--soft217)!important}\n:is(#scroll,#pop,#gate,.peek195) :is(.need66,.red,[style*=\"color:red\"]){color:#ff9585!important}\n:is(#scroll,#pop,#gate,.peek195) :is(.headingUI,.daoHeading,h2,.folioTitle){background:linear-gradient(90deg,transparent,#b88e382b,transparent)!important;letter-spacing:.06em;border-block:1px solid #d4af373d!important}\n:is(#scroll,#pop,#gate,.peek195) :is(.paper,.plate,.shape,.box,.statsUI,.budget188,.levelUI,.lesson section,details,.gearDetail,.swapRow,.verse116,.order84,.unique,.atlasEntry,.birthUI,.barsUI,.toolsUI,.ribbon,.sheet,.folioRow,.tiles47,.levelUI,.filtersB,.filters47,.tabsUI,.switchbar,.gateTools,.statsUI>div,.statRow,.choices195,.defLine188,table,td,th){\n background:var(--panel217)!important;box-shadow:var(--glow217)!important;border:1px solid var(--line217)!important;border-radius:9px 3px!important}\n#gate .paper,#pop .popBody,#scroll :is(.box,.statsUI,.budget188,.shape,details){-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}\n#pop .popBody,.peek195 header,:is(#scroll,#pop) :is(.statsUI span,.statsUI em,.statsUI b,.statsUI small,.statsUI p,.statsUI strong,.tabsUI span,.item10>span:not(.thumb10),.chapterB small,.spellsUI small,.volsUI button>span:not(.volume),.order84>span,.tiles47 small,.tiles47 b,summary,.lesson,.ribbon span){background:transparent!important}\n:is(#scroll,#pop,#gate,.peek195) :is(button,select,input,textarea,option),#arena199 :is(button:not(.badges button),select,option),main footer button{\n background:var(--blue217)!important;border:1px solid var(--line217)!important;color:var(--ivory217)!important;box-shadow:var(--glow217)!important;text-shadow:0 1px 2px #05090f!important}\n:is(#scroll,#pop,#gate,.peek195) :is(.gold,.litUI,.chosenUI,.action,.manage,.selected,.pick,.popX,button[aria-pressed=true]),main footer #loot{\n background:var(--red217)!important;color:var(--gold217)!important;border-color:#c89b53!important}\n:is(#scroll,#pop,#gate,.peek195) :is(button:disabled,input:disabled){color:var(--soft217)!important;opacity:.68}\n:is(#scroll,#pop,#gate,.peek195) :is(button,select,input):focus-visible{outline:2px solid var(--gold217);outline-offset:1px}\n:is(#scroll,#pop) :is(.rank0,[data-grade]){--edge217:#5acbdc}\n:is(#scroll,#pop) :is(.rank1,[data-grade=\"稀有\"],[data-grade=\"玄品\"]){--edge217:#b083ff}\n:is(#scroll,#pop) :is(.rank2,[data-grade=\"史詩\"],[data-grade=\"地品\"]){--edge217:#ffd060}\n:is(#scroll,#pop) :is(.rank3,[data-grade=\"傳說\"],[data-grade=\"天品\"]){--edge217:#ff6949}\n:is(#scroll,#pop) :is(button.item10,.rank0,.rank1,.rank2,.rank3,.volsUI button,.thumb10,.tile49,.tile195){\n background:#151b25!important;border:1px solid var(--edge217,var(--line217))!important;\n box-shadow:var(--glow217),inset 0 0 8px color-mix(in srgb,var(--edge217,#c49746) 24%,transparent),0 0 4px color-mix(in srgb,var(--edge217,#c49746) 35%,transparent)!important}\n:is(#scroll,#pop) :is(.tiles47,.volsUI) button small:first-child,#scroll .item10 b{color:var(--edge217,var(--gold217))!important}\n#scroll .thumb10{aspect-ratio:1;border-radius:5px}\n#scroll .item10.picked10{outline:2px solid var(--gold217)}\n#scroll .meter{background:#080d15!important}\n#scroll .meter small{color:var(--ivory217)!important}\nmain nav,main footer{background:linear-gradient(#1e2430,#0d1119)!important;border-top:1px solid var(--line217)!important}\nmain nav button:nth-child(n){background:none!important;color:#c8bd9f!important;min-width:0;flex:1 1 0!important}\nmain nav button.current:nth-child(n){background:linear-gradient(#e0ad4233,transparent)!important;color:var(--gold217)!important;box-shadow:inset 0 2px #edc26a!important}\nmain:not(.raid201) #foes button:not(.vacant),main #battleB :is(#hint66,#fightRows,#yield84,#pass74,.pet93,#take63),main:not(.raid201) #tempo{\n background:var(--panel217)!important;color:var(--ivory217)!important;border-color:var(--line217)!important;box-shadow:var(--glow217)!important}\nmain:not(.raid201) #foes button :is(.foeName,small,.tell),#tempo #round,main .pet93 :is(span,b,small){color:var(--ivory217)!important;text-shadow:0 1px 3px black!important}\nmain:not(.raid201) #foes button.sel{border-color:#f1b95b!important;outline:1px solid #e3a345!important}\nmain #battleB #party93 :is(.identity93,#myName93,#myRank93){color:#f8e8bd!important;text-shadow:0 1px 4px #000!important}\n\n#arena199 :is(.target,.stats,.tools,.foot,.bar),#scroll .paperC,#pop .paperC,\n:is(#scroll,#pop,.peek195) :is(.attr10,.order84,.cost195,.choices195,.atlasList,.atlasTabs,.daoStudy,.daoName,.emptyVolume,.ledger59,.entry,.itemInfo,.bookTag,.intro,.fit63,.letter117,.line80,.head80,.plate116,.peer67,.grip85,.kit94,.novel59,.mastery,.unique,.owned,.idleG,.emptyStudy,.front10,.bagCell,.bagGrid,.tilesUI,.slotUI,.ashLine,.fireLine,.filters47,.art53),\n#find63,#friend84,#newRelease,#note,#msg,#party93 .pet93:not(.fallen){\n background:var(--panel217)!important;border-color:var(--line217)!important;color:var(--ivory217)!important;box-shadow:var(--glow217)!important}\n:is(#scroll,#pop,#gate) :is(.emptyVolume span,.tiles47 small,.statsUI .attr10 div,.volsUI small,.budget188 small,.folioRow small,.bookTag,.spellsUI button small,#originCards button b,.originRow){background-color:transparent!important}\n#arena199 .hint,#arena199 .stats strong,#scroll .budget188 b{color:var(--gold217)!important}\n#scroll .paperC small,#pop .paperC small{color:var(--ivory217)!important}\n#scroll .statsUI .attr10 .defLine188{border:0!important;background:none!important;box-shadow:none!important;color:#dec392!important}\n#scroll .chapterB button,#scroll .tilesUI button,#scroll .toolsC button{border-radius:7px 2px!important}\n#scroll .volsUI button,.tiles47 button{border-radius:6px!important}\n:is(#gate,#scroll,#pop) .paintingB:not(.plateC),#originCards button b{background-color:#141b25!important}\n#scroll .headingUI::before,#scroll .headingUI::after{content:\"◆\";font:10px serif;color:#a18041;margin:0 .8em;vertical-align:middle}\n:is(#scroll,#pop,#gate) :is(.box,.paper,.shape,.budget188){outline:1px solid #d4af3729;outline-offset:-4px}\n#pop .popBody:before,#pop .popBody:after{background-color:transparent!important}\nmain:not(.raid201) #stage #foes .vacant{background:transparent!important;border-color:rgba(212,175,55,.12)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:transparent!important}\nmain:not(.raid201) #stage #foes button .tell:not(.ailments),main:not(.raid201) #stage #foes button .tell.ailments strong{background:#101722cc!important;color:#f3d078!important}\nmain #battleB #stage #hud201 .top201{margin-top:0;padding-top:0}\n\nmain nav button[data-page]{width:20%!important;max-width:none!important}\n#battleB #stage #tempo .advance218{display:flex;align-items:center;gap:4px;flex:none}\n#battleB #stage #tempo :is(#pass74,#loot){position:static!important;min-height:30px!important;margin:0!important;width:auto!important;min-width:0!important;padding:3px clamp(4px,1.6vw,10px)!important;white-space:nowrap;letter-spacing:0;font:bold clamp(11px,3.3vw,14px)/1.2 serif!important;border:1px solid #ae884a!important;border-radius:8px!important}\n#battleB #stage #tempo #loot{background:var(--red217)!important;color:var(--gold217)!important;box-shadow:var(--glow217)!important}\n#battleB #stage #tempo #loot[hidden]{display:none!important}\n#battleB #stage #tempo #round{background:linear-gradient(#24201a,#0e1118)!important;border:1px solid #af8a48!important;border-radius:8px;color:#f3d078!important;text-shadow:0 1px 2px black!important;box-shadow:var(--glow217);font:600 clamp(10px,3vw,13px)/1.3 system-ui!important;padding:5px 4px!important;overflow-wrap:anywhere}\n#tempo #round #elapsed89{color:#ffecb5!important;font-variant-numeric:tabular-nums}\n#tempo #round strong{color:#ffac91!important}\n#battleB #stage #tempo #yield84{white-space:nowrap;padding-inline:4px!important;font-size:clamp(9px,2.75vw,12px)!important}\n@media(max-width:350px){#battleB #stage #tempo{gap:2px;padding-inline:1px}#battleB #stage #tempo .advance218{gap:2px}}\n}\n")</script><script>
@@ -16021,7 +16101,7 @@ function practice(){
 return studyUI()
 }
 function pick(i){let x=stock()[i];sel=x.id;x.fresh=false;save();panel(current,true);inspectGear()}
-function selected(){return data.items.find(a=>a.id===sel)}
+function selected(){const item=data.items.find(a=>a.id===sel);return item&&viewGear(item)}
 function wear(){
  const a=selected()
  if(!a||equipped(a)||busy||a.repairPending)return

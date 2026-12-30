@@ -64,7 +64,7 @@ export function original(path){
  const echo86=false,end=false,clock89={ms:0},levels=[],lord128=()=>null
  const allowed188=i=>i>0&&skills[i]&&i!==5&&i!==7,release188=()=>{},buffs188=()=>({}),R=()=>1,clan188=()=>0
  const liveFast188=()=>data.fast,stat=()=>data.agility,trait=()=>0,innate=()=>false
- const mod=k=>data[k]||0,hasP=k=>k===106&&data.blood,pD=()=>false,atk=()=>data.attack
+ const echoTimers={},value29=()=>0,boost31=()=>0,mod=k=>data[k]||0,hasP=k=>k===106&&data.blood,pD=()=>false,atk=()=>data.attack
  const rank=()=>data.rank,volume221=()=>data.book,grade2=()=>data.grade,bookStage=()=>data.stage
  return {all,compare,effects,pets:familiars.map(x=>[x[0][0],x[1],x[5]])}
  `].join('\n')

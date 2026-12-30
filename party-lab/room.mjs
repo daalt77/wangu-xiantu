@@ -1,3 +1,4 @@
+import {foeDefense37} from './rules37.mjs'
 import {teamPeriod33} from './encounter.mjs'
 import {incoming,chiefState,chiefTurn,checkPhase,field,reply} from './bosses.mjs'
 import {boost29,enemyTurn,petAct,petTempo21} from './battle-effects.mjs?pets=1'
@@ -74,19 +75,19 @@ function attack(r) {
     if(r.events.length>20)r.events.shift()
   }
   const b=r.fight.boss,chief=enemies[0]
-  if(b?.lord){
-    if(!b.wait)field(r,emit)
-    if(r.battleMs>=240000){r.push=false;nextWave(r);return}
-  }
   const mitigate=(e,d,p,a,hits)=>{
    const now=r.battleMs
    const raw=Math.round(d*(e.ice29>now&&e.frost29>now?1.3:1))
    const shred=e.rage29>now?e.shred29:e.break29>now?.25:0
-   const def=.02*r.fight.realm
-   const adjusted=shred&&!b?.lord?Math.round(raw*(1+def)/(1+def*(1-shred))):raw
+   const adjusted=b?.break>now&&e===chief?raw:foeDefense37(raw,r.fight.realm,shred,a?p?.build.gear?.mods?.pierce:0)
    return incoming(r,e,adjusted,p,a,rand,hits)
   }
+  mitigate.foes=enemies
   for(const p of r.players)p.time29=r.battleMs
+  if(b?.lord){
+    if(!b.wait)field(r,emit,rand,mitigate)
+    if(r.battleMs>=240000){r.push=false;nextWave(r);return}
+  }
   for(const [index,p] of r.players.entries()){
     if(!p.wait){
       if(p.hp)p.hp=Math.min(p.build.maxHP,p.hp+Math.round(p.build.maxHP*boost29(p,"regen")))
@@ -115,17 +116,17 @@ function attack(r) {
     e.wait=Math.round(e.period/(e.coldEnd29>r.battleMs?1-.05*e.cold29:1))
     const target=e.rage29>r.battleMs&&r.players[e.tank29]?.hp?e.tank29:r.players.findIndex(p=>p.hp>0)
     if(target<0)break
-    const handler=b&&e===chief?(...args)=>chiefTurn(r,rand,emit,...args):null
+    const handler=b&&e===chief?(...args)=>chiefTurn(r,rand,emit,...args,mitigate):null
     const previousHP=r.players[target].hp,prior=r.players.map(x=>x.hp)
-    enemyTurn(e,r.players[target],rand,event=>emit(event.counter?event:{...event,victim:target},event.counter?target:null),handler,!!handler&&b.cast!==null)
+    enemyTurn(e,r.players[target],rand,event=>emit(event.counter?event:{...event,victim:target},event.counter?target:null),handler,!!handler&&b.cast!==null,mitigate)
     for(const [idx,actor31] of r.players.entries()){
     const loss=prior[idx]-actor31.hp
     if(actor31.build.kit31&&(actor31.guard31||loss>0)){
       const ev={counter:true,hits:[]}
       trigger31(actor31,r.players,enemies,rand,mitigate,ev,{type:actor31.guard31||'hurt',foe:e,loss})
-      delete actor31.guard31
       if(ev.hits.length)emit(ev,idx)
     }
+    delete actor31.guard31
     }
     if(!handler&&r.players[0].session&&previousHP>r.players[target].hp)
      emit({enemy:e.cell,incoming:[{i:target,slot:-1,damage:previousHP-r.players[target].hp}]},null)
