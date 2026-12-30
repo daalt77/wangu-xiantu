@@ -63,11 +63,31 @@ export function checkPhase(r){
 }
 const keys=['驅散','淨化','禁療','破盾','霸體','嘲諷','沉默','打斷','破甲','反制','分傷','重傷']
 const replies={1:'驅散',2:'打斷',3:'淨化',4:'霸體',6:'破甲',8:'反制',9:'重傷',10:'驅散',11:'打斷',12:'淨化',13:'分傷',22:'破甲',28:'禁療',29:'嘲諷',129:'反制',132:'禁療',133:'淨化'}
+export function replyKey43(a){
+ if(!a?.id)return ''
+ return replies[a.id]||(['失神','冰凍'].includes(effects[a.id][1])||a.kind===8&&effects[a.id][0]==='空間'?'打斷':
+ ['破盾','重傷','破甲','沉默','分傷','淨化','嘲諷','打斷','反制','禁療','重傷','霸體','驅散','破盾','沉默'][a.kind]||keys[a.id%12])
+}
 export function reply(r,actor,a,event){
  const b=r.fight.boss,e=r.fight.enemies[0],now=r.battleMs
- if(!b||!a?.id||!e.hp)return
- const key=replies[a.id]||(['失神','冰凍'].includes(effects[a.id][1])?'打斷':
- ['破盾','重傷','破甲','沉默','分傷','淨化','嘲諷','打斷','反制','禁療','重傷','霸體','驅散','破盾','沉默'][a.kind]||keys[a.id%12])
+ const key=replyKey43(a)
+ if(!key)return
+ for(const foe of r.fight.enemies){
+  if(!foe.hp||b&&foe===e||!event.hits.some(h=>h.cell===foe.cell&&!h.shared&&!h.spirit31))continue
+  switch(key){
+   case '驅散':foe.invUntil=foe.barrier=0;break
+   case '破盾':foe.barrier=0;break
+   case '禁療':foe.stop=now+6000;break
+   case '重傷':foe.wound=now+8000;break
+   case '破甲':foe.break=now+6000;foe.weak=Math.max(foe.weak||0,2);break
+   case '嘲諷':foe.taunt=now+2000;foe.tank=actor;break
+   case '反制':foe.counter=now+6000;break
+   case '沉默':foe.silence=now+2000;break
+   default:continue
+  }
+  event.reply=key
+ }
+ if(!b||!e.hp)return
  if(!['淨化','霸體','分傷','反制'].includes(key)&&!event.hits.some(x=>x.cell===e.cell))return
  event.reply=key
  switch(key){
@@ -125,7 +145,7 @@ function volley(r,name,raw,all,emit,id=-1,rng=()=>.5,mitigate){
 function effect(r,id,power,rng){
  const b=r.fight.boss,a=r.fight.enemies,e=a[0],now=r.battleMs
  const bane=(key,ms,cap=1)=>{
-   if(b.protect>now||rng()>=.45*(1-Math.max(0,...r.players.map(p=>p.build.kit31?.stats.異抗||0))/100))return
+   if(b.protect>now||r.players.some(p=>p.hp&&(p.buff29?.immune?.end>now||p.clean29>now))||rng()>=.45*(1-Math.max(0,...r.players.map(p=>p.build.kit31?.stats.異抗||0))/100))return
    const old=b.bad[key]
    b.bad[key]={until:now+ms,count:Math.min(cap,1+(old?.until>now?old.count:0)),power,left:3}
  }

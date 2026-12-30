@@ -157,6 +157,9 @@ function act40(p,party,enemies,rand,mitigate,a){
   if(id===8)p.aura=3
   else if(id===3||id===133)heal(p,id===3?135+(c.gear?.mods?.jadeHeal30||0):c.maxHP*.30)
   else {
+    // Mirror the independent area status roll in solo before direct damage.
+    const bleedTurns=id===28?4:id===20||kind===9&&id!==132?3:0
+    if(bleedTurns)for(const foe of enemies)if(foe.hp)stack(c,foe,'bleed',rand,0,1,bleedTurns)
     const scatter=scope==='隨機五連擊'
     const raw=scatter?Math.round(base*(id===171?.54:.48)):base
     const rankFactor=1.23**c.rank*(c.rank>=1&&!id?1.05:1)*(c.rank>=6&&id?1.1:1)*(c.rank>=7?1.12:1)
@@ -172,10 +175,11 @@ function act40(p,party,enemies,rand,mitigate,a){
           const rate=bypass?0:Math.max(0,guard-(rates?.cut||0));bypass=false
           if(rand()*100<rate){(event.misses42??=[]).push({cell:foe.cell,guard:true});continue}
         }
+        if(id===9||kind===13)stack(c,foe,'bleed',rand,0,1,id===9&&rates?.linked9?3:2)
         const rawHit=Math.round(amount*(id?daoFactor42(has42,school,effects[id]?.[0],foe.hp/foe.max,foe.daze,foe.weak,foe.paralysis):1)*(kit?bonus31(kit,s,{...ctx,...target31(foe)}):1)*(crit?(rates?.mult??1.5)+boost29(p,'critical'):1)*factor(p,a,foe))
         const damage=absorb(foe,mitigate?mitigate(foe,rawHit,p,a,event.hits):rawHit)
         foe.hp-=damage
-        onHit(c,a,foe,damage,rand)
+        onHit(c,a,foe,raw,rand,i===0)
         event.hits.push({cell:foe.cell,damage})
         if(id&&damage&&foe.hp&&school==='劍法'&&has42(114)&&rand()<.15){
           const extra=absorb(foe,Math.round(damage*.5))
@@ -193,6 +197,12 @@ function act40(p,party,enemies,rand,mitigate,a){
   p.mp=Math.min(c.maxMP,p.mp+daoMana42(has42,id,school,low42))
   if(id&&over42&&has42(113))p.shield=daoShield42(p.shield||0,c.maxHP,over42*.5)
   if(id&&school==='琴法'&&has42(157))p.shield=daoShield42(p.shield||0,c.maxHP,c.maxHP*.03)
+  const primary=enemies.find(e=>e.cell===event.hits.find(h=>!h.shared)?.cell)
+  if(primary?.hp&&id&&ctx.attack){
+    if([3,7,8].includes(kind)&&!(kind===8&&effects[id][0]==='空間')&&!['失神','麻痺'].includes(effects[id][1])&&rand()<Math.min(.95,c.status42??.45))primary.locked=1
+    if(c.poisonGift&&rand()<c.poisonGift)stack(c,primary,'poison',rand,0,2,2,true)
+    if(c.fireGift&&rand()<c.fireGift)stack(c,primary,'fire',rand,event.hits.find(h=>h.cell===primary.cell).damage,1,3,true)
+  }
   after(p,a,enemies,event.hits,rand)
   if(kit){
    const foe=enemies.find(e=>e.cell===event.hits[0]?.cell)||first

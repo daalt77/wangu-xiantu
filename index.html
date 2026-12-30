@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.42</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.43</title><style>
 #foes.hasMiniD{position:relative}
 #foes.hasMiniD::before{content:"";position:absolute;inset:1% 16% 33.6%;background:var(--miniD) center bottom/contain no-repeat;pointer-events:none;z-index:1;filter:drop-shadow(0 4px 4px #080811cc) drop-shadow(0 0 6px #ffc46270);animation:miniBreathD 3.6s ease-in-out infinite;transform-origin:bottom center;transition:opacity .35s}
 #foes.hasMiniD.downMiniD::before{opacity:0}
@@ -1623,8 +1623,8 @@ const Party246=(()=>{
   const keys=['drop79','sand79','venom184','pierce','art79','basic79','opening79','boss79','weak79','bone79','blood79','spell184','petAtk79','petLife79','petHeal79','bow184','thrift79','haste79','heal','jadeHeal30','legacyArt30',...atlasElements.map(e=>'e79'+e)]
   const books=[...new Set([45,64,83,82,84,112,105,106,108,119,...inherited30(),data.master,...(data.support||[]),...b.skills.map(([i])=>volume221(i)?.id),...b.pets.map(([i])=>studyBook57(i))])].filter(i=>Number.isInteger(i)&&library[i]&&data.knownBooks.includes(i))
   return {revision:rev,strength,root,agility,magic,mind,wisdom,maxHP:b.hp,maxMP:b.mp,attack:b.attack,
-   other40:Object.fromEntries(keys.map(k=>[k,Math.max(0,mod(k,true))])),guard37:projectedGuard37(),rates42:Object.fromEntries([0,...b.skills.map(x=>x[0])].map(i=>[i,skillScope40(i,()=>({
-    hit:hitRate188(true),cut:breakPassive()+breakSkill(i),bypass:!!(i&&pD(2)),crit:Math.min(80,critRate(true)+bladeCrit(i)+(augment(i,3)?12:0)),mult:critMultiplier(i),status:.45+boost31('異常命中')/100+.10*pD(45)+stat('神識')/(300+stat('神識'))*.35
+   other40:Object.fromEntries(keys.map(k=>[k,Math.max(0,mod(k,true))])),guard37:projectedGuard37(),bleedStyle:style188(1),status43:{fireRune:rune(9),dazeRune:rune(3),poisonGift:pD(9)*.25,fireGift:pD(14)*.30},rates42:Object.fromEntries([0,...b.skills.map(x=>x[0])].map(i=>[i,skillScope40(i,()=>({
+    dart:Math.max(0,mod('dart184')),cutDot:Math.max(0,mod('cut184')),expose:Math.max(0,mod('break184')),linked9:i===9&&!!linked(i),hit:hitRate188(true),cut:breakPassive()+breakSkill(i),bypass:!!(i&&pD(2)),crit:Math.min(80,critRate(true)+bladeCrit(i)+(augment(i,3)?12:0)),mult:critMultiplier(i),status:.45+boost31('異常命中')/100+.10*pD(45)+stat('神識')/(300+stat('神識'))*.35
    }))])),unlocked:b.skills.map(x=>x[0]),bloodLevel:b.skills.find(x=>x[0]>=14&&x[0]<=21)?.[1]||1,
    stages:Object.fromEntries(books.map(i=>[i,bookStage(i)])),mods:Object.fromEntries(keys.map(k=>[k,Math.max(0,mod(k))]))}
  }
@@ -1779,7 +1779,7 @@ const Party246=(()=>{
   if($('live25'))return
   loadingAdventure=true
   try{
-   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=42final'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
+   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=43status'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
    const info=await health.json()
    if(!health.ok||info.service!=='wangu-beta'||info.version!==25||info.adventure!==26)throw Error('server')
    if(uid!==who||atGate||rid||fieldActive())return
@@ -2905,13 +2905,14 @@ function eraseConfirmed(n){
 }
 
 // Keep this release identifier in sync with release.json when publishing.
-const gameRelease={build:182,version:'2.0.42',title:'雲端戰場'}
+const gameRelease={build:183,version:'2.0.43',title:'雲端戰場'}
 let latestRelease=null,checkingRelease=false,lastReleaseCheck=0
 function releaseNotes(){
  const next=latestRelease
  show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
+ '<h3>2.0.43 ・ 戰鬥狀態</h3><p>修正雲端流血、燃燒、失神、易傷等判定及單人中毒重複判定。點選狀態可查看層數與剩餘次數。</p>'+
  '<h3>2.0.42 ・ 天生道韻與功法比較</h3><p>靈獸普攻 3 次即施招，萬靈同契改為 2 次。格擋抵擋 80% 直接傷害，反擊採來傷一半加物防。18 本原生天品於主輔修入門啟用道韻，升品倍率每品加 10%，保留點數與解鎖。配置功法及換招時，修煉中的功法與關聯招式置頂，再依天、地、玄、黃排列。主輔修更換前可預覽屬性差異。</p><h3>2.0.41 ・ 火雷招式與功法排序</h3><p>單人與雲端統一線上掉落。領地王必掉裝備與功法，取消地品保底。重複靈獸給 1 片，滿額轉萬用。離線按一般巡遊估算。火雷術法依招式顯示流火或落雷，劍一保留化劍。功法圖鑑與藏經秘攤依重數、專屬殘頁降序排列。停用舊骨文、寶術、地圖秘典、秘境寶箱及末層天品功法掉落。既有收藏與招式保留。</p><h3>2.0.40 ・ 功法與靈獸</h3><p>招式流派固定，劍一保留化劍。武器專屬詞綴只適用普攻與同流派招式，基礎攻擊及一般屬性保留。雲端每勝，出戰主修與輔修各增 1 點熟練度。靈獸每階消耗 100 碎片，二階需鍛骨、三階需金丹。既有進化保留。</p><h3>2.0.39 ・ 戰鬥節奏</h3><p>單人與雲端戰鬥速度為原速 75%，戰鬥勝利經驗與靈石加三分之一，零頭累計。離線收益不變。招式特效放慢，傷害數字延長顯示。</p><h3>2.0.38 ・ 冒險畫面</h3><p>查看其他分頁或明細時暫停戰場刷新，返回時重新取得戰況。減少血條與文字重繪。單人與雲端戰鬥速度調至原本的 85%，每場獎勵不變。</p><h3>2.0.37 ・ 裝備與戰鬥</h3><p>修復雲端結算後裝備明細無法開啟的問題。角色和背包使用相同的換裝比較。格擋反擊顯示金色護盾與傷害，嘲諷顯示倒數和效果。</p><h3>靈獸進化</h3><p>選定後天體即結契本命靈獸。26 種靈獸各有三階，重複取得獲得 10 碎片，集滿 100 片可在靈獸圖鑑中進化。</p><h3>雲端戰場</h3><p>點選戰場右上角的收益即可查看掛機報告。冒險 → 同行，即可進入雲端戰場。建房即開始掛機，分享新 W- 邀請碼給好友。每人獨立結算經驗、靈石與裝備。雙方皆能推圖，換裝和招式於同步後下一場生效。雙方離線時依時間補算，最多 24 小時。</p><h3>雲端優先</h3><p>雲端版次較新且核對通過時，自動備份手機未同步的存檔，再載入雲端。未同步物品不合併。帳號設定可下載最近一次衝突備份。</p><h3>背包整理</h3><p>一鍵出售可查看保留原因。核對通過的舊裝需手動納入，再確認件數與靈石。鎖定和自訂保護仍有效。</p><h3>同行與打寶</h3><p>雙方在線時加快隊友帶隊畫面更新。巡邏掉裝基礎 8%，菁英傳說基礎 0.05%，小關王傳說基礎 1%。領地王傳說 5%、史詩 45%，每勝獨立抽取，無裝備保底。天運石及功法機率維持原設定。</p><h3>背包出售明細</h3><p>自動出售頁列出各品質可售件數和保留原因。現有裝備仍須確認才出售。</p><h3>舊版隊伍</h3><p>若顯示「寫入暫停」，請保留本機資料，記下錯誤碼並使用「安全重連」。請勿清除網站資料或退出隊伍。</p><h3>啟動畫面與存檔讀取</h3><p>開啟遊戲時先顯示載入狀態。登入或讀取存檔失敗時，可重試登入或選擇本機單機試玩。本機角色與 Google 角色分開保存。</p><h3>Google 登入與重試</h3><p>Google 登入會保存登入狀態。等待超過 10 秒時，遊戲頁會顯示卡住的步驟和錯誤代碼。若登入視窗仍開著，請先關閉，再回遊戲按「重試登入」。</p><h3>破擋與總數值表</h3><p>角色頁可查看傷害、命中、八系增傷和防禦。武器、指環與拳掌型功法可破擋。攻擊與法術格擋上限改為 75%，煉體型功法與檮杌斬可提高上限。青石村小關不新增敵方格擋。</p><h3>掛機收益修正</h3><p>組隊掛機經驗與靈石改按右上角的每分鐘數值計算。戰鬥期間不再因同步延遲補發掛機收益。點選收益欄可查看規則。</p><h3>同行戰鬥修正</h3><p>一人倒地後，存活隊友可繼續戰鬥。降低雙人敵方氣血，青石村第一關雙人巡邏最多三敵。同行選單可直接退隊，線上退隊會解散房間。</p><h3>功法升品</h3><p>本次更新沿用 2.0 存檔。功法十重後可在功法詳情突破，升品保留修習進度。招式不再分品階。</p><h3>十二流派</h3><p>單欄招式詳情、屬性徽章與戰術提示。空手可用拳法。</p><h3>三擊蓄力</h3><p>普攻三下，第四下施放招式。蓄力減一效果仍可提前出招。</p><h3>三書鼎立</h3><p>點兩側典籍移到中央，點中央查看圓滿加成。裝備圖示依品階發光。</p><h3>方格背包</h3><p>每頁 20 件，點選比較與出售。底部可批次出售史詩及以下裝備。</p><h3>藏經秘攤</h3><p>仙途可切換已解鎖領地。每本功法 50 張殘頁合成，同品萬能殘頁可補足。重複取得功法會轉成一張殘頁。已達天品十層時，改送一張原始品階的萬用殘頁。</p><h3>七界推圖</h3><p>過五關，戰領地王，解鎖下一圖。小關首通自動發獎。隊友登入後同步同行進度，掉落分開結算。</p>'+btn('備份與角色管理','slotMenu()','action'))
 }
 function applyRelease(){
@@ -4268,6 +4269,7 @@ const statusFX197=makeFX197(document.createElement("canvas"))
 
 </script><script>
 const legend196={
+ 致盲:['盲','#696380','攻擊有 15% 機率落空。'],寒氣:['寒','#206985','每層降低 5% 行動速度，五層冰凍。'],雷印:['印','#765093','供靈獸引爆。'],助燃:['焰','#b84811','燃燒傷害增加 30%。'],霜印:['霜','#3388ad','冰凍期間增加承傷。'],
  失神:['◎','#763ca2','暫停行動，領地王會延後出手。'],已失神:['◎','#625079','剛才因失神而中斷行動，效果已結束。'],
  冰凍:['❄','#176596','暫停行動。'],暈眩:['✦','#98560c','暫停行動。'],麻痺:['ϟ','#773599','每次判定有 50% 機率無法行動。'],封招:['⊘','#834027','阻止行動。'],禁錮:['鎖','#32586b','限制施招。'],
  混亂:['亂','#684388','轉為攻擊自身。'],緩速:['緩','#215a85','降低行動速度。'],衰弱:['衰','#606336','攻擊威力降低 30%。'],衰老:['老','#735936','下一次攻擊威力下降。'],易傷:['傷','#aa4026','增加承受傷害。'],
@@ -4281,9 +4283,13 @@ function states196(a,k){
  if(!a){
   if((b||clock89.support196)?.share>now)add('分傷')
   if((b||clock89.support196)?.protect>now)add('霸體')
+  if(value29(clock89,'immune'))add('霸體')
   if(b)for(const [key,name] of Object.entries({封:'封靈',緩:'緩速',咒:'詛咒',毒:'中毒',火:'燃燒',血:'流血'}))if(b.bad[key]>now)add(name,key==='毒'?b.poison:key==='火'?b.burn:key==='血'?b.cuts197||1:0)
   return list
  }
+ for(const [key,name] of Object.entries({ice29:'冰凍',shock29:'麻痺',daze29:'失神',blind29:'致盲',break29:'破甲',age29:'衰老',flame29:'助燃',frost29:'霜印'}))if(a[key]>now)add(name)
+ if(a.coldEnd29>now&&a.cold29)add('寒氣',a.cold29)
+ if(a.mark29)add('雷印',a.mark29)
  if(a.daze||a.ctrlName177==='失神'&&a.ctrlUntil177>now)add('失神')
  else if(a.recent196>now)add('已失神')
  if(a.ctrlUntil177>now)add(a.ctrlName177)
@@ -4300,7 +4306,7 @@ function states196(a,k){
  return list
 }
 const mark197={燃燒:'🔥',中毒:'☠',流血:'🩸',冰凍:'冰',暈眩:'暈',失神:'神',已失神:'神',麻痺:'麻',禁錮:'錮',封招:'封',混亂:'亂',緩速:'緩',易傷:'易',衰弱:'弱',衰老:'老',破甲:'破',重傷:'重',禁療:'禁',沉默:'默',嘲諷:'嘲'}
-function flags196(node,list,hero){
+function flags196(node,list,hero,foe){
  let box=node.querySelector('.flags196')
  const fx=list.map(x=>x[0]).join(' ')
  if(node.dataset.fx197!==fx)node.dataset.fx197=fx
@@ -4310,7 +4316,7 @@ function flags196(node,list,hero){
   node.append(box)
  }
  const room=Math.max(1,Math.min(hero?4:3,Math.floor((node.clientWidth*(hero ? .54 : .61)-2)/20)))
- const key=JSON.stringify([room,list])
+ const key=JSON.stringify([room,list,foe?.dot124])
  if(box.dataset.key===key)return
  box.dataset.key=key
  if(!hero)node.style.setProperty('--statusWidth',Math.min(room,list.length)*20+2+'px')
@@ -4322,7 +4328,7 @@ function flags196(node,list,hero){
  box.setAttribute('aria-label',list.map(x=>x[0]+(x[1]||'')).join('、'))
  box.onclick=e=>{
   e.preventDefault();e.stopPropagation()
-  show('<h2>戰鬥狀態</h2>'+list.map(([name,n])=>'<p><b>'+name+(n?' × '+n:'')+'</b>　'+legend196[name][2]+'</p>').join(''))
+  show('<h2>戰鬥狀態</h2>'+list.map(([name,n])=>'<p><b>'+name+(n?' × '+n:'')+'</b>　'+legend196[name][2]+(foe?.dot124?.[({燃燒:'fire',中毒:'poison55',流血:'bleed'})[name]]?' 剩餘 '+foe.dot124[({燃燒:'fire',中毒:'poison55',流血:'bleed'})[name]].left+' 次。':'')+'</p>').join(''))
  }
 }
 function badges196(){
@@ -4332,7 +4338,7 @@ function badges196(){
   const left=a?.v?Math.ceil((Math.max(a.rage29||0,a.taunt||0,k?0:lord128()?.taunt||0)-clock89.ms)/1000):0
   if(left>0)node.dataset.rage37='怒 '+left
   else delete node.dataset.rage37
-  flags196(node,list,false)
+  flags196(node,list,false,a)
   if(list.length){
    const b=(!k&&lord128())||a
    const tank=b.taunt>clock89.ms?((b.tank===0)!==!!(duo68&&!duo68.host)?$('peer93'):$('self93')):null
@@ -8423,7 +8429,7 @@ function apply55(i,a,v){
  if(!['燃燒','中毒'].includes(effect55(i))&&!(effect55(i)==='麻痺'&&storm(i)&&dao42(0)?R()<Math.min(.95,chance188()+.15):proc188()))return
  switch(effect55(i)){
  case '禁錮':a.bind55=2;break
- case '中毒':break
+ case '中毒':stack124(a,'poison55',(i===132?3:1)*(hasP(105)?2:1));break
  case '衰弱':a.frail55=2;break
  case '麻痺':a.paralysis55=2;break
  case '冰凍':a.ice55=1;break
@@ -9903,7 +9909,7 @@ const skyHits={'格擋反擊':115,'落雷':0,'雷盾反擊':0,'九霄天罰':0,'
 function deal45(k,d,skill,who=data.name,meta){
  let a=en[k];if(!a?.v||d<=0)return
  if(a.flame29>clock89.ms&&skill.startsWith('燃燒'))d=Math.round(d*1.3)
- if(a.frost29>clock89.ms&&a.ice29>clock89.ms)d=Math.round(d*1.3)
+ if(skill!=='中毒'&&a.frost29>clock89.ms&&a.ice29>clock89.ms)d=Math.round(d*1.3)
  if(meta?.crit&&value29(clock89,'critical'))d=Math.round(d*1.3)
  if(battle<4&&!meta?.peer&&!/^中毒/.test(skill)&&!(k===0&&lord128()?.break>clock89.ms))d=foeDefense37(d,tier(data.zone),a.rage29>clock89.ms?a.shred29:a.break29>clock89.ms?.25:0,meta?.direct187?mod('pierce'):0)
  const source=skyHits[skill]
@@ -9944,7 +9950,7 @@ function extra45(i,k,v){
  if(i===9||bookKind(i)===13)applyBleed(a,i===9&&linked(i)?3:2)
  clock89.targets49?.push(k)
  const prior42=[a.daze,a.weak,a.paralysis55]
- apply55(i,a,v);if(proc188())earthStatus(i,a)
+ apply55(i,a,v);if((hasP(98)||hasP(99))&&proc188())earthStatus(i,a)
  if(i&&(hasP(112)||rune(9)&&R()<.3))stack124(a,'fire',hasP(105)?2:1,3,data.name,v)
  const qin=hasP(117)&&artSchool(i)==='琴法'
  if(qin)skyNotice(117,'琴音失神')
@@ -10728,9 +10734,7 @@ function earthHits(i){
 function earthStatus(i,a){
  if(hasP(98)&&artSchool(i)==='拳法'&&R()<.25)a.stun56=1
  if(hasP(99)&&artSchool(i)==='指法'&&R()<.25)a.bind55=2
- if(i===132||effect55(i)==='中毒'){
- stack124(a,'poison55',(i===132?3:1)*(hasP(105)?2:1))
- }
+ 
 }
 const dots124={poison55:[5,82,105,'中毒'],bleed:[8,84,106,'流血'],fire:[4,83,112,'燃燒']}
 function limit124(key){
@@ -11966,7 +11970,7 @@ function share128(b,j,d){
 function castEffect128(b,id,power){
  const a=en[0],now=clock89.ms
  function bane(key,duration){
-  if(clock89.clean29>now||live188('pure')||b.protect>now||!proc188()||boost31('異抗')&&R()*100<boost31('異抗'))return false
+  if(value29(clock89,'immune')||clock89.clean29>now||live188('pure')||b.protect>now||!proc188()||boost31('異抗')&&R()*100<boost31('異抗'))return false
   b.bad[key]=now+duration*(id49()===33&&['緩','封'].includes(key)?.5:1)
   return true
  }
