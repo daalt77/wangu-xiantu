@@ -1,9 +1,11 @@
 import {original} from './extract.mjs'
 import {profile,arts,stats,speed,select,act,reset,basicMana} from './hero.mjs'
+import {effects} from './catalog.mjs'
 import rows from './arts.mjs'
 import assert from 'node:assert/strict'
 const ref=original(process.argv[2]||'../index.html')
 assert.deepEqual(structuredClone(ref.all),rows)
+assert.deepEqual(JSON.parse(JSON.stringify(ref.effects)),effects)
 let count=0
 for(const a of arts.values())for(let rank=0;rank<=10;rank++)for(let state=0;state<6;state++){
  const fast=state===1,level=rank%10+1,grade=Math.min(3,a.grade+1)

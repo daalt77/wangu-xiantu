@@ -1,0 +1,76 @@
+import {readFileSync} from 'node:fs'
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {defend37} from './battle-effects.mjs'
+import {step,view} from './room.mjs'
+import {guardCheck37,foeDefense37} from './rules37.mjs'
+const g={base:25,spell:15,limit:75,armor:20,strong:true,boost:true,hp:10,mp:5,dodge:0,physical:10,magical:20}
+test('standalone rules and the cloud module cannot drift',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8')
+ const code=readFileSync(new URL('./rules37.mjs',import.meta.url),'utf8').split('export {')[0]
+ assert.ok(html.includes(code))
+})
+test('physical, spell, cap, guaranteed guard and evasion precedence',()=>{
+ const roll=(x,magic=false,bonus=0,forced=false,dodge=0,opts=g)=>guardCheck37(opts,magic,bonus,forced,dodge,()=>x)
+ assert.equal(roll(.3),'')
+ assert.equal(roll(.3,true),'格擋')
+ assert.equal(roll(.3,false,20),'格擋')
+ assert.equal(roll(.75,true,80),'')
+ assert.equal(roll(.1,true,0,false,1),'完全閃避')
+ assert.equal(roll(.1,true,0,true,1),'格擋')
+ assert.equal(roll(0,true,20,false,0,{...g,disabled:true}),'')
+ assert.equal(foeDefense37(1000,5,.35),939)
+})
+test('a single retaliation consumes barrier, recovers life/mana and preserves companion health',()=>{
+ const p={build:{maxHP:500,maxMP:200,guard37:g},hp:475,mp:198,pets:[],shield:30}
+ const e={cell:5,hp:500,barrier:40},events=[]
+ defend37(e,p,100,()=>.3,ev=>events.push(ev),'焚心咒')
+ assert.deepEqual([p.hp,p.mp,p.shield,e.hp,e.barrier,events.length,events[0].hits[0].damage],[485,200,30,306,0,1,194])
+ defend37(e,p,100,()=>.3,ev=>events.push(ev),'普攻')
+ assert.equal(p.hp,425)
+ assert.equal(events.length,1)
+})
+for(const slot of [0,1,6])test('taunt, counter ownership, replay and expiration '+slot,()=>{
+ let r=step(null,'a',{seq:1,action:'create'},0,true)
+ r=step(r,'b',{seq:1,action:'join'},0,true)
+ if(slot){r.pass=slot-1;r=step(r,'a',{action:'push',seq:2,zone:r.zone,wave:r.wave},0,true)}
+ const e=r.fight.enemies[0]
+ Object.assign(e,{hp:10000,max:10000,wait:1,tank29:1,rage29:200,shred29:.35})
+ const p=r.players[1];p.build.guard37=g;p.ward=true
+ const next=step(r,'b',{action:'sync',seq:2},1,true)
+ const a=view(next,'a'),b=view(next,'b')
+ assert.deepEqual(a.events,b.events)
+ const hits=b.events.filter(ev=>ev.guard37)
+ assert.equal(hits.length,1);assert.equal(hits[0].actor,1)
+ assert.equal(hits[0].hits[0].damage,10000-b.fight.enemies[0].hp)
+ assert.equal(next.players[1].ward,false)
+ const again=step(JSON.parse(JSON.stringify(next)),'a',{action:'sync',seq:slot?3:2},1,true)
+ assert.equal(view(again,'a').hp,b.hp)
+ assert.equal(again.events.filter(ev=>ev.guard37).length,1)
+})
+import {act,profile,reset,sample} from './hero.mjs'
+test('金身鎮岳 guarantees three rounds and clears on a new fight',()=>{
+ const build=profile({...sample(0),moves:[129,-1,-1,-1],unlocked:[129],guard37:{...g,base:0}})
+ const p={build},e={cell:1,hp:50000,max:50000},rng=()=>.99,events=[]
+ reset(p);p.swings=3
+ assert.equal(act(p,[p],[e],rng).id,129)
+ for(let turn=0;turn<3;turn++){
+  defend37(e,p,100,rng,ev=>events.push(ev))
+  assert.equal(p.hp,build.maxHP)
+  act(p,[p],[e],rng)
+ }
+ assert.equal(events.length,3)
+ defend37(e,p,100,rng,ev=>events.push(ev))
+ assert.equal(p.hp,build.maxHP-90)
+ reset(p);assert.equal(p.guardTurns37,0);assert.equal(p.ward,false)
+})
+test('temporary taunt changes damage only within its clock and never stacks',()=>{
+ const p={build:{maxHP:500,maxMP:200,guard37:{...g,base:0,physical:0}},hp:500,mp:30,pets:[],shield:0}
+ const e={hp:500,rage29:4000}
+ for(const time of [0,3999,4000]){
+  p.time29=time
+  const before=p.hp
+  defend37(e,p,100,()=>.99,()=>assert.fail())
+  assert.equal(before-p.hp,time<4000?110:100)
+ }
+})

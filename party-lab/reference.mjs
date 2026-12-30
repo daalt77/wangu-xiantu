@@ -9,7 +9,7 @@ export function reference(file) {
    return s.slice(start,end)
  }
  const src=[
- part('const REALMS=Object.freeze('),part('const miniNamesD='),
+ part('function teamPower37('),part('function teamHealth37('),part('const REALMS=Object.freeze('),part('const miniNamesD='),
  part('const route206=[','\n// IDs follow'),
  part('const TERRITORY_BOSSES=','function vulnerable201'),
  part('function miniBossD(', 'function paintMiniD('),
@@ -19,7 +19,7 @@ export function reference(file) {
  part('function routeIndex101(', 'function pathInfo()'),
  part('function formation()', 'function bossMove()'),
  part('function plan(k)', 'function rename84()'),
- part('function units()'),part('function mapXP73('),
+ part('function sand30(','\n}')+'}', 'const R=()=>1,recent33=()=>{};',part('function victory28('),part('function units()'),part('function mapXP73('),
  part('function battleXP(', 'function xpSplit('),
  part('function payout79(', 'function strikeKeys79('),
  part('function idleRate()', 'function yields84()'),
@@ -40,7 +40,7 @@ export function reference(file) {
    en=Array.from({length:6},()=>({max:200}))
    if(battle)formation()
    else if(slot)make74()
-   const foes=en.map((a,k)=>[health101(a,k),force101(k),2*Math.round(plan(k)[1]*force101(k))])
+   const foes=en.map((a,k)=>[health101(a,k),force101(k),teamPower37(2*Math.round(plan(k)[1]*force101(k)),paired,slot)])
    return {foes,xp:battleXP(units()),stones:payout79(units()).coins,idle:idleRate(),realm:tier(data.zone)}
  }
  return {catalog,check}

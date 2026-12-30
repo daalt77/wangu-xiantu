@@ -60,11 +60,20 @@ export function character(uid,{owner,record,calculated:c}){
  }
  const stats={}
  for(const k of ['strength','magic','root','wisdom','mind','agility'])stats[k]=integer(c[k],-40,1000000)
- return profile({...stats,...(Object.keys(kit.levels).length?{kit31:kit,ids31:equipped.filter(x=>book31.has(x.name)&&/^[a-z0-9-]{1,80}$/i.test(x.id)).map(x=>x.id)}:{}),revision,identity:{name:a.name,race:integer(a.race,0,15),gender:a.gender188==='女'?'女':'男'},
+ // Static totals follow the revision-checked character snapshot. Never persist temporary buffs.
+ const g=c.guard37
+ const guard37=g?{
+  disabled:[5,6].includes(a.form49),limit:num(g.limit,75,90),base:num(g.base,-100,1000000),spell:num(g.spell,0,100000),
+  physical:num(g.physical,0,45),magical:num(g.magical,0,45),dodge:num(g.dodge,-1,.6),
+  hp:num(g.hp,0,10000000),mp:num(g.mp,0,5),
+  armor:Math.min(45,(has(119)?20:0)+(has(125)?8:0)+Math.floor(stats.root/20)),strong:has(115),boost:has(102)
+ }:null
+ return profile({...stats,...(g?{guard37}:{}),...(Object.keys(kit.levels).length?{kit31:kit,ids31:equipped.filter(x=>book31.has(x.name)&&/^[a-z0-9-]{1,80}$/i.test(x.id)).map(x=>x.id)}:{}),revision,identity:{name:a.name,race:integer(a.race,0,15),gender:a.gender188==='女'?'女':'男'},
    rank:realm(a),physique:integer(a.form49??-1,-1,48),moves,slots,sequence,unlocked,levels,books,companions,study,evo29:Object.fromEntries(companions.map(i=>[i,level29(a,i)])),
    basicOnlyG:a.basicOnlyG===true,maxHP:integer(c.maxHP,1,100000000),maxMP:integer(c.maxMP,1,10000000),
    attack:integer(c.attack,0,10000000),gear:{attack:Math.round(num(weapon?.v??0)*(1000+18*integer(a.slotForge30?.[0]??0,0,50))/1000),school:weapon?.weaponSchool,mods},
    bow184:mods.bow184,thrift79:(mods.thrift79||0)+(kit.stats.節靈||0),haste79:mods.haste79,
+   fist37:has(98),finger37:has(99),hidden37:has(109),skill37:has(114),daze37:has(80),reflect37:has(130),
    single30:has(64),blood:has(106),petBoost:has(119),petPower:has(108),strongDot:has(105),focus:has(45),
    extraCap:{fire:cap31(kit,"fire")+ +has(83)+2*has(112),poison:cap31(kit,"poison")+ +has(82)+2*has(105),bleed:cap31(kit,"bleed")+ +has(84)+2*has(106)}})
 }

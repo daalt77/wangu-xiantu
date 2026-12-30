@@ -23,7 +23,7 @@
     }
   ],
   "build": {
-    "command": "npm ci --prefix party-lab/cloud && npx --yes node@22.16.0 --experimental-sqlite party-lab/cloud/check-party.mjs && npx --yes node@22.16.0 --experimental-sqlite --test party-lab/adventure25.test.mjs party-lab/character.test.mjs party-lab/hero.test.mjs party-lab/bosses.test.mjs"
+    "command": "npm ci --prefix party-lab/cloud && npx --yes node@22.16.0 --experimental-sqlite party-lab/cloud/check-party.mjs && npx --yes node@22.16.0 --experimental-sqlite --test party-lab/adventure25.test.mjs party-lab/character.test.mjs party-lab/hero.test.mjs party-lab/bosses.test.mjs party-lab/guard37.test.mjs party-lab/inventory37.test.mjs party-lab/beast29.test.mjs && node party-lab/compare.mjs index.html && node party-lab/compare-heroes.mjs index.html"
   },
   "previews": {
     "durable_objects": {

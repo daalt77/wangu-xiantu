@@ -88,6 +88,24 @@ body:has(#live25.play26) #next{display:none!important}
 #live25.play26 .boss36 .chief36 small{grid-area:1/2;font-size:12px}
 #live25.play26 .boss36 .chief36 em{grid-area:1/3;font-size:12px}
 `
+function taunt37(arena,v,api,now){
+ const order=[...v.party].sort((a,b)=>Number(b.self)-Number(a.self)),holders=new Map()
+ for(const [i,e] of v.fight.enemies.entries()){
+  const b=i===0?v.fight.boss:null
+  const pet=e.rage29>now,until=pet?e.rage29:b?.taunt
+  const sec=e.hp&&until>now?Math.ceil((until-now)/1000):0
+  const node=arena.children[1].querySelector('[data-cell="'+e.cell+'"]')
+  if(!node)continue
+  const text=sec?'怒 '+sec:b?.cast!=null?'施法中':'普攻'
+  if(node.lastChild.textContent!==text)node.lastChild.textContent=text
+  node.lastChild.style.color=sec?'#ff9166':''
+  if(sec){
+   const actor=v.party[pet?e.tank29:b.tank]
+   if(actor?.hp)holders.set(actor,[sec,pet?e.shred29:0])
+  }
+ }
+ order.forEach((p,j)=>api.tankMark37?.(arena.children[2].children[j],...(holders.get(p)||[0,0])))
+}
 function draw26(root,arena,v,api){
  const key=[v.code,v.wave,v.fight.slot,v.fight.slot&&JSON.stringify(v.fight.enemies.map(e=>[e.cell,e.title])),v.party.length,v.zone,JSON.stringify(v.party.map(p=>[p.identity,p.pets?.map(u=>[u.id,u.stage29])]))].join('/')
  const fresh=arena.dataset.match!==key
@@ -184,9 +202,12 @@ function draw26(root,arena,v,api){
    pet.style.opacity=u.hp?'1':'.45'
   })
  })
+ taunt37(arena,v,api,v.battleMs)
  events.forEach((e,i)=>setTimeout(()=>{
   if(!arena.isConnected||arena.dataset.match!==key||document.hidden||!arena.offsetWidth)return
   const p=v.party[e.actor],card=arena.children[2].children[order.indexOf(p)]
+  if(p&&card&&e.guard37)api.pulse37?.(card,dest(e.hits.at(-1)?.cell),true)
+  if(p&&card&&(e.reply==='嘲諷'||e.pet===5&&e.name!=='普攻'))api.pulse37?.(card)
   const name=e.name||arts.get(e.id)?.name
   if(p&&card&&e.pet!=null&&name&&name!=='普攻')api.petLabel29?.(card.querySelectorAll('.pet26')[e.slot],name,p.pets[e.slot]?.stage29)
   if(p&&card&&name&&e.id&&e.pet==null&&!e.hits?.some(h=>h.damage))api.cast?.(card,name)
@@ -275,6 +296,10 @@ export function connect(api){
  function tick35(){
   if(stopped||!room||document.hidden||!actions.dataset.controls||!actions.firstChild)return
   const ms=elapsed35+Math.min(1800,performance.now()-anchor35)
+  if(arena.children.length&&arena.second37!==Math.floor(ms/100)){
+   arena.second37=Math.floor(ms/100)
+   taunt37(arena,room,api,ms)
+  }
   actions.firstChild.textContent='即時戰鬥 '+(ms/1000).toFixed(1)+' 秒'
  }
  function paint(v){
