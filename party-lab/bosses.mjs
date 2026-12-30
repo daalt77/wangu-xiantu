@@ -1,3 +1,4 @@
+import {teamPeriod33} from './encounter.mjs'
 import {protect29} from './battle-effects.mjs?pets=1'
 import rites from './rites.mjs'
 import {depth,teamAttack28} from './encounter.mjs'
@@ -34,7 +35,7 @@ function summon(r,title,p,count){
   if(k<0)k=a.length
   if(k>=9)break
   const cell=a[k]?.cell??[0,1,2,3,4,5,6,7,8].find(c=>!a.some(x=>x.cell===c))
-  const period=Math.round((1800+k*115)*1.15)
+  const period=teamPeriod33(Math.round((1800+k*115)*1.15),r.players.length===2)
   a[k]={summoned:true,title,cell,hp:max,max,period,wait:period,basic:a[1].basic,force:a[1].force}
  }
 }

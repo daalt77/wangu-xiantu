@@ -35,7 +35,9 @@ test('page deficit, exact cost, retention, overflow and max grade',()=>{
   assert.equal(data.g,0);assert.equal(data.lord187[k],0);assert.equal(data.sutra221.pages[0],0)
   assert.equal(c.grade2(0),g+1);assert.equal(data.bookRanks[0],0);assert.equal(data.practice[0],220)
   data.bookRanks[0]=9;c.receive221(0)
-  assert.equal(data.lord187[c.key221(g+1)],10)
+  assert.equal(data.lord187[c.key221(g+1)],0)
+  assert.equal(data.lord187[k],g===2?1:0)
+  assert.equal(data.sutra221.pages[c.pageKey2(0,g+1)]||0,g===2?0:1)
   if(g===2)assert.match(c.promotion2(0),/十重圓滿/)
  }
 })

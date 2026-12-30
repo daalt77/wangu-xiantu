@@ -12,7 +12,7 @@ export function buildFromRecord(uid,record,projection){
  if(a.adventure25?.session&&Number.isSafeInteger(credited)&&credited>=0&&credited<=a.xp)build.baseXP32=a.xp-credited
  build.identity.gender188=build.identity.gender
  build.identity.form49=build.physique
- return {build,session:a.adventure25?.session,allowed:!record.roomId&&!a.pendingSettlement?.length&&!a.field25?.id,
+ return {build,session:a.adventure25?.session,allowed:!record.roomId&&(!a.pendingSettlement?.length||a.pendingSettlement.every(x=>x?.confirmed===true&&x.key&&x.claim248?.key===x.key&&['xp','g','n','sand','seq'].every(k=>Number.isSafeInteger(x.claim248[k])&&x.claim248[k]>=0)))&&!a.field25?.id,
   pass:Math.min(5,Math.max(0,Math.floor(a.passes74?.[a.zone]||0))),cleared:!!a.crowns?.includes(a.zone),zone:Math.max(1,route.findIndex(row=>row[0]===a.zone)+1)}
 }
 export function tables(sql){
@@ -90,7 +90,7 @@ export function command(sql,uid,input,kit,time,random){
 }
 
 function receipt(r,p){
- return {session:p.session,training31:p.training31||{},sand30:p.sand30||0,teamClears28:p.teamClears28||0,zone:r.zone,progress:p.progress,loot:p.loot||{},xp:p.xp,stones:p.stones,drops:p.drops,closed:r.closed}
+ return {session:p.session,books33:p.books33||{},training31:p.training31||{},sand30:p.sand30||0,teamClears28:p.teamClears28||0,zone:r.zone,progress:p.progress,loot:p.loot||{},xp:p.xp,stones:p.stones,drops:p.drops,closed:r.closed}
 }
 // Separate Durable Object from the sandbox. A terminal receipt survives disband
 // even when the other member is offline or the response is lost.

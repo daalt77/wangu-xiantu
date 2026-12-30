@@ -23,3 +23,22 @@ test('舊房號同行跨層，收據更新前後同一筆經驗只算一次',()=
  room.key='other'
  assert.equal(ctx.peerXP32(),null)
 })
+test('舊隊伍顯示離線道號，缺資料時不臆測名稱',()=>{
+ const nodes={friend33:{},roomStatus248:{}}
+ const ctx={room:{builds:{b:JSON.stringify({name:'屏東大蟒蛇'})}},peer:()=> 'b',preview19:()=>null,$:id=>nodes[id],label:()=> '房號 835047 ・ 隊長 ・ 道友離線・保留同行'}
+ vm.runInNewContext(part(' function memberBuild(',' async function publish(')+part(' function status(t){',' function check(x,hint'),ctx)
+ ctx.status('');assert.match(nodes.friend33.textContent,/屏東大蟒蛇/);assert.match(nodes.roomStatus248.textContent,/舊隊伍.*離線/)
+ ctx.room.builds={};ctx.status('');assert.match(nodes.friend33.textContent,/尚未同步/)
+ ctx.peer=()=>null;ctx.status('');assert.match(nodes.friend33.textContent,/未有隊友/)
+})
+test('冒險近期掉落保留最新二十筆，收合不清空報告',()=>{
+ const nodes={dropPanel33:{hidden:true},drops33:{setAttribute(){}},dropRows33:{}}
+ const ctx={data:{},$:id=>nodes[id],plain73:String}
+ vm.runInNewContext(part('function idleLog28()','function pages28('),ctx)
+ for(let n=1;n<=23;n++)ctx.treasure28('裝備'+n)
+ ctx.toggleDrops33();assert.equal(nodes.dropPanel33.hidden,false)
+ assert.equal(ctx.idleLog28().recent33.length,20)
+ assert.equal(ctx.idleLog28().recent33[0][0],'裝備23')
+ ctx.toggleDrops33();assert.equal(nodes.dropPanel33.hidden,true)
+ assert.equal(Object.keys(ctx.idleLog28().loot).length,23)
+})

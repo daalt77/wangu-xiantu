@@ -52,3 +52,11 @@ test('春生通用於治療招式，傳說專屬只加青木回春，混穿不�
  }
  assert.equal(cast(3,{gear:{mods:{heal:12}}},{hp:570}).p.hp,574)
 })
+test('double mana after discounts and preserve blood cost',()=>{
+ const n=arts.get(38).cost
+ assert.ok(n>0)
+ assert.equal(cast(38,{},{mp:2*n-1}).event.id,0)
+ assert.equal(cast(38,{},{mp:2*n}).event.id,38)
+ assert.equal(cast(38,{frugal:true},{mp:2*Math.ceil(n*.8)}).event.id,38)
+ assert.equal(cast(130,{},{hp:28,mp:0}).event.id,130)
+})
