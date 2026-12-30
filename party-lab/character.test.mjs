@@ -69,3 +69,9 @@ test('accuracy reserve retained in new snapshots, legacy snapshots still work',(
  v.reserve44=.09
  assert.throws(()=>character('a',d))
 })
+test('a relic originally rolled for the second slot keeps its spirit in the first slot',()=>{
+ const item={id:'relic-six',slot:6,equipmentType:5,name:'天風鈴',q:'傳說',v:10,spirit31:true,soul:30000}
+ const k=character('a',fixture('a',{items:[item],worn:{5:item.id}}))
+ assert.equal(k.kit31.levels['天風鈴'],5)
+ assert.deepEqual(k.ids31,[item.id])
+})

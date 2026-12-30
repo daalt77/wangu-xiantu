@@ -7413,6 +7413,12 @@ function difficulty187(z=data.zone){
  const r=tier(z),depth=combatDepth206(z)
  return Math.min(1,.42+.15*r+.09*(depth-r))*(rank()>=r+2?.6:1)
 }
+function lordScale44(r,rank){
+ // Only territory lords. Realm 8 is 合道. Do not stack another party multiplier.
+ const gap=Math.min(2,Math.max(0,r-rank))
+ const ramp=[0,0,0,0,0,.08,.25,.55,1,1,1][r]||0
+ return [1+ramp*([6.5,8,9][gap]-1),1+ramp*([3,7,15][gap]-1)]
+}
 function health101(a,k){
  const multiplier=battle>=4?(pair109()?1.5:1):teamHealth37(pair109(),battle||en[0]?.pass74)
  if(battle>=4)return Math.round(a.max*1.65*multiplier)
@@ -7427,13 +7433,13 @@ function health101(a,k){
  if(!elite&&!lord&&!minor)return scaled
  const early=Math.min(1,depth)
  const pressure=lord?1.15+.30*early:elite?1.05+.10*early:1.10+.20*early
- return Math.round(scaled*pressure*(lord?1.25*1.033**routeIndex101(data.zone):1))
+ return Math.round(scaled*pressure*(lord?lordScale44(tier(data.zone),rank())[0]*1.25*1.033**routeIndex101(data.zone):1))
 }
 function force101(k){
  if(battle>=4)return .73
  const depth=combatDepth206()
  const scale=en[k].pass74 ? 1.08 : en[0]?.pass74 ? .62 : battle ? (k ? 0.54 : 0.94) : 0.51*6/Math.max(5,en.length)
- return (king177(k)?1:difficulty187())*scale*(1+.27*depth)*(veteran104(k)?1.2:1)
+ return (battle===2&&k===0?lordScale44(tier(data.zone),rank())[1]:1)*(king177(k)?1:difficulty187())*scale*(1+.27*depth)*(veteran104(k)?1.2:1)
 }
 function pathInfo(){
  const i=rank(),xp=data.xp

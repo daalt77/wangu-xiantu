@@ -17,6 +17,12 @@ export function depth(n,slot){
 }
 const patrolCells=[[],[7],[6,8],[7,3,5],[6,8,3,5],[6,7,3,5,1],[6,3,5,1,7,8],[6,3,5,1,7,8,0]]
 // zone is always a 1-based route number. slot 0 = patrol, 1..5 = pass, 6 = lord.
+export function lordScale44(r,rank){
+ // Only territory lords. Realm 8 is 合道. Do not stack another party multiplier.
+ const gap=Math.min(2,Math.max(0,r-rank))
+ const ramp=[0,0,0,0,0,.08,.25,.55,1,1,1][r]||0
+ return [1+ramp*([6.5,8,9][gap]-1),1+ramp*([3,7,15][gap]-1)]
+}
 export function encounter(zone,slot,rank,paired,pets,pass,size=6,special41=0){
   const r=realm(zone),[map,name,lord,minis,rite]=route[zone-1]
   if(![slot,rank,pets,pass,size].every(Number.isInteger)||slot<0||slot>6||
@@ -46,10 +52,10 @@ export function encounter(zone,slot,rank,paired,pets,pass,size=6,special41=0){
     const early=Math.min(1,d)
     if(chief||elite){
       const pressure=elite?1.05+.10*early:boss?1.15+.30*early:1.10+.20*early
-      max=Math.round(max*pressure*(chief&&boss?1.25*1.033**(zone-1):1))
+      max=Math.round(max*pressure*(chief&&boss?lordScale44(r,rank)[0]*1.25*1.033**(zone-1):1))
     }
     const scale=boss||special41?(k?.54:.94):slot?(k?.62:1.08):.51*6/Math.max(5,size)
-    const force=(chief?1:difficulty)*scale*(1+.27*d)*(elite?1.2:1)
+    const force=(chief&&boss?lordScale44(r,rank)[1]:1)*(chief?1:difficulty)*scale*(1+.27*d)*(elite?1.2:1)
     const basic=2*Math.round((15+k*3+(boss?12+depth(zone,1)*1.5:0))*force)
     return {title,cell,max,hp:max,force,basic:teamAttack28(basic,paired,slot||special41)}
   })

@@ -85,9 +85,10 @@ export function stats(c,a){
   const power=a.power+(book&&a.power>0?(book.grade-a.grade)*(id>=280||!['全體','全體轉單體'].includes(scope)?29:18):0)+(bone?15*(level-1):0)
   const mult=id?(1+.05*c.rank)*(1+.05*(level-1))*(book?(1+.1*(book.grade-a.grade))*(1+.10*(book.level-1)+.02*book.stage):1):1
   const card=path44(c.physique),baseAtk=c.attack+(c.gear?.attack||0)
-  const attack=card.convert&&id&&effects[id]?.[0]==='雷'&&(bone||!/劍|刀|拳|掌|暗器|弓|鎚|槍/.test(school40(c,a)))?
-   (c.rates42?.[id]?.attack44??(baseAtk+Math.max(0,Math.round(1.6*((c.magic||0)-(c.strength||0)))))):baseAtk
-  const extra=id?(c.gear?.mods?.legacyArt30||0):0
+  const projected=id?c.rates42?.[id]?.attack44:null
+  const attack=projected??(card.convert&&id&&effects[id]?.[0]==='雷'&&(bone||!/劍|刀|拳|掌|暗器|弓|鎚|槍/.test(school40(c,a)))?
+   baseAtk+Math.max(0,Math.round(1.6*((c.magic||0)-(c.strength||0)))):baseAtk)
+  const extra=id&&projected==null?(c.gear?.mods?.legacyArt30||0):0
   const base=!id?46+attack:scope==='單體'?power+attack+extra:
     (46+attack+power+extra)*(['全體','全體轉單體'].includes(scope)?.52:.72)
   return {base,mult,school:id?school40(c,a):c.weapon,...cost(c,a)}
