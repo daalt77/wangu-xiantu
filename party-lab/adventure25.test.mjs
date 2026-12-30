@@ -103,7 +103,12 @@ test('report counts only shared stage wins, including offline partner and final 
   assert.equal(host.teamClears28,0)
   let guest=run('b','join',14001)
   assert.equal(guest.teamClears28,0)
-  for(let i=1;i<=20;i++)guest=run('b','sync',14001+5000*i,guest.seq+1)
+  assert.equal(guest.push,false)
+  for(let i=1;i<=20;i++){
+   const t=14001+5000*i
+   if(!guest.push&&guest.pass<5)guest=run('b','push',t-4999,guest.seq+1,{zone:guest.zone,wave:guest.wave,pass:guest.pass})
+   guest=run('b','sync',t,guest.seq+1)
+  }
   assert.equal(guest.party[0].online,false)
   assert.equal(guest.teamClears28,5)
   assert.equal(guest.pass,5)
@@ -165,4 +170,22 @@ test('guest can close without host and both recover receipts',()=>{
  assert.ok(receipt.closed)
  assert.deepEqual(run('b','open',61000),receipt)
  assert.ok(run('a','open',62000).closed)
+})
+
+test('manual challenge only, one victory per press, either partner can retreat',()=>{
+ const run=setup(),saved=[a.zone,c.attack,c.maxHP]
+ try{
+  a.zone=0;c.attack=1200;c.maxHP=15000
+  const host=run('a','create',0),g=run('b','join',1)
+  assert.equal(host.push,false);assert.equal(g.push,false)
+  const target=v=>({zone:v.zone,pass:v.pass,wave:v.wave})
+  const f=run('a','push',2,host.seq+1,target(g))
+  assert.equal(f.fight.slot,1)
+  const back=run('b','retreat',3,g.seq+1,target(f))
+  assert.equal(back.fight.slot,0);assert.equal(back.pass,0)
+  const again=run('b','push',4,back.seq+1,target(back))
+  const done=run('b','sync',60004,again.seq+1)
+  assert.equal(done.pass,1);assert.equal(done.push,false);assert.equal(done.fight.slot,0)
+  assert.equal(run('a','open',90000).pass,1)
+ }finally{[a.zone,c.attack,c.maxHP]=saved}
 })

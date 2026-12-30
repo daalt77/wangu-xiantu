@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.33</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.34</title><style>
 #foes.hasMiniD{position:relative}
 #foes.hasMiniD::before{content:"";position:absolute;inset:1% 16% 33.6%;background:var(--miniD) center bottom/contain no-repeat;pointer-events:none;z-index:1;filter:drop-shadow(0 4px 4px #080811cc) drop-shadow(0 0 6px #ffc46270);animation:miniBreathD 3.6s ease-in-out infinite;transform-origin:bottom center;transition:opacity .35s}
 #foes.hasMiniD.downMiniD::before{opacity:0}
@@ -1764,7 +1764,7 @@ const Party246=(()=>{
   if($('live25'))return
   loadingAdventure=true
   try{
-   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=33'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
+   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=34'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
    const info=await health.json()
    if(!health.ok||info.service!=='wangu-beta'||info.version!==25||info.adventure!==26)throw Error('server')
    if(uid!==who||atGate||rid||fieldActive())return
@@ -2890,7 +2890,7 @@ function eraseConfirmed(n){
 }
 
 // Keep this release identifier in sync with release.json when publishing.
-const gameRelease={build:173,version:'2.0.33',title:'雲端戰場'}
+const gameRelease={build:174,version:'2.0.34',title:'雲端戰場'}
 let latestRelease=null,checkingRelease=false,lastReleaseCheck=0
 function releaseNotes(){
  const next=latestRelease
@@ -5133,12 +5133,24 @@ function feed94(mask=3){
  show('<h2>一鍵吞噬・'+a.name+'</h2><p>點選可用品質，優先消耗低品質、低評分裝備。</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px">'+choices+'</div><small>排除已穿戴、鎖定、至寶、傳承、器魂、洗煉中及受保護裝備。</small><p>'+xpText94(a)+'　增加 '+Math.min(gain,room)+' 點'+(gain>room?'，溢出 '+(gain-room)+' 點不保留':'')+'</p>'+
  (items.length?'<b>將消耗 '+items.length+' 件</b>'+items.map(x=>'<p style="color:'+tint84(x)+'">'+x.q+'・'+x.name+'　'+badge184(x)+'　'+score66(x)+' 分　＋'+foodXP77(x)+'</p>').join('')+btn('確定吞噬 '+items.length+' 件','consume94()','gold action'):'<p>目前選取的品質沒有可用材料。</p>')+btn('返回','inspectGear()'))
 }
-function consume94(){
- if(!meal94)return
- const {a,items,gain,mask}=meal94;meal94=null
- if(selected()!==a||items.some(x=>!material185(a,x)||!(mask&(1<<grade(x)))))return inspectGear()
- const rare=items.filter(x=>grade(x)>=3)
- if(rare.length&&!confirm('將永久消耗 '+rare.length+' 件史詩、傳說或套裝，包含其技能及詞綴。確定吞噬？'))return feed94(mask)
+function consume94(final=false){
+ const job=meal94
+ if(!job||!D.open)return
+ const {a,items,gain,mask}=job
+ if(gearSaving||busy||echo86)return show('正在同步，尚未吞噬。'+btn('重新挑選','feed94('+mask+')'))
+ const signature=JSON.stringify([a,items])
+ if(selected()!==a||!data.items.includes(a)||items.some(x=>!material185(a,x)||!(mask&(1<<grade(x))))||
+    items.reduce((n,x)=>n+foodXP77(x),0)!==gain||final&&job.signature!==signature){
+  meal94=null;return show('裝備狀態已變更，未消耗材料。'+btn('重新挑選','feed94('+mask+')'))
+ }
+ if(items.some(x=>grade(x)>=3)&&!final){
+  job.signature=signature
+  return show('<h2>確認吞噬</h2><p>保留・'+plain73(a.name)+'　經驗 '+(a.feed77||0)+' → '+Math.min(need77(a),(a.feed77||0)+gain)+' / '+need77(a)+'</p>'+
+   red66('永久消耗 '+items.length+' 件裝備，招式與詞綴不會轉移。')+
+   '<details><summary>查看消耗清單</summary>'+items.map(x=>plain73(x.q+'・'+x.name)+'　'+score66(x)+' 分').join('<br>')+'</details>'+
+   btn('取消吞噬','meal94=null;feed94('+mask+')','gearline')+btn('確認消耗 '+items.length+' 件','consume94(true)','gold action gearline'))
+ }
+ meal94=null
  return feedCommit(a,items,gain)
 }
 function slash84(target,enemy=false,weapon=worn(0)){
@@ -7795,8 +7807,8 @@ function saleSummary18(){
 }
 function sellMenu(){
  saleBatch=null
- const list=data.items.filter(canSell),{counts,bulk,other,kept}=saleSummary18()
- const preview=list.length?btn('預覽出售 '+list.length+' 件・＋'+saleTotal(list)+' 靈石','previewSale()','gearline gold'):'<p>已勾選品質可售 0 件</p>'
+ const pool=data.items.filter(canSell),best=saleBest34(pool),list=pool.filter(a=>!best.has(a)),{counts,bulk,other,kept}=saleSummary18()
+ const preview=list.length?btn('預覽出售 '+list.length+' 件・＋'+saleTotal(list)+' 靈石','previewSale()','gearline gold'):'<p>排除最高分裝備後可售 0 件</p>'
  const rows=[0,4,1,2,3].map(i=>{
   const q=qualities[i],on=data.sell.includes(q),[n,total]=counts.get(q)
   return btn((on?'開':'關')+' ・ '+q+'　'+prices[i]+' 靈石<br><small>可售 '+n+' / '+total+' 件</small>','toggleSale('+i+')','gearline '+(on?'gold':''))
@@ -7811,16 +7823,16 @@ function sellMenu(){
   '<small>保護同時適用出售與吞噬。</small><p>累計收入 '+data.sold+' 靈石</p>')
 }
 function previewSale(){
- const list=data.items.filter(canSell)
- if(!list.length)return sellMenu()
+ const pool=data.items.filter(canSell),best=saleBest34(pool),list=pool.filter(a=>!best.has(a))
+ if(!list.length)return show('最高分裝備已保留，目前沒有其他可出售的裝備。'+btn('返回設定','sellMenu()'))
  saleBatch=list
- show('<h2>確認出售背包裝備</h2>'+qualities.filter(q=>list.some(a=>a.q===q)).map(q=>{
+ show('<h2>確認出售背包裝備</h2><p>已排除各部位與流派最高分，法寶保留前兩名及同分裝備。</p>'+qualities.filter(q=>list.some(a=>a.q===q)).map(q=>{
  const rows=list.filter(a=>a.q===q)
  return '<details><summary>'+q+'・'+rows.length+' 件　＋'+saleTotal(rows)+' 靈石</summary>'+rows.map(a=>a.name+' ＋'+gearPoints10(a.slot,a.v)+gearUnit10(a.slot)).join('<br>')+'</details>'
  }).join('')+'<p>出售後無法復原。要保留的裝備請先鎖定。</p>'+btn('確認出售 '+list.length+' 件・＋'+saleTotal(list)+' 靈石','finishSale()','gearline gold')+btn('返回設定','sellMenu()'))
 }
 function finishSale(mode=0){
- if(gearSaving||busy||!slotCheck())return
+ if(gearSaving||busy||echo86||!slotCheck())return show('同步或存檔核對尚未完成，未出售裝備。請稍後再試。')
  const sold=saleBatch
  if(!sold?.length||current!==3)return
  const index=mode===1?inventoryIndex20():null
@@ -15436,7 +15448,22 @@ function reason20(a,index){
  return saleHold18(copy)||'已核對舊裝'
 }
 let review20=null
-function bulk20(include=false){
+function saleBest34(pool){
+ const groups=new Map(),best=new Set()
+ for(const a of pool){
+  const type=gearType(a),key=type===0?'武器'+(a.weaponSchool||''):type
+  if(!groups.has(key))groups.set(key,[])
+  groups.get(key).push(a)
+ }
+ for(const [key,items] of groups){
+  const count=key===5?2:1
+  const scores=items.map(score66).sort((a,b)=>b-a)
+  const limit=scores[Math.min(count,scores.length)-1]
+  for(const a of items)if(score66(a)>=limit)best.add(a)
+ }
+ return best
+}
+function bulk20(include=false,safe=true){
  const index=inventoryIndex20(),held=new Map(),normal=[],old=[]
  for(const a of data.items){
   const why=reason20(a,index)
@@ -15444,7 +15471,9 @@ function bulk20(include=false){
   else if(why==='已核對舊裝')old.push(a)
   else if(why!=='已穿戴'&&why!=='特殊物品')held.set(why,(held.get(why)||0)+1)
  }
- const rows=include?normal.concat(old):normal
+ const pool=include?normal.concat(old):normal
+ const best=safe?saleBest34(pool):new Set()
+ const rows=pool.filter(a=>!best.has(a))
  saleBatch=rows
  review20={rows,old:new Set(include?old:[]),snapshot:rows.map(a=>[a.id,a.q,a.name])}
  const details=low223.map(q=>{
@@ -15454,11 +15483,13 @@ function bulk20(include=false){
  }).join('')
  const info=Array.from(held,([k,n])=>k+' '+n+' 件').join('、')
  show('<h2>一鍵出售・全背包</h2>'+
-  (old.length?'<p>已核對舊裝 '+old.length+' 件 ・ '+(include?'已納入':'尚未納入')+'</p>'+btn(include?'排除舊裝':'納入已核對舊裝 '+old.length+' 件','bulk20('+(!include)+')','gearline'):'')+
+  (safe?'<p>已保留各部位、各武器流派最高分，法寶保留前兩名。同分一併保留。</p><details><summary>保留清單・'+best.size+' 件</summary>'+[...best].map(a=>plain73(a.name)+' ・ '+score66(a)+' 分').join('<br>')+'</details>':red66('已關閉最高分保護，清單可能包含最佳裝備。'))+
+  btn(safe?'本次取消最高分保護':'恢復最高分保護','bulk20('+include+','+(!safe)+')','gearline')+
+  (old.length?'<p>已核對舊裝 '+old.length+' 件 ・ '+(include?'已納入':'尚未納入')+'</p>'+btn(include?'排除舊裝':'納入已核對舊裝 '+old.length+' 件','bulk20('+(!include)+','+safe+')','gearline'):'')+
   (details||'<p>目前可售 0 件</p>')+
   (info?'<p>保留 ・ '+info+'</p>':'')+
   (rows.length?'<p>含所有部位及法寶，點品質查看清單。出售後無法復原。</p>'+btn('確認出售 '+rows.length+' 件・＋'+saleTotal(rows)+' 靈石','finishSale(1)','gold action'):'')+
-  btn('查看出售保護設定','sellMenu()','gearline'))
+  btn('取消出售','saleBatch=null;review20=null;pop.close()','gearline')+btn('查看出售保護設定','sellMenu()','gearline'))
 }
 function offer223(bulk){
  if(current!==3||busy)return
@@ -15466,7 +15497,7 @@ function offer223(bulk){
  const a=selected()
  if(!a||!tradeable223(a))return show('此裝備目前不可出售。')
  saleBatch=[a]
- show('<h2>出售裝備</h2>'+plain73(a.name)+'<p>出售後無法復原。</p>'+btn('確認出售 1 件・＋'+saleTotal([a])+' 靈石','finishSale(2)','gold action'))
+ show('<h2>出售裝備</h2>'+plain73(a.name)+' ・ '+score66(a)+' 分<p>出售後無法復原。</p>'+btn('取消出售','saleBatch=null;pop.close()','gearline')+btn('確認出售 1 件・＋'+saleTotal([a])+' 靈石','finishSale(2)','gold action gearline'))
 }
 function detail223(a){
  const active=worn(gearTarget(a)),delta=score66(a)-score66(active)
@@ -16155,6 +16186,11 @@ function open63(only){
  setTimeout(check,150);return
  }
  plan63=better63(only)
+ for(const row of plan63){
+  const saved=data.worn
+  row.xpBefore=mod('xp79')
+  try{data.worn={...saved,[row.i]:row.a.id};row.xpAfter=mod('xp79')}finally{data.worn=saved}
+ }
  if(!plan63.length)return show('<h2>裝備比較</h2>目前沒有評分更高的裝備。')
  const line=(x,i)=>x?x.q+'・'+x.name+'〔'+score66(x)+' 分〕 ＋'+value10(x,i)+gearUnit10(i):'未裝備'
  const traits=x=>{
@@ -16162,13 +16198,17 @@ function open63(only){
  const art=x.q==='傳說'&&relicArts.find(a=>a.name===legendName(x))
  return sealNote(x)+(art?'<p>專屬招式・'+art.move+'</p>':'')+setText(x.setId)+echoText(x)+imprint(x)+runes(x)
  }
- show('<h2>'+(only?'發現更好的裝備':'一鍵穿裝')+'</h2><small>評分不含強化，數值已計入換裝後的欄位加成。依主屬性、天生效果、詞綴及特殊效果估分，不代表實戰傷害。請確認套裝、流派與綁定招式，主屬性下降時預設不勾選。</small>'+
- plan63.map(({i,a,old},j)=>'<div class="fit63"><label><input type="checkbox" '+(value10(a,i)>=value10(old,i)?'checked':'')+' id="use63_'+j+'"> '+slotTitle(i)+'　'+gearLabels188[i]+(value10(a,i)>value10(old,i)?' ＋':' ')+ +(value10(a,i)-value10(old,i)).toFixed(2)+gearUnit10(i)+'<small>'+line(old,i)+'</small><b>→ '+line(a,i)+'</b></label><details><summary>查看單件換裝增減</summary>'+swapSheet30(a,i)+'</details><details><summary>比較特殊效果</summary>現裝'+(traits(old)||'・無')+'<hr>新裝'+(traits(a)||'・無')+'</details></div>').join('')+btn(only?'立即穿上':'一鍵穿上勾選裝備','apply63()','gold action'))
+ show('<h2>'+(only?'發現更好的裝備':'一鍵穿裝')+'</h2><small>評分不含強化，數值已計入換裝後的欄位加成。依主屬性、天生效果、詞綴及特殊效果估分，不代表實戰傷害。請確認套裝、流派與綁定招式，主屬性或戰鬥經驗加成下降時預設不勾選。</small>'+
+ plan63.map(({i,a,old,xpBefore,xpAfter},j)=>'<div class="fit63"><label><input type="checkbox" '+(xpAfter>=xpBefore&&value10(a,i)>=value10(old,i)?'checked':'')+' id="use63_'+j+'"> '+slotTitle(i)+'　'+gearLabels188[i]+(value10(a,i)>value10(old,i)?' ＋':' ')+ +(value10(a,i)-value10(old,i)).toFixed(2)+gearUnit10(i)+'<small>'+line(old,i)+'</small><b>→ '+line(a,i)+'</b>'+(xpAfter<xpBefore?red66('戰鬥經驗加成 '+xpBefore+'% → '+xpAfter+'%（預設保留現裝）'):'')+'</label><details><summary>查看單件換裝增減</summary>'+swapSheet30(a,i)+'</details><details><summary>比較特殊效果</summary>現裝'+(traits(old)||'・無')+'<hr>新裝'+(traits(a)||'・無')+'</details></div>').join('')+btn('取消換裝','pop.close()','gearline')+btn(only?'立即穿上':'一鍵穿上勾選裝備','apply63()','gold action gearline'))
 }
 function apply63(){
- if(busy||!D.open)return
+ if(!D.open)return
+ if(busy||gearSaving||echo86)return show('正在同步，未換裝。請稍後重新比較。')
  const chosen=plan63.filter((_,j)=>$('use63_'+j)?.checked)
- if(!chosen.length)return D.close()
+ if(!chosen.length){
+  if(!$('empty34'))D.querySelector('.popBody').insertAdjacentHTML('afterbegin','<p role="status" id="empty34">尚未勾選任何裝備，已保留現裝。</p>')
+  $('empty34').scrollIntoView({block:'nearest'});return
+ }
  for(const {i,id,oldId} of chosen){
   const a=data.items.find(x=>x.instanceId===id),old=worn(i)
   if(!a||old?.id!==oldId||old&&score66(a)<=score66(old))return open63()

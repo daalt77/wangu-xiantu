@@ -160,7 +160,7 @@ function attack(r) {
     r.push=false
   }else if(slot){
     r.pass=slot
-    if(r.pass===5)r.push=false
+    if(r.players[0].session||r.pass===5)r.push=false
   }
   nextWave(r)
 }
@@ -214,7 +214,7 @@ export function step(previous, uid, command, now,lab=false) {
       r.players.push(me)
       if(!r.battleMs&&!r.players[0].swings&&r.fight.enemies.every(e=>e.hp===e.max)) nextWave(r)
     } else {
-      valid(['resume','sync','pause','push','next','leave','claim','settings'].includes(action) ||
+      valid(['resume','sync','pause','push','retreat','next','leave','claim','settings'].includes(action) ||
             (action==='create' && !previous))
       if(action==='settings'){
         // A client can reorder existing slots, never declare skills or stats.
@@ -239,6 +239,14 @@ export function step(previous, uid, command, now,lab=false) {
           r.zone++; r.pass=0; r.cleared=false; r.push=false
           nextWave(r)
         }
+      }
+      if(action==='retreat'){
+        valid(me.session)
+        if(r.push&&command.wave===r.wave&&command.zone===r.zone&&command.pass===r.pass){
+          r.push=false
+          nextWave(r)
+        }
+        me.until=now+LEASE
       }
       if(action==='leave') r.closed=true
     }

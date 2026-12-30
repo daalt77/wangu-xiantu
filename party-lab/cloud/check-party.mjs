@@ -22,7 +22,7 @@ async function run(uid,action,prev){
  const session=uid.repeat(36)
  const state=JSON.stringify({...a,name:uid==='a'?'甲仙':'乙仙',adventure25:{session},evo29:{2:uid==='a'?2:1}})
  const kit=prev&&action!=='join'?null:buildFromRecord(uid,{...record,state},c)
- const input={action,session,code:prev?.code,seq:(prev?.seq||0)+1}
+ const input={action,session,wave:prev?.wave,pass:prev?.pass,zone:prev?.zone,code:prev?.code,seq:(prev?.seq||0)+1}
  const v=JSON.parse(JSON.stringify(official(sql,uid,input,kit,now,()=> '0123456789ab0123456789ab')))
  assert.ok(!v.error,action+' '+v.error)
  return v
@@ -40,8 +40,16 @@ try{
   assert.deepEqual(view.party.map(p=>p.pets[0].stage29).sort(),[1,2])
   assert.equal(view.party.filter(p=>p.self).length,1)
  }
+ assert.equal(x.push,false);assert.equal(v.push,false)
+ const challenge=await run('b','push',v)
+ assert.equal(challenge.fight.slot,v.pass+1)
+ const observed=await run('a','open',u)
+ assert.equal(observed.wave,challenge.wave)
+ const back=await run('a','retreat',observed)
+ assert.equal(back.fight.slot,0);assert.equal(back.pass,v.pass)
  now+=12000
- let next=await run('b','sync',v)
+ let next=await run('b','sync',challenge)
+ assert.equal(next.push,false)
  assert.ok(next.seq>v.seq)
  for(let i=0;i<5&&!next.training31["bell-1"];i++){now+=12000;next=await run("b","sync",next)}
  assert.ok(next.training31['bell-1']>0)
