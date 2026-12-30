@@ -7,7 +7,7 @@ const rules=src.slice(src.indexOf('function daoFactor42'),src.indexOf('export fu
 test('same dao damage, mana and shield rules in both engines',()=>{
  assert.ok(readFileSync(new URL('../index.html',import.meta.url),'utf8').includes(rules))
  const factor=Function(rules+';return daoFactor42')()
- for(const [id,school,el,hp,d,w,s,n] of [[116,'','',1,1,0,0,18],[129,'刀法','',.5,0,0,0,18],[137,'槍法','',.51,0,0,0,16],[141,'扇法','',1,0,0,0,25],[145,'杖法','',1,0,1,0,20],[149,'鎚法','',1,0,0,1,22],[153,'弓法','',.3,0,0,0,25],[160,'','雷',1,0,0,1,18]]){
+ for(const [id,school,el,hp,d,w,s,n] of [[116,'','',1,1,0,0,18],[129,'刀法','',.5,0,0,0,18],[137,'槍法','',.51,0,0,0,16],[141,'扇法','',1,0,0,0,25],[145,'杖法','',1,0,1,0,0],[149,'鎚法','',1,0,0,1,22],[153,'弓法','',.3,0,0,0,25],[160,'','雷',1,0,0,1,18]]){
   assert.equal(factor(i=>i===id,school,el,hp,d,w,s),1+n/100)
   assert.equal(factor(()=>false,school,el,hp,d,w,s),1)
  }

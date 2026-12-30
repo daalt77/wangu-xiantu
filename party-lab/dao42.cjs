@@ -10,10 +10,30 @@ await p.evaluate(async()=>{
 data.created=true;current=0;document.querySelector('#gate')?.remove();M.hidden=false;M.classList.remove('reading','born');document.body.className='';M.style.setProperty('display','flex','important');M.style.setProperty('visibility','visible','important')
 
  const ensure=(ok,label)=>{if(!ok)throw Error(label)}
+ const old={knownBooks:[82],practice:{82:2200},bookRanks:{82:8},sutra221:{pages:{82:20,'82-2':15,'82-3':7}}}
+ migrateGu45(old);migrateGu45(old)
+ ensure(old.keepStage42[82]===6&&old.sutra221.pages[82]===42&&old.bookRanks[82]===8,'migration')
+ ensure(library[145].name==='長河經'&&library[82].grade===3&&library[82].skill===109,'ids')
+ data.knownBooks=[82,115,140,141,145,157];data.practice=[];data.support=[];data.inherit30=[]
+ for(const i of data.knownBooks)data.practice[i]=24
+ data.master=157;data.practice[157]=0;data.body=[];data.moves=[];data.slots=[];data.items=[];data.worn={};data.pets={};data.form49=0
+ reset89()
+ const rate=critRate(true),burst=critMultiplier(291),pd=defenseRating188(false),md=defenseRating188(true),cost=manaCost(291)
+ data.master=157;data.practice[157]=24
+ ensure(critRate(true)>=rate+19.99&&Math.abs(critMultiplier(291)-burst-.12)<1e-8,'crit')
+ data.master=115
+ ensure(defenseRating188(false,0)>=1102&&defenseRating188(true,0)>=1065,'guard')
+ data.master=145
+ ensure(manaCost(291)===2*cost&&lifeCost(291)===skills[291][1]&&cost56(291).includes('靈力'),'river')
+ ensure(atk(291)===Math.round(stat('根骨')/10+offense188(291)*1.6+gear188(0)+bonus(291)+damageBonus(291)+overflow188()+swiftAttack188(291)),'VIT')
+ data.master=82
+ ensure(limit124('poison55')===20&&rune(9)===0,'gu')
+ data.master=140;battle=2
+ ensure(layer125('fire',800,0)===375&&layer125('fire',800,1)===300,'flame')
  const ids=library.filter(b=>b.grade===3).map(b=>b.id)
- ensure(ids.length===18,'catalog')
+ ensure(ids.length===19&&!daoText42[82],'catalog')
  data.knownBooks=[6,...ids];data.practice=[];data.bookRanks=[];data.support=[];data.promoted2={6:3}
- for(const i of ids){
+ for(const i of ids.filter(i=>i!==82)){
   data.master=i;data.practice[i]=23;ensure(!dao42(i),'locked '+i)
   data.practice[i]=24;ensure(dao42(i)&&daoInfo42(i).includes('已啟用'),'active '+i)
   data.master=6;ensure(!dao42(i),'inactive '+i)

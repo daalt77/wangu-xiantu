@@ -1,5 +1,5 @@
 import {giftBuff44} from './divine44.mjs'
-import {swiftDelta44,petEl44,petScale44,thorns44,path44,pathFactor44,pathBonus44,bodyHit44,bodyDefense44,gust44,wind44,wardAbsorb44,frostHit44} from './path44.mjs'
+import {swiftDelta44,petEl44,petScale44,thorns44,path44,pathFactor44,pathBonus44,bodyHit44,bodyDefense44,goldGuard45,goldAbsorb45,gust44,wind44,wardAbsorb44,frostHit44} from './path44.mjs'
 import {foePower44,foeEvade44,discharge44,voidDodge44,voidDamage44,voidTurns44,voidHeal44,voidEvade44,endDaze44,addVolt44,charged44,electric44,daze44,miss44} from './control44.mjs'
 import {cap44,add44,value44,context44,tick44} from './dot44.mjs'
 import {guardedDamage42,shock37,guardCheck37,counter37,spellHits188} from './rules37.mjs'
@@ -43,7 +43,7 @@ export function stack(c,e,key,rng,base=c.attack+(c.gear?.attack||0)||0,count=1,l
  if(!e.hp||!forced&&!proc(c,rng))return
  const bonus=({fire:(path44(c.physique).cap||0)+(c.dao42?.includes(112)?1:0),bleed:c.bleedStyle||0,poison:Math.floor(mod(c,'venom184'))})[key]+(c.extraCap?.[key]||0)
  const d=(e.dots??={})[key]??={values:[]}
- add44(d,key,cap44(key,bonus,c.physique),count,value44(key,base,c.rank,c.strongDot,mod(c,'e79火')+(path44(c.physique).火||0),c.fireRune||0),c.physique,c.owner44)
+ add44(d,key,cap44(key,bonus,c.physique),count,Math.round(value44(key,base,c.rank,c.strongDot,mod(c,'e79火')+(path44(c.physique).火||0),c.fireRune||0)*(key==='poison'&&c.gu45?1.25:key==='fire'&&c.flame45?1.5*(e.chief||e.special45?1.25:1):1)),c.physique,c.owner44)
 }
 export function onHit(c,a,e,v,rng,first=true,now=0,others=[],discharged=false){
  if(!e.hp)return
@@ -155,7 +155,7 @@ export function defend37(e,p,d,rng,emit,name='',mitigate,single=true){
  d=Math.round(d*(e.weakenDiv44>now?1-e.weakenPct44:1));const power=Math.round(d*(e.rage29>now?1.1:1))
  const magic=spellHits188.has(name)
  
- const dodge=giftBuff44(p,'windDodge',now)+Math.min(.6,giftBuff44(p,"avoid",now)+(p.build.agility||0)*((1+.05*gust44(p,now))*(1+giftBuff44(p,'agi',now))-1)/1000+voidDodge44(p.build.physique)+boost29(p,'dodge')+(g?.dodge??((stats.閃避||0)/100))+(active(p,11)?.05:0)+(p.eyesUntil37>now?.25:0)+(p.spirit31?.dodge?.15:0))
+ const dodge=giftBuff44(p,'windDodge',now)+Math.min(.6,(p.fan45||0)/100+giftBuff44(p,"avoid",now)+(p.build.agility||0)*((1+.05*gust44(p,now))*(1+giftBuff44(p,'agi',now))-1)/1000+voidDodge44(p.build.physique)+boost29(p,'dodge')+(g?.dodge??((stats.閃避||0)/100))+(active(p,11)?.05:0)+(p.eyesUntil37>now?.25:0)+(p.spirit31?.dodge?.15:0))
  const forced=p.forceDiv44||p.ward||p.guardTurns37>0
  let firstRoll44
  const roll=guardCheck37(g||{disabled:path44(p.build.physique).noGuard,limit:90,base:(stats.格擋||0)+(path44(p.build.physique).guard||0),spell:0},magic,giftBuff44(p,'guard',now)+(p.blockUntil37>now?20:0)+100*boost29(p,'block'),forced,miss44(e,now,foeEvade44(dodge,mitigate?.monster?.(e))),()=>{const x=rng();firstRoll44??=x;return x})
@@ -199,7 +199,14 @@ export function defend37(e,p,d,rng,emit,name='',mitigate,single=true){
  if(!p.hp&&card.save&&!p.saved44){p.saved44=true;p.hp=Math.ceil(p.build.maxHP*card.save/100)}
  const taken=before-p.hp
  if(blocked){
-  if(p.hp&&p.build.dao42?.includes(115))p.shield=Math.max(p.shield||0,Math.min(Math.floor(p.build.maxHP*.2),(p.shield||0)+Math.floor(p.build.maxHP*.05)))
+  if(p.hp&&p.build.dao42?.includes(115)){
+   const burst=goldGuard45(p,p.build.maxHP),hits=[]
+   if(burst)for(const foe of mitigate?.foes||[e])if(foe.hp){
+    const hit=absorb(foe,mitigate?mitigate(foe,burst,p,null,hits):burst)
+    foe.hp-=hit;hits.push({cell:foe.cell,damage:hit})
+   }
+   if(hits.length)emit({counter:true,name:'金身護道',hits})
+  }
   if(p.hp&&p.build.physique===4)p.hp=Math.min(p.build.maxHP,p.hp+Math.round(p.build.maxHP*.01))
   if(p.hp&&g){
    p.hp=Math.min(p.build.maxHP,p.hp+g.hp)
@@ -278,7 +285,7 @@ export function receive(e,p,d,emit){
  d=wardAbsorb44(p,d,p.time29)
  p.shield??=0
  const absorbed=Math.min(d,p.shield)
- p.shield-=absorbed;d-=absorbed
+ p.shield-=absorbed;d-=absorbed;d=goldAbsorb45(p,d)
  for(const id of [9,5]){
    const u=active(p,id)
    if(!u)continue

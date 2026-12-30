@@ -56,6 +56,18 @@ export function thunderWard44(x,max,now){
  x.thunder44=Math.round(max*.1)
  x.thunderEnd44=now+4000
 }
+export function goldGuard45(x,max){
+ const cap=Math.floor(max*.2)
+ x.gold45=Math.min(cap,(x.gold45||0)+Math.ceil(max*.05))
+ if(x.gold45<cap)return 0
+ x.gold45=0
+ return cap
+}
+export function goldAbsorb45(x,d){
+ const n=Math.min(x.gold45||0,d)
+ if(n)x.gold45-=n
+ return d-n
+}
 export function wind44(x,max,now,hp=0){
  x.windHP44=Math.min(Math.floor(max*.20),(x.windEnd44>now?x.windHP44:0)+Math.round(max*.05))
  x.windEnd44=now+5000
@@ -68,11 +80,11 @@ export function fireHeal44(x,now,damage,hp,max){
  if(n)log.push([now,n])
  return n
 }
-export function wardLeft44(x,now){return (x?.thunderEnd44>now?x.thunder44:0)+(x?.windEnd44>now?x.windHP44:0)}
+export function wardLeft44(x,now){return (x?.gold45||0)+(x?.thunderEnd44>now?x.thunder44:0)+(x?.windEnd44>now?x.windHP44:0)}
 export function wardAbsorb44(x,d,now){
  const w=x.windEnd44>now?Math.min(d,x.windHP44):0
  if(w){x.windHP44-=w;d-=w}
- const n=Math.min(d,wardLeft44(x,now))
+ const n=Math.min(d,x.thunderEnd44>now?x.thunder44:0)
  if(n)x.thunder44-=n
  return d-n
 }

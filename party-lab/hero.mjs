@@ -17,7 +17,6 @@ function daoFactor42(has,school,el,hp,daze,weak,shock){
  if(school==='刀法'&&hp<=.5&&has(129))n+=18
  if(school==='槍法'&&hp>.5&&has(137))n+=16
  if(school==='扇法'&&hp>=1&&has(141))n+=25
- if(school==='杖法'&&weak&&has(145))n+=20
  if(school==='鎚法'&&shock&&has(149))n+=22
  if(school==='弓法'&&hp<=.3&&has(153))n+=25
  if(el==='雷'&&shock&&has(160))n+=18
@@ -47,7 +46,7 @@ export function speed(c) {
 export const interval=c=>Math.max(1,Math.round(2070/speed(c)))
 export function reset(p){
   p.hp=p.build.maxHP;p.mp=p.build.maxMP;p.pos=0;p.swings=0;p.fast=false;p.aura=0
-  p.windEnd44=0;p.burnLog44=[];p.grovePaused44=false;p.thunder44=p.thunderEnd44=0;p.chargeDiv44=0;p.gifts44={};p.evadeDiv44=p.forceDiv44=p.repeatDiv44=false
+  p.fan45=p.gold45=0;p.windEnd44=0;p.burnLog44=[];p.grovePaused44=false;p.thunder44=p.thunderEnd44=0;p.chargeDiv44=0;p.gifts44={};p.evadeDiv44=p.forceDiv44=p.repeatDiv44=false
   p.saved44=false;p.gust44=p.gustEnd44=0;p.spirit31={}
   startPets(p)
   p.wait=interval(p.build)
@@ -63,8 +62,8 @@ function forArt40(c,a){
 }
 function cost(c,a) {
   c=forArt40(c,a)
-  const life=a.id===130?27:c.blood?a.cost:0
-  const mana=life?0:2*Math.ceil(a.cost*(c.frugal?.8:1)*(1-Math.min(40,c.thrift79||0)/100))
+  const life=c.river45?a.cost+(a.id===130?27:0):a.id===130?27:c.blood?a.cost:0
+  const mana=life&&!c.river45?0:(c.river45?4:2)*Math.ceil(a.cost*(c.frugal?.8:1)*(1-Math.min(40,c.thrift79||0)/100))
   return {life,mana}
 }
 export function select(p){
@@ -148,6 +147,8 @@ function act40(p,party,enemies,rand,mitigate,a){
   let bypass=!!rates?.bypass&&rand()<.2
   const critRate=Math.min(80,(id?card.crit||0:0)+(rates?.crit??kit?.stats.暴擊??0)+(p.eyesUntil37>p.time29?25:0)+(p.pets?.some(u=>u.hp&&u.id===17)?5:0)+100*boost29(p,'crit'))
   const crit=!!(s.crit||(!s.started&&kit?.levels.裂雲長弓>=3)||critRate>0&&rand()*100<critRate)
+  if(c.fan45&&id&&effects[id]?.[0]==='風')p.fan45=Math.min(5,(p.fan45||0)+1)
+  const guTargets45=new Set()
   const first=enemies.find(y=>y.hp)
   const ctx={type:'act',attack:![3,8,133].includes(id),basic:!id,el:effects[id]?.[0],group:scope==='全體',crit,mana}
   const target31=e=>({hp:e.hp/e.max,boss:e.chief,weak:e.weak,bleed:e.dots?.bleed?.values.length,poison:e.dots?.poison?.values.length,fire:e.dots?.fire?.values.length,stun:e.ice29>p.time29})
@@ -196,7 +197,9 @@ function act40(p,party,enemies,rand,mitigate,a){
           if(rand()*100<rate){(event.misses42??=[]).push({cell:foe.cell,guard:true});continue}
         }
         if(id===9||kind===13)stack(c,foe,'bleed',rand,raw)
-        const rawHit=Math.round(amount*((rates?.rune44??1)+(foe.hp<=foe.max/2?(rates?.finishRune44||0)/100:0))*beastSkill44(kind,p.pets?.some(u=>u.hp>0))*(rates?.training44??1)*(id?daoFactor42(has42,school,effects[id]?.[0],foe.hp/foe.max,foe.daze||foe.daze29>p.time29,foe.weak,charged44(foe,p.time29)):1)*(kit?bonus31(kit,s,{...ctx,...target31(foe)}):1)*(crit?(rates?.mult??(1.5+(card.burst||0)/100))*(1+boost29(p,'critical')):1)*factor(p,a,foe))
+        if(id&&c.gu45&&!guTargets45.has(foe)){guTargets45.add(foe);stack(c,foe,'poison',rand,raw,1,5,true)}
+        const book45=(c.gu45&&(id===109||effects[id]?.[1]==="中毒")?1.25:1)*(id&&c.river45?1.2:1)*(id&&kind===6&&c.guard37?.strong?1.5:1)*(c.fan45&&(id===247||scatter)?1.12:1)*(c.flame45&&(foe.chief||foe.special45)?1.25:1)
+        const rawHit=Math.round(amount*book45*((rates?.rune44??1)+(foe.hp<=foe.max/2?(rates?.finishRune44||0)/100:0))*beastSkill44(kind,p.pets?.some(u=>u.hp>0))*(rates?.training44??1)*(id?daoFactor42(has42,school,effects[id]?.[0],foe.hp/foe.max,foe.daze||foe.daze29>p.time29,foe.weak,charged44(foe,p.time29)):1)*(kit?bonus31(kit,s,{...ctx,...target31(foe)}):1)*(crit?(rates?.mult??(1.5+(card.burst||0)/100))*(1+boost29(p,'critical')):1)*factor(p,a,foe))
         const hit44=mitigate?mitigate(foe,rawHit,p,a,event.hits,crit):rawHit
         const damage=absorb(foe,hit44)
         foe.hp-=damage
