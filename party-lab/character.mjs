@@ -74,9 +74,9 @@ export function character(uid,{owner,record,calculated:c}){
  const rates42={}
  for(const i of [0,...unlocked]){
   const v=c.rates42?.[i]
-  if(v)rates42[i]={hit:num(v.hit,0,1),cut:num(v.cut,0,80),bypass:v.bypass===true,crit:num(v.crit,0,80),mult:num(v.mult,1,1000),status:num(v.status,0,10)}
+  if(v)rates42[i]={linked9:i===9&&v.linked9===true,hit:num(v.hit,0,1),cut:num(v.cut,0,80),bypass:v.bypass===true,crit:num(v.crit,0,80),mult:num(v.mult,1,1000),status:num(v.status,0,10)}
  }
- return profile({...stats,rates42,dao42:[0,112,113,114,115,116,117,118,119,128,129,137,141,145,149,153,157,160].filter(i=>active.includes(i)&&stage(i)>0),...(weapon?{other40,kitOther,capOther40:{fire:cap31(kitOther,"fire")+ +has(83)+2*has(112),poison:cap31(kitOther,"poison")+ +has(82)+2*has(105),bleed:cap31(kitOther,"bleed")+ +has(84)+2*has(106)}}:{}),...(g?{guard37}:{}),...(Object.keys(kit.levels).length?{kit31:kit,ids31:equipped.filter(x=>book31.has(x.name)&&/^[a-z0-9-]{1,80}$/i.test(x.id)).map(x=>x.id)}:{}),revision,identity:{name:a.name,race:integer(a.race,0,15),gender:a.gender188==='女'?'女':'男'},
+ return profile({...stats,rates42,bleedStyle:integer(c.bleedStyle??0,0,9),dao42:[0,112,113,114,115,116,117,118,119,128,129,137,141,145,149,153,157,160].filter(i=>active.includes(i)&&stage(i)>0),...(weapon?{other40,kitOther,capOther40:{fire:cap31(kitOther,"fire")+ +has(83)+2*has(112),poison:cap31(kitOther,"poison")+ +has(82)+2*has(105),bleed:cap31(kitOther,"bleed")+ +has(84)+2*has(106)}}:{}),...(g?{guard37}:{}),...(Object.keys(kit.levels).length?{kit31:kit,ids31:equipped.filter(x=>book31.has(x.name)&&/^[a-z0-9-]{1,80}$/i.test(x.id)).map(x=>x.id)}:{}),revision,identity:{name:a.name,race:integer(a.race,0,15),gender:a.gender188==='女'?'女':'男'},
    rank:realm(a),physique:integer(a.form49??-1,-1,48),moves,slots,sequence,unlocked,levels,books,companions,study,evo29:Object.fromEntries(companions.map(i=>[i,level29(a,i)])),
    basicOnlyG:a.basicOnlyG===true,maxHP:integer(c.maxHP,1,100000000),maxMP:integer(c.maxMP,1,10000000),
    attack:integer(c.attack,0,10000000),gear:{attack:Math.round(num(weapon?.v??0)*(1000+18*integer(a.slotForge30?.[0]??0,0,50))/1000),school:weapon?.weaponSchool,mods},

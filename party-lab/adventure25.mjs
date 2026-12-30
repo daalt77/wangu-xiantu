@@ -66,7 +66,7 @@ body main:not(.reading):has(#live25) #scroll{display:none!important}
 #live25.play26 section[data-controls] .report34{border:0;background:transparent;font:11px/1.2 system-ui;white-space:pre-line;color:#fff5de;justify-self:end}
 #live25.play26 .enemy26 .mp26::-webkit-progress-value{background:#3987cc}
 #live25.play26 .enemy26 .mp26{accent-color:#3987cc;height:4px}
-#live25.play26 .enemy26 em{font:700 10px/1.1 serif;color:#f7d992}
+#live25.play26 .enemy26 em{font:700 10px/1.1 serif;white-space:nowrap;color:#f7d992}
 #live25.play26 .enemy26{line-height:1.05;font-size:clamp(11px,3.2vw,15px)}
 #live25.play26 .enemy26 progress{margin:1px auto}
 #live25.play26 .notify21[hidden]{display:none!important}
@@ -96,9 +96,14 @@ function taunt37(arena,v,api,now){
   const sec=e.hp&&until>now?Math.ceil((until-now)/1000):0
   const node=arena.children[1].querySelector('[data-cell="'+e.cell+'"]')
   if(!node)continue
-  const text=sec?'怒 '+sec:b?.cast!=null?'施法中':'普攻'
+  const bleed=e.hp&&e.dots?.bleed, layers=bleed?.values?.length||0
+  const state=sec?'怒 '+sec:b?.cast!=null?'施法中':''
+  const compact=v.fight.slot&&i>0&&state
+  const text=layers?(compact?'血'+layers:'流血×'+layers)+(state?' '+state:''):state||'普攻'
+  const hint=layers?'流血 '+layers+' 層，剩餘 '+bleed.left+' 次':''
+  if(node.lastChild.title!==hint)node.lastChild.title=hint
   if(node.lastChild.textContent!==text)node.lastChild.textContent=text
-  node.lastChild.style.color=sec?'#ff9166':''
+  node.lastChild.style.color=layers?'#ff8894':sec?'#ff9166':''
   if(sec){
    const actor=v.party[pet?e.tank29:b.tank]
    if(actor?.hp)holders.set(actor,[sec,pet?e.shred29:0])
