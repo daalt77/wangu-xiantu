@@ -152,14 +152,14 @@ function attack(r) {
     }
     for(const u of p.pets)if(u.hp&&!u.wait){
       const actPet=()=>{
-        const cast=u.charge===4
+        const cast=u.charge>=(u.goal42||4)
         const event=petAct(p,u,enemies,rand,mitigate,r.players,r.battleMs)
         if(cast&&event)trigger31(p,r.players,enemies,rand,mitigate,event,{type:'獸'})
         emit(event,index)
         checkPhase(r)
       }
       actPet()
-      if(u.charge===4&&p.hp&&u.hp&&enemies.some(e=>e.hp))actPet()
+      if(u.charge>=(u.goal42||4)&&p.hp&&u.hp&&enemies.some(e=>e.hp))actPet()
       u.wait=petTempo21(u.id)[0]
     }
   }

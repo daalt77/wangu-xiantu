@@ -203,7 +203,7 @@ function draw26(root,arena,v,api){
   n.querySelectorAll('.pet26').forEach((pet,j)=>{
    const u=p.pets[j],hp=pet.querySelector('.hp35'),charge=pet.querySelector('.charge35')
    update38(hp,'max',u.max);update38(hp,'value',u.hp);update38(hp,'title','氣血 '+api.points10(u.hp)+' / '+api.points10(u.max))
-   update38(charge,'max',4);update38(charge,'value',u.charge);update38(charge,'title','蓄力 '+u.charge+' / 4')
+   update38(charge,'max',u.goal42||4);update38(charge,'value',u.charge);update38(charge,'title','蓄力 '+u.charge+' / '+(u.goal42||4))
    pet.style.opacity=u.hp?'1':'.45'
   })
  })

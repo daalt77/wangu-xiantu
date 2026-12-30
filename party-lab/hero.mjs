@@ -8,6 +8,24 @@ export const arts=new Map(rows.map(([id,name,cost,power,school,scope,book,grade,
 const schools='劍法 刀法 杖法 弓法 鎚法 琴法 暗器 槍法 扇法 拳法 掌法 指法'.split(' ')
 
 // Only trusted code supplies normalized stats and unlocked slots.
+function daoFactor42(has,school,el,hp,daze,weak,shock){
+ let n=0
+ if(daze&&has(116))n+=18
+ if(school==='刀法'&&hp<=.5&&has(129))n+=18
+ if(school==='槍法'&&hp>.5&&has(137))n+=16
+ if(school==='扇法'&&hp>=1&&has(141))n+=25
+ if(school==='杖法'&&weak&&has(145))n+=20
+ if(school==='鎚法'&&shock&&has(149))n+=22
+ if(school==='弓法'&&hp<=.3&&has(153))n+=25
+ if(el==='雷'&&shock&&has(160))n+=18
+ return 1+n/100
+}
+function daoShield42(old,max,value){
+ return Math.max(old,Math.min(Math.floor(max*.2),old+Math.floor(value)))
+}
+function daoMana42(has,id,school,low){
+ return id?(has(118)?5:0)+(school==='琴法'&&has(117)?8:0):low&&has(128)?12:0
+}
 export function profile(input) {
   const order=[0,1,2,3,6,5,4]
   const slots=[...input.moves,...input.slots]
@@ -60,8 +78,8 @@ export function stats(c,a){
   const book=a.book===null?null:c.books[a.book]
   const bone=(id>=147&&id<219)||(id>=22&&id<30)
   const level=Math.min(10,Math.max(1,c.levels[id]??book?.level??1))
-  const power=a.power+(bone?15*(level-1):0)
-  const mult=id?(1+.05*c.rank)*(1+.05*(level-1))*(book?2.5**(book.grade-a.grade)*(1+.10*(book.level-1)+.02*book.stage):1):1
+  const power=a.power+(book&&a.power>0?(book.grade-a.grade)*(id>=280||!['全體','全體轉單體'].includes(scope)?29:18):0)+(bone?15*(level-1):0)
+  const mult=id?(1+.05*c.rank)*(1+.05*(level-1))*(book?(1+.1*(book.grade-a.grade))*(1+.10*(book.level-1)+.02*book.stage):1):1
   const attack=c.attack+(c.gear?.attack||0)
   const extra=id?(c.gear?.mods?.legacyArt30||0):0
   const base=!id?46+attack:scope==='單體'?power+attack+extra:
@@ -106,6 +124,8 @@ function act40(p,party,enemies,rand,mitigate,a){
   const scope=!id&&kit?.levels.佛怒金蓮!=null?'全體':group37||a.scope==='全體'?(c.single30?'全體轉單體':'全體'):a.scope
   const {base,mult,life,mana,school}=stats(c,group37?{...a,scope}:a)
   const event={id,school,hits:[]}
+  const has42=i=>c.dao42?.includes(i),low42=p.mp<c.maxMP/2
+  let over42=0
   const crit=kit&&(s.crit||(!s.started&&kit.levels.裂雲長弓>=3)||rand()*100<(kit.stats.暴擊||0))
   const first=enemies.find(y=>y.hp)
   const ctx={type:'act',attack:![3,8,133].includes(id),basic:!id,el:effects[id]?.[0],group:scope==='全體',crit,mana}
@@ -118,7 +138,11 @@ function act40(p,party,enemies,rand,mitigate,a){
   }else p.swings++
   const spring=c.gear?.mods?.heal||0
   const heal=(target,value)=>{
-    if(target.hp>0)target.hp=Math.min(target.build.maxHP,target.hp+Math.round((value+spring)*(1+(kit?.stats.治療||0)/100)))
+    if(target.hp>0){
+     const sum=target.hp+Math.round((value+spring)*(1+(kit?.stats.治療||0)/100))
+     if(target===p)over42+=Math.max(0,sum-c.maxHP)
+     target.hp=Math.min(target.build.maxHP,sum)
+    }
   }
   p.ward=kind===6
   if(p.guardTurns37>0)p.guardTurns37--
@@ -136,11 +160,15 @@ function act40(p,party,enemies,rand,mitigate,a){
       const live=enemies.filter(e=>e.hp>0)
       if(!live.length)break
       for(const foe of targets(live,scope,rand)){
-        const rawHit=Math.round(amount*(kit?bonus31(kit,s,{...ctx,...target31(foe)})*(crit?1.5:1):1)*factor(p,a,foe)*(boost29(p,"crit")&&rand()<boost29(p,"crit")?1.5+boost29(p,"critical"):1))
+        const rawHit=Math.round(amount*(id?daoFactor42(has42,school,effects[id]?.[0],foe.hp/foe.max,foe.daze,foe.weak,foe.paralysis):1)*(kit?bonus31(kit,s,{...ctx,...target31(foe)})*(crit?1.5:1):1)*factor(p,a,foe)*(boost29(p,"crit")&&rand()<boost29(p,"crit")?1.5+boost29(p,"critical"):1))
         const damage=absorb(foe,mitigate?mitigate(foe,rawHit,p,a,event.hits):rawHit)
         foe.hp-=damage
         onHit(c,a,foe,damage,rand)
         event.hits.push({cell:foe.cell,damage})
+        if(id&&damage&&foe.hp&&school==='劍法'&&has42(114)&&rand()<.15){
+          const extra=absorb(foe,Math.round(damage*.5))
+          foe.hp-=extra;event.hits.push({cell:foe.cell,damage:extra,spirit31:'劍外飛仙'})
+        }
       }
     }
     if(p.aura)p.aura--
@@ -150,6 +178,9 @@ function act40(p,party,enemies,rand,mitigate,a){
     heal(ally,id===26?(ally===p?90:40):65)
   if(kind===10&&id!==133||id===19)heal(p,75)
   if(id===10||id===12)heal(p,id===10?45:80)
+  p.mp=Math.min(c.maxMP,p.mp+daoMana42(has42,id,school,low42))
+  if(id&&over42&&has42(113))p.shield=daoShield42(p.shield||0,c.maxHP,over42*.5)
+  if(id&&school==='琴法'&&has42(157))p.shield=daoShield42(p.shield||0,c.maxHP,c.maxHP*.03)
   after(p,a,enemies,event.hits,rand)
   if(kit){
    const foe=enemies.find(e=>e.cell===event.hits[0]?.cell)||first
