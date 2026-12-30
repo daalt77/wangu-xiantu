@@ -8,7 +8,7 @@ const c={revision:9,unlocked:[2,38],maxHP:800,maxMP:130,attack:102,agility:13,st
 const record={state:JSON.stringify(a),schema:248,revision:9,roomId:''}
 const actor=buildFromRecord('A',record,c)
 import {official} from './cloud-core.mjs'
-import {delta} from './adventure25.mjs'
+import {delta,cadence35} from './adventure25.mjs'
 function setup(){
  const db=new DatabaseSync(':memory:')
  const sql={exec:(q,...args)=>({toArray:((rows)=>()=>rows)(db.prepare(q).all(...args))})}
@@ -188,4 +188,16 @@ test('manual challenge only, one victory per press, either partner can retreat',
   assert.equal(done.pass,1);assert.equal(done.push,false);assert.equal(done.fight.slot,0)
   assert.equal(run('a','open',90000).pass,1)
  }finally{[a.zone,c.attack,c.maxHP]=saved}
+})
+
+test('巡邏、小關每秒同步，領地王每 800ms 同步',()=>{
+ assert.deepEqual([0,1,2,3,4,5,6].map(cadence35),[1000,1000,1000,1000,1000,1000,800])
+})
+test('停止輪詢後恢復可取回離線收益，重讀不重複領取',()=>{
+ const run=setup(),a=run('a','create',0)
+ run('b','join',1)
+ const after=run('a','open',1800000)
+ assert.ok(after.xp>a.xp&&after.stones>a.stones&&after.drops>a.drops)
+ assert.equal(after.pass,a.pass)
+ assert.deepEqual(delta(after,run('a','open',1800000)),{xp:0,stones:0,items:[]})
 })
