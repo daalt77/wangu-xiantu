@@ -45,6 +45,14 @@ data.created=true;current=0;document.querySelector('#gate')?.remove();M.hidden=f
  ensure(daoShield42(190,1000,50)===200&&daoShield42(260,1000,50)===260,'shield')
  ensure(daoMana42(()=>true,33,'琴法',false)===13,'mana')
  const hit=shock=>daoFactor42(()=>true,'鎚法','雷',1,false,false,shock)
+ const byGrade=g=>library.filter(b=>b.grade===g).slice(0,2).map(b=>b.id)
+ const [y,y2]=byGrade(0),[x]=byGrade(1),[d]=byGrade(2)
+ data.knownBooks=[y,y2,x,d];data.master=y;data.support=[x,d];data.inherit30=[]
+ for(const j of data.knownBooks)data.practice[j]=14400
+ data.promoted2={[y]:3}
+ ensure(role45(0)&&role45(1)&&role45(2)&&!dao42(y),'origin')
+ ensure(Math.abs(runeFactor44(1,true)-runeFactor44(1,false)-(rune(1)+6)/100)<1e-8,'finish')
+ data.support=[y2];ensure(role45(0)&&!role45(1)&&!role45(2),'unequip')
  ensure(hit(false)===1&&hit(true)===1.4,'shock')
 })
 console.log('OK dao42')

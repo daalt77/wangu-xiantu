@@ -56,6 +56,25 @@ export function thunderWard44(x,max,now){
  x.thunder44=Math.round(max*.1)
  x.thunderEnd44=now+4000
 }
+export function manualPen45(has,school,element,hp,dazed,shock){
+ const phys=(school==='槍法'&&hp>.5&&has(137)?20:0)+(school==='弓法'&&hp<=.3&&has(153)?35:0)
+ const magic=(dazed&&has(116)?20:0)+(shock&&element==='雷'&&has(160)?15:0)
+ return {phys,magic}
+}
+export function manualEcho45(has,e,school,crit,now,boss){
+ if(school==='琴法'&&crit&&has(117)&&!(e.songReady45>now)){
+  e.songReady45=now+10000
+  e.confuse188=Math.max(e.confuse188||0,now+(boss?2000:4000))
+ }
+ if(school==='鎚法'&&has(149)&&!(e.hammerReady45>now)){
+  e.hammerReady45=now+6000
+  e.volt44=Math.min(5,(e.voltEnd44>now?e.volt44||0:0)+1)
+  e.voltEnd44=now+8000
+ }
+}
+export function divineShield45(old,max){
+ return Math.max(old||0,Math.min(Math.floor(max*.2),(old||0)+Math.floor(max*.06)))
+}
 export function goldGuard45(x,max){
  const cap=Math.floor(max*.2)
  x.gold45=Math.min(cap,(x.gold45||0)+Math.ceil(max*.05))

@@ -1,5 +1,5 @@
 import {giftBuff44} from './divine44.mjs'
-import {path44,gust44,swiftDelta44,thunderWard44} from './path44.mjs'
+import {manualPen45,manualEcho45,path44,gust44,swiftDelta44,thunderWard44} from './path44.mjs'
 import {extraBook44,beastSkill44,hitBudget44,voidTurns44,aim44,discharge44,charged44} from './control44.mjs'
 import {bonus31,pulse31,effects31} from './spirits31.mjs'
 import {effects} from './catalog.mjs'
@@ -183,7 +183,7 @@ function act40(p,party,enemies,rand,mitigate,a){
     const raw=scatter?Math.round(base*(id===171?.54:.48)):base
     if(bleedTurns)for(const foe of enemies)if(foe.hp)stack(c,foe,'bleed',rand,raw)
     const rankFactor=1.23**c.rank*(c.rank>=1&&!id?1.05:1)*(c.rank>=6&&id?1.1:1)*(c.rank>=7?1.12:1)
-    const amount=(raw*mult*rankFactor*(scope==='全體轉單體'?2:1)*(p.aura?1.25:1))
+    const amount=(raw*mult*rankFactor*(scope==='全體轉單體'?a.scope==='全體轉單體'?2:1.5:1)*(p.aura?1.25:1))
     const passes=(scatter?5:id===247?3:1)+extraBook44(id&&ctx.attack&&id!==5&&c.extraBook44,rand)
     for(let i=0;i<passes;i++){
       const live=enemies.filter(e=>e.hp>0)
@@ -200,7 +200,9 @@ function act40(p,party,enemies,rand,mitigate,a){
         if(id&&c.gu45&&!guTargets45.has(foe)){guTargets45.add(foe);stack(c,foe,'poison',rand,raw,1,5,true)}
         const book45=(c.gu45&&(id===109||effects[id]?.[1]==="中毒")?1.25:1)*(id&&c.river45?1.2:1)*(id&&kind===6&&c.guard37?.strong?1.5:1)*(c.fan45&&(id===247||scatter)?1.12:1)*(c.flame45&&(foe.chief||foe.special45)?1.25:1)
         const rawHit=Math.round(amount*book45*((rates?.rune44??1)+(foe.hp<=foe.max/2?(rates?.finishRune44||0)/100:0))*beastSkill44(kind,p.pets?.some(u=>u.hp>0))*(rates?.training44??1)*(id?daoFactor42(has42,school,effects[id]?.[0],foe.hp/foe.max,foe.daze||foe.daze29>p.time29,foe.weak,charged44(foe,p.time29)):1)*(kit?bonus31(kit,s,{...ctx,...target31(foe)}):1)*(crit?(rates?.mult??(1.5+(card.burst||0)/100))*(1+boost29(p,'critical')):1)*factor(p,a,foe))
-        const hit44=mitigate?mitigate(foe,rawHit,p,a,event.hits,crit):rawHit
+        const pen45=id?manualPen45(has42,school,effects[id]?.[0],foe.hp/foe.max,foe.daze||foe.daze29>p.time29,charged44(foe,p.time29)):null
+        const hit44=mitigate?mitigate(foe,rawHit,p,pen45?{...a,pen45}:a,event.hits,crit):rawHit
+        if(id)manualEcho45(has42,foe,school,crit,p.time29,foe.chief||foe.special45)
         const damage=absorb(foe,hit44)
         foe.hp-=damage
         const burst44=id===11&&foe.hp&&charged44(foe,p.time29)

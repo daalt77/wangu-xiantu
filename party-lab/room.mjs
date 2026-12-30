@@ -1,4 +1,4 @@
-import {bodyStrike44,grove44,wardLeft44,fireHeal44} from './path44.mjs'
+import {divineShield45,bodyStrike44,grove44,wardLeft44,fireHeal44} from './path44.mjs'
 import {divineTurn44,giftBuff44,giftSpeed44} from './divine44.mjs'
 import {stack,absorb} from './battle-effects.mjs?pets=1'
 import {path44,gust44,swiftDelta44,thunderWard44} from './path44.mjs'
@@ -144,7 +144,7 @@ function attack(r) {
    const physical=a&&(!a.id||(!(a.id>=147&&a.id<=218||a.id>=22&&a.id<=29)&&/劍|刀|拳|掌|暗器|弓|鎚|槍/.test(a.school)))
    const cut=physical?path44(p?.build.physique).pierce||0:0
    const gear=a&&!a.secondary44&&!a.pet44?(a.divine44?p?.build.other40:p?.build.gear?.mods):null
-   const pen=foePierce44(physical,gear?.pierce,gear?.[physical?'physPen':'magicPen'],cut)
+   const pen=Math.min(100,(a?.pen45?.[physical?"phys":"magic"]||0)+foePierce44(physical,gear?.pierce,gear?.[physical?'physPen':'magicPen'],cut))
    const adjusted=foeDefense37(raw,foeRating44(defense(e),physical),shred,pen)
    return incoming(r,e,adjusted,p,a,rand,hits,crit)
   }
@@ -507,5 +507,6 @@ function castDiv44(r,p,event,rand,mitigate){
    const {damage,shield}=tick44(k,d,mitigate.dot44(e));e.barrier=shield;if(k==="fire")mitigate.burn44(d);e.hp-=damage;hits.push({cell:e.cell,damage});mitigate.phase44()
   }
  })
+ if(name&&c.dao42?.includes(113))p.shield=divineShield45(p.shield,c.maxHP)
  if(name)return {name,divine44:true,hits,misses42}
 }

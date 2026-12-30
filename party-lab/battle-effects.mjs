@@ -37,7 +37,7 @@ export function factor(p,a,e){
  if(e.chief)keys.push('boss79')
  const body=(1+giftBuff44(p,el,p.time29))*pathFactor44(b,i,el,(i?a.school:c.weapon)==='劍法')
  const pet=active(p,({空間:12,雷:15,水:21})[el])?1.1:1
- return frostHit44(b,e,p.time29)*voidDamage44(b,e.daze)*(i&&c.skill37?1.05:1)*(c.daze37&&(e.daze||e.daze29>p.time29)?2:1)*body*pet*(active(p,8)&&a.school==='劍法'?1.1:1)*(1+keys.reduce((v,k)=>v+mod(c,k),0)/100)
+ return frostHit44(b,e,p.time29)*voidDamage44(b,e.daze)*(i&&c.skill37?1.05:1)*(c.daze37&&(e.daze||e.daze29>p.time29)?1.35:1)*body*pet*(active(p,8)&&a.school==='劍法'?1.1:1)*(1+keys.reduce((v,k)=>v+mod(c,k),0)/100)
 }
 export function stack(c,e,key,rng,base=c.attack+(c.gear?.attack||0)||0,count=1,left=3,forced=false){
  if(!e.hp||!forced&&!proc(c,rng))return

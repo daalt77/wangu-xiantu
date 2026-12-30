@@ -58,3 +58,23 @@ test('毒經每招每敵必疊一次，離火僅對首領追加倍率',()=>{
  assert.equal(dot('poison'),138);assert.equal(dot('fire'),300);assert.equal(dot('fire',true),375)
  assert.ok(Math.abs(cast(291,{flame45:true},{...foe(),chief:true})/cast(291)-1.25)<.01)
 })
+
+import {manualPen45,manualEcho45,divineShield45} from './path44.mjs'
+test('槍弓門檻、失神感電魔穿與未裝備',()=>{
+ const pen=(s,r,h=()=>true)=>manualPen45(h,s,'雷',r,true,2)
+ assert.deepEqual(pen('槍法',.51),{phys:20,magic:35})
+ assert.equal(pen('槍法',.5).phys,0)
+ assert.equal(pen('弓法',.3).phys,35)
+ assert.equal(pen('弓法',.31).phys,0)
+ assert.deepEqual(pen('弓法',.3,()=>false),{phys:0,magic:0})
+})
+test('同目標共用琴鎚冷卻，首領混亂減半',()=>{
+ const e={},cast=(s,t,b=true)=>manualEcho45(()=>true,e,s,true,t,b)
+ cast('琴法',0);cast('琴法',5000);assert.equal(e.confuse188,2000)
+ cast('琴法',10000,false);assert.equal(e.confuse188,14000)
+ cast('鎚法',0);cast('鎚法',5999);assert.equal(e.volt44,1)
+ cast('鎚法',6000);assert.equal(e.volt44,2)
+})
+test('本命補盾 6%，不削減既有高盾',()=>{
+ assert.deepEqual([0,160,280].map(x=>divineShield45(x,1000)),[60,200,280])
+})
