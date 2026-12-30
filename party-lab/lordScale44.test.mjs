@@ -35,5 +35,30 @@ test('lord poison and basic attack increase once before defense',()=>{
  const b={lord:true,t:6,depth:6,turn:1,traits:[],charge:0,cast:null,spirit:0,bad:{poison:{count:1,until:2000,left:3}}}
  const r={battleMs:1000,zone:93,players:[{hp:5000,build:{maxHP:5000,rank:6},pets:[pet]}],fight:{boss:b,slot:6,enemies:[{hp:100,max:100}]}}
  chiefTurn(r,()=>1,()=>{},false,false,1,false)
- assert.equal(5000-pet.hp,151+Math.round(Math.round(215*1.6*1.26)*1.48))
+ assert.equal(5000-pet.hp,166+Math.round(Math.round(215*1.6*1.386)*1.48))
+})
+import {advance,step,nextWave} from './room.mjs'
+import {bodyStrike44} from './path44.mjs'
+test('體擊術每5000毫秒全體結算一次，重連保留剩餘時間，死亡停用',()=>{
+ assert.equal(bodyStrike44(3672,229),3901)
+ let r=step(null,'a',{action:'create',seq:1},0,sample(0))
+ r.players[0].build.physique=4
+ r.players[0].build.guard37={def:300,mdef:200}
+ r.players[0].until=1e7
+ nextWave(r)
+ const p=r.players[0]
+ for(const u of [p,...p.pets,...r.fight.enemies]){u.wait=30000;u.hp=100000}
+ advance(r,4999)
+ assert.equal(r.bodyStrike44.wait,1)
+ r=structuredClone(r)
+ advance(r,5000)
+ const strikes=()=>r.events.filter(e=>e.name==='體擊術')
+ assert.equal(strikes().length,1)
+ assert.equal(strikes()[0].hits.length,r.fight.enemies.length)
+ assert.ok(strikes()[0].hits.every(x=>x.damage>0&&x.damage<=500))
+ advance(r,10000)
+ assert.equal(strikes().length,2)
+ r.players[0].hp=0
+ advance(r,15000)
+ assert.equal(strikes().length,2)
 })

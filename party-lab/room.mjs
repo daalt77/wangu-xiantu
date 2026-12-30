@@ -1,4 +1,4 @@
-import {grove44,wardLeft44} from './path44.mjs'
+import {bodyStrike44,grove44,wardLeft44} from './path44.mjs'
 import {divineTurn44,giftBuff44,giftSpeed44} from './divine44.mjs'
 import {stack,absorb} from './battle-effects.mjs?pets=1'
 import {path44,gust44,thunderWard44} from './path44.mjs'
@@ -106,11 +106,12 @@ export function nextWave(r) {
   if(slot&&r.advanced)r.fight.boss=chiefState(r)
   r.wave++
   r.battleMs=0
+  r.bodyStrike44=r.players.some(p=>p.build.physique===4)?{wait:5000}:null
   r.grove44=r.players.some(p=>p.build.physique===12)?{wait:1000}:null
   for(const [k,e] of r.fight.enemies.entries()){
     if(slot&&k===0)e.chief=true
     const span=(1800+k*115)*1.15
-    e.period=e.wait=teamPeriod33(mode&&k===0?2150:k===0&&slot?(slot===6?Math.round((r.fight.rite===10?1550:2250)/1.05):1750):Math.round(span*(k>0&&slot===6&&r.zone===1?1.2:1)),r.players.length===2,slot||mode)
+    e.period=e.wait=teamPeriod33(mode&&k===0?2150:k===0&&slot?(slot===6?Math.round((r.fight.rite===10?1550:2250)/1.1025):1750):Math.round(span*(k>0&&slot===6&&r.zone===1?1.2:1)),r.players.length===2,slot||mode)
   }
   for(const p of r.players) {
     if(p.nextSequence){
@@ -151,6 +152,20 @@ function attack(r) {
   mitigate.guard42=e=>defense(e).guard
   mitigate.evasion44=e=>defense(e).dodge
   for(const p of r.players)p.time29=r.battleMs
+  if(r.bodyStrike44?.wait===0){
+    r.bodyStrike44.wait=5000
+    for(const [index,p] of r.players.entries()){
+      if(!p.hp||p.build.physique!==4)continue
+      const g=p.build.guard37
+      const raw=bodyStrike44(g?.def??102+(p.build.root||0),g?.mdef??65+(p.build.magic||0))
+      const hits=[]
+      for(const e of enemies)if(e.hp){
+        const damage=absorb(e,mitigate(e,raw,p,{id:1,school:'體擊術',secondary44:true},hits))
+        e.hp-=damage;hits.push({cell:e.cell,damage,bodyStrike44:true});checkPhase(r)
+      }
+      if(hits.length)emit({name:'體擊術',hits},index)
+    }
+  }
   if(r.grove44?.wait===0){
     r.grove44.wait=1000
     for(const p of r.players){
@@ -314,6 +329,7 @@ export function advance(r, now) {
   }
   while(remaining>0) {
     const actors=[...r.players,...r.players.flatMap(p=>p.pets.filter(u=>u.hp)),...r.fight.enemies.filter(e=>e.hp)]
+    if(r.bodyStrike44)actors.push(r.bodyStrike44)
     if(r.grove44)actors.push(r.grove44)
     if(r.fight.boss?.lord)actors.push(r.fight.boss)
     const delay=Math.min(remaining,...actors.map(p=>p.wait))

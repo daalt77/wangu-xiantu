@@ -23,6 +23,7 @@ function fight(k,n,z,seed){
  let last=r.serial,out=0,casts=0,dd=0,left=0
  while(r.wave===wave&&r.at<240000){
   const list=[...players,...players.flatMap(p=>p.pets.filter(u=>u.hp)),...r.fight.enemies.filter(e=>e.hp)]
+  if(r.bodyStrike44)list.push(r.bodyStrike44)
   if(r.grove44)list.push(r.grove44)
   if(r.fight.boss?.lord)list.push(r.fight.boss)
   const dt=Math.min(240000-r.at,...list.map(x=>x.wait))

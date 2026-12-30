@@ -38,6 +38,7 @@ export function grove44(hp,max,rank){
  if(hp-cost<Math.ceil(max*.20))return null
  return {cost,damage:Math.round(max*(.05+.35*late44(rank)))}
 }
+export function bodyStrike44(def,mdef){return Math.round(Math.max(0,def)+Math.max(0,mdef))}
 export function thorns44(def,mdef){
  // Ratings are displayed as-is, damage uses ten displayed points per internal unit.
  return Math.round((Math.max(0,def)+Math.max(0,mdef))*100/10)
@@ -65,7 +66,7 @@ export function pathDescription44(id){
  pct('guard','格擋');pct('def','防禦');pct('dr','減傷')
  if(a.shock)v.push((id===4?'全體':'')+'格擋反震 '+a.shock+'%')
  pct('hp','氣血');pct('all','傷害')
- if(a.dualShock)v.push('全體格擋反震（物理防禦力＋魔法防禦力）×10000%，格擋存活回復最大氣血1%')
+ if(a.dualShock)v.push('全體格擋反震（物理防禦力＋魔法防禦力）×10000%，格擋存活回復最大氣血1%，體擊術每5戰鬥秒對全體造成雙防總和1000%傷害')
  if(a.mpHit)v.push(id===7?'命中附加目前靈力 ×30 傷害':'命中附加最大靈力 '+a.mpHit+'% 傷害')
  if(a.mixed)v.push('攻擊招式隨機附一層燃燒、中毒或流血')
  if(a.regen)v.push('命中回復最大氣血 '+a.regen+'%')

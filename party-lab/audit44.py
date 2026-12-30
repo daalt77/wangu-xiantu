@@ -24,11 +24,20 @@ with TemporaryDirectory() as tmp:
    hook('foe.hp-=extra',"'追擊'")
    s=s.replace("globalThis.record44(foe,extra,'追擊');foe.hp-=extra;event.hits.push({cell:foe.cell,damage:extra,spirit31:'神行百變'","globalThis.record44(foe,extra,'招式');foe.hp-=extra;event.hits.push({cell:foe.cell,damage:extra,spirit31:'神行百變'")
    hook('target.hp-=d',"'器靈'")
+  if file.name=='battle-effects.mjs':
+   s=s.replace('const now=p.time29||0,g=',"p.reason17=name||'普攻';const now=p.time29||0,g=")
+  if file.name=='bosses.mjs':
+   s=s.replace('p.hp-=damage',"p.reason17='異常侵蝕';p.hp-=damage").replace('guard.hp-=part',"guard.reason17='分攤';guard.hp-=part").replace('actor.hp=Math.max(0,actor.hp-', "actor.reason17='反震';actor.hp=Math.max(0,actor.hp-")
+  if file.name=='hero.mjs':
+   s=s.replace('const event={id,school,hits:[]}',"if(p.audit17){let a=p.audit17.acts;a[id]=(a[id]||0)+1};const event={id,school,hits:[]}").replace('if(repeatDiv)p.repeatDiv44=false','if(repeatDiv){if(p.audit17)p.audit17.echo++;p.repeatDiv44=false}')
   if file.name=='room.mjs':
+   s=s.replace('const extra=act(p,r.players','if(p.audit17)p.audit17.extra++;const extra=act(p,r.players').replace('e.hp-=damage;hits.push({cell:e.cell,damage,bodyStrike44:true})',"globalThis.record44(e,damage,'體擊術');e.hp-=damage;hits.push({cell:e.cell,damage,bodyStrike44:true})")
+
    s=s.replace('e.hp-=damage;hits.push({cell:e.cell,damage,grove44:true})',"globalThis.record44(e,damage,'長青焚生');e.hp-=damage;hits.push({cell:e.cell,damage,grove44:true})")
    s=s.replace('damage:(e,n,crit,physical,element)=>{','damage:(e,n,crit,physical,element,overflow=false)=>{').replace('e.hp-=damage;hits.push({cell:e.cell,damage,crit})',"globalThis.record44(e,damage,overflow?'神通溢療':'神通');e.hp-=damage;hits.push({cell:e.cell,damage,crit})").replace('e.hp-=damage;hits.push({cell:e.cell,damage});mitigate.phase44()', "globalThis.record44(e,damage,k==='poison'?'中毒':'異常');e.hp-=damage;hits.push({cell:e.cell,damage});mitigate.phase44()")
   if file.name=='lordTrial44.mjs':
    s=s.replace('const endHP=',"globalThis.record44=(e,n,key)=>{if(e===foes[0]&&n)tot[key]=(tot[key]||0)+n};const endHP=").replace('const runs=', 'tot={};const runs=').replace('const selected=', 'let tot;const selected=')
-   s=s[:s.index(' console.log([z,n,id')]+" console.log(JSON.stringify([z,id,wins.length,+(sum(1,wins)/wins.length||0).toFixed(2),Math.round(sum(2)/sum(1)),tot,sum(2)*n/10]))\n }}\n"
+   s=s.replace("let hp=p.hp","let hp=p.hp;const a=p.audit17={max:hp,min:hp,taken:0,cause:'',acts:{},extra:0,echo:0}").replace("hp=v;if(r.wave===wave)endHP[i]=v","if(r.wave===wave){if(v<hp){a.min=Math.min(a.min,v);if(p.reason17){a.taken+=hp-v;if(!v)a.cause=p.reason17}}endHP[i]=v}delete p.reason17;hp=v").replace('left*100]',"left*100,players.map((p,i)=>({...p.audit17,left:endHP[i],ms:r.at,win:!!r.cleared,cause:endHP[i]?'':p.audit17.cause||'未辨識'}))]")
+   s=s[:s.index(' console.log([z,n,id')]+" console.log(JSON.stringify([z,id,wins.length,+(sum(1,wins)/wins.length||0).toFixed(2),Math.round(sum(2)/sum(1)),tot,sum(2)*n/10,runs.flatMap(x=>x[6]),sum(1)*750]))\n }}\n"
   (Path(tmp)/file.name).write_text(s)
  subprocess.run(['node',tmp+'/lordTrial44.mjs',*sys.argv[1:]],check=True)

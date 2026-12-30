@@ -4569,6 +4569,7 @@ function actors89(guest){
  if(b?.bad.緩>clock89.ms)a.u3/=.65
  if(guest)return a
  if(id49()===12)a.grove=1000
+ if(id49()===4)a.bodyStrike=5000
  const f=team[0]
  if(f?.friend&&f.hp){
   a.u0=1800*interval110/(f.speed89||1)
@@ -4624,7 +4625,12 @@ async function action89(key){
    return
   }
  }
- if(key==='grove'){
+ if(key==='bodyStrike'){
+  if(h&&id49()===4){
+   const damage=bodyStrike44(defenseRating188(false),defenseRating188(true))
+   en.forEach((e,k)=>{if(e.v)deal45(k,damage,'體擊術',data.name,{physical:false})})
+  }
+ }else if(key==='grove'){
   const pulse=id49()===12&&grove44(h,hpMax(),rank())
   if(pulse){
    h-=pulse.cost
@@ -6775,7 +6781,7 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  const targets=basic||wave?targets177(a,b||a,basic):null
  if(targets)count=targets.length
  if(boss)raw=Math.round(power177(raw,basic,wave,heavy,id,count,a,scale177)*difficulty187())
- if(b)raw=Math.round(raw*1.26)
+ if(b)raw=Math.round(raw*1.386)
  if(battle<4&&pair109())raw=teamPower37(raw,true,battle||en[0]?.pass74)
 
  if(a.frail188>clock89.ms&&scale177===1&&!(id>=0&&a.frail55))raw=Math.round(raw*.75)
@@ -12222,7 +12228,7 @@ function castEffect128(b,id,power){
 function badTick128(b){
  const now=clock89.ms
  const fixed=(b.bad.毒>now?b.poison*Math.round(30+15*b.r):0)+(b.bad.火>now?b.burn*Math.max(1,Math.round(b.fireBase197*.2)):0)
- const damage=max=>Math.round(1.26*(fixed+(b.bad.血>now?b.cuts197*Math.max(1,Math.round(max*.01)):0)))
+ const damage=max=>Math.round(1.386*(fixed+(b.bad.血>now?b.cuts197*Math.max(1,Math.round(max*.01)):0)))
  const d=damage(hpMax())
  if(!d)return
  h=Math.max(0,h-d)
@@ -12386,6 +12392,7 @@ function grove44(hp,max,rank){
  if(hp-cost<Math.ceil(max*.20))return null
  return {cost,damage:Math.round(max*(.05+.35*late44(rank)))}
 }
+function bodyStrike44(def,mdef){return Math.round(Math.max(0,def)+Math.max(0,mdef))}
 function thorns44(def,mdef){
  // Ratings are displayed as-is, damage uses ten displayed points per internal unit.
  return Math.round((Math.max(0,def)+Math.max(0,mdef))*100/10)
@@ -12413,7 +12420,7 @@ function pathDescription44(id){
  pct('guard','格擋');pct('def','防禦');pct('dr','減傷')
  if(a.shock)v.push((id===4?'全體':'')+'格擋反震 '+a.shock+'%')
  pct('hp','氣血');pct('all','傷害')
- if(a.dualShock)v.push('全體格擋反震（物理防禦力＋魔法防禦力）×10000%，格擋存活回復最大氣血1%')
+ if(a.dualShock)v.push('全體格擋反震（物理防禦力＋魔法防禦力）×10000%，格擋存活回復最大氣血1%，體擊術每5戰鬥秒對全體造成雙防總和1000%傷害')
  if(a.mpHit)v.push(id===7?'命中附加目前靈力 ×30 傷害':'命中附加最大靈力 '+a.mpHit+'% 傷害')
  if(a.mixed)v.push('攻擊招式隨機附一層燃燒、中毒或流血')
  if(a.regen)v.push('命中回復最大氣血 '+a.regen+'%')

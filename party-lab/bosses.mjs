@@ -120,7 +120,7 @@ function volley(r,name,raw,all,emit,id=-1,rng=()=>.5,mitigate){
  const target=list.find(x=>e.rage29>now&&x.i===e.tank29&&x.slot===-1)||list.find(x=>b.taunt>now&&x.i===b.tank&&x.slot===-1)||list[b.turn%list.length]
  const hits=[],rage=now<180000?0:1+Math.floor((now-180000)/10000)
  const scale=Math.min(1,.42+.15*b.t+.09*(b.depth-b.t))*(r.players[0].build.rank>=b.t+2?.6:1)
- const base=teamAttack28(b.lord?Math.round(Math.round(raw*scale)*1.26):Math.round(raw*scale),r.players.length===2,r.fight.slot)
+ const base=teamAttack28(b.lord?Math.round(Math.round(raw*scale)*1.386):Math.round(raw*scale),r.players.length===2,r.fight.slot)
  if(e.confuse188>now){confused44(e,base,ev=>emit(ev,null),mitigate);return}
  for(const {p,i,slot,max} of all?[...list.slice(1),list[0]]:[target]){
   if(!p.hp||!e.hp)continue
@@ -180,7 +180,7 @@ function erosion(r,emit){
  for(const [key,d] of Object.entries(b.bad)){
   if(d.until<=now||!['burn','poison','cuts'].includes(key))continue
   const incoming=units(r).map(({p,i,slot,max})=>{
-   const damage=Math.min(p.hp,Math.round(1.26*d.count*(key==='poison'?30+15*b.t:Math.max(1,Math.round(key==='burn'?d.power*.2:max*.01)))))
+   const damage=Math.min(p.hp,Math.round(1.386*d.count*(key==='poison'?30+15*b.t:Math.max(1,Math.round(key==='burn'?d.power*.2:max*.01)))))
    p.hp-=damage
    return {i,slot,damage}
   })
