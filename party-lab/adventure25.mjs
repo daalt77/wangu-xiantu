@@ -87,28 +87,110 @@ body:has(#live25.play26) #next{display:none!important}
 #live25.play26 .boss36 .chief36{grid-template-columns:1fr auto 1fr;grid-template-rows:17px 5px 4px;font-size:14px}
 #live25.play26 .boss36 .chief36 small{grid-area:1/2;font-size:12px}
 #live25.play26 .boss36 .chief36 em{grid-area:1/3;font-size:12px}
+#live25.play26 .effects43{display:flex!important;align-items:center;justify-content:center;gap:3px;border:none!important;background:#101423ee!important;white-space:nowrap;grid-column:1/-1;min-width:0!important;min-height:0!important;width:100%!important;height:17px!important;line-height:16px!important;font:700 11px system-ui;color:#ffdfab;margin:0!important;padding:0!important;cursor:pointer;overflow:hidden;z-index:4}
+#live25.play26 .effects43 b{font:inherit}
+#live25.play26 .chief36 .effects43{font-size:12px;gap:6px}
+#live25.play26 .hero21 article>.effects43{position:absolute;bottom:27%;left:0}
+#live25.play26 .foes26:not(.boss36):has(.effects43){min-height:204px}
+#live25.play26 .boss36 .enemy26{grid-auto-rows:17px}
 `
+const palette43={燃燒:'#ffaf60',中毒:'#a1ea8e',流血:'#ff8797',冰凍:'#9bdeff',麻痺:'#efbdff',失神:'#d2acff',嘲諷:'#ffc677'}
+export function statusList43(e,b,now,hero=false){
+ if(!e?.hp)return []
+ const list=[],seen=new Set()
+ function add(name,count=0,detail=''){
+  if(seen.has(name))return
+  seen.add(name);list.push({name,count,detail})
+ }
+ const time=(name,end)=>{if(end>now)add(name,0,'剩餘 '+Math.ceil((end-now)/1000)+' 秒')}
+ if(hero){
+  for(const [k,name] of Object.entries({burn:'燃燒',poison:'中毒',cuts:'流血',seal:'封靈',curse:'詛咒',slow:'緩速'})){
+   const d=b?.bad?.[k]
+   if(d?.until>now)add(name,['burn','poison','cuts'].includes(k)?d.count:0,'剩餘 '+Math.ceil((d.until-now)/1000)+' 秒'+(['burn','poison'].includes(k)?'，最多 '+d.left+' 次':''))
+  }
+  time('霸體',b?.protect);time('分傷',b?.share)
+  if(e.shield)add('護盾')
+  return list
+ }
+ for(const [k,name] of Object.entries({fire:'燃燒',poison:'中毒',bleed:'流血'})){
+  const d=e.dots?.[k]
+  if(d?.values?.length&&d.left)add(name,d.values.length,'剩餘 '+d.left+' 次')
+ }
+ for(const [k,name] of Object.entries({ice:'冰凍',daze:'失神',stun37:'暈眩',paralysis:'麻痺',locked:'封招',bind:'禁錮',frail:'衰弱',weak:'易傷',age:'衰老'}))
+  if(e[k]>0)add(name,0,'剩餘 '+Number(e[k])+' 次')
+ for(const [k,name] of Object.entries({ice29:'冰凍',shock29:'麻痺',daze29:'失神',bind29:'禁錮',blind29:'致盲',break29:'破甲',age29:'衰老',flame29:'助燃',frost29:'霜印',confuse188:'混亂',slow188:'緩速',frail188:'衰弱'}))time(name,e[k])
+ if(e.coldEnd29>now&&e.cold29)add('寒氣',e.cold29,'剩餘 '+Math.ceil((e.coldEnd29-now)/1000)+' 秒')
+ if(e.mark29)add('雷印',e.mark29)
+ if(e.barrier)add('護盾')
+ time('無敵',e.invUntil)
+ for(const [k,name] of Object.entries({silence:'沉默',stop:'禁療',wound:'重傷',break:'破甲',counter:'反制'}))time(name,Math.max(e[k]||0,b?.[k]||0))
+ time('嘲諷',Math.max(e.rage29||0,b?.taunt||0,e.taunt||0))
+ if(b?.traits?.includes(25))add(Math.floor(now/8000)%2?'法抗':'物抗')
+ return list
+}
+function badges43(node,list,title,wide=false){
+ if(!node)return
+ const key=JSON.stringify(list)
+ if(node.key43===key)return
+ node.key43=key
+ let bar=node.querySelector('.effects43')
+ if(!list.length){bar?.remove();return}
+ if(!bar){
+  bar=document.createElement('button');bar.className='effects43';bar.type='button';node.append(bar)
+  bar.onclick=event=>{
+   event.stopPropagation()
+   const dialog=document.createElement('dialog')
+   dialog.style.cssText='background:#101927;color:#f6e6bf;border:1px solid #ccab66;border-radius:12px;padding:18px;max-height:75dvh;overflow:auto;font:16px/1.8 system-ui'
+   const head=document.createElement('strong');head.textContent=title+' · 戰鬥狀態';dialog.append(head)
+   for(const s of node.states43){
+    const line=document.createElement('div');line.style.color=palette43[s.name]||'#badeff'
+    line.textContent=s.name+(s.count?' ×'+s.count:'')+' '+s.detail;dialog.append(line)
+   }
+   const close=document.createElement('button');close.textContent='關閉';close.onclick=()=>dialog.close();dialog.append(close)
+   document.body.append(dialog);dialog.onclose=()=>dialog.remove();dialog.showModal()
+  }
+ }
+ node.states43=list
+ bar.title=list.map(s=>s.name+(s.count?' '+s.count+' 層':'')+' '+s.detail).join('、')
+ bar.setAttribute('aria-label',bar.title)
+ const limit=wide?Math.max(3,Math.floor(node.clientWidth/54)):3
+ const shown=list.length>limit?limit-1:limit
+ const compact=!wide&&list.length>1
+ const short={燃燒:'燃',中毒:'毒',流血:'血',失神:'神',麻痺:'麻',封招:'封',禁錮:'鎖',暈眩:'暈',冰凍:'冰',衰老:'老',衰弱:'衰',易傷:'傷',重傷:'創',禁療:'禁',沉默:'默',破甲:'破',嘲諷:'怒'}
+ bar.replaceChildren()
+ for(const s of list.slice(0,shown)){
+  const badge=document.createElement('b')
+  badge.textContent=(compact?short[s.name]||s.name:s.name)+(s.count?(compact?'':'×')+s.count:'')
+  badge.style.color=palette43[s.name]||'#badeff';bar.append(badge)
+ }
+ if(list.length>limit)bar.append('+'+(list.length-shown))
+}
 function taunt37(arena,v,api,now){
  const order=[...v.party].sort((a,b)=>Number(b.self)-Number(a.self)),holders=new Map()
  for(const [i,e] of v.fight.enemies.entries()){
   const b=i===0?v.fight.boss:null
-  const pet=e.rage29>now,until=pet?e.rage29:b?.taunt
+  const pet=e.rage29>now,until=pet?e.rage29:(b||e).taunt
   const sec=e.hp&&until>now?Math.ceil((until-now)/1000):0
   const node=arena.children[1].querySelector('[data-cell="'+e.cell+'"]')
   if(!node)continue
-  const bleed=e.hp&&e.dots?.bleed, layers=bleed?.values?.length||0
-  const state=sec?'怒 '+sec:b?.cast!=null?'施法中':''
-  const compact=v.fight.slot&&i>0&&state
-  const text=layers?(compact?'血'+layers:'流血×'+layers)+(state?' '+state:''):state||'普攻'
-  const hint=layers?'流血 '+layers+' 層，剩餘 '+bleed.left+' 次':''
-  if(node.lastChild.title!==hint)node.lastChild.title=hint
-  if(node.lastChild.textContent!==text)node.lastChild.textContent=text
-  node.lastChild.style.color=layers?'#ff8894':sec?'#ff9166':''
+  const list=statusList43(e,b,now)
+  const label=node.querySelector('em')
+  const text=sec?'怒 '+sec:b?.cast!=null?'施法中':'普攻'
+  update38(label,'textContent',text)
+  label.style.color=sec?'#ff9166':''
+  badges43(node,list,e.title,i===0&&!!v.fight.slot)
   if(sec){
-   const actor=v.party[pet?e.tank29:b.tank]
+   const actor=v.party[pet?e.tank29:(b||e).tank]
    if(actor?.hp)holders.set(actor,[sec,pet?e.shred29:0])
   }
  }
+ if(v.fight.slot){
+  const field=arena.children[1]
+  const rows=[field.querySelector('.chief36 .effects43')?'49px':'32px','minmax(0,1fr)']
+  for(let i=1;i<v.fight.enemies.length;i+=4)rows.push(v.fight.enemies.slice(i,i+4).some(e=>field.querySelector('[data-cell="'+e.cell+'"] .effects43'))?'55px':'38px')
+  update38(field.style,'gridTemplateRows',rows.join(' '))
+ }
+ order.forEach((p,j)=>badges43(arena.children[2].children[j],statusList43(p,v.fight.boss,now,true),p.identity?.name||'角色'))
  order.forEach((p,j)=>api.tankMark37?.(arena.children[2].children[j],...(holders.get(p)||[0,0])))
 }
 // Preserve text nodes and progress bars across identical snapshots.

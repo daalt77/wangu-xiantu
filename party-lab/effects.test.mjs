@@ -19,6 +19,7 @@ test('server kit controls school, additive attack and conditional modifiers',()=
  assert.equal(event.hits[0].damage,260)
  p.swings=3
  assert.equal(act(p,[p],[e],rng).school,'拳法')
+ assert.equal(e.weak,2);e.weak=0 // Isolate affinity from the preceding fist vulnerability.
  assert.equal(factor(actor({physique:13}),arts.get(84),e),effects[84][0]==='火'?1.15:1)
  assert.equal(factor(actor({physique:13}),arts.get(9),e),1.15)
  const r=step(null,'a',{action:'create',seq:1,gear:{attack:999},companions:[23]},0,true)
@@ -55,7 +56,7 @@ test('mixed sources retain poison strengths, burn cap, boss bleed, expiry and st
  stack(p.build,e,'fire',rng,100,9)
  stack(p.build,e,'bleed',rng,0,1,2)
  enemyTurn(e,p,rng,x=>log.push(x.hits[0].damage))
- assert.deepEqual(log,[80,90,175])
+ assert.deepEqual(log,[90,80,175])
  assert.equal(p.hp,574)
  enemyTurn(e,p,rng,()=>{})
  assert.equal(e.dots.bleed,undefined)

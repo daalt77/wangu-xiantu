@@ -62,13 +62,13 @@ test('leave does not wait for other device, closed totals remain available',()=>
   assert.throws(()=>send(r,'b','resume',day))
 })
 test('automatic push stops before lord and requires a new command',()=>{
-  // The starting pair now loses the lord fight. Use geared players for the victory path.
+  // Pin the loss fixture independently of starting move and status tuning.
   let r=send(pair(),'a','push',0)
   for(let i=1;i<=12;i++) r=send(r,'b','sync',i*10000)
   assert.equal(r.pass,5)
   assert.equal(r.cleared,false)
   assert.throws(()=>send(r,'a','next',120000))
-  const weak=send(r,'a','push',120000);let lost=weak;for(let i=13;i<=16;i++)lost=send(lost,'a','sync',i*10000);assert.equal(lost.cleared,false);assert.equal(lost.push,false)
+  const fragile=structuredClone(r);for(const p of fragile.players)p.hp=p.build.maxHP=1;const weak=send(fragile,'a','push',120000);let lost=weak;for(let i=13;i<=16;i++)lost=send(lost,'a','sync',i*10000);assert.equal(lost.cleared,false);assert.equal(lost.push,false)
   for(const p of r.players)p.build.attack=600
   r=send(r,'a','push',120000)
   for(let i=13;i<=16;i++) r=send(r,'a','sync',i*10000)

@@ -131,8 +131,22 @@ function attack(r) {
    const now=r.battleMs
    const raw=Math.round(d*(e.ice29>now&&e.frost29>now?1.3:1))
    const shred=e.rage29>now?e.shred29:e.break29>now?.25:0
-   const adjusted=b?.break>now&&e===chief?raw:foeDefense37(raw,r.fight.realm,shred,a?p?.build.gear?.mods?.pierce:0)
+   const adjusted=e.break>now||b?.break>now&&e===chief?raw:foeDefense37(raw,r.fight.realm,shred,a?p?.build.gear?.mods?.pierce:0)
    return incoming(r,e,adjusted,p,a,rand,hits)
+  }
+  mitigate.dot43=(e,d,key)=>{
+    const now=r.battleMs,king=e===chief&&b?.lord
+    const shred=e.rage29>now?e.shred29:e.break29>now?.25:0
+    if(e.frost29>now&&e.ice29>now)d=Math.round(d*1.3)
+    if(!(e.break>now)&&(!king||!(b.break>now)))d=foeDefense37(d,r.fight.realm,shred,0)
+    if(king){
+      if(key==='bleed'&&!(b.break>now)){
+       if(b.traits.includes(10)||b.traits.includes(26))d*=.7
+       if(b.traits.includes(15))d*=.5
+      }
+      if(b.pulses)d*=b.cast===10?.35:.2
+    }
+    return Math.round(d)
   }
   mitigate.foes=enemies
   mitigate.guard42=e=>{
@@ -150,8 +164,10 @@ function attack(r) {
     if(!p.wait){
       if(p.hp)p.hp=Math.min(p.build.maxHP,p.hp+Math.round(p.build.maxHP*boost29(p,"regen")))
       p.sealed=!(p.clean29>r.battleMs)&&!!(b?.bad.seal?.until>r.battleMs&&chief.hp)
+      const hpBefore=p.hp
       const event=act(p,r.players,enemies,rand,mitigate)
-      if(event&&b)reply(r,index,arts.get(event.id),event)
+      if(b?.bad.curse?.until>r.battleMs&&chief.hp&&p.hp>hpBefore)p.hp=hpBefore+Math.round((p.hp-hpBefore)*.3)
+      if(event)reply(r,index,arts.get(event.id),event)
       emit(event,index)
       checkPhase(r)
       p.wait=Math.round(interval(p.build)/(p.spirit31?.fast?1.15:1)/(1+boost29(p,"wind"))*(b?.bad.slow?.until>r.battleMs&&chief.hp?1/.7:1))
@@ -162,6 +178,10 @@ function attack(r) {
         const cast=u.charge>=u.goal42
         const event=petAct(p,u,enemies,rand,mitigate,r.players,r.battleMs)
         if(cast&&event)trigger31(p,r.players,enemies,rand,mitigate,event,{type:'獸'})
+        if(cast&&b&&chief.hp&&u.id===6){
+         const keys=Object.keys(b.bad).filter(k=>b.bad[k].until>r.battleMs)
+         for(const k of keys.slice(0,u.stage29===2?keys.length:1))delete b.bad[k]
+        }
         emit(event,index)
         checkPhase(r)
       }
@@ -173,7 +193,7 @@ function attack(r) {
   for(const e of enemies) {
     if(e.wait||!e.hp)continue
     e.wait=Math.round(e.period/(e.coldEnd29>r.battleMs?1-.05*e.cold29:1))
-    const target=e.rage29>r.battleMs&&r.players[e.tank29]?.hp?e.tank29:r.players.findIndex(p=>p.hp>0)
+    const target=e.rage29>r.battleMs&&r.players[e.tank29]?.hp?e.tank29:e.taunt>r.battleMs&&r.players[e.tank]?.hp?e.tank:r.players.findIndex(p=>p.hp>0)
     if(target<0)break
     const handler=b&&e===chief?(...args)=>chiefTurn(r,rand,emit,...args,mitigate):null
     const previousHP=r.players[target].hp,prior=r.players.map(x=>x.hp)
