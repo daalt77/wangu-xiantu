@@ -1624,7 +1624,7 @@ const Party246=(()=>{
   const books=[...new Set([45,64,83,82,84,112,105,106,108,119,...inherited30(),data.master,...(data.support||[]),...b.skills.map(([i])=>volume221(i)?.id),...b.pets.map(([i])=>studyBook57(i))])].filter(i=>Number.isInteger(i)&&library[i]&&data.knownBooks.includes(i))
   return {revision:rev,strength,root,agility,magic,mind,wisdom,maxHP:b.hp,maxMP:b.mp,attack:b.attack,
    other40:Object.fromEntries(keys.map(k=>[k,Math.max(0,mod(k,true))])),guard37:projectedGuard37(),bleedStyle:style188(1),status43:{fireRune:rune(9),dazeRune:rune(3),poisonGift:pD(9)*.25,fireGift:pD(14)*.30},rates42:Object.fromEntries([0,...b.skills.map(x=>x[0])].map(i=>[i,skillScope40(i,()=>({
-    attack44:Math.max(0,atk(i)),dart:Math.max(0,mod('dart184')),cutDot:Math.max(0,mod('cut184')),expose:Math.max(0,mod('break184')),linked9:i===9&&!!linked(i),hit:Math.min(1,hitRate188(true)),reserve44:Math.min(.08,Math.max(0,hitRate188(true)-1)),cut:breakPassive()+breakSkill(i),bypass:!!(i&&pD(2)),crit:Math.min(80,critRate(true)+bladeCrit(i)+(augment(i,3)?12:0)),mult:critMultiplier(i),status:.45+boost31('異常命中')/100+.10*pD(45)+stat('神識')/(300+stat('神識'))*.35
+    training44:trainingFactor44(i),attack44:Math.max(0,atk(i)),dart:Math.max(0,mod('dart184')),cutDot:Math.max(0,mod('cut184')),expose:Math.max(0,mod('break184')),linked9:i===9&&!!linked(i),hit:Math.min(1,hitRate188(true)),reserve44:Math.min(.08,Math.max(0,hitRate188(true)-1)),cut:breakPassive()+breakSkill(i),bypass:!!(i&&pD(2)),crit:Math.min(80,critRate(true)+bladeCrit(i)+(augment(i,3)?12:0)),mult:critMultiplier(i),status:.45+boost31('異常命中')/100+.10*pD(45)+stat('神識')/(300+stat('神識'))*.35
    }))])),unlocked:b.skills.map(x=>x[0]),bloodLevel:b.skills.find(x=>x[0]>=14&&x[0]<=21)?.[1]||1,
    stages:Object.fromEntries(books.map(i=>[i,bookStage(i)])),mods:Object.fromEntries(keys.map(k=>[k,Math.max(0,mod(k))]))}
  }
@@ -1779,7 +1779,7 @@ const Party246=(()=>{
   if($('live25'))return
   loadingAdventure=true
   try{
-   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=44divine'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
+   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=44full'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
    const info=await health.json()
    if(!health.ok||info.service!=='wangu-beta'||info.version!==25||info.adventure!==26)throw Error('server')
    if(uid!==who||atGate||rid||fieldActive())return
@@ -11966,9 +11966,9 @@ function reply128(i,remote183=false){
  (nativeDaze(i)||effect55(i)==='冰凍'?'打斷':['破盾','重傷','破甲','沉默','分傷','淨化','嘲諷','打斷','反制','禁療','重傷','霸體','驅散','破盾','沉默'][bookKind(i)]||Object.keys(replies128)[i%12])
 }
 function codex128(z){
- const r=tier(z),id=boss201(z).rite
+ const r=tier(z),id=boss201(z).rite,n=Math.min(7,r)
  const pick=(start,len,step)=>Array.from({length:len},(_,k)=>(start+k*step)%30)
- return {z,r,id,acts:pick(id,[1,2,2,3,3,3,4,5][r],r===6?13:r+4),traits:pick(id,[1,1,2,2,2,3,3,4][r],r===7?13:r+8),threshold:id===10?.4:.5}
+ return {z,r,id,acts:pick(id,[1,2,2,3,3,3,4,5][n],r===6?13:r+4),traits:pick(id,[1,1,2,2,2,3,3,4][n],r===7?13:r+8),threshold:id===10?.4:.5}
 }
 function guide128(z,launch=false){
  const b=codex128(z),a=areas[z],ids=rotation84()
@@ -12331,7 +12331,7 @@ const paths44=[
  {noGuard:1,hp:30,all:20},{noGuard:1,hp:50,all:30,mpHit:10},{noGuard:1,hp:75,all:35,mpHit:10,mixed:1},
  {hp:15},{hp:25,regen:2},{hp:50,regen:3},{hp:75,regen:3,save:1},{hp:100,regen:4,save:30,hpHit:2},
  {火:15},{火:20,cap:1},{火:25,cap:2,ignite:1},{火:30,cap:3,ignite:1,burnBack:1},{火:40,cap:4,ignite:1,burnBack:1,trueFire:1},
- {火:15,水:15,cross:1},{火:25,水:25,cross:1,blast:100},{火:35,水:35,cross:1,blast:180,reflect:15},
+ {火:15,水:15,cross:1},{火:25,水:25,cross:1,blast:100},{火:35,水:35,cross:1,blast:180,reflect:15,attributes:10},
  {水:15,heal:10},{水:20,heal:20,fast:1},{水:25,heal:25,fast:1,over:100},{水:30,heal:30,fast:1,over:120,toxin:1},{水:40,heal:40,fast:1,over:150,toxin:1,mana:10},
  {風:15,speed:5},{風:20,agi:15,speed:8},{風:25,agi:20,speed:10,gust:1},{風:30,agi:25,speed:12,gust:1,swift:1},{風:35,agi:30,speed:15,gust:1,swift:1,repeat:20},
  {agi:10,雷:15,cut:1},{agi:20,雷:25,cut:1,pierce:60},{agi:30,雷:35,cut:1,shatter:1,short:1,purple:1},
@@ -12362,6 +12362,7 @@ function pathDescription44(id){
  if(a.trueFire)v.push('燃燒真傷，保留王轉階保護')
  if(a.cross)v.push('火攻附寒氣、水攻附燃燒')
  if(a.blast)v.push('冰火爆裂 '+a.blast+'%')
+ if(a.attributes)v.push('六項基本能力 +'+a.attributes+'%')
  if(a.reflect)v.push('15% 抵消並反彈')
  pct('heal','主動治療')
  if(a.fast)v.push('治療後下次蓄力 −1')
@@ -12786,7 +12787,7 @@ for(const [first,names,element,scope,power,counts,details] of [
  [15,'烈日焚空 大日金烏 焚天滅世','火','全體',[200,280,360],null,['燃燒2層、火傷+15% 6秒','燃燒3層、立即結算1次、火傷+25% 6秒','燃燒4層、立即結算2次、火傷+30% 8秒']],
  [18,'冰火雙生 兩儀輪轉 陰陽逆轉','火','全體',[100,140,180],[2,2,2],['燃燒寒氣各1、爆裂80%','燃燒寒氣各2、爆裂150%、降攻15% 6秒','燃燒寒氣各3、爆裂250%不耗層、降攻20% 6秒、回血10%']],
  [23,'靈泉洗髓 月華聖泉 天降甘霖','水','全體',[120,170,220],null,['全隊治療150%、淨化1、自回靈5%','全隊治療220%、淨化2、自回靈10%、中毒2層','全隊治療300%、淨化、回靈10%、護盾10%、中毒3層']],
- [28,'風刃連斬 神行無影 神行百變','風','隨機',[90,90,90],[4,6,8],['身法+15%、攻速+10% 6秒','身法+20%、攻速+15% 6秒、疾風+2','身法+25%、攻速+20% 8秒、疾風滿層、下次一般攻擊招式追加50%']],
+ [28,'風刃連斬 神行無影 神行百變','風','隨機',[90,90,90],[4,6,8],['身法+15%、攻速+10% 6秒','身法+20%、攻速+15% 6秒、疾風+2','身法+25%、攻速+10%、迴避+10百分點（可達70%）8秒、疾風滿層、下次一般攻擊招式追加50%']],
  [31,'破空雷刃 墮天雷獄 太初寂滅','雷','全體',[190,260,340],null,['流血2、感電1、破甲40% 6秒','流血3、感電2、破甲40% 8秒、紫金渾雷120%','流血4、感電3、破甲70% 6秒、結算流血、紫金渾雷200%']],
  [36,'萬鈞落雷 天雷鎮魔 九天鎮魔雷','雷','全體',[220,300,400],null,['感電2、雷傷+15% 6秒','感電3、滿層引爆、主目標落雷80%×2','感電5、引爆後留2層、主目標落雷100%×3']],
  [41,'劍氣化形 一劍化千 劍一','金','單體',[130,120,900],[3,5,1],['暴擊率+10%','暴擊率+15%、末擊必暴','一擊必定暴擊']],
@@ -12882,7 +12883,8 @@ function divineTurn44(x,basic,io){
  if(id===20)io.heal(.1)
  if(f===23&&io.team){const over=io.team(j,Math.round(magic*[1.5,2.2,3][j]*(1+path44(id).heal/100)));const target=foes.find(io.alive);if(over&&target)io.damage(target,Math.round(over*path44(id).over/100),false,true,'')}
  if(f===28){
-  buff('agi',.15+.05*j,j===2?8:6);buff('speed',.1+.05*j,j===2?8:6)
+  buff('agi',.15+.05*j,j===2?8:6);buff('speed',j===2?.1:.1+.05*j,j===2?8:6)
+  if(j===2)buff('windDodge',.1,8)
   for(let k=0;k<[0,2,5][j];k++)gust44(x,now,true)
   if(j===2)x.repeatDiv44=true
  }
@@ -12966,7 +12968,7 @@ function stat49(name,v,base=0){
  const card=path44(id)
  const f=name==='力量'?card.str:name==='身法'?card.agi:0
  const value=Math.round((v+base)*(boosts49[active49()?.tier]||1))-base
- const boosted=Math.round(value*(1+(f||0)/100))
+ const boosted=Math.round(value*(1+(f||0)/100)*(1+(card.attributes||0)/100))
  return name==='身法'&&card.gust?Math.round(boosted*(1+.05*gust44(clock89,clock89.ms))*(1+giftBuff44(clock89,'agi',clock89.ms))):boosted
 }
 function factor49(i){
@@ -13071,7 +13073,7 @@ function projectedGuard37(){
  return {...baseGuard37(),def:defenseRating188(false),dodge:dodgeChance(true),...guardRecovery(),physical:reduction188(false),magical:reduction188(true)}
 }
 function dodgeChance(static37=false){
- return Math.min(.6,(static37?0:giftBuff44(clock89,'avoid',clock89?.ms))+(static37?0:value29(clock89,'dodge'))+(static37?0:voidDodge44(id49()))+(!static37&&live188('eyes')?.25:0)+(boost31('閃避')+(!static37&&echoTimers.s31?.dodge?15:0)+mod('dodge79'))/100+rune(4)/100+(!static37&&spirit57(11)?.05:0)+stat('身法')/1000+(innate(1)?.05:0)+(data.slots.includes(7)?.05:0)+(data.race===2?.03:data.race===13?.05:0)+trait(8)/100)
+ return (static37?0:giftBuff44(clock89,'windDodge',clock89?.ms))+Math.min(.6,(static37?0:giftBuff44(clock89,'avoid',clock89?.ms))+(static37?0:value29(clock89,'dodge'))+(static37?0:voidDodge44(id49()))+(!static37&&live188('eyes')?.25:0)+(boost31('閃避')+(!static37&&echoTimers.s31?.dodge?15:0)+mod('dodge79'))/100+rune(4)/100+(!static37&&spirit57(11)?.05:0)+stat('身法')/1000+(innate(1)?.05:0)+(data.slots.includes(7)?.05:0)+(data.race===2?.03:data.race===13?.05:0)+trait(8)/100)
 }
 function guardRecovery(){
  return {hp:Math.round(mod('recover79'))+(guardBooks()?Math.ceil(hpMax()*.02):0),mp:guardBooks()?5:0}
@@ -13599,12 +13601,15 @@ function confirm188(){
  D.addEventListener('close',()=>D.removeEventListener('cancel',block),{once:true})
 }
 function liveFast188(){return !!clock89&&!!buffs188().fast}
+function trainingFactor44(i){
+ const multi=pattern55(i)==='隨機五連擊'||i===247
+ const bonus=gear188(5)+gear188(6)+(physical188(i)?0:gear188(3)*2)
+ return (1+bonus/100+passive188(5)*.04+learnedBooks28().filter(x=>!passiveText[x]&&bookStage(x)>=1).length*.02+(multi?style188(0)*.08:0))
+}
 function factor188(i,k,crit=critical,stability,prior42){
  const b=buffs188(),a=en[k]
- const multi=pattern55(i)==='隨機五連擊'||i===247
  const stable=stability??(i?stability188()+(1-stability188())*R():1)
- const bonus=gear188(5)+gear188(6)+(physical188(i)?0:gear188(3)*2)
- return (i?daoFactor42(dao42,artSchool(i),moveElement(i),a.v/a.max,...(prior42??[a.daze,a.weak,charged44(a,clock89.ms)])):1)*bonus31(load31(),echoTimers.s31||{},{basic:!i,el:moveElement(i),group:group45(i)||(!i&&lotus96(worn(0))),hp:a.v/a.max,boss:battle||a.pass74,weak:a.weak,bleed:a.bleed,crit})*factorD(i,k,crit,stability!=null)*stable*1.23**rank()*(1+bonus/100+passive188(5)*.04+learnedBooks28().filter(x=>!passiveText[x]&&bookStage(x)>=1).length*.02+(multi?style188(0)*.08:0))*
+ return (i?daoFactor42(dao42,artSchool(i),moveElement(i),a.v/a.max,...(prior42??[a.daze,a.weak,charged44(a,clock89.ms)])):1)*bonus31(load31(),echoTimers.s31||{},{basic:!i,el:moveElement(i),group:group45(i)||(!i&&lotus96(worn(0))),hp:a.v/a.max,boss:battle||a.pass74,weak:a.weak,bleed:a.bleed,crit})*factorD(i,k,crit,stability!=null)*stable*1.23**rank()*trainingFactor44(i)*
  (rank()>=1&&!i?1.05:1)*(rank()>=6&&i?1.1:1)*(rank()>=7?1.12:1)*(i&&(stability==null?b.doubled:b.guarantee)?2:1)*(clan188()===6&&h<hpMax()/2?1.2:1)*(clan188()===4&&!i?1.12:1)
 }
 function zoneFoes188(){
