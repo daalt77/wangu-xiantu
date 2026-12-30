@@ -1,5 +1,5 @@
 import {giftBuff44} from './divine44.mjs'
-import {path44,pathFactor44,pathBonus44,bodyHit44,bodyDefense44,gust44,wardAbsorb44,frostHit44} from './path44.mjs'
+import {petEl44,petScale44,thorns44,path44,pathFactor44,pathBonus44,bodyHit44,bodyDefense44,gust44,wardAbsorb44,frostHit44} from './path44.mjs'
 import {discharge44,voidDodge44,voidDamage44,voidTurns44,voidHeal44,voidEvade44,endDaze44,addVolt44,charged44,electric44,daze44,miss44} from './control44.mjs'
 import {cap44,add44,value44,context44,tick44} from './dot44.mjs'
 import {guardedDamage42,shock37,guardCheck37,counter37,spellHits188} from './rules37.mjs'
@@ -70,7 +70,7 @@ export function onHit(c,a,e,v,rng,first=true,now=0,others=[],discharged=false){
  }
 }
 const petHeal=(u,v)=>Math.round((v+u.heal)*u.scale)
-export function after(p,a,foes,hits,rng,mitigate,over=0,healed=false){
+export function after(p,a,foes,hits,rng,mitigate,over=0,healed=false,mpHit44=p.mp){
  const c=p.build,b=c.physique,i=a.id,el=effects[i][0]
  if(i===48||effects[i][1]==='護盾')p.shield=Math.max(p.shield,Math.min(Math.round(c.maxHP*.4),p.shield+Math.round(c.maxHP*.12)))
  if(i&&[25,47,48].includes(b)){mana(p,10);if(b===48)clampHeal(p,voidHeal44(c.maxHP))}
@@ -78,7 +78,7 @@ export function after(p,a,foes,hits,rng,mitigate,over=0,healed=false){
  const struck=new Set(hits.filter(h=>!h.shared&&!h.spirit31).map(h=>h.cell))
  const extra=(e,raw,label,physical=false)=>{
   if(!e?.hp||!raw)return
-  const kind=physical?{id:0,school:'拳法'}:null
+  const kind=physical?{id:0,school:'拳法',secondary44:true}:null
   const n=absorb(e,mitigate?mitigate(e,raw,p,kind,hits):raw)
   e.hp-=n;hits.push({cell:e.cell,damage:n,spirit31:label})
  }
@@ -87,7 +87,7 @@ export function after(p,a,foes,hits,rng,mitigate,over=0,healed=false){
  if(i&&el==='風'&&card.gust)gust44(p,now,true)
  if(![3,8,133].includes(i)&&struck.size){
   if(card.regen)clampHeal(p,Math.ceil(c.maxHP*card.regen/100))
-  const added=pathBonus44(b,c.maxHP,c.maxMP)
+  const added=pathBonus44(b,c.maxHP,b===7?mpHit44:c.maxMP,c.rank)
   for(const e of foes)if(e.hp){
    const dot=key=>stack(c,e,key,rng,attack,1,3,true)
    if(card.ignite&&el==='火')dot('fire')
@@ -119,11 +119,11 @@ export function petAct(p,u,enemies,rng,mitigate,party=[p],now=0){
  const event={pet:id,slot:u.slot,name:ready?titles29[id][u.stage29||0]:'普攻',hits:[]}
  const power=(x,d,primary=false)=>{
    const boost=id===1&&x.hp<=x.max/2?1.2:id===4&&x.dots?.fire?1.25:id===7&&x.weak?1.3:id===13&&primary?1.5:id===16&&charged44(x,now)?1.4:id===19&&x.dots?.poison?1.35:1
-   return Math.round((d+u.atk)*(1+(c.kit31?.stats.靈獸攻擊||0)/100)*boost*u.scale*(1+.08*(c.petStyle||0)+(c.rank>=5?.1:0))*(c.petPower?1.09:1)*(1+(c.petRune||0)/100))
+   return Math.round(petScale44(id,c.rank)*(d+u.atk)*(1+(c.kit31?.stats.靈獸攻擊||0)/100)*boost*u.scale*(1+.08*(c.petStyle||0)+(c.rank>=5?.1:0))*(c.petPower?1.09:1)*(1+(c.petRune||0)/100))
  }
  const hit=(x,d,primary=false)=>{
    const raw=power(x,d,primary)
-   const damage=absorb(x,mitigate?mitigate(x,raw,null,null,event.hits):raw)
+   const damage=absorb(x,mitigate?mitigate(x,raw,null,{id:1,school:"靈獸",element:petEl44[id],pet44:true},event.hits):raw)
    x.hp-=damage
    event.hits.push({cell:x.cell,damage})
  }
@@ -200,7 +200,7 @@ export function defend37(e,p,d,rng,emit,name='',mitigate,single=true){
    p.mp=Math.min(p.build.maxMP,p.mp+g.mp)
   }
   const ev={counter:true,guard37:true,name:'格擋反擊',hits:[]}
-  const shock=shock37(p.build.physique,power,p.build.root||0)
+  const shock=shock37(p.build.physique,power,p.build.root||0)+thorns44(p.build.physique,p.build.maxHP,p.build.rank)
   if(shock)for(const foe of (p.build.physique===4&&mitigate?.foes||[e])){
    if(!foe.hp)continue
    const hit=absorb(foe,mitigate?mitigate(foe,shock,p,null,ev.hits):shock)

@@ -150,6 +150,7 @@ function act40(p,party,enemies,rand,mitigate,a){
   const target31=e=>({hp:e.hp/e.max,boss:e.chief,weak:e.weak,bleed:e.dots?.bleed?.values.length,poison:e.dots?.poison?.values.length,fire:e.dots?.fire?.values.length,stun:e.ice29>p.time29})
   p.hp-=life
   p.mp=Math.min(c.maxMP,p.mp-mana+(!id?basicMana(c):0))
+  const mpHit44=p.mp
   if(id){
     p.pos++;p.swings=0
     p.fast=rand()<Math.min(.95,(c.haste79||0)/100)||kind===14||id===23
@@ -200,7 +201,7 @@ function act40(p,party,enemies,rand,mitigate,a){
         if(burst44){
           const burst=discharge44(foe,p.time29,c.attack+(c.gear?.attack||0))
           if(burst){
-            const extra=absorb(foe,mitigate?mitigate(foe,burst,p,a,event.hits):burst)
+            const extra=absorb(foe,mitigate?mitigate(foe,burst,p,{...a,secondary44:true},event.hits):burst)
             foe.hp-=extra;event.hits.push({cell:foe.cell,damage:extra,spirit31:'雷霆引爆'})
           }
         }
@@ -232,7 +233,7 @@ function act40(p,party,enemies,rand,mitigate,a){
     if(c.poisonGift&&rand()<c.poisonGift)stack(c,primary,'poison',rand,base,2,5,true)
     if(c.fireGift&&rand()<c.fireGift)stack(c,primary,'fire',rand,base,1,3,true)
   }
-  after(p,a,enemies,event.hits,rand,mitigate,over42,activeHeal)
+  after(p,a,enemies,event.hits,rand,mitigate,over42,activeHeal,mpHit44)
   if(kit){
    const foe=enemies.find(e=>e.cell===event.hits[0]?.cell)||first
    trigger31(p,party,enemies,rand,mitigate,event,{...ctx,...target31(foe),kill:!foe.hp,foe})
@@ -267,7 +268,7 @@ export function trigger31(p,party,enemies,rng,mitigate,event,x){
  }
  o.one+=(x.loss||0)*(o.reflect||0)/Math.max(1,amount)
  effects31(o,enemies,e,amount,(target,n,spirit31)=>{
-  const d=absorb(target,mitigate?mitigate(target,n,p,arts.get(0),event.hits):n)
+  const d=absorb(target,mitigate?mitigate(target,n,p,{...arts.get(0),secondary44:true},event.hits):n)
   target.hp-=d
   const hit=event.hits.find(h=>h.cell===target.cell)
   if(!d)return

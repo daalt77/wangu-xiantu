@@ -33,13 +33,14 @@ ensure(a.layers125.fire.reduce((v,k)=>v+k,0)===1400,'strong fire')
 for(let i=0;i<3;i++)burn124(a,0)
 ensure(!a.fire,'expired')
 data.master=6;data.knownBooks=[6];clock89.lord128={cast:null,bad:{},id:0,rush:0,phase:0,traits:[]}
-clock89.due.e0=2250;a.ice55=1
+const initialPeriod=2250/1.05,freeze=Math.round(initialPeriod*0.5)
+clock89.due.e0=initialPeriod;a.ice55=1
 checkBreak128()
-ensure(clock89.due.e0===3375&&a.ice29===1125,'lord freeze')
+ensure(clock89.due.e0===initialPeriod+freeze&&a.ice29===freeze,'lord freeze')
 checkBreak128()
-ensure(clock89.due.e0===3375,'no duplicate')
+ensure(clock89.due.e0===initialPeriod+freeze,'no duplicate')
 a.charge84=2;daze44(a);checkBreak128()
-ensure(a.charge84===1&&clock89.due.e0===3375&&!control55(a).blocked,'soft control')
+ensure(a.charge84===1&&clock89.due.e0===initialPeriod+freeze&&!control55(a).blocked,'soft control')
 daze44(a);checkBreak128();ensure(a.charge84===1&&a.daze===3,'refresh')
 ensure(miss44(a,0)===.4,'accuracy')
 a.frail55=2;a.locked=true;a.age=3

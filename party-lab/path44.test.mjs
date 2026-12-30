@@ -12,7 +12,7 @@ test('embedded paths match',()=>{
 })
 test('displayed resource units and one bonus per struck target',()=>{
  for(const id of [6,7,12]){
-  const n=id===12?200:id===7?9:10
+  const n=id===12?200:id===7?3000:10
   assert.equal(pathBonus44(id,10000,1000),n)
   const p={build:profile({...sample(0),physique:id,maxHP:10000,maxMP:1000})};reset(p)
   const foes=[0,1,2].map(cell=>({hp:10000,max:10000,cell}))
@@ -45,9 +45,9 @@ test('49 profiles in isolated one and two player rooms',()=>{
   let r=step(null,'a',{action:'create',seq:1},0,kit)
   if(n===2)r=step(r,'b',{action:'join',seq:1},0,kit)
   for(const p of r.players){p.build=kit;p.until=1e7}
-  nextWave(r);advance(r,12000)
+  nextWave(r);const initial=r.wave;advance(r,12000)
   assert.equal(r.players.length,n)
-  assert.ok(r.players.every(p=>Number.isFinite(p.hp))&&r.battleMs>0)
+  assert.ok(r.players.every(p=>Number.isFinite(p.hp))&&(r.battleMs>0||r.wave>initial))
  }
 })
 import {thunderWard44,wardAbsorb44,wardLeft44,frostHit44} from './path44.mjs'
@@ -69,5 +69,5 @@ test('寒氣 does not stack the bonus or persist after expiry',()=>{
  assert.equal(frostHit44(25,e,1000),1)
  assert.equal(frostHit44(24,e,999),1)
  assert.equal(shock37(4,90,10),65)
- assert.equal(pathBonus44(7,1000,100000),850)
+ assert.equal(pathBonus44(7,1000,100000),300000)
 })

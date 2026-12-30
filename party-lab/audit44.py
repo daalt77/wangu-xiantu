@@ -24,6 +24,7 @@ with TemporaryDirectory() as tmp:
    s=s.replace("globalThis.record44(foe,extra,'追擊');foe.hp-=extra;event.hits.push({cell:foe.cell,damage:extra,spirit31:'神行百變'","globalThis.record44(foe,extra,'招式');foe.hp-=extra;event.hits.push({cell:foe.cell,damage:extra,spirit31:'神行百變'")
    hook('target.hp-=d',"'器靈'")
   if file.name=='room.mjs':
+   s=s.replace('e.hp-=damage;hits.push({cell:e.cell,damage,grove44:true})',"globalThis.record44(e,damage,'長青焚生');e.hp-=damage;hits.push({cell:e.cell,damage,grove44:true})")
    s=s.replace('e.hp-=damage;hits.push({cell:e.cell,damage,crit})',"globalThis.record44(e,damage,'神通');e.hp-=damage;hits.push({cell:e.cell,damage,crit})").replace('e.hp-=damage;hits.push({cell:e.cell,damage});mitigate.phase44()', "globalThis.record44(e,damage,'異常');e.hp-=damage;hits.push({cell:e.cell,damage});mitigate.phase44()")
   if file.name=='lordTrial44.mjs':
    s=s.replace('const endHP=',"globalThis.record44=(e,n,key)=>{if(e===foes[0]&&n)tot[key]=(tot[key]||0)+n};const endHP=").replace('const runs=', 'tot={};const runs=').replace('const selected=', 'let tot;const selected=')

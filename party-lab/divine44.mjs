@@ -1,4 +1,4 @@
-import {path44,pathFactor44,pathBonus44,gust44,thunderWard44,frostHit44} from './path44.mjs'
+import {divineScale44,path44,pathFactor44,pathBonus44,gust44,thunderWard44,frostHit44} from './path44.mjs'
 import {aim44,daze44,addVolt44,discharge44,voidDamage44} from './control44.mjs'
 // Form IDs are authoritative. Never persist or accept a selected power.
 export const divine44={}
@@ -16,7 +16,7 @@ for(const [first,names,element,scope,power,counts,details] of [
  [46,'虛空裂隙 虛空放逐 萬界歸墟','空間','全體',[180,250,330],null,['流血2層、失神2回合','失神4回合、已失神追加150%、迴避+15% 6秒','失神4回合、已失神追加250%、迴避+20% 8秒、下次閃避反擊200%、回血8%']]
 ])names.split(' ').forEach((name,j)=>{
  const times=counts?.[j]||1
- divine44[first+j]={first,j,name,element,scope,power:power[j],times,text:name+'・'+(first===10&&j===2?'先回復最大氣血50%・':'')+scope+' '+power[j]+'%'+(times>1?' × '+times:'')+'｜'+details[j]}
+ divine44[first+j]={first,j,name,element,scope,power:power[j],times,text:name+'・'+(first===10&&j===2?'先回復最大氣血50%・':'')+scope+' '+power[j]+'%'+(times>1?' × '+times:'')+ '｜'+details[j]+(divineScale44(first+j,8)>1?'・隨境界主傷最高×'+divineScale44(first+j,8):'')}
 })
 export function giftBuff44(x,key,now){return x?.gifts44?.[key]?.end>now?x.gifts44[key].v:0}
 export function giftSpeed44(x,agi,now){
@@ -52,7 +52,7 @@ export function divineTurn44(x,basic,io){
    const el=f===18&&n?'水':element
    const critical=id===43||id===42&&n===4||rng()*100<Math.min(80,crit+(path44(id).crit||0)+(id===41?10:id===42?15:0))
    const scale=frostHit44(id,e,now)*pathFactor44(id,1,el,f===41)*voidDamage44(id,e.daze)*(1+giftBuff44(x,el,now)+io.element(el))
-   const damage=Math.round((base*power/100+bonus)*scale*(critical?mult:1))
+   const damage=Math.round(divineScale44(id,io.rank)*(base*power/100+bonus)*scale*(critical?mult:1))
    io.damage(e,damage,critical,phys,el)
    if(f===18)(n?cold:fire).add(e)
    struck.add(e)
@@ -60,7 +60,7 @@ export function divineTurn44(x,basic,io){
  }
  for(const e of struck){
   if(!io.alive(e))continue
-  const add=f===10?0:pathBonus44(id,max,mp)
+  const add=f===10?0:pathBonus44(id,max,id===7?io.currentMP??mp:mp,io.rank)
   if(add)io.damage(e,add,false,true,'')
   if(!io.alive(e))continue
   if(f===5){

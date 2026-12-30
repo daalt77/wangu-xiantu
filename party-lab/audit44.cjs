@@ -5,11 +5,15 @@ p.on('pageerror',e=>console.log(e.message))
 p.on('dialog',d=>d.accept())
 await p.route('**/*',r=>{let u=new URL(r.request().url()),path='.'+decodeURIComponent(u.pathname)
 if(path==='./index.html')return r.fulfill({contentType:'text/html',body:fs.readFileSync(process.env.SOURCE||path,'utf8').replace('logHit(who,skill,a.n,old-a.v)',`if(k===0&&window.tot&&old>a.v){
- const key=meta?.divine44?'神通':meta?.petFX?'靈獸':meta?.basic201?'普攻':meta?.direct187?'招式':meta?.spirit31?'器靈':meta?.resolved44?'異常':skill
+ const key=skill==='劍外飛仙'||skill==='長青焚生'?skill:meta?.divine44?'神通':meta?.petFX?'靈獸':meta?.basic201?'普攻':meta?.direct187?'招式':meta?.spirit31?'器靈':meta?.resolved44?'異常':skill
  window.tot[key]=(window.tot[key]||0)+old-a.v
 } logHit(who,skill,a.n,old-a.v)`).replace('R=Math.random,','R=()=>window.rollFull44?window.rollFull44():Math.random(),').replace(' function project23(){',' window.test42=()=>{rev=1;return project23()};function project23(){')});if(u.hostname==='localhost'&&fs.existsSync(path)&&fs.statSync(path).isFile())return r.fulfill({path,contentType:path.endsWith('.mjs')?'text/javascript':undefined});return r.abort()})
+// Keep cosmetic timers and the real-time ticker out of the isolated test clock.
+await p.addInitScript(()=>{let seed=90210
+ const roll=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
+ window.rollFull44=roll;Math.random=roll;Date.now=()=>1800000000000;window.setInterval=()=>0;window.requestAnimationFrame=()=>0})
 await p.goto('http://localhost/index.html',{waitUntil:'domcontentloaded'})
-const picked=process.env.SOLO?JSON.parse(fs.readFileSync(process.argv[2])):null
+const picked=process.env.SOLO||process.env.PICK?JSON.parse(fs.readFileSync(process.argv[2])):null
 const rows=await p.evaluate(({picked,safe})=>{
  let seed=44187;window.rollFull44=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
  Object.assign(data,{created:true,name:'試煉',base248:1,room248:'',dirty248:false,master:114,support:[0,112],inherit30:[],knownBooks:[114,0,112],practice:[],bookRanks:[],promoted2:{},body:[],items:[],worn:{},slots:[-1,-1,-1],moves:[1,2,139,141],sequence:[0,1,2,3],pet:2,pet2:3,pets:{2:true,3:true},evo29:{2:2,3:2},xp:Math.ceil(threshold73(8,8)),realmIndex:8,points188:[],race:0,curve179:true,slotForge30:[],basicOnlyG:false})
@@ -46,10 +50,17 @@ const rows=await p.evaluate(({picked,safe})=>{
   const moves=variant>=32?(variant&2?[283,main[0],1,main[1]===283?141:main[1]]:[1,main[0],141,main[1]]):variant&16?alternatives[id][variant&2?1:0]:variant&2?m2:m1,pets=variant&4?p2:p1,parts=armor.split(' ')
   if(variant&8){parts[0]='竹隱袍';parts[1]='掣電靴';parts[3]='星芒戒';parts[5]='紫微星珠';if(parts[4]===parts[5])parts[4]='天風鈴'}
   if(variant>=32){parts[1]='掣電靴';parts[3]=variant&8?'赤鱗戒':'星芒戒';parts[4]='天風鈴';parts[5]='紫微星珠'}
-  if(safe){
+  if(safe==='yes'||['mix','final'].includes(safe)&&[20,25,30,33,38,43].includes(id)){
    parts[5]='春泉葫蘆'
    if(parts[4]===parts[5])parts[4]='玄山印'
    if([17,25,30,38,43].includes(id))parts[0]='燃羽甲'
+  }
+  if(safe==='adapt'||safe==='final'&&[4,7,12,17].includes(id)){
+   if([7,12,17,20,25,30,33,38,43].includes(id))parts[5]='春泉葫蘆'
+   if([7,25,30,38,43].includes(id))parts[0]='燃羽甲'
+   if(id===4)parts[0]='山岳甲'
+   if(id===48)parts[1]='星河履'
+   if(parts[4]===parts[5])parts[4]='玄山印'
   }
   const items=[weapons.split(' ')[variant&1],...parts].map((name,i)=>{
    const item=pool[name]
@@ -66,7 +77,7 @@ const rows=await p.evaluate(({picked,safe})=>{
   rows.push({id,variant,info,calculated:window.test42(),record:{roomId:'',schema:248,revision:1,state:JSON.stringify(data)}})
  }
  return rows
-},{picked,safe:!!process.env.SAFE})
+},{picked,safe:process.env.SAFE})
 const {character}=await import('./character.mjs')
 for(const r of rows){
  const k=character('test',{owner:'test',...r})
@@ -87,7 +98,7 @@ for(const z of (process.env.ZONES||'93,103,112').split(',').map(Number)){
   for(let i=1;i<=count;i++){
    let seed=91771*(400+i)
    window.rollFull44=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
-   Object.assign(data,JSON.parse(state));data.zone=trail[z-1]
+   Math.random=window.rollFull44;Date.now=()=>1800000000000+(clock89?.ms||0);Object.assign(data,JSON.parse(state));data.zone=trail[z-1]
    start(false,2);auto=false
    const boss=en[0]
    if(!team[1]?.hp||!team[2]?.hp||!lord128()||rotation84().length!==4||id49()!==id)throw Error('invalid loadout '+id)

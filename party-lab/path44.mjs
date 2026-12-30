@@ -2,7 +2,7 @@
 // of the displayed number. MP is already in display units.
 export const paths44=[
  {guard:5},{guard:8,def:15,dr:5},{guard:10,def:20,dr:8,shock:15},{guard:12,def:25,dr:10,shock:30},{guard:15,def:30,dr:15,shock:65},
- {noGuard:1,hp:30,all:20},{noGuard:1,hp:50,all:30,mpHit:10},{noGuard:1,hp:75,all:35,mpHit:8.5,mixed:1},
+ {noGuard:1,hp:30,all:20},{noGuard:1,hp:50,all:30,mpHit:10},{noGuard:1,hp:75,all:35,mpHit:30,mixed:1},
  {hp:15},{hp:25,regen:2},{hp:50,regen:3},{hp:75,regen:3,save:1},{hp:100,regen:4,save:30,hpHit:2},
  {火:15},{火:20,cap:1},{火:25,cap:2,ignite:1},{火:30,cap:3,ignite:1,burnBack:1},{火:40,cap:4,ignite:1,burnBack:1,trueFire:1},
  {火:15,水:15,cross:1},{火:25,水:25,cross:1,blast:100},{火:35,水:35,cross:1,blast:180,reflect:15,attributes:15},
@@ -17,6 +17,28 @@ export function pathFactor44(id,i,el,sword){
  const a=path44(id)
  return 1+((a.all||0)+(a[el]||0)+(!i?a.basic||0:0)+(sword?a.sword||0:0))/100
 }
+export function weaponEl44(w){
+ const e=w?.element??w?.element188
+ return typeof e==='number'?['空間','風','雷','金','木','水','火','土'][e]:typeof e==='string'?e:''
+}
+export function weakHit44(weak,element,sword){
+ return !!weak&&(weak===element||weak==='劍'&&sword)
+}
+export const petEl44='空間 風 木 雷 火 土 風 空間 劍 土 空間 空間 空間 風 木 雷 雷 金 金 木 水 水 火 土 土 風'.split(' ')
+export function late44(rank){return Math.max(0,Math.min(1,((rank||0)-3)/5))**2}
+export function petScale44(id,rank){
+ return 1+late44(rank)*([3,8,15,16,22].includes(id)?23:[1,2,5,6,9,10,11,14,20,23].includes(id)?10:21)
+}
+export function divineScale44(id,rank){
+ const factor=({4:6,7:4,12:7,17:18,20:11,25:9,30:2.6,33:5,38:3,43:1,48:20})[id]||1
+ return 1+(factor-1)*late44(rank)
+}
+export function grove44(hp,max,rank){
+ const cost=Math.ceil(max*.02)
+ if(hp-cost<Math.ceil(max*.20))return null
+ return {cost,damage:Math.round(max*(.05+.35*late44(rank)))}
+}
+export function thorns44(id,max,rank){return id===4?Math.round(max*5*late44(rank)):0}
 export function frostHit44(id,e,now){return id===25&&e?.cold29>0&&e.coldEnd29>now?1.25:1}
 export function thunderWard44(x,max,now){
  x.thunder44=Math.round(max*.1)
@@ -35,11 +57,12 @@ export function pathDescription44(id){
  pct('guard','格擋');pct('def','防禦');pct('dr','減傷')
  if(a.shock)v.push((id===4?'全體':'')+'格擋反震 '+a.shock+'%')
  pct('hp','氣血');pct('all','傷害')
- if(a.mpHit)v.push('命中附加最大靈力 '+a.mpHit+'% 傷害')
+ if(id===4)v.push('格擋反震另附自身最大氣血，隨境界最高500%')
+ if(a.mpHit)v.push(id===7?'命中附加目前靈力 ×30 傷害':'命中附加最大靈力 '+a.mpHit+'% 傷害')
  if(a.mixed)v.push('攻擊招式隨機附一層燃燒、中毒或流血')
  if(a.regen)v.push('命中回復最大氣血 '+a.regen+'%')
  if(a.save)v.push('每場免死一次，保留 '+a.save+'% 氣血')
- if(a.hpHit)v.push('命中附加最大氣血 2% 傷害')
+ if(a.hpHit)v.push('命中附加最大氣血2%至60%，焚生每秒耗血2%傷全敵5%至40%最大氣血，低於20%停用')
  for(const key of ['火','水','風','雷'])pct(key,key+'傷')
  if(a.cap)v.push('燃燒上限 +'+a.cap)
  if(a.ignite)v.push('火招命中全敵燃燒 +1')
@@ -72,7 +95,9 @@ export function pathDescription44(id){
  if(a.pierce)v.push('物理護甲穿透 '+a.pierce+'%')
  return v.join('、')
 }
-export function pathBonus44(id,hp,mp){
+export function pathBonus44(id,hp,mp,rank=0){
+ if(id===7)return Math.round(Math.max(0,mp)*3)
+ if(id===12)return Math.round(hp*(.02+.58*late44(rank)))
  const a=path44(id)
  return Math.round(hp*(a.hpHit||0)/100+mp*(a.mpHit||0)/1000)
 }

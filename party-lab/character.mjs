@@ -1,3 +1,4 @@
+import {weaponEl44} from './path44.mjs'
 import {kit31,cap31,book31} from './spirits31.mjs'
 // Only called on a private service response. Never accept an HTTP body as a save.
 import {arts,profile} from './hero.mjs'
@@ -81,7 +82,7 @@ export function character(uid,{owner,record,calculated:c}){
  return profile({...stats,...status43,ignite43:has(112),sword43:has(96),long43:has(116),music43:has(117),age43:has(118),rates42,bleedStyle:integer(c.bleedStyle??0,0,9),dao42:[0,112,113,114,115,116,117,118,119,128,129,137,141,145,149,153,157,160].filter(i=>active.includes(i)&&stage(i)>0),...(weapon?{other40,kitOther,capOther40:{fire:cap31(kitOther,"fire")+ +has(83)+2*has(112),poison:cap31(kitOther,"poison")+ +has(82)+2*has(105),bleed:cap31(kitOther,"bleed")+ +has(84)+2*has(106)}}:{}),...(g?{guard37}:{}),...(Object.keys(kit.levels).length?{kit31:kit,ids31:equipped.filter(x=>book31.has(x.name)&&/^[a-z0-9-]{1,80}$/i.test(x.id)).map(x=>x.id)}:{}),revision,identity:{name:a.name,race:integer(a.race,0,15),gender:a.gender188==='女'?'女':'男'},
    rank:realm(a),physique:integer(a.form49??-1,-1,48),moves,slots,sequence,unlocked,levels,books,companions,study,evo29:Object.fromEntries(companions.map(i=>[i,level29(a,i)])),
    basicOnlyG:a.basicOnlyG===true,maxHP:integer(c.maxHP,1,100000000),maxMP:integer(c.maxMP,1,10000000),
-   attack:integer(c.attack,0,10000000),gear:{attack:Math.round(num(weapon?.v??0)*(1000+18*integer(a.slotForge30?.[0]??0,0,50))/1000),school:weapon?.weaponSchool,mods},
+   attack:integer(c.attack,0,10000000),gear:{element:weaponEl44(weapon),attack:Math.round(num(weapon?.v??0)*(1000+18*integer(a.slotForge30?.[0]??0,0,50))/1000),school:weapon?.weaponSchool,mods},
    bow184:mods.bow184,thrift79:(mods.thrift79||0)+(kit.stats.節靈||0),haste79:mods.haste79,
    fist37:has(98),finger37:has(99),hidden37:has(109),skill37:has(114),daze37:has(80),reflect37:has(130),
    single30:has(64),blood:has(106),petBoost:has(119),petPower:has(108),strongDot:has(105),focus:has(45),

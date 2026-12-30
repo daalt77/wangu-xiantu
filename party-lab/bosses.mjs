@@ -1,3 +1,5 @@
+import {weakHit44} from './path44.mjs'
+const weak44=["火", "水", "雷", "風", "劍", "風", "火", "木", "土", "雷", "木", "土", "空間", "水", "木", "空間", "火", "風", "劍", "雷", "劍", "火", "水", "木", "雷", "空間", "空間", "土", "劍", "雷", "火", "風", "土", "木", "雷", "水", "雷", "空間", "火", "木", "風", "劍", "劍", "水", "土", "風", "水", "木", "土", "雷", "空間", "劍", "火", "風", "水", "土", "劍", "土", "火", "雷", "木", "風", "水", "木", "火", "空間", "火", "風", "劍", "土", "水", "土", "木", "水", "劍", "風", "雷", "木", "空間", "劍", "火", "空間", "雷", "水", "雷", "木", "風", "水", "木", "土", "土", "雷", "劍", "雷", "火", "空間", "劍", "土", "空間", "風", "火", "木", "風", "空間", "雷", "土", "劍", "木", "土", "火", "水", "雷"]
 import {path44} from './path44.mjs'
 import {drain44,break44,shred44} from './control44.mjs'
 import {armor44,ward44} from './dot44.mjs'
@@ -252,23 +254,29 @@ export function incoming(r,e,d,actor,art,rng,hits,crit=false){
  if(!b?.lord||e!==r.fight.enemies[0])return d
  const has=i=>b.traits.includes(i),guards=r.fight.enemies.slice(1).filter(x=>x.hp)
  const physical=!!art&&(!art.id||(!(art.id>=147&&art.id<=218||art.id>=22&&art.id<=29)&&/劍|刀|拳|掌|暗器|弓|鎚|槍/.test(art.school)))
+ const direct=actor&&art&&!art.secondary44&&!art.pet44
+ const el=art?.element??(!art||art.secondary44?'':art.id?effects[art.id]?.[0]:actor?.build.gear?.element)
+ if((direct||art?.pet44)&&weakHit44(weak44[r.zone-1],el,art?.sword44||(!art?.divine44&&(art?.id?art.school:actor?.build.weapon)==='劍法')))d=Math.round(d*1.3)
  d*=armor44(b,physical,shred44(e,b,now),physical?(path44(actor?.build.physique).pierce||0)/100:0)
  if(e.invUntil>now||has(9)&&rng()<.2*guards.filter(x=>x.title==='幻影').length)return 0
- d*=ward44(b,physical,now,guards.length,art?.divine44?art.element:art?.id&&effects[art.id][0])
+ d*=ward44(b,physical,now,guards.length,art?.element??(!art||art.secondary44?'':art.id?effects[art.id]?.[0]:actor?.build.gear?.element))
  if(has(23)&&guards.length){
    const g=guards[0],damage=Math.min(g.hp,Math.round(d*.8))
    g.hp-=damage;d-=damage
    if(damage)hits.push({cell:g.cell,damage,shared:true})
  }
- if(actor&&b.lastDirect!==now){
-   b.lastDirect=now;b.direct=(b.direct||0)+1
+ const slot44=r.players?.indexOf(actor)??-1
+ const timer=slot44===1?"lastPartner44":"lastDirect"
+ if(direct&&b[timer]!==now){
+   b[timer]=now;b.direct=(b.direct||0)+1
    if(b.direct%5===0){
      if(has(12))shield(b,e,.07)
      if(has(14))e.invUntil=now+3000
    }
-   if(has(7)&&physical&&now>=(b.reflectDue||0)){
+   const reflect=has(27)&&crit?.4:has(7)&&physical?.35:0
+   if(reflect&&now>=(b.reflectDue||0)){
      b.reflectDue=now+2000
-     actor.hp=Math.max(0,actor.hp-Math.min(Math.ceil(d*.35),Math.ceil(actor.build.maxHP*Math.min(.08,.03+.01*b.t))))
+     actor.hp=Math.max(0,actor.hp-Math.min(Math.ceil(d*reflect),Math.ceil(actor.build.maxHP*Math.min(.08,.03+.01*b.t))))
    }
  }
  return Math.max(0,Math.round(d))
