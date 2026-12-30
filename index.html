@@ -2909,7 +2909,7 @@ function releaseNotes(){
  show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
- '<h3>2.0.41 ・ 火雷招式與功法排序</h3><p>火雷術法依招式顯示流火或落雷，劍一保留化劍。功法圖鑑與藏經秘攤依重數、專屬殘頁降序排列。掉落率未調整。</p><h3>2.0.40 ・ 功法與靈獸</h3><p>招式流派固定，劍一保留化劍。武器專屬詞綴只適用普攻與同流派招式，基礎攻擊及一般屬性保留。雲端每勝，出戰主修與輔修各增 1 點熟練度。靈獸每階消耗 100 碎片，二階需鍛骨、三階需金丹。既有進化保留。</p><h3>2.0.39 ・ 戰鬥節奏</h3><p>單人與雲端戰鬥速度為原速 75%，戰鬥勝利經驗與靈石加三分之一，零頭累計。離線收益不變。招式特效放慢，傷害數字延長顯示。</p><h3>2.0.38 ・ 冒險畫面</h3><p>查看其他分頁或明細時暫停戰場刷新，返回時重新取得戰況。減少血條與文字重繪。單人與雲端戰鬥速度調至原本的 85%，每場獎勵不變。</p><h3>2.0.37 ・ 裝備與戰鬥</h3><p>修復雲端結算後裝備明細無法開啟的問題。角色和背包使用相同的換裝比較。格擋反擊顯示金色護盾與傷害，嘲諷顯示倒數和效果。</p><h3>靈獸進化</h3><p>選定後天體即結契本命靈獸。26 種靈獸各有三階，重複取得獲得 10 碎片，集滿 100 片可在靈獸圖鑑中進化。</p><h3>雲端戰場</h3><p>點選戰場右上角的收益即可查看掛機報告。冒險 → 同行，即可進入雲端戰場。建房即開始掛機，分享新 W- 邀請碼給好友。每人獨立結算經驗、靈石與裝備。雙方皆能推圖，換裝和招式於同步後下一場生效。雙方離線時依時間補算，最多 24 小時。</p><h3>雲端優先</h3><p>雲端版次較新且核對通過時，自動備份手機未同步的存檔，再載入雲端。未同步物品不合併。帳號設定可下載最近一次衝突備份。</p><h3>背包整理</h3><p>一鍵出售可查看保留原因。核對通過的舊裝需手動納入，再確認件數與靈石。鎖定和自訂保護仍有效。</p><h3>同行與打寶</h3><p>雙方在線時加快隊友帶隊畫面更新。巡邏掉裝基礎 8%，菁英傳說基礎 0.05%，小關王傳說基礎 1%。領地王傳說 5%、史詩 25%，每勝獨立抽取，無裝備保底。天運石及功法機率維持原設定。</p><h3>背包出售明細</h3><p>自動出售頁列出各品質可售件數和保留原因。現有裝備仍須確認才出售。</p><h3>舊版隊伍</h3><p>若顯示「寫入暫停」，請保留本機資料，記下錯誤碼並使用「安全重連」。請勿清除網站資料或退出隊伍。</p><h3>啟動畫面與存檔讀取</h3><p>開啟遊戲時先顯示載入狀態。登入或讀取存檔失敗時，可重試登入或選擇本機單機試玩。本機角色與 Google 角色分開保存。</p><h3>Google 登入與重試</h3><p>Google 登入會保存登入狀態。等待超過 10 秒時，遊戲頁會顯示卡住的步驟和錯誤代碼。若登入視窗仍開著，請先關閉，再回遊戲按「重試登入」。</p><h3>破擋與總數值表</h3><p>角色頁可查看傷害、命中、八系增傷和防禦。武器、指環與拳掌型功法可破擋。攻擊與法術格擋上限改為 75%，煉體型功法與檮杌斬可提高上限。青石村小關不新增敵方格擋。</p><h3>掛機收益修正</h3><p>組隊掛機經驗與靈石改按右上角的每分鐘數值計算。戰鬥期間不再因同步延遲補發掛機收益。點選收益欄可查看規則。</p><h3>同行戰鬥修正</h3><p>一人倒地後，存活隊友可繼續戰鬥。降低雙人敵方氣血，青石村第一關雙人巡邏最多三敵。同行選單可直接退隊，線上退隊會解散房間。</p><h3>功法升品</h3><p>本次更新沿用 2.0 存檔。功法十重後可在功法詳情突破，升品保留修習進度。招式不再分品階。</p><h3>十二流派</h3><p>單欄招式詳情、屬性徽章與戰術提示。空手可用拳法。</p><h3>三擊蓄力</h3><p>普攻三下，第四下施放招式。蓄力減一效果仍可提前出招。</p><h3>三書鼎立</h3><p>點兩側典籍移到中央，點中央查看圓滿加成。裝備圖示依品階發光。</p><h3>方格背包</h3><p>每頁 20 件，點選比較與出售。底部可批次出售史詩及以下裝備。</p><h3>藏經秘攤</h3><p>仙途可切換已解鎖領地。每本功法 50 張殘頁合成，同品萬能殘頁可補足。重複取得功法會轉成一張殘頁。已達天品十層時，改送一張原始品階的萬用殘頁。</p><h3>七界推圖</h3><p>過五關，戰領地王，解鎖下一圖。小關首通自動發獎。隊友登入後同步同行進度，掉落分開結算。</p>'+btn('備份與角色管理','slotMenu()','action'))
+ '<h3>2.0.41 ・ 火雷招式與功法排序</h3><p>火雷術法依招式顯示流火或落雷，劍一保留化劍。功法圖鑑與藏經秘攤依重數、專屬殘頁降序排列。停用舊骨文、寶術、地圖秘典、秘境寶箱及末層天品功法掉落。既有收藏與招式保留。</p><h3>2.0.40 ・ 功法與靈獸</h3><p>招式流派固定，劍一保留化劍。武器專屬詞綴只適用普攻與同流派招式，基礎攻擊及一般屬性保留。雲端每勝，出戰主修與輔修各增 1 點熟練度。靈獸每階消耗 100 碎片，二階需鍛骨、三階需金丹。既有進化保留。</p><h3>2.0.39 ・ 戰鬥節奏</h3><p>單人與雲端戰鬥速度為原速 75%，戰鬥勝利經驗與靈石加三分之一，零頭累計。離線收益不變。招式特效放慢，傷害數字延長顯示。</p><h3>2.0.38 ・ 冒險畫面</h3><p>查看其他分頁或明細時暫停戰場刷新，返回時重新取得戰況。減少血條與文字重繪。單人與雲端戰鬥速度調至原本的 85%，每場獎勵不變。</p><h3>2.0.37 ・ 裝備與戰鬥</h3><p>修復雲端結算後裝備明細無法開啟的問題。角色和背包使用相同的換裝比較。格擋反擊顯示金色護盾與傷害，嘲諷顯示倒數和效果。</p><h3>靈獸進化</h3><p>選定後天體即結契本命靈獸。26 種靈獸各有三階，重複取得獲得 10 碎片，集滿 100 片可在靈獸圖鑑中進化。</p><h3>雲端戰場</h3><p>點選戰場右上角的收益即可查看掛機報告。冒險 → 同行，即可進入雲端戰場。建房即開始掛機，分享新 W- 邀請碼給好友。每人獨立結算經驗、靈石與裝備。雙方皆能推圖，換裝和招式於同步後下一場生效。雙方離線時依時間補算，最多 24 小時。</p><h3>雲端優先</h3><p>雲端版次較新且核對通過時，自動備份手機未同步的存檔，再載入雲端。未同步物品不合併。帳號設定可下載最近一次衝突備份。</p><h3>背包整理</h3><p>一鍵出售可查看保留原因。核對通過的舊裝需手動納入，再確認件數與靈石。鎖定和自訂保護仍有效。</p><h3>同行與打寶</h3><p>雙方在線時加快隊友帶隊畫面更新。巡邏掉裝基礎 8%，菁英傳說基礎 0.05%，小關王傳說基礎 1%。領地王傳說 5%、史詩 25%，每勝獨立抽取，無裝備保底。天運石及功法機率維持原設定。</p><h3>背包出售明細</h3><p>自動出售頁列出各品質可售件數和保留原因。現有裝備仍須確認才出售。</p><h3>舊版隊伍</h3><p>若顯示「寫入暫停」，請保留本機資料，記下錯誤碼並使用「安全重連」。請勿清除網站資料或退出隊伍。</p><h3>啟動畫面與存檔讀取</h3><p>開啟遊戲時先顯示載入狀態。登入或讀取存檔失敗時，可重試登入或選擇本機單機試玩。本機角色與 Google 角色分開保存。</p><h3>Google 登入與重試</h3><p>Google 登入會保存登入狀態。等待超過 10 秒時，遊戲頁會顯示卡住的步驟和錯誤代碼。若登入視窗仍開著，請先關閉，再回遊戲按「重試登入」。</p><h3>破擋與總數值表</h3><p>角色頁可查看傷害、命中、八系增傷和防禦。武器、指環與拳掌型功法可破擋。攻擊與法術格擋上限改為 75%，煉體型功法與檮杌斬可提高上限。青石村小關不新增敵方格擋。</p><h3>掛機收益修正</h3><p>組隊掛機經驗與靈石改按右上角的每分鐘數值計算。戰鬥期間不再因同步延遲補發掛機收益。點選收益欄可查看規則。</p><h3>同行戰鬥修正</h3><p>一人倒地後，存活隊友可繼續戰鬥。降低雙人敵方氣血，青石村第一關雙人巡邏最多三敵。同行選單可直接退隊，線上退隊會解散房間。</p><h3>功法升品</h3><p>本次更新沿用 2.0 存檔。功法十重後可在功法詳情突破，升品保留修習進度。招式不再分品階。</p><h3>十二流派</h3><p>單欄招式詳情、屬性徽章與戰術提示。空手可用拳法。</p><h3>三擊蓄力</h3><p>普攻三下，第四下施放招式。蓄力減一效果仍可提前出招。</p><h3>三書鼎立</h3><p>點兩側典籍移到中央，點中央查看圓滿加成。裝備圖示依品階發光。</p><h3>方格背包</h3><p>每頁 20 件，點選比較與出售。底部可批次出售史詩及以下裝備。</p><h3>藏經秘攤</h3><p>仙途可切換已解鎖領地。每本功法 50 張殘頁合成，同品萬能殘頁可補足。重複取得功法會轉成一張殘頁。已達天品十層時，改送一張原始品階的萬用殘頁。</p><h3>七界推圖</h3><p>過五關，戰領地王，解鎖下一圖。小關首通自動發獎。隊友登入後同步同行進度，掉落分開結算。</p>'+btn('備份與角色管理','slotMenu()','action'))
 }
 function applyRelease(){
  if(!latestRelease||movingSlot)return
@@ -7404,13 +7404,9 @@ function statBaseD(name){
 }
 function trainWin(mode=battle,active=team[2]?.pet??data.pet,offlineRun=false,pass33=en[0]?.pass74,elite33=patrol104()){
  const note=[];{const pet=rollPet29(mode===2?.2:mode===1||mode===3?.08:.02);if(pet)note.push(pet)}
- const drop=mode>=4?'':boneRoll(mode);if(drop)note.push(drop)
-
  trainLibrary(mode,note,pass33,elite33)
  if(data.fromZero)earlyRewards(note)
  if(!active49()&&!data.wins)note.push('修煉・八本體魄書任選一本')
- if(active49()&&R()<.14){const element=['土','木','火','水','風','雷','金','空間'][data.root49/2];data.bones[element]=(data.bones[element]||0)+1;note.push(element+'骨文＋1')}
- if(mode<4)fieldManual(data.zone,note)
  trainSpirits217(note)
  if(note.length)data.found=[...note,...data.found].slice(0,6)
  return note
@@ -7682,17 +7678,6 @@ function setupStory(){
  for(const a of data.items)if(legendName(a)==='雷獄神劍')a.skill??=2
 }
 const scrollSites=[[1,18,85],[16,39,106],[32,6,73],[51,20,92],[69,100,15],[84,54,29],[99,76,46]]
-function fieldManual(z,notes,roll=R){
- const i=scrollSites.findIndex(list=>list.includes(z))
- if(i<0||data.codex.includes(i)||roll()>=.02)return
- data.codex.push(i);gainBook(121+i,notes)
- const line=areas[z][1]+'・拾得《'+sagas[i][5]+'》'
- notes.unshift(line);
-}
-function localManual(z){
- const i=scrollSites.findIndex(list=>list.includes(z))
- return i<0?'':'<p>可尋得《'+sagas[i][5]+'》・'+(data.codex.includes(i)?'已收藏':'每勝 2%')+'</p>'
-}
 const cases=[
  ['歸途','守夜人','昨夜回家的孩子，人人都說門後是同一條陌路。','舊路引','帶孩子認路','重描門牌','家門重新通向各自的院落'],
  ['狐嫁衣','繡娘','女兒出嫁那天，花轎繞鎮三圈，落地只剩一襲會哭的嫁衣。','紅線結','沿紅線尋轎','拆開嫁衣暗縫','姑娘牽著娘的手，從空轎裡走了出來'],
@@ -7773,7 +7758,7 @@ function challengeHere(){
  zone=data.zone;world=zone>>4;travel(2)
 }
 function secrets(){
- show('<h2>散落秘典・'+data.codex.length+' / 7</h2>在指定領地巡遊或討伐，每勝 2% 尋得，離線同樣有效。可與主修功法同時運轉一本。'+sagas.map((s,i)=>'<div class="shape folioRow">'+manualCover(121+i)+'<b>'+s[5]+'</b><br>'+s[6]+'<br>'+(data.secret===i?'運轉中':data.codex.includes(i)?btn('運轉','useSecret('+i+')'):'尚未取得')+'<details><summary>查看掉落地點</summary>'+scrollSites[i].map(z=>btn(areas[z][2]+'・'+areas[z][1]+(routeOpen(z)?' ›':'（未開）'),'atlasMap('+z+')','gearline')).join('')+'</details></div>').join(''))
+ show('<h2>散落秘典・'+data.codex.length+' / 7</h2>指定領地掉落已停用，已收藏的秘典仍可使用。可與主修功法同時運轉一本。'+sagas.map((s,i)=>'<div class="shape folioRow">'+manualCover(121+i)+'<b>'+s[5]+'</b><br>'+s[6]+'<br>'+(data.secret===i?'運轉中':data.codex.includes(i)?btn('運轉','useSecret('+i+')'):'尚未取得')+'</div>').join(''))
 }
 function useSecret(i){if(data.codex.includes(i)){data.secret=i;save();secrets()}}
 function layer(){
@@ -8121,29 +8106,12 @@ const boneArea=i=>i>=30?combatArt(i).area:[23,24,27,28].includes(i)
 data.boneLevels??=Array(8).fill(0)
 data.boneMiss??=Array(8).fill(0)
 data.boneNews??=[]
-function boneGain(e){
- const name=boneArts[e][0],el=atlasElements[e]
- if(data.boneLevels[e]){data.bones[el]=(data.bones[el]||0)+1;return el+'骨文 ＋1'}
- data.boneLevels[e]=1;data.boneNews.push(e)
- return '領悟寶術・'+name
-}
-function boneRoll(mode){
- if(!mode)return ''
- const e=boneZone(data.zone)
- if(mode!==2&&++data.boneMiss[e]<6&&R()>=.2)return ''
- data.boneMiss[e]=0
- return boneGain(e)
-}
 function bonePower(i){return boneArts[i-22][4]+Math.max(0,data.boneLevels[i-22]-1)*15}
 function syncBone(e){
  const i=e+22,b=boneArts[e]
  skills[i][2]=atlasElements[e]+'系寶術・'+(boneArea(i)?'全體':'單體')+' '+bonePower(i)+'，'+b[6]+'。'
 }
 function initBones(){
- if(!data.boneBackfill){
- for(const z of data.crowns)boneGain(boneZone(z))
- data.boneBackfill=true
- }
  boneArts.slice(0,8).forEach(([name,c,d,fx],e)=>{
  skills.push([name,c,'',skills[fx===14?10:fx][3]])
  limits.push(d);normals.push(22+e);syncBone(e)
@@ -8206,8 +8174,7 @@ function drawBone(e,random=R){
 function boneDetail(j){
  const e=boneElement(j),i=boneSkill(j),el=atlasElements[e],lv=data.boneLevels[j],held=data.bones[el]||0,cost=lv*3
  data.boneNews=data.boneNews.filter(x=>x!==j);save()
- const places=areas.map((_,z)=>z).filter(z=>boneZone(z)===e).sort((a,b)=>tier(a)-tier(b))
- show('<div class="atlasEntry">'+btn('‹ '+el+'系領悟','boneShelf('+e+')')+info226(i)+'<p>'+(lv?lv+' 階':'未得')+'</p>'+el+'骨文 '+held+' 枚'+(!lv?'':(lv===3?'<p>已達最高三階</p>':'<p>升階後基礎傷害 ＋15</p>'+(held>=cost?btn('消耗 '+cost+' 枚骨文升階','raiseBone('+j+','+lv+')'):'升階需要 '+cost+' 枚骨文'))+btn('配置招式','inspectArt(6,'+i+')'))+'<p>同系骨文 10 枚可嘗試領悟。修習同系體魄每勝有 14% 機會得到骨文。</p>'+(j>=8?'':'<h3>額外掉落領地</h3>長老、妖王 20%，同系第六勝保底。MVP 首勝必得。'+places.map(z=>btn(areas[z][2]+'・'+areas[z][1]+'　'+areas[z][3]+(!routeOpen(z)?' 未開放':' ›'),'atlasMap('+z+')')).join(''))+'</div>')
+ show('<div class="atlasEntry">'+btn('‹ '+el+'系領悟','boneShelf('+e+')')+info226(i)+'<p>'+(lv?lv+' 階':'未得')+'</p>'+el+'骨文 '+held+' 枚'+(!lv?'':(lv===3?'<p>已達最高三階</p>':'<p>升階後基礎傷害 ＋15</p>'+(held>=cost?btn('消耗 '+cost+' 枚骨文升階','raiseBone('+j+','+lv+')'):'升階需要 '+cost+' 枚骨文'))+btn('配置招式','inspectArt(6,'+i+')'))+'<p>同系骨文 10 枚可嘗試領悟。已領悟的寶術可在招式欄配置。</p></div>')
 }
 function raiseBone(j,lv){
  const el=atlasElements[boneElement(j)]
@@ -8300,7 +8267,7 @@ let vaultId=0
 data.vaultWins??=[0,0,0]
 data.vaultMiss??=[0,0,0]
 function vaultMenu(){
- show('<h2>三境試煉</h2>連戰三層，每層回滿氣血與靈力。撤退、戰敗、換圖或重新載入會結束試煉，已領獎勵保留。每層 25% 發現隱藏寶箱，每次通關有 10% 機率獲得限定傳說。'+vaults.map(([title,r,foes,,name,slot,proc,skill,key,v],id)=>'<div class="shape"><b>'+title+'・'+levels[r]+'</b><br>'+foes.join(' → ')+'<br>限定傳說・'+name+'（'+types[slot]+'）<br>'+traitText([key,v],{q:'傳說'})+'・連動'+skills[skill][0]+echoText({proc})+'通關 '+data.vaultWins[id]+' 次'+'<br>'+(rank()<r?red66('尚未開放'):btn('進入試煉','openVault('+id+')','gold'))+'</div>').join('')+(data.vaultLog?'<h3>上次試煉</h3>'+data.vaultLog.join('<br>'):''))
+ show('<h2>三境試煉</h2>連戰三層，每層回滿氣血與靈力。撤退、戰敗、換圖或重新載入會結束試煉，已領獎勵保留。每次通關有 10% 機率獲得限定傳說。'+vaults.map(([title,r,foes,,name,slot,proc,skill,key,v],id)=>'<div class="shape"><b>'+title+'・'+levels[r]+'</b><br>'+foes.join(' → ')+'<br>限定傳說・'+name+'（'+types[slot]+'）<br>'+traitText([key,v],{q:'傳說'})+'・連動'+skills[skill][0]+echoText({proc})+'通關 '+data.vaultWins[id]+' 次'+'<br>'+(rank()<r?red66('尚未開放'):btn('進入試煉','openVault('+id+')','gold'))+'</div>').join('')+(data.vaultLog?'<h3>上次試煉</h3>'+data.vaultLog.join('<br>'):''))
 }
 function openVault(id,confirmed=false){if(duo68&&!duo68.host)return show("請由隊長帶隊進入秘境。")
  if(busy||!vaults[id]||rank()<vaults[id][1])return
@@ -8320,13 +8287,7 @@ function vaultMove(){
 }
 function vaultPrize(){
  const id=vaultId,[title,,,,name,slot,proc,skill,key,v]=vaults[id]
- const chest=R()<.25
  let line='第 '+(battle-3)+' 層・'+en[0].n
- if(chest){
- const el=atlasElements[Math.floor(R()*8)]
- data.bones[el]=(data.bones[el]||0)+2;data.g+=60
- line+='・隱藏寶箱：'+el+'骨文 ＋2、靈石 ＋60'
- }
  let item=null
  if(battle===6){
  data.vaultWins[id]++
@@ -8555,8 +8516,7 @@ function trainLibrary(mode,note,pass33,elite33){
  for(const i of activeVolumes45())trainPoints40(i,1,note)
  if(mode===0)manualRoll33(pass33?'stage':elite33?'elite':'normal',note)
  if(mode===1||mode===3)manualRoll33(mode===1?'elder':'king',note)
- const r=R()
- if(mode===6&&r<.15){const pool=library.filter(b=>b.grade===3&&skyPool33.includes(b.id));gainBook(pool[Math.floor(R()*pool.length)].id,note)}
+
 }
 function manualStory(b){
  if(b.school)return '<p>《'+b.name+'》以'+b.practice+'入道，傳授'+b.school+'「'+b.move+'」。</p>'
@@ -13034,7 +12994,7 @@ function elementSetBonus(e){
 }
 function zoneSeal188(z){
  const s=codex128(z)
- return '<p>推薦順序 '+(routeIndex101(z)+1)+'・'+atlasElements[boneZone(z)]+'系・骨文 '+atlasElements[boneZone(z)]+'<br>地品追加來源 '+([4,20,36,18].includes(z)?books[({4:130,20:131,36:132,18:133})[z]]:'隨機池')+'</p>'
+ return '<p>推薦順序 '+(routeIndex101(z)+1)+'・'+atlasElements[boneZone(z)]+'系<br>地品追加來源 '+([4,20,36,18].includes(z)?books[({4:130,20:131,36:132,18:133})[z]]:'隨機池')+'</p>'
 }
 
 </script><script>style221("body main{--tea:#6d351b;--brass:#ae733b;--paper:linear-gradient(105deg,#fae4c8,#fff1da 55%,#f7d9b5);--navy:linear-gradient(120deg,#382131,#111837 48%,#312033);color:#321c18;background:#f9e9d1 url(valleyG.png) center top/100% 110%;font-family:var(--brush10)}\nbody main.reading{height:100svh;height:100dvh;min-height:0}\nbody main #scroll:not([hidden]){min-height:0;flex:1;overflow-y:auto;overflow-x:hidden;padding:max(0px,env(safe-area-inset-top)) 2.6% 12px;background:linear-gradient(#ffead14d,#ffe5cfab),url(valleyG.png) center top/100% 120%;box-shadow:inset 0 0 0 4px #9e612d77,inset 0 0 17px #ab69365e;scrollbar-width:none}\nbody main nav,body main.reading nav{flex:none;position:sticky;z-index:20;bottom:0;display:flex;background:var(--paper);box-shadow:0 -3px 11px #5a2c1625;border-top:3px double var(--tea);padding:3px 2px max(4px,env(safe-area-inset-bottom))}\nbody main nav button{flex:1;padding:2px;margin:0;border:1px solid transparent;border-radius:6px;min-height:56px;background:none;color:#452116;font:bold clamp(12px,3.6vw,16px)/1.2 var(--brush10);box-shadow:none}\nbody main nav button.current{border:1px solid #bd7034;box-shadow:0 0 8px #ffa500,inset 0 0 8px #f9af32!important;background:radial-gradient(#fffbd3,#ffe799 60%,#eaa957)!important}\nbody main nav svg{display:none}\n#gate .paper button .slotUI{flex:0 0 42px;display:block;width:42px;height:55px;overflow:hidden;border-radius:50% 50% 10% 10%;border:2px solid #ae7948}\n#gate .slotUI+em{display:none}\n#scroll .bannerUI,#scroll .portraitUI{margin:0 -2.75%;position:relative;overflow:hidden}\n.portraitUI{height:min(109vw,47dvh,556px);background:var(--img) center 33%/100% auto no-repeat}\n#scroll .portraitUI .renameUI{position:absolute;right:4%;top:4%;background:#281930ab;color:#ffefc3;border:1px solid #deb56f;font:14px var(--brush10);padding:6px 11px}\n#scroll .portraitUI .sealUI{display:grid;grid-template-columns:19% 1fr 19%;align-items:stretch;width:98%;height:min(19vw,9dvh,95px);margin:0 1%;padding:0;border:none;position:absolute;bottom:0;background:linear-gradient(transparent 1%,#67381b 1% 4%,#ffe2c5 4% 95%,#774023 95% 98%,transparent 98%) center/65% 100% no-repeat;box-shadow:none;color:#251334;font:bold clamp(20px,6.6vw,33px)/1.15 var(--brush10)}\n.sealUI>span:nth-child(2){align-self:center;text-shadow:1px 1px #eeb875}\n.sealUI small{display:block;font-size:12px;color:#64341e}\n.barsUI{margin:0 5%}\n.barsUI>div:last-child{display:flex;align-items:center;gap:6%;font-size:13px}\n#scroll .barsUI .meter{flex:1;margin:3px auto;height:21px;border:2px ridge #bf8d56;border-radius:2px 13px;background:#372127;box-shadow:0 1px 4px #a26842}\n#scroll .barsUI small{color:#fff1c7;line-height:17px;font-size:12px;text-shadow:1px 1px 2px black}\n.tabsUI,.toolsUI,.volsUI,.spellsUI{display:flex;gap:3px;justify-content:center;margin:5px auto}\n#scroll :is(.tabsUI,.toolsUI,.volsUI,.spellsUI) button,#scroll[data-view=\"3\"] .ribbon button,#scroll .tilesUI button{margin:0;flex:1;min-width:0;min-height:32px;padding:3px 1px;border:1px solid var(--brass);border-radius:5px;background:var(--paper);color:#391e17;box-shadow:inset 0 0 5px #99531964,0 1px 2px #7838124a;font:bold clamp(12px,3.45vw,16px)/1.25 var(--brush10);letter-spacing:0}\n#scroll .toolsUI{width:91%;gap:9px}\n#scroll .toolsUI button{min-height:39px;border:3px double #98571e;border-radius:24px}\n#scroll button.litUI,#scroll[data-view=\"3\"] .ribbon button.gold,#scroll .levelUI{background:var(--navy);border-color:#d39543;color:#ffe0a2}\n#scroll .statsUI .attr10{grid-template-columns:27px 1fr auto 36px;gap:5px;padding:1px 3%;min-height:37px}\n#scroll .attr10 div{display:flex;align-items:center;gap:6px}\n#scroll .attr10 b{font-size:14px;white-space:nowrap}\n#scroll .attr10 small{font-size:11px;line-height:1.15}\n#scroll .attr10 button{height:34px;min-height:34px;border-radius:50%;box-shadow:inset 0 0 0 2px #ffd485}\n#scroll details{margin:8px 0}\n#scroll summary,.headingUI{padding:9px 0;font-weight:bold;color:#562c17;border-block:1px solid #9f673a6b}\n.headingUI{font-size:clamp(19px,5vw,25px)}\n.headingUI:before,.headingUI:after{content:\" ◆ \";font-size:14px;color:#ad6324}\n#scroll .levelUI{padding:5px;border:3px double #c2823f;border-radius:30px;font-size:13px}\n#scroll .volsUI{display:grid;grid-template-columns:1fr 1fr}\n#scroll .volsUI button{display:flex;align-items:center;text-align:left;gap:5px;padding:5px}\n#scroll .volsUI button:nth-child(3){grid-column:1/-1;justify-content:center;padding:1px}\n#scroll .volsUI button:nth-child(3)>span:last-child{display:flex;gap:9px;align-items:center}\n#scroll .volsUI .volume{width:34%;aspect-ratio:1;border-radius:4px;flex:none}\n#scroll .volsUI button:nth-child(3) .volume{width:30px}\n.volsUI small,.spellsUI small{display:block;font-size:11px;color:#864516}\n#scroll .spellsUI button{font-size:11px;align-self:stretch}\n.spellsUI img,.spellsUI b{display:block;width:100%;aspect-ratio:1;border-radius:4px;object-fit:cover;margin:3px 0}\n#scroll .tilesUI{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:6px 0 10px}\n#scroll .tilesUI button{grid-column:span 2;overflow:hidden;padding:0 0 4px}\n#scroll .tilesUI button:first-child{grid-column:span 4}\n#scroll .tilesUI button:nth-child(2){grid-column:span 2}\n#scroll[data-view=\"3\"] .plate{font-size:14px}\n#scroll[data-view=\"3\"] .box{padding:3px;background:none;border:0;box-shadow:none}\n#scroll .item10{background:var(--paper);border:1px solid #be9263;border-radius:9px;box-shadow:inset 0 0 5px #ae602444}\n#scroll .birthUI :is(input,select){width:27%;margin:6px 0 9px;background:#fff1d7;color:#412117;border:1px solid #9b713b;font-size:16px;padding:4px}\n#scroll #originCards{display:grid;grid-template-columns:repeat(4,1fr);gap:7px 4px}\n#scroll #originCards button{min-width:0;margin:0;padding:0;overflow:hidden;border-radius:40px 40px 9px 9px;background:#2d211a;color:#ffe2a0;font:bold 16px/1.75 var(--brush10);border:3px double #a47b40}\n#scroll #originCards button.chosenUI{background:#fee8a2;color:#521e10;box-shadow:0 0 9px 2px orange;border-color:#f90}\n#scroll .birthUI #bio{font-size:14px;min-height:2em;margin:6px auto}\nbody main:not(.reading){height:100svh;height:100dvh;min-height:0;overflow:auto;padding-inline:7px}\nbody main:not(.reading)>*{flex-shrink:0}\nbody main:not(.reading) nav{margin:auto -7px 0}\nbody main:not(.reading) header{background:var(--paper);border:3px double #85522c;border-radius:45px;box-shadow:inset 0 0 6px #bd6e42;padding:4px}\nbody main:not(.reading) header strong{font:bold clamp(15px,4vw,19px)/1.2 var(--brush10);color:#231831}\nbody main #stage{min-height:0;padding:3px 0 0;display:flex;flex-direction:column}\nbody main #stage #pass74{position:static!important;min-height:32px;max-width:none;background:var(--navy)!important;color:#ffe194!important}\nbody main #stage #foes{grid-template-rows:repeat(3,clamp(55px,7.6svh,78px));gap:5px;margin:6px}\nbody main #foes button:not(.vacant){background:linear-gradient(110deg,#fff2dfe8,#ffebd3de);color:#321e15;border:1px solid #a56c32;box-shadow:inset 0 0 7px #d29057;border-radius:8px}\nbody main #foes button i b,body main #party93 #life{background:linear-gradient(#ff6740,#a7190e)!important}\nbody main #stage #fightRows{position:relative;inset:auto;background:linear-gradient(115deg,#102521f2,#0d322ef5);border:3px double #cf934e;border-radius:9px;color:#ffeac1;font-size:12px;line-height:1.3;padding:5px 8px;text-align:left;margin:1px auto 3px;max-height:6em}\nbody main #party93{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:3px 0}\nbody main #party93 :is(#self93,#peer93,#aspectUI):not([hidden]){width:100%;height:clamp(170px,23svh,240px)!important;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;padding:5px 7px!important;margin:0;border:3px double #a16430;border-radius:9px;box-shadow:inset 0 0 10px #834015;color:#372015;background:linear-gradient(transparent 35%,#ffe6c9 54%,#fff0d9),var(--form49,url(valleyG.png)) center 37%/100% auto no-repeat!important}\nbody main #party93 #aspectUI:not([hidden]){background:linear-gradient(transparent 61%,#ffe6c9 80%,#fff0d9),var(--form49) center 8%/100% auto no-repeat!important;align-items:center;padding-bottom:14px!important;font:bold 16px var(--brush10)}\nbody main #party93 .identity93{flex-direction:column;gap:0;font-size:14px}\nbody main #party93 .identity93 small{font-size:11px}\nbody main #party93 section i,body main #party93 #xp63{height:14px}\nbody main #front button.pet93{background:var(--paper);border-color:#996334;color:#462516}\n.pet93 img{border-radius:50%;object-fit:cover;vertical-align:middle}\nbody main #front[hidden],body main #party93 [hidden]{display:none!important}\n@media(max-width:370px){#scroll .attr10 div{display:block}#scroll .attr10 b{font-size:13px}#scroll .attr10 small{font-size:10px}.birthUI label{font-size:14px}}\nbody main nav:before,body main.born nav{display:none!important}\nbody main nav button:first-child,body main nav button{aspect-ratio:auto;color:#452116;font:bold clamp(12px,3.6vw,16px)/1.2 var(--brush10)}\nbody main #stage #fightRows{width:100%!important}\nbody main.reading #scroll{overscroll-behavior:contain}\n")</script><script>
