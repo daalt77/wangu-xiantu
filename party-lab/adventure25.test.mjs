@@ -150,3 +150,19 @@ test('僅一人連線八小時，兩張卡的收益與本人結算相符',()=>{
  assert.equal(other.xp32,a.xp+back.xp)
  assert.equal(leader.party.find(p=>p.self).earned32,leader.xp)
 })
+test('old receipt permits cloud play only after personal settlement',()=>{
+ const allowed=x=>buildFromRecord('a',{...record,state:JSON.stringify({...a,pendingSettlement:[x]})},c).allowed
+ const entry={key:'prior',claim248:{key:'prior',xp:1,g:2,n:0,sand:0,seq:0}}
+ assert.equal(allowed(entry),false)
+ assert.equal(allowed({...entry,confirmed:true}),true)
+ assert.equal(allowed({...entry,confirmed:true,key:'another'}),false)
+ assert.equal(allowed({confirmed:true}),false)
+})
+test('guest can close without host and both recover receipts',()=>{
+ const run=setup();run('a','create',0)
+ const b=run('b','join',1)
+ const receipt=run('b','leave',60000,b.seq+1)
+ assert.ok(receipt.closed)
+ assert.deepEqual(run('b','open',61000),receipt)
+ assert.ok(run('a','open',62000).closed)
+})

@@ -21,9 +21,49 @@ const layout=`
 #live25 .pet26{position:absolute;top:0;width:48%;background:#121727dd;border:1px solid #ae8949;border-radius:6px;font-size:10px;z-index:2}
 #live25 .pet26 img{display:block;width:100%;aspect-ratio:714/456;object-fit:cover}
 #live25 .bank26{font:12px system-ui;background:#0f141fcc;border-radius:6px;padding:4px}
+#live25.play26{padding:3px!important;gap:2px;overflow:auto}
+#live25.play26 .screen{min-height:365px;gap:2px}
+#live25.play26 .notify21{font-size:11px;padding:1px}
+#live25.play26 .foes26{min-height:132px;grid-template-rows:repeat(3,minmax(0,1fr))}
+#live25 .enemy26{position:relative;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(#0f1b2ceb,#181718df);border-radius:5px;padding:0;line-height:1.1}
+#live25 .enemy26 small{font: bold 11px/1.1 system-ui;color:white}
+#live25.play26 progress{appearance:none;-webkit-appearance:none;height:5px;border:none;overflow:hidden;border-radius:6px;margin:2px auto;background:#10151e}
+#live25 progress::-webkit-progress-bar{background:#10151e}
+#live25 .enemy26 progress::-webkit-progress-value{background:linear-gradient(#ff8971,#a00807)}
+#live25 .hero21{height:54%;gap:3px;min-height:190px}
+#live25 .hero21 article{display:flex;flex-direction:column;align-items:stretch;background:#0d1018e3;border-radius:5px}
+#live25.play26 .hero21 article .paintingB{flex:1;min-height:0!important;height:auto!important;margin:0 auto!important;overflow:hidden}
+#live25 .hero21 strong{font:700 16px/1.2 serif;color:#ffedba}
+#live25 .hero21 small{font:700 11px/1.16 system-ui;color:white;text-shadow:0 1px 2px #000}
+#live25 .hero21 .stat33{border:1px solid #997744;border-radius:9px;margin-top:1px;background:linear-gradient(to right,var(--ink) var(--fill),#181b27 var(--fill));white-space:nowrap}
+#live25 .pets33{height:19%;display:flex;gap:2px}
+#live25 .pets33:empty{display:none}
+#live25 .pets33 .pet26{position:relative;flex:none;width:49%;height:100%;border-radius:3px}
+#live25 .pets33 img{height:calc(100% - 5px);width:100%}
+#live25 .pets33 progress{width:100%;margin:0}
+#live25 .pets33 progress::-webkit-progress-value{background:#efb643}
+#live25.play26 .bank26{display:none}
+#live25.play26 section{order:-1;gap:3px}
+#live25.play26 section button{min-height:32px;font-size:13px;padding:2px;line-height:1.1}
+#live25.play26 .banner26{padding:1px;font-size:12px}
+#live25.play26 .team33{position:absolute;inset:5% 4% auto;background:#101724f7;z-index:90;padding:16px;border:2px solid #ba9554;border-radius:12px;white-space:pre-line}
+body main #battleB #live25.play26 :is(.hero21 article>small,.hero21 article>strong,.enemy26>small,.enemy26>span){display:block!important;position:static!important;inset:auto!important;width:auto!important;height:auto!important;min-height:0!important;flex:none!important;transform:none!important;opacity:1!important;visibility:visible!important;overflow:hidden!important;padding:0!important}
+body main #battleB #live25.play26 .hero21{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:3px!important}
+body main #battleB #live25.play26 .hero21 article{min-width:0!important;width:auto!important;max-width:100%!important;display:flex!important;flex-direction:column!important}
+body main #battleB #live25.play26 .hero21 article>.paintingB{min-height:0!important;flex:1 1 0!important;height:0!important}
+body main #battleB #live25.play26 .hero21 article>small{font:700 11px/1.12 system-ui!important;color:white!important}
+body main #battleB #live25.play26 .hero21 article>.stat33{background:linear-gradient(to right,var(--ink) var(--fill),#181b27 var(--fill))!important}
+body main:not(.reading):has(#live25) #battleB{overflow:hidden!important;flex:1 1 0!important;min-height:0!important}
+body main:not(.reading):has(#live25) #battleB > :is(#stage,#party93){display:none!important}
+body main:not(.reading):has(#live25) footer{display:none!important}
+#live25.play26{overflow-x:hidden!important}
+body main:not(.reading):has(#live25) #scroll{display:none!important}
+#live25.play26 .hero21 article{box-sizing:border-box!important}
+#live25.play26 .hero21{gap:2px!important;overflow:hidden}
+body:has(#live25.play26) #next{display:none!important}
 `
 function draw26(root,arena,v,api){
- const key=[v.code,v.wave,v.party.length,v.zone].join('/')
+ const key=[v.code,v.wave,v.party.length,v.zone,JSON.stringify(v.party.map(p=>[p.identity,p.pets?.map(u=>[u.id,u.stage29])]))].join('/')
  const fresh=arena.dataset.match!==key
  const title=v.fight.name+' ・ '+(v.cleared?'小關全破':v.fight.slot===6?'討伐領地王':v.fight.slot?'第 '+v.fight.slot+' 關':'巡邏')+'　已破 '+v.pass+'/5'
  const order=[...v.party].sort((a,b)=>Number(b.self)-Number(a.self))
@@ -49,11 +89,11 @@ function draw26(root,arena,v,api){
   }
   for(const p of order){
    const card=document.createElement('article')
-   card.innerHTML=api.portrait(p.identity)+'<strong></strong><small></small><progress></progress><small></small><progress class="mp26"></progress><small class="xp32"></small>'
+   card.innerHTML='<div class="pets33"></div>'+api.portrait(p.identity)+'<strong></strong><small></small>'+['#b12d21','#195eae','#997522'].map(c=>'<small class="stat33" style="--ink:'+c+'"></small>').join('')
    card.querySelector('strong').textContent=p.identity.name
    for(const u of p.pets||[]){
-    const pet=document.createElement('div');pet.className='pet26';pet.style[u.slot?'right':'left']='1px'
-    const img=document.createElement('img');img.src=api.petSrc(u.id,u.stage29||0);img.alt=u.name;pet.append(img,document.createElement('progress'));card.append(pet)
+    const pet=document.createElement('div');pet.className='pet26';pet.style.opacity=u.hp?'1':'.45'
+    const img=document.createElement('img');img.src=api.petSrc(u.id,u.stage29||0);img.alt=u.name;pet.append(img,document.createElement('progress'));card.firstChild.append(pet)
    }
    arena.children[2].append(card)
   }
@@ -74,7 +114,7 @@ function draw26(root,arena,v,api){
  })
  const rage=v.fight.boss?.lord&&v.battleMs>=180000?20*(1+Math.floor((v.battleMs-180000)/10000)):0
  arena.firstChild.dataset.raging=String(!!rage)
- arena.firstChild.textContent=title+(rage?' ・ 狂暴 +'+rage+'%':'')
+ arena.firstChild.textContent='即時戰鬥 '+(v.battleMs/1000).toFixed(1)+' 秒 ・ '+title+(rage?' ・ 狂暴 +'+rage+'%':'')
  for(const e of v.fight.enemies){
   const n=cells.get(e.cell)
   clearTimeout(n.hide28)
@@ -84,15 +124,16 @@ function draw26(root,arena,v,api){
   n.querySelector('progress').value=e.hp/e.max;n.lastChild.textContent=api.points10(e.hp)+' / '+api.points10(e.max)
  }
  order.forEach((p,i)=>{
-  const n=arena.children[2].children[i],bars=n.querySelectorAll(':scope > progress'),labels=n.querySelectorAll(':scope > small')
-  labels[0].textContent='練皮 健體 鍛骨 練神 金丹 元嬰 大成 洞虛 合道 渡劫 至尊'.split(' ')[p.rank]+'境 ・ 氣血 '+api.points10(p.hp)+'/'+api.points10(p.maxHP)
-  if(Number.isSafeInteger(p.xp32)&&api.xpLine32){
-   labels[0].textContent='氣血 '+api.points10(p.hp)+'/'+api.points10(p.maxHP)
-   labels[2].textContent=api.xpLine32(p.xp32,p.rank)
-  }else labels[2].textContent=Number.isSafeInteger(p.earned32)?'本次同行經驗 +'+p.earned32:'經驗同步中'
-  labels[1].textContent='靈力 '+p.mp+'/'+p.maxMP+' ・ 蓄力 '+p.swings
-  bars[0].value=p.hp/p.maxHP;bars[1].value=p.mp/p.maxMP
-  n.querySelectorAll('.pet26 progress').forEach((bar,j)=>bar.value=p.pets[j].hp/p.pets[j].max)
+  const n=arena.children[2].children[i],labels=n.querySelectorAll(':scope > small')
+  const stat=Number.isSafeInteger(p.xp32)&&api.xpStats?.(p.xp32,p.rank)
+  labels[0].textContent=stat?.realm||'練皮 健體 鍛骨 練神 金丹 元嬰 大成 洞虛 合道 渡劫 至尊'.split(' ')[p.rank]+'境'
+  labels[1].textContent='氣血 '+api.points10(p.hp)+'/'+api.points10(p.maxHP)
+  labels[2].textContent='靈力 '+p.mp+'/'+p.maxMP
+  labels[3].textContent=stat?.label||'同行經驗 +'+(p.earned32||0)
+  ;[100*p.hp/p.maxHP,100*p.mp/p.maxMP,stat?.pct||0].forEach((pct,j)=>labels[j+1].style.setProperty('--fill',pct+'%'))
+  n.querySelectorAll('.pet26 progress').forEach((bar,j)=>{
+   const u=p.pets[j];bar.value=u.charge/4;bar.parentNode.style.opacity=u.hp?'1':'.45'
+  })
  })
  events.forEach((e,i)=>setTimeout(()=>{
   if(!arena.isConnected||arena.dataset.match!==key||document.hidden||!arena.offsetWidth)return
@@ -142,9 +183,22 @@ export function connect(api){
  function button(label,fn){
   const b=document.createElement('button');b.textContent=label;b.onclick=fn;actions.append(b)
  }
+ function exit33(){
+  if(confirm('雙方將結束同行，離線好友下次登入時結算。')){root.querySelector('.team33')?.remove();send('leave')}
+ }
+ root.team33=()=>{
+  if(!room){note.textContent=load()?'正在核對戰場，請稍候或重新連線。':'請建立隊伍或輸入邀請碼';return}
+  root.querySelector('.team33')?.remove()
+  const panel=document.createElement('div');panel.className='team33'
+  panel.textContent='雲端同行\n'+room.party.map((p,i)=>(i?'隊員':'隊長')+' ・ '+p.identity.name+(p.self?'（你）':p.online?' ・ 在線':' ・ 離線')).join('\n')+'\n'+arena.lastChild.textContent
+  for(const [title,fn] of [['退隊並結算',exit33],['返回戰鬥',()=>panel.remove()]]){
+   const b=document.createElement('button');b.textContent=title;b.onclick=fn;panel.append(b)
+  }
+  root.append(panel)
+ }
  function lobby(){
   delete actions.dataset.controls;delete arena.dataset.match;actions.replaceChildren();arena.replaceChildren()
-  note.textContent='建房即可獨自掛機，好友可稍後加入。換裝於同步後下一場生效，取代原冒險，收益存入角色。'
+  note.textContent=(api.oldReceipt?'已退出舊隊伍，已領收益保留。最後對帳會在返回單人後重試。':'')+'建房即可獨自掛機，好友可稍後加入。換裝於同步後下一場生效，取代原冒險，收益存入角色。'
   button('建立雲端隊伍',()=>send('create'))
   const input=document.createElement('input')
   input.placeholder='貼上好友的 W- 邀請碼'
@@ -172,7 +226,7 @@ export function connect(api){
   })
   if(!v.push&&(!v.cleared||v.zone<112))button(v.cleared?'前往下一領地':v.pass===5?'挑戰領地王':'繼續推圖',()=>send(v.cleared?'next':'push'))
   if(api.report)button('報告',api.report)
-  button('退隊並結算',()=>{if(confirm('雙方將結束同行，離線好友下次登入時結算。'))send('leave')})
+  button('退隊結算',exit33)
  }
  function retry(ms=5000){clearTimeout(timer);if(!document.hidden&&!stopped)timer=setTimeout(()=>send(room?'sync':'open'),ms)}
  async function send(action,invite){
@@ -193,6 +247,7 @@ export function connect(api){
    const token=await credentials()
    if(stopped||load()?.session!==a.session)return
    const body={action,session:a.session,code:invite||room?.code,seq:start?1:(room?.seq||0)+1,zone:room?.zone,wave:room?.wave,pass:room?.pass}
+   if(action==="join"&&!invite&&api.friendAction?.op==="join")body.friendTag=api.friendAction.tag
    let signature
    if(start||action==='sync'){
     signature=api.signature()
@@ -207,21 +262,26 @@ export function connect(api){
    if(stopped||load()?.session!==a.session)return
    if(v.error==='reopen'){room=null;actions.replaceChildren();delete actions.dataset.controls;note.textContent='正在重新取得戰場…';retry(350);return}
    if(!res.ok||v.error)throw Error(v.error)
-   if(v.empty&&!v.closed){
+   if(v.empty&&!v.closed){pending=null;
     note.textContent='尚未入隊，請取消後再建立或加入。'
     delete actions.dataset.controls;actions.replaceChildren();button('取消入隊',()=>send('cancel'));return
    }
    if(body.calculated)lastBuild=signature
    await apply(v,delta)
    if(stopped)return
-   if(v.closed){stop();api.back();return}
+   if(v.closed){pending=null;stop();api.back();return}
    paint(v);retry(action==='open'?300:5000)
+   if(action==='create'&&api.friendAction?.op==='host'){
+    const tag=api.friendAction.tag;api.friendAction=null
+    try{await api.invite33(tag);note.textContent='已送出好友邀請'}catch{note.textContent='已建房，邀請未送出。請在好友名單重試。'}
+   }
   }catch(e){
    if(stopped)return
    room=null;delete actions.dataset.controls
    note.textContent=({invite:'邀請碼無效、過期或隊伍已滿。',changed:'角色版次變動，請重新確認。',auth:'請重新登入 Google。',save:'儲存暫停，請重新登入核對。'})[e.message]||'連線暫停，尚未確認的收益保留在戰場。'
    actions.replaceChildren()
    button('重新連線',()=>send('open'))
+   if(load()&&!start)button('重連後退隊',()=>{if(confirm('重連後結束雙方同行並結算？')){pending={action:'leave'};send('open')}})
    if(load()&&start)button('取消入隊',()=>send('cancel'))
    if(!load())button('返回個人冒險',api.back)
    if(!start&&load()&&action!=='cancel'&&e.message!=='save')retry(10000)
@@ -235,6 +295,8 @@ export function connect(api){
  function visible(){clearTimeout(timer);if(!load())return;if(!document.hidden){if(busy)queued=true;else send('open')}else if(room)send('pause')}
  function stop(){stopped=true;clearTimeout(timer);document.removeEventListener('visibilitychange',visible)}
  document.addEventListener('visibilitychange',visible)
- if(load()){note.textContent='正在同步戰場…';send('open')}else lobby()
+ if(load()){note.textContent='正在同步戰場…';send('open')}
+ else if(api.friendAction)send(api.friendAction.op==='host'?'create':'join')
+ else lobby()
  return stop
 }

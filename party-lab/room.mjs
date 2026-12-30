@@ -1,3 +1,4 @@
+import {teamPeriod33} from './encounter.mjs'
 import {incoming,chiefState,chiefTurn,checkPhase,field,reply} from './bosses.mjs'
 import {boost29,enemyTurn,petAct,petTempo21} from './battle-effects.mjs?pets=1'
 // The adapter supplies authenticated identity and server time. No player save writes.
@@ -49,7 +50,7 @@ export function nextWave(r) {
   for(const [k,e] of r.fight.enemies.entries()){
     if(slot&&k===0)e.chief=true
     const span=(1800+k*115)*1.15
-    e.period=e.wait=k===0&&slot?(slot===6?(r.fight.rite===10?1550:2250):1750):Math.round(span*(k>0&&slot===6&&r.zone===1?1.2:1))
+    e.period=e.wait=teamPeriod33(k===0&&slot?(slot===6?(r.fight.rite===10?1550:2250):1750):Math.round(span*(k>0&&slot===6&&r.zone===1?1.2:1)),r.players.length===2)
   }
   for(const p of r.players) {
     if(p.nextSequence){
@@ -141,6 +142,9 @@ function attack(r) {
         const earned=p.training31??={}
         earned[id]=(earned[id]||0)+1
       }
+      const kind=slot===6?"lord":slot?"stage":enemies.length>=5?"elite":"normal"
+      const key=kind+":"+r.fight.map,books=p.books33??={}
+      books[key]=(books[key]||0)+1
       let sand=0
       if(slot===6){if(Math.random()<.5)sand=5+Math.floor(Math.random()*6)}
       else if(slot){if(Math.random()<.15)sand=2+Math.floor(Math.random()*3)}

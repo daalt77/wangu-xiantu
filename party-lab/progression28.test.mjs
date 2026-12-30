@@ -50,9 +50,9 @@ test('paired patrols, minibosses and lords scale HP and attack without changing 
   assert.equal(pair.stones,single.stones)
   for(const [k,e] of pair.enemies.entries()){
    const base=single.enemies[k]
-   assert.ok(Math.abs(e.max/base.max-1.65)<.015)
+   assert.ok(Math.abs(e.max/base.max-2.376)<.015)
    assert.equal(e.hp,e.max)
-   assert.equal(e.basic,Math.round(base.basic*1.05))
+   assert.equal(e.basic,Math.round(base.basic*1.26))
    assert.equal(e.force,base.force)
   }
  }

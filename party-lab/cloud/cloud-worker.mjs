@@ -1,3 +1,4 @@
+import {friendTables,friends33,friendJoin33} from '../friends33.mjs'
 import {DurableObject} from 'cloudflare:workers'
 import {jwtVerify,createRemoteJWKSet} from 'jose'
 import {buildFromRecord,command,tables,official} from '../cloud-core.mjs'
@@ -19,8 +20,8 @@ async function saved(uid,token,c){
 }
 export default {async fetch(req,env){
  const path=new URL(req.url).pathname
- if(path==='/health'&&req.method==='GET')return reply({service:'wangu-beta',version:25,adventure:26,release:"2.0.32-team1"})
- const live=path==='/adventure'
+ if(path==='/health'&&req.method==='GET')return reply({service:'wangu-beta',version:25,adventure:26,release:"2.0.33-team1"})
+ const social=path==='/friends',live=social||path==='/adventure'
  if(!live&&path!=='/battle'||req.headers.get('Origin')!==origin)return reply({error:'origin'},403)
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers})
  if(req.method!=='POST'||!req.headers.get('Content-Type')?.startsWith('application/json')||!(Number(req.headers.get('Content-Length'))>0&&Number(req.headers.get('Content-Length'))<=16384))return reply({error:'invalid'},400)
@@ -29,15 +30,22 @@ export default {async fetch(req,env){
  try{uid=await user(token)}catch{return reply({error:'auth'},401)}
  try{
   const body=await req.json()
+  if(social)return reply(await env.ARENA.getByName('adventure25').social(uid,body))
   const kit=(['create','join'].includes(body.action)||live&&body.refresh===true)?await saved(uid,token,body.calculated):null
   return reply(await env.ARENA.getByName(live?'adventure25':'beta23').handle(uid,body,kit,live))
  }catch(e){return reply({error:['changed','save'].includes(e.message)?e.message:'unavailable'},503)}
 }}
 export class Arena extends DurableObject{
- constructor(ctx,env){super(ctx,env);tables(ctx.storage.sql)}
+ constructor(ctx,env){super(ctx,env);tables(ctx.storage.sql);friendTables(ctx.storage.sql)}
+ social(uid,input){
+  const store=this.ctx.storage
+  return store.transactionSync(()=>friends33(store.sql,uid,input,Date.now(),()=>crypto.randomUUID().replaceAll('-','')))
+ }
  handle(uid,input,kit,live){
   const store=this.ctx.storage
-  try{return store.transactionSync(()=>(live?official:command)(store.sql,uid,input,kit,Date.now(),()=>crypto.randomUUID().replaceAll('-','').slice(0,24)))}
+  try{
+   if(live&&input.action==='join'&&input.friendTag)input.code=friendJoin33(store.sql,uid,input.friendTag,Date.now())
+   return store.transactionSync(()=>(live?official:command)(store.sql,uid,input,kit,Date.now(),()=>crypto.randomUUID().replaceAll('-','').slice(0,24)))}
   catch(e){return {error:['invite','reopen'].includes(e.message)?e.message:'invalid'}}
  }
 }

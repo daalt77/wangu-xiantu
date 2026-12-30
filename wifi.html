@@ -4,7 +4,7 @@
 <h1>萬古仙途</h1><progress value="0"></progress><p role="status">準備載入</p><button hidden>重新載入</button>
 <script>
 (()=>{
- const files=["0d9ed390f4290d6bb0b893e44c7736b1f00ed6a23569f8101675fe9b92ce71d2.bin","f78bff4d0095c349659ac75847e9bc0a89e31477126d0e5576f7a9fa54f3eae8.bin","5f08547a77fc096b1a501d1d362c583ed58061b1baab80b5b9adc80ddc972dd3.bin","59ae4db7bb1a7c7169f1e5a0967a39d5d3c471856c7d47600ea4f1acbcd0ec8a.bin","b652ed53c9c8ba3ded7560014c03e85544212ad58f3f669d4c71ad1004e01e13.bin","712800097d7a24d2164ecd5c729ce9c38599dcbd417c0fb7942bbd93d319de9c.bin"],parts=[],bar=document.querySelector('progress'),msg=document.querySelector('p'),retry=document.querySelector('button')
+ const files=["a58d02cda938a024c3fcf127258925fefa62c977549b84bfb3531b5c2a3ae9e3.bin","94caf1a6f548ded6fec2cca1b1b5d407be75a159c3eb7dede3d7e409bfa90248.bin","42f64a90863017446359f27e7e010f942e98c6f30bc82fe496cbf39af0d73399.bin","bd00680370e17ddf846bdbf2e7828564601c80943820d87158a5bbbc1ff21b55.bin","13ce21c26d5e22c90e50f7028988ff4b01f10f41dc2f9ac2f713929e407cca41.bin","cf570750e1bc81e671d6b6711d3fb6124a631e3c1c0f81cba03cfc539c6160d7.bin","50d6debe6bd68fddf65dc0b6c32ccb85748b454b599c07e06502027cbff86a05.bin","f9b61b5ef8351c11740a4b5444f8ad82e16e38aaa6fdac791d2c117d2b9df86a.bin"],parts=[],bar=document.querySelector('progress'),msg=document.querySelector('p'),retry=document.querySelector('button')
  bar.max=files.length
  async function read(file){
   const c=new AbortController(),timer=setTimeout(()=>c.abort(),12000)
@@ -18,6 +18,7 @@
   }finally{clearTimeout(timer)}
  }
  async function start(){
+  if(!window.DecompressionStream){location.replace('./index.html');return}
   retry.hidden=true
   if(!files.length||!window.crypto?.subtle){msg.textContent='請使用 HTTPS 開啟遊戲正式網址';return}
   try{
@@ -27,7 +28,7 @@
     try{parts[i]=await read(file)}catch{parts[i]=await read(file)}
     bar.value=i+1
    }
-   const html=await new Blob(parts).text()
+   const html=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).text()
    document.open();document.write(html);document.close()
   }catch{msg.textContent='遊戲資料下載或驗證失敗，請檢查連線後重試。';retry.hidden=false}
  }

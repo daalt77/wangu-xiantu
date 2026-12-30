@@ -37,7 +37,9 @@ export function character(uid,{owner,record,calculated:c}){
  const unlocked=[...moves,...slots].filter(i=>arts.has(i)&&c.unlocked.includes(i))
  const weapon=a.worn?.[0]==null?null:a.items.find(x=>x.id===a.worn[0])
  if(a.worn?.[0]!=null)check(weapon?.slot===0&&!weapon.repairPending&&(weapon.equipmentType??0)===0)
- const equipped=Array.from({length:7},(_,i)=>a.items.find(x=>x.id&&x.id===a.worn?.[i]&&!x.repairPending&&x.q==='傳說'&&(x.slot===i||i===6&&x.slot===5))).filter(Boolean)
+ const equippedSlots=Array.from({length:7},(_,i)=>a.items.find(x=>x.id&&x.id===a.worn?.[i]&&!x.repairPending&&x.q==='傳說'&&(x.slot===i||i===6&&x.slot===5))).filter(Boolean)
+ const first=equippedSlots.find(x=>x.id===a.worn?.[5])
+ const equipped=equippedSlots.filter(x=>!first||x.id!==a.worn?.[6]||x.name!==first.name)
  const kit=kit31(equipped)
  const mods={}
  for(const [k,v] of Object.entries(c.mods??{}))if(/^[A-Za-z][A-Za-z0-9一-鿿]{0,35}$/.test(k)&&!Object.hasOwn(Object.prototype,k))mods[k]=num(v,0,100000)

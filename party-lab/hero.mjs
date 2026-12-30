@@ -32,7 +32,7 @@ export function reset(p){
 }
 function cost(c,a) {
   const life=a.id===130?27:c.blood?a.cost:0
-  const mana=life?0:Math.ceil(a.cost*(c.frugal?.8:1)*(1-Math.min(40,c.thrift79||0)/100))
+  const mana=life?0:2*Math.ceil(a.cost*(c.frugal?.8:1)*(1-Math.min(40,c.thrift79||0)/100))
   return {life,mana}
 }
 export function select(p){

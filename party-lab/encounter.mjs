@@ -1,6 +1,7 @@
 import route from './route.mjs'
 
-export const teamAttack28=(raw,paired)=>paired?Math.round(raw*1.05):raw
+export const teamPeriod33=(ms,paired)=>paired?Math.round(ms/1.2):ms
+export const teamAttack28=(raw,paired)=>paired?Math.round(raw*1.26):raw
 export function realm(n) {
   if(!Number.isInteger(n)||n<1||n>route.length)throw RangeError('territory')
   return n<=14?0:1+Math.floor((n-15)*10/98)
@@ -37,7 +38,7 @@ export function encounter(zone,slot,rank,paired,pets,pass,size=6){
       base=(elite?(210+20*(size-1))*1.3:210+20*k)*(size>=5?1.15+.15*pets:1)*Math.sqrt(6/Math.max(5,size))
       title=name.slice(0,2)+['狼','影衛','狐','巡使','虎','鷹','蛇','靈猿'][(k+map)%8]
     }
-    let max=Math.round(base*growth*(paired?1.65:1)*(r>=1?1.25:1))
+    let max=Math.round(base*growth*(paired?2.376:1)*(r>=1?1.25:1))
     const early=Math.min(1,d)
     if(chief||elite){
       const pressure=elite?1.05+.10*early:boss?1.15+.30*early:1.10+.20*early
