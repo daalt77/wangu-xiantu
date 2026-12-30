@@ -71,3 +71,21 @@ test('寒氣 does not stack the bonus or persist after expiry',()=>{
  assert.equal(shock37(4,90,10),65)
  assert.equal(pathBonus44(7,1000,100000),300000)
 })
+test('純陽每次攻擊命中回1%，多段、群攻不疊加，未命中不回',()=>{
+ const p={build:profile({...sample(0),physique:17,maxHP:10000,maxMP:1000,companions:[]})}
+ reset(p);p.hp=5000
+ const foes=[0,1].map(cell=>({cell,hp:10000,max:10000}))
+ after(p,arts.get(0),foes,[],()=>0)
+ assert.equal(p.hp,5000)
+ after(p,arts.get(0),foes,[{cell:0},{cell:0},{cell:1}],()=>0)
+ assert.equal(p.hp,5100)
+})
+test('純陰主動溢療600%，零溢出無追傷',()=>{
+ const p={build:profile({...sample(0),physique:25,maxHP:10000,maxMP:1000,companions:[]})}
+ reset(p)
+ const e={cell:0,hp:10000,max:10000}
+ after(p,arts.get(3),[e],[],()=>0,null,0,true)
+ assert.equal(e.hp,10000)
+ after(p,arts.get(3),[e],[],()=>0,null,100,true)
+ assert.equal(e.hp,9400)
+})

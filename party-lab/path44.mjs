@@ -1,12 +1,12 @@
 // Percent values are percentage points. HP and damage are stored in tenths
 // of the displayed number. MP is already in display units.
 export const paths44=[
- {guard:5},{guard:8,def:15,dr:5},{guard:10,def:20,dr:8,shock:15},{guard:12,def:25,dr:10,shock:30},{guard:15,def:30,dr:15,shock:65},
+ {guard:5},{guard:8,def:15,dr:5},{guard:10,def:20,dr:8,shock:15},{guard:12,def:25,dr:10,shock:30},{guard:15,def:80,dr:15,shock:65},
  {noGuard:1,hp:30,all:20},{noGuard:1,hp:50,all:30,mpHit:10},{noGuard:1,hp:75,all:35,mpHit:30,mixed:1},
  {hp:15},{hp:25,regen:2},{hp:50,regen:3},{hp:75,regen:3,save:1},{hp:100,regen:4,save:30,hpHit:2},
- {火:15},{火:20,cap:1},{火:25,cap:2,ignite:1},{火:30,cap:3,ignite:1,burnBack:1},{火:40,cap:4,ignite:1,burnBack:1,trueFire:1},
+ {火:15},{火:20,cap:1},{火:25,cap:2,ignite:1},{火:30,cap:3,ignite:1,burnBack:1},{火:40,cap:4,ignite:1,burnBack:1,trueFire:1,regen:1},
  {火:15,水:15,cross:1},{火:25,水:25,cross:1,blast:100},{火:35,水:35,cross:1,blast:180,reflect:15,attributes:15},
- {水:15,heal:10},{水:20,heal:20,fast:1},{水:25,heal:25,fast:1,over:100},{水:30,heal:30,fast:1,over:120,toxin:1},{水:40,heal:40,fast:1,over:150,toxin:1,mana:10},
+ {水:15,heal:10},{水:20,heal:20,fast:1},{水:25,heal:25,fast:1,over:100},{水:30,heal:30,fast:1,over:120,toxin:1},{水:40,heal:40,fast:1,over:600,toxin:1,mana:10},
  {風:15,speed:5},{風:20,agi:15,speed:8},{風:25,agi:20,speed:10,gust:1},{風:30,agi:25,speed:12,gust:1,swift:1},{風:35,agi:30,speed:15,gust:1,swift:1,repeat:20},
  {agi:10,雷:15,cut:1},{agi:20,雷:25,cut:1,pierce:60},{agi:30,雷:35,cut:1,shatter:1,short:1,purple:1},
  {雷:15},{雷:20,basic:15,volt:20},{雷:25,basic:20,volt:25,bolt:20,zap:100},{雷:30,basic:25,volt:30,bolt:25,zap:130,charge:1},{雷:40,str:50,convert:1,bolt:30,zap:160,charge:2,detonate:1},
@@ -57,7 +57,7 @@ export function pathDescription44(id){
  pct('guard','格擋');pct('def','防禦');pct('dr','減傷')
  if(a.shock)v.push((id===4?'全體':'')+'格擋反震 '+a.shock+'%')
  pct('hp','氣血');pct('all','傷害')
- if(id===4)v.push('格擋反震另附自身最大氣血，隨境界最高500%')
+ if(id===4)v.push('物理減傷上限55%、格擋反震另附自身最大氣血，隨境界最高500%')
  if(a.mpHit)v.push(id===7?'命中附加目前靈力 ×30 傷害':'命中附加最大靈力 '+a.mpHit+'% 傷害')
  if(a.mixed)v.push('攻擊招式隨機附一層燃燒、中毒或流血')
  if(a.regen)v.push('命中回復最大氣血 '+a.regen+'%')
@@ -74,7 +74,7 @@ export function pathDescription44(id){
  if(a.reflect)v.push('15% 抵消並反彈')
  pct('heal','主動治療')
  if(a.fast)v.push('治療後下次蓄力 −1')
- if(a.over)v.push('自身溢療轉傷 '+a.over+'%')
+ if(a.over)v.push('自身主動治療及神通全隊溢療轉傷 '+a.over+'%')
  if(a.toxin)v.push('水攻附毒')
  if(a.mana)v.push('施招回靈 10')
  pct('agi','身法');pct('speed','攻速')

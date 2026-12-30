@@ -86,7 +86,7 @@ export function after(p,a,foes,hits,rng,mitigate,over=0,healed=false,mpHit44=p.m
  if(i&&card.over&&over)extra(foes.find(e=>e.hp),Math.round(over*card.over/100),'聖泉溢療',true)
  if(i&&el==='風'&&card.gust)gust44(p,now,true)
  if(![3,8,133].includes(i)&&struck.size){
-  if(card.regen)clampHeal(p,Math.ceil(c.maxHP*card.regen/100))
+  if(card.regen&&!(b===17&&[5,7].includes(i)))clampHeal(p,Math.ceil(c.maxHP*card.regen/100))
   const added=pathBonus44(b,c.maxHP,b===7?mpHit44:c.maxMP,c.rank)
   for(const e of foes)if(e.hp){
    const dot=key=>stack(c,e,key,rng,attack,1,3,true)

@@ -5,7 +5,7 @@ p.on('pageerror',e=>console.log(e.message))
 p.on('dialog',d=>d.accept())
 await p.route('**/*',r=>{let u=new URL(r.request().url()),path='.'+decodeURIComponent(u.pathname)
 if(path==='./index.html')return r.fulfill({contentType:'text/html',body:fs.readFileSync(process.env.SOURCE||path,'utf8').replace('logHit(who,skill,a.n,old-a.v)',`if(k===0&&window.tot&&old>a.v){
- const key=skill==='劍外飛仙'||skill==='長青焚生'?skill:meta?.divine44?'神通':meta?.petFX?'靈獸':meta?.basic201?'普攻':meta?.direct187?'招式':meta?.spirit31?'器靈':meta?.resolved44?'異常':skill
+ const key=skill==='神通溢療'||skill==='劍外飛仙'||skill==='長青焚生'?skill:meta?.divine44?'神通':meta?.petFX?'靈獸':meta?.basic201?'普攻':meta?.direct187?'招式':meta?.spirit31?'器靈':meta?.resolved44?'異常':skill
  window.tot[key]=(window.tot[key]||0)+old-a.v
 } logHit(who,skill,a.n,old-a.v)`).replace('R=Math.random,','R=()=>window.rollFull44?window.rollFull44():Math.random(),').replace(' function project23(){',' window.test42=()=>{rev=1;return project23()};function project23(){')});if(u.hostname==='localhost'&&fs.existsSync(path)&&fs.statSync(path).isFile())return r.fulfill({path,contentType:path.endsWith('.mjs')?'text/javascript':undefined});return r.abort()})
 // Keep cosmetic timers and the real-time ticker out of the isolated test clock.

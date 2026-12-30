@@ -12,7 +12,7 @@ for(const [first,names,element,scope,power,counts,details] of [
  [28,'風刃連斬 神行無影 神行百變','風','隨機',[90,90,90],[4,6,8],['身法+15%、攻速+10% 6秒','身法+20%、攻速+15% 6秒、疾風+2','身法+25%、攻速+10%、迴避+10百分點（可達70%）8秒、疾風滿層、下次一般攻擊招式追加50%']],
  [31,'破空雷刃 墮天雷獄 太初寂滅','雷','全體',[190,260,340],null,['流血2、感電1、破甲40% 6秒','流血3、感電2、破甲40% 8秒、紫金渾雷120%','流血4、感電3、破甲70% 6秒、結算流血、紫金渾雷170%']],
  [36,'萬鈞落雷 天雷鎮魔 九天鎮魔雷','雷','全體',[220,300,400],null,['感電2、雷傷+15% 6秒','感電3、滿層引爆、主目標落雷80%×2','感電5、引爆後留2層、主目標落雷100%×3']],
- [41,'劍氣化形 一劍化千 劍一','金','單體',[130,120,900],[3,5,1],['暴擊率+10%','暴擊率+15%、末擊必暴','一擊必定暴擊']],
+ [41,'劍氣化形 一劍化千 劍一','金','單體',[130,120,800],[3,5,1],['暴擊率+10%','暴擊率+15%、末擊必暴','一擊必定暴擊']],
  [46,'虛空裂隙 虛空放逐 萬界歸墟','空間','全體',[180,250,330],null,['流血2層、失神2回合','失神4回合、已失神追加150%、迴避+15% 6秒','失神4回合、已失神追加250%、迴避+20% 8秒、下次閃避反擊200%、回血8%']]
 ])names.split(' ').forEach((name,j)=>{
  const times=counts?.[j]||1
@@ -104,7 +104,7 @@ export function divineTurn44(x,basic,io){
  if(f===5&&j)io.mana(j===1?.1:.15)
  if(f===15)buff('火',[.15,.25,.30][j],j===2?8:6)
  if(id===20)io.heal(.1)
- if(f===23&&io.team){const over=io.team(j,Math.round(magic*[1.5,2.2,3][j]*(1+path44(id).heal/100)));const target=foes.find(io.alive);if(over&&target)io.damage(target,Math.round(over*path44(id).over/100),false,true,'')}
+ if(f===23&&io.team){const over=io.team(j,Math.round(magic*[1.5,2.2,3][j]*(1+path44(id).heal/100)));const target=foes.find(io.alive);if(over&&target)io.damage(target,Math.round(over*path44(id).over/100),false,true,'',true)}
  if(f===28){
   buff('agi',.15+.05*j,j===2?8:6);buff('speed',j===2?.1:.1+.05*j,j===2?8:6)
   if(j===2)buff('windDodge',.1,8)

@@ -75,3 +75,11 @@ test('a relic originally rolled for the second slot keeps its spirit in the firs
  assert.equal(k.kit31.levels['天風鈴'],5)
  assert.deepEqual(k.ids31,[item.id])
 })
+test('只有金身不滅體能突破45%物防減傷，魔防上限不變',()=>{
+ const doc=fixture('a',{form49:4})
+ const g=doc.calculated.guard37={limit:85,base:60,spell:0,physical:55,magical:45,dodge:0,hp:0,mp:0}
+ assert.equal(character('a',doc).guard37.physical,55)
+ g.magical=46;assert.throws(()=>character('a',doc))
+ g.magical=45;g.physical=56;assert.throws(()=>character('a',doc))
+ const alt=fixture();alt.calculated.guard37={...g,physical:46};assert.throws(()=>character('a',alt))
+})
