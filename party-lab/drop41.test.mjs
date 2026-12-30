@@ -27,16 +27,32 @@ test('ordinary draws without pity: full titles and pages per 10000',()=>{
  }
  assert.deepEqual(bins,[[1650,1000,300,50],[2000,1500,3000,500]])
 })
-test('territory lord differs between local and cloud. audit only',()=>{
- const x={R:()=>x.r,weapon:(treasure,zone,rate)=>({treasure,rate}),data:{zone:0}}
- vm.runInNewContext(part('const rareRate=','function rate181(')+part('function prize188(','function passiveText188('),x)
- const counts=[0,0,0]
- for(let i=0;i<10000;i++){
-  x.r=(i+.5)/10000
-  const row=x.lordDrop188()
-  counts[!row?0:row.rate===1?2:1]++
+import {encounter} from './encounter.mjs'
+import {delta} from './adventure25.mjs'
+const rules=part('const drops41=', 'function type41(')
+test('same live rates and actual lord rarity bins',()=>{
+ const room=readFileSync(new URL('./room.mjs',import.meta.url),'utf8')
+ assert.ok(room.includes(rules))
+ const x={tier:()=>0,data:{zone:0},weapon:(t,z,rate,top)=>({rate,top})}
+ vm.runInNewContext(rules+part('function type41(','function onlineRewards41(')+part('function gear41(','\n}')+'}'+part('function lordDrop188(','function passiveText188(')+';this.d=drops41',x)
+ const expected=[[8,.0008,2],[100,1,8],[100,5,20],[15,.01,4],[100,.1,8],[100,.5,10]]
+ for(const [i,[chance,legend,pet]] of expected.entries()){
+  const [p,l,,b]=x.d[i]
+  assert.ok(Math.abs(p*100-chance)<1e-9&&Math.abs(p*l*100-legend)<1e-9&&Math.abs(b*100-pet)<1e-9)
  }
- assert.deepEqual(counts,[7000,2500,500])
- assert.ok(html.includes('weapon(type===2,trail[z-1],type===2?rates181.lord:type===1?.0005:rareRate)'))
- assert.ok(html.includes('r<rate?3:treasure===true||r<.10?2:r<.46?1:r<.70?4:0'))
+ const {rate,top}=x.lordDrop188(),bins=[0,0,0,0,0]
+ const grade=Function('r','rate','top','treasure','return '+part('const r=R(),k=r<rate?',',j=Math.floor').split('k=')[1])
+ for(let i=0;i<10000;i++)bins[grade((i+.5)/10000,rate,top,false)]++
+ assert.equal(bins[3],500);assert.equal(bins[2],4500)
+ assert.deepEqual([1,3].map(m=>encounter(1,0,0,true,0,0,6,m).enemies[0].title),['守境長老','霜牙妖王'])
+})
+test('cloud live forge and pets are only granted once per player and exclude idle',()=>{
+ const pets=[],mats=[],x={data:{adventure25:{}},rollPet29:p=>pets.push(p),grantMaterials:n=>mats.push(n),rollMaterials:n=>n}
+ vm.runInNewContext(rules+part('function onlineRewards41(','function ordinaryDrop79('),x)
+ const v={session:'a',drops:6,loot:{},xp:0,stones:0,online41:{}}
+ for(let i=0;i<6;i++){v.online41[i]=1;v.loot['1-'+(i||6)]=1}
+ assert.equal(delta({session:'a'},v).items.length,6)
+ x.onlineRewards41({},v);x.onlineRewards41(x.data.adventure25,v)
+ assert.deepEqual(pets,[.02,.08,.2,.04,.08,.1]);assert.deepEqual(mats,[6])
+ v.idleForge41=2;x.onlineRewards41(x.data.adventure25,v);x.onlineRewards41(x.data.adventure25,v);assert.deepEqual(mats,[6,2]);assert.equal(pets.length,6)
 })

@@ -12,7 +12,7 @@ test('old collections survive wins and vaults without extra rewards',()=>{
  const old={bones:[3],boneLevels:[2],codex:[1],crowns:[1],gear:[22]}
  const data={...structuredClone(old),vaultLog:[],vaultWins:[0]}
  const rolls=[]
- const ctx={data,active49:()=>true,activeVolumes45:()=>[],manualRoll33:k=>rolls.push(k),rollPet29:()=>null,trainSpirits217:()=>{},R:()=>.11,vaultId:0,vaults:[[]],en:[{n:'王'}],rates181:{vault:.1}}
+ const ctx={drops41:Array(7).fill([]),type41:()=>0,data,active49:()=>true,activeVolumes45:()=>[],manualRoll33:k=>rolls.push(k),rollPet29:()=>null,trainSpirits217:()=>{},R:()=>.11,vaultId:0,vaults:[[]],en:[{n:'王'}],rates181:{vault:.1}}
  ctx.trainLibrary=load('trainLibrary',ctx)
  const win=load('trainWin',ctx)
  for(let m=0;m<=6;m++){

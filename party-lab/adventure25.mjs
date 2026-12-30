@@ -242,7 +242,7 @@ export function delta(a,v){
  const items=[]
  for(const key of new Set([...Object.keys(a.loot||{}),...Object.keys(v.loot||{})])){
   const [zone,type]=key.split('-').map(Number)
-  if(!(zone>=1&&zone<=112&&[0,1,2].includes(type)))throw Error('loot')
+  if(!(zone>=1&&zone<=112&&[0,1,2,3,4,5,6].includes(type)))throw Error('loot')
   const n=diff(v.loot[key],a.loot?.[key])
   if(n)items.push({zone,type,n})
  }
