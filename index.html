@@ -15829,6 +15829,11 @@ function bookOrder41(a,b,g){
  const count=i=>data.sutra221?.pages?.[pageKey2(i,g??grade2(i))]||0
  return level(b)-level(a)||count(b)-count(a)
 }
+function shelfProgress41(i,known,x,block){
+ if(!known)return '未收藏<br>合成殘頁｜'+x+' / 50'
+ const level=1+(data.bookRanks[i]||0)
+ return grades221[grade2(i)]+'品｜第'+level+'重（上限10重）<br>熟練度｜'+steps[bookStage(i)]+' '+bookPct(i)+'%<br>'+(block?'專屬殘頁｜'+x:'升重殘頁｜'+x+' / 50')
+}
 function shelf221(){
  const s=ledger221(),wild=data.lord187[key221(filter221)]
  const rows=pagePool2(filter221,true).map(({id:i,name})=>{
@@ -15839,7 +15844,7 @@ function shelf221(){
  }).sort((a,b)=>bookOrder41(a.i,b.i,filter221)||a.i-b.i)
  return '<div class="pair221 four2">'+[3,2,1,0].map(g=>btn(grades221[g]+'品<br>萬能 '+data.lord187[key221(g)],'filter221='+g+';panel(5,true)',filter221===g?'litUI':'')).join('')+'</div><div class="list221">'+
  rows.map(({i,name,x,need,ok,known,block})=>{
- return `<div><button onclick="bookInfo(${i})">${manualCover(i)}</button><div><b>${name}</b><small>${data.knownBooks.includes(i)?bookLine242(i):'未收藏'}・殘頁 ${x}/50</small>${meter221(x,50)}</div><button onclick="forge221(${i})" ${ok?'class="ready221"':'disabled'}>${block||(!ok?'缺 '+(need-wild)+' 張':(need?'萬能補齊並':'')+(known?'升重':'合成'))}</button></div>`
+ return `<div><button onclick="bookInfo(${i})">${manualCover(i)}</button><div><b>${name}</b><small>${shelfProgress41(i,known,x,block)}</small>${meter221(x,50)}</div><button onclick="forge221(${i})" ${ok?'class="ready221"':'disabled'}>${block||(!ok?'缺 '+(need-wild)+' 張':(need?'萬能補齊並':'')+(known?'升重':'合成'))}</button></div>`
  }).join('')+'</div>'
 }
 function more(){

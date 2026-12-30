@@ -17,6 +17,23 @@ data.created=true;current=0;document.querySelector('#gate')?.remove();M.hidden=f
  const list=document.createElement('div');list.innerHTML=shelf221()
  const top=[...list.querySelectorAll('.list221>div>div>b')].slice(0,4).map(x=>x.textContent)
  ensure(top.join() === [b,c,a,d].map(j=>library[j].name).join(),'rank/pages '+top)
+ const ranks=data.bookRanks,owned=data.knownBooks
+ const sample=['寒枝劍訣','落葉刀法'].map(name=>library.find(b=>b.name===name).id)
+ data.knownBooks=sample;data.bookRanks={[sample[0]]:5,[sample[1]]:3}
+ const before=JSON.stringify(data.bookRanks)
+ list.id='path221';document.body.append(list);list.innerHTML=shelf221()
+ for(const width of [350,310]){
+  list.style.width=width+'px'
+  const rows=list.querySelectorAll('.list221>div')
+  for(const [j,rank] of [6,4].entries()){
+   const details=rows[j].querySelector('small')
+   ensure(rows[j].querySelector('b').textContent===library[sample[j]].name,'sample order')
+   ensure(details.querySelectorAll('br').length===2&&details.textContent.includes('黃品｜第'+rank+'重（上限10重）')&&details.textContent.includes('熟練度｜')&&details.textContent.includes('升重殘頁｜0 / 50'),details.innerHTML)
+   ensure(rows[j].scrollWidth<=rows[j].clientWidth+1,'overflow')
+  }
+ }
+ ensure(JSON.stringify(data.bookRanks)===before,'reading must preserve ranks')
+ list.remove();data.knownBooks=owned;data.bookRanks=ranks
  const stage=document.createElement('div');document.body.append(stage)
  const src=document.createElement('div'),target=document.createElement('div')
  src.style.cssText='position:fixed;left:112px;top:640px;width:99px;height:99px'
