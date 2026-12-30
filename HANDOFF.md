@@ -6,7 +6,9 @@
 
 Node 24 測試 136/136，隔離 SQLite 雙角色異書、退隊重連與重送通過。Chromium 390×844 的 mobile38、mobile40 通過。關卡 22,176 組、招式 17,424 組比對通過，8 個分段雜湊與解壓內容一致。尚未驗證兩個真人 Google 帳戶、實機長掛與特定 Wi-Fi。
 
-雲端 release 為 2.0.40-team1。既有房間更新客戶端後，角色同步並從下一波套用。部署時重新核對兩個入口、版本檔與 Worker。下一預計版本 2.0.41 Build 181。
+[PR #35](https://github.com/daalt77/wangu-xiantu/pull/35) 已合併 [fd1c6f3](https://github.com/daalt77/wangu-xiantu/commit/fd1c6f31c930f06bd537d178e134efb3a76bb4f3)。Cloudflare 預覽建置 a4177b2 成功。2026-12-30 實際驗證固定入口從 2.0.39 公告按「儲存並重新載入」及 Wi-Fi 分段入口均到達 2.0.40 登入頁。release.json?v=180 回報 Build 180，正式 Worker 回報 2.0.40-team1。
+
+雲端 release 為 2.0.40-team1。既有房間更新客戶端後，角色同步並從下一波套用。下一預計版本 2.0.41 Build 181。
 
 **2026-12-30（台灣）** · [回首頁](README.md) · [工作清單](TODO.md) · [問題追蹤](BUGS.md)
 
