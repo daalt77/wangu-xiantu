@@ -141,7 +141,7 @@ test('settings keep charge; only the chosen member changes behavior',()=>{
   assert.throws(()=>step(r,'a',{...edit,seq:4,sequence:[1,1]},12000))
 })
 
-test('live combat runs at 85% with no rounding drift across devices or reconnects',()=>{
+test('live combat runs at 75% with no rounding drift across devices or reconnects',()=>{
  for(const init of [solo,pair]){
   const r=init()
   r.players[0].session='active'
@@ -150,8 +150,27 @@ test('live combat runs at 85% with no rounding drift across devices or reconnect
   for(const t of [1,179,251,753,1000]){
    split=send(JSON.parse(JSON.stringify(split)),split.players.at(-1).uid,'sync',t)
   }
-  assert.equal(one.battleMs,850)
+  assert.equal(one.battleMs,750)
   assert.equal(split.battleMs,one.battleMs)
   assert.equal(split.at,1000)
+ }
+})
+
+test('live victory bonus carries thirds per member across JSON and retries',()=>{
+ let r=pair()
+ for(const p of r.players)p.session=p.uid
+ for(let i=1;i<=3;i++){
+  r=JSON.parse(JSON.stringify(r))
+  r.fight.xp=10;r.fight.stones=11
+  for(const e of r.fight.enemies)e.hp=0
+  r.players[0].wait=1
+  const now=i*4
+  r=send(r,'a','sync',now)
+  const retry=step(r,'a',{action:'sync',seq:r.players[0].lastSeq},now)
+  assert.deepEqual(retry,r)
+  for(const p of r.players){
+   assert.equal(p.xp,Math.floor((p.build.rank>=1?2:10)*4*i/3))
+   assert.equal(p.stones,Math.floor(11*4*i/3))
+  }
  }
 })

@@ -20,7 +20,7 @@ async function saved(uid,token,c){
 }
 export default {async fetch(req,env){
  const path=new URL(req.url).pathname
- if(path==='/health'&&req.method==='GET')return reply({service:'wangu-beta',version:25,adventure:26,release:"2.0.38-team1"})
+ if(path==='/health'&&req.method==='GET')return reply({service:'wangu-beta',version:25,adventure:26,release:"2.0.39-team1"})
  const social=path==='/friends',live=social||path==='/adventure'
  if(!live&&path!=='/battle'||req.headers.get('Origin')!==origin)return reply({error:'origin'},403)
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers})

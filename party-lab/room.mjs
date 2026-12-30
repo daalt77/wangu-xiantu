@@ -15,10 +15,16 @@ function member(uid, now,index,lab) {
   reset(p)
   return p
 }
+function tempoReward39(owner,base,key){
+ const units=base*4+(owner[key]||0)
+ owner[key]=units%3
+ return Math.floor(units/3)
+}
 function add(r, xp, stones, drops) {
   for (const p of r.players) {
-    p.xp += p.build.rank>=1?Math.max(1,Math.round(xp*.22)):xp
-    p.stones += stones
+    const base=p.build.rank>=1?Math.max(1,Math.round(xp*.22)):xp
+    p.xp += p.session?tempoReward39(p,base,'xpThird39'):base
+    p.stones += p.session?tempoReward39(p,stones,'goldThird39'):stones
     p.drops += drops
   }
 }
@@ -171,7 +177,7 @@ function advance(r, now) {
   // Only live adventure sessions use scaled time. Presence and idle payouts use wall time.
   let remaining=active
   if(r.players[0].session){
-    const units=active*17+(r.remainder38||0)
+    const units=active*15+(r.remainder38||0)
     remaining=Math.floor(units/20)
     r.remainder38=units%20
   }

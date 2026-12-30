@@ -301,7 +301,7 @@ export function connect(api){
  let clock35,anchor35,elapsed35
  function tick35(){
   if(stopped||!room||document.hidden||!actions.dataset.controls||!actions.firstChild)return
-  const ms=elapsed35+.85*Math.min(1800,performance.now()-anchor35)
+  const ms=elapsed35+.75*Math.min(1800,performance.now()-anchor35)
   if(arena.children.length&&arena.second37!==Math.floor(ms/100)){
    arena.second37=Math.floor(ms/100)
    taunt37(arena,room,api,ms)
@@ -311,7 +311,7 @@ export function connect(api){
  function paint(v){
   const stamp=performance.now()
   const same=room&&room.wave===v.wave&&room.code===v.code
-  elapsed35=same?Math.max(v.battleMs,Math.min(v.battleMs+300,elapsed35+.85*(stamp-anchor35))):v.battleMs
+  elapsed35=same?Math.max(v.battleMs,Math.min(v.battleMs+300,elapsed35+.75*(stamp-anchor35))):v.battleMs
   anchor35=stamp
   if(!paused35)clock35??=setInterval(tick35,100)
   room=v
