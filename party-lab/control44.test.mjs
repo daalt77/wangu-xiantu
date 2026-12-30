@@ -11,9 +11,9 @@ test('offline control code and clock agree with worker',()=>{
  assert.ok(html.includes(readFileSync(new URL('./control44.mjs',import.meta.url),'utf8').replaceAll('export ','')))
  assert.deepEqual([[0,0,0,false],[0,0,1,true],[0,3,0,false],[3,0,0,false],[6,0,0,false]].map(a=>resistance44(...a)),[1,.8,.7,.6,.5])
 })
-test('daze cap, boss diminishing returns, refresh and restore',()=>{
- let e={daze:3}
- for(const [now,delay] of [[0,2000],[2100,700],[4200,400],[6300,200],[14300,1000]]){
+test('ice, boss diminishing returns, refresh and restore',()=>{
+ let e={ice:1}
+ for(const [now,delay] of [[0,1000],[2100,700],[4200,400],[6300,200],[14300,1000]]){
   if(now)e.ice=1
   assert.equal(hard44(e,now,2000,.5),delay)
   e=JSON.parse(JSON.stringify(e))

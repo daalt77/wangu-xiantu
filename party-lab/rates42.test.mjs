@@ -11,14 +11,14 @@ function attack(v={},buff29={},roll=.95,guard=0){
  const event=act(p,[p],[e],()=>roll,mitigate)
  return {event,e}
 }
-test('MISS and enemy guard skip damage and paralysis, aim and cut restore hits',()=>{
+test('MISS and enemy guard skip damage and shock, aim and cut restore hits',()=>{
  const miss=attack()
  assert.equal(miss.event.misses42.length,1)
- assert.equal(miss.e.hp,10000);assert.equal(miss.e.paralysis,undefined)
+ assert.equal(miss.e.hp,10000);assert.equal(miss.e.volt44,undefined)
  assert.ok(attack({},{aim:{v:.15,end:2}}).e.hp<10000)
  const block=attack({}, {},.1,15)
- assert.ok(block.event.misses42[0].guard);assert.equal(block.e.hp,10000);assert.equal(block.e.paralysis,undefined)
- assert.ok(attack({cut:10},{},.1,15).e.paralysis)
+ assert.ok(block.event.misses42[0].guard);assert.equal(block.e.hp,10000);assert.equal(block.e.volt44,undefined)
+ assert.ok(attack({cut:10},{},.1,15).e.volt44)
  const base=10000-attack({}, {},.1).e.hp
  const crit=10000-attack({crit:15},{},.1).e.hp
  assert.ok(Math.abs(crit-1.5*base)<=1)

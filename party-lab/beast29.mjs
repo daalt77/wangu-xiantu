@@ -6,7 +6,7 @@ export const effects29=[
 '單體，主人回靈15%|攻擊三敵，全隊回靈20%|全體攻擊，全隊回靈30%，下次蓄力減一',
 '全隊身法+10%六秒|全隊身法+20%八秒|全隊身法+30%、閃避+10%十秒',
 '治療氣血比例最低者|治療全隊|全隊治療並持續回血',
-'兩敵30%麻痺|四擊40%麻痺|六擊50%麻痺，對麻痺增傷40%',
+'兩敵30%感電|四擊40%感電|六擊50%感電，對感電增傷40%',
 '單體點燃2層|三敵點燃3層|全體點燃4層，燃燒增傷30%八秒',
 '主人嘲諷4秒，敵傷+10%、防禦−15%|主人嘲諷6秒，敵傷+10%、防禦−25%|主人嘲諷8秒，敵傷+10%、防禦−35%',
 '主人淨化一項|全隊淨化一項|全隊淨化，免疫異常三秒',
@@ -16,7 +16,7 @@ export const effects29=[
 '單體失神|雙體失神|全體50%失神','單體衰弱|三敵衰弱|全體衰弱與衰老',
 '雙體攻擊|雙體，全隊命中+15%|雙體，命中及暴擊+15%',
 '全體攻擊|全體降低命中|降低命中且全隊閃避+10%',
-'單體麻痺|附雷霆印記|引爆雷霆印記','直排雷擊|跳躍三次|雷擊傳導至麻痺目標',
+'單體感電|附雷霆印記|引爆雷霆印記並麻痺一次','直排雷擊|跳躍三次|雷擊傳導至感電目標',
 '單體禁錮|全體50%禁錮|全體禁錮及破甲','流血一層|流血三層|引爆流血',
 '中毒2層|三敵中毒3層、禁錮2秒|全體中毒4層，依毒層治療全隊',
 '治療最低血量目標|附加持續治療|持續治療及免死一次',
@@ -85,7 +85,7 @@ export function cast29(c){
  case 12:each(x=>{attack(x);status(x,'frail',5000);if(l===2)status(x,'age',6000)});break
  case 13:many(2);if(l)group('aim',.15);if(l===2)group('crit',.15);break
  case 14:many(f.length,26);if(l)f.forEach(x=>status(x,'blind',6000));if(l===2)group('dodge',.1);break
- case 15:attack(a,49);status(a,'shock',2000);if(l){a.mark29=(a.mark29||0)+1;if(l===2){attack(a,40*a.mark29);a.mark29=0}}break
+ case 15:attack(a,49);status(a,'shock',2000);if(l){a.mark29=(a.mark29||0)+1;if(l===2){attack(a,40*a.mark29);status(a,'paralyze',1);a.mark29=0}}break
  case 16:f.filter(x=>x.cell%3===a.cell%3).forEach(x=>attack(x));if(l)many(3,22);if(l===2)f.filter(c.stunned).forEach(x=>attack(x,46));break
  case 17:f.slice(0,l?f.length:1).forEach(x=>{attack(x);if(l!==1||rng()<.5)status(x,'bind',2000);if(l===2)status(x,'break',6000)});break
  case 18:case 22:{

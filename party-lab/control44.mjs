@@ -16,11 +16,11 @@ export function break44(x,id,now){
 export function hard44(e,now,period,resistance){
  let span=0,label=''
  function take(name,ms){if(ms>span){span=ms;label=name}}
- for(const [key,name] of [['ice55','冰凍'],['ice','冰凍'],['stun56','暈眩'],['stun37','暈眩'],['daze','失神']]){
-  if(e[key]>0){take(name,period*Math.min(name==='失神'?2:1,e[key]));e[key]=0}
+ for(const [key,name] of [['ice55','冰凍'],['ice','冰凍'],['stun56','暈眩'],['stun37','暈眩']]){
+  if(e[key]>0){take(name,period*1);e[key]=0}
  }
- // Timed freeze and daze retain their effective expiry for other skills.
- for(const [key,name] of [['ice29','冰凍'],['daze29','失神']]){
+ // Timed freeze retain their effective expiry for other skills.
+ for(const [key,name] of [['ice29','冰凍']]){
   if(e[key]>now&&e[key]!==e['applied'+key])take(name,e[key]-now)
  }
  if(!span)return 0
@@ -28,10 +28,44 @@ export function hard44(e,now,period,resistance){
  e.lastHard44=now;e.chain44=chain
  const end=now+Math.round(span*resistance*[1,.7,.4,.2][chain])
  const added=Math.max(0,end-Math.max(now,e.ctrlUntil177||0))
- if(added){e.ctrlUntil177=end;e.ctrlName177=label;if(label==='失神')e.recent196=end+850}
- for(const [key,name] of [['ice29','冰凍'],['daze29','失神']]){
+ if(added){e.ctrlUntil177=end;e.ctrlName177=label}
+ for(const [key,name] of [['ice29','冰凍']]){
   const old=e['applied'+key]||0
   if(name===label||e[key]>now&&e[key]!==old)e['applied'+key]=e[key]=Math.max(old,end)
  }
  return added
+}
+
+export function charged44(e,now){
+ return e.voltEnd44>now?e.volt44||0:0
+}
+export function addVolt44(e,now,n=1){
+ e.volt44=Math.min(5,charged44(e,now)+n)
+ e.voltEnd44=now+8000
+}
+export function discharge44(e,now,attack){
+ const stacks=charged44(e,now)
+ e.volt44=e.voltEnd44=0
+ return Math.round(attack*.4*stacks)
+}
+export function electric44(e,id,now,others){
+ addVolt44(e,now,[2,11,16,24,105,130,173].includes(id)?2:1)
+ if(id===16)e.paralysis=e.paralysis55=1
+ if(id===61||id===171){
+  const next=others.find(x=>x!==e&&(x.hp??x.v)>0)
+  if(next)addVolt44(next,now)
+ }
+}
+export function daze44(e,turns=3){
+ if(!e.daze)e.drain44=true
+ e.daze=Math.max(e.daze||0,turns)
+}
+export function drain44(e,boss){
+ if(!e.drain44)return
+ delete e.drain44
+ if(boss)boss.charge=Math.max(0,(boss.charge||0)-1)
+ else if(e.charge84)e.charge84--
+}
+export function miss44(e,now,dodge=0){
+ return Math.min(1,dodge+(e.daze?.4:0)+(e.blind29>now?.15:0))
 }

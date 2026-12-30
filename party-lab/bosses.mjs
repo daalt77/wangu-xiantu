@@ -138,7 +138,7 @@ function volley(r,name,raw,all,emit,id=-1,rng=()=>.5,mitigate){
   }
   const hp=p.hp
   if(slot===-1)defend37(e,p,d,rng,ev=>emit(ev,i),name,mitigate,!all)
-  else p.hp=Math.max(0,p.hp-Math.round(d*(p.id===23?.7:1)))
+  else if(!e.daze||rng()>=.4)p.hp=Math.max(0,p.hp-Math.round(d*(p.id===23?.7:1)))
   hits.push({i,slot,damage:Math.max(0,hp-p.hp)})
   if(slot>=0&&!p.hp&&p.id===22&&!p.reborn){p.hp=Math.ceil(max*.3);p.reborn=true}
  }

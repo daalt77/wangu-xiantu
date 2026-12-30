@@ -1,4 +1,4 @@
-import {shred44} from './control44.mjs'
+import {shred44,charged44} from './control44.mjs'
 // Also embedded verbatim (without exports) for the offline entry. See dot44.test.mjs.
 export const rules44={fire:[4,15,3],poison:[10,25,5],bleed:[6,20,4]}
 export function cap44(key,bonus){const [base,limit]=rules44[key];return Math.min(limit,base+bonus)}
@@ -47,7 +47,7 @@ export function tick44(key,d,x){
  const {max,king,hp,b,now,realm,shred,broken,shield=0}=x
  const bleed=key==='bleed',fire=key==='fire'
  const health=bleed?max*(king?Math.min(.0008,.015/d.values.length):.003):0
- const scale=bleed?(x.weak?1.2:1)*(x.exposed?1.25:1):fire&&x.flame?1.3:1
+ const scale=key==="poison"?1:(1+(x.volt||0)*.05+(bleed&&x.weak?.2:0))*(bleed&&x.exposed?1.25:fire&&x.flame?1.3:1)
  let total=0,piercing=0
  for(let i=0;i<d.values.length;i++){
   const raw=(d.values[i]+health)*scale
@@ -63,6 +63,6 @@ export function tick44(key,d,x){
 export function context44(e,b,now,realm,king){
  const broken=shred44(e,b,now)
  return {max:e.max,hp:e.hp??e.v,shield:b?.shield??e.barrier??0,king,b,now,realm,broken,
-  exposed:(b||e).break>now||e.break29>now,weak:e.weak,flame:e.flame29>now,frost:e.frost29>now&&e.ice29>now,
+  volt:charged44(e,now),exposed:(b||e).break>now||e.break29>now,weak:e.weak,flame:e.flame29>now,frost:e.frost29>now&&e.ice29>now,
   shred:broken}
 }

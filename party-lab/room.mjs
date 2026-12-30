@@ -1,4 +1,4 @@
-import {hard44,resistance44,speed44,shred44} from './control44.mjs'
+import {charged44,drain44,hard44,resistance44,speed44,shred44} from './control44.mjs'
 import {context44} from './dot44.mjs'
 import {foeDefense37} from './rules37.mjs'
 import {teamPeriod33} from './encounter.mjs'
@@ -131,7 +131,7 @@ function attack(r) {
   const b=r.fight.boss,chief=enemies[0]
   const mitigate=(e,d,p,a,hits,crit=false)=>{
    const now=r.battleMs
-   const raw=Math.round(d*(e.ice29>now&&e.frost29>now?1.3:1))
+   const raw=Math.round(d*(1+(e.weak?.2:0)+charged44(e,now)*.05)*(e.ice29>now&&e.frost29>now?1.3:1))
    const shred=shred44(e,e===chief?b:null,now)
    const adjusted=foeDefense37(raw,r.fight.realm,shred,a?p?.build.gear?.mods?.pierce:0)
    return incoming(r,e,adjusted,p,a,rand,hits,crit)
@@ -156,6 +156,7 @@ function attack(r) {
       const boss=!k&&b,now=r.battleMs
       const resist=resistance44(slot,r.fight.special41,k,!slot&&!r.fight.special41&&k===1&&enemies.length>=5)
       const span=(boss?intervalBoss44(b):e.period)/speed44(e,now)
+      drain44(e,boss)
       const extra=hard44(e,now,span,resist)
       if(boss){
         const bound=e.bind||e.bind29>now

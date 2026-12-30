@@ -1,3 +1,4 @@
+import {discharge44,charged44} from './control44.mjs'
 import {bonus31,pulse31,effects31} from './spirits31.mjs'
 import {effects} from './catalog.mjs'
 import {stack} from './battle-effects.mjs?pets=1'
@@ -177,11 +178,19 @@ function act40(p,party,enemies,rand,mitigate,a){
           if(rand()*100<rate){(event.misses42??=[]).push({cell:foe.cell,guard:true});continue}
         }
         if(id===9||kind===13)stack(c,foe,'bleed',rand,raw)
-        const rawHit=Math.round(amount*(id?daoFactor42(has42,school,effects[id]?.[0],foe.hp/foe.max,foe.daze||foe.daze29>p.time29,foe.weak,foe.paralysis):1)*(kit?bonus31(kit,s,{...ctx,...target31(foe)}):1)*(crit?(rates?.mult??1.5)+boost29(p,'critical'):1)*factor(p,a,foe))
+        const rawHit=Math.round(amount*(id?daoFactor42(has42,school,effects[id]?.[0],foe.hp/foe.max,foe.daze||foe.daze29>p.time29,foe.weak,charged44(foe,p.time29)):1)*(kit?bonus31(kit,s,{...ctx,...target31(foe)}):1)*(crit?(rates?.mult??1.5)+boost29(p,'critical'):1)*factor(p,a,foe))
         const hit44=mitigate?mitigate(foe,rawHit,p,a,event.hits,crit):rawHit
         const damage=crit&&c.physique===43&&mitigate?.dot44?.(foe).b?Math.min(foe.hp,hit44):absorb(foe,hit44)
         foe.hp-=damage
-        onHit(c,a,foe,raw,rand,i===0)
+        const burst44=id===11&&foe.hp&&charged44(foe,p.time29)
+        if(burst44){
+          const burst=discharge44(foe,p.time29,c.attack+(c.gear?.attack||0))
+          if(burst){
+            const extra=absorb(foe,mitigate?mitigate(foe,burst,p,a,event.hits):burst)
+            foe.hp-=extra;event.hits.push({cell:foe.cell,damage:extra,spirit31:'雷霆引爆'})
+          }
+        }
+        onHit(c,a,foe,raw,rand,i===0,p.time29,enemies,!!burst44)
         event.hits.push({cell:foe.cell,damage})
         if(id&&damage&&foe.hp&&school==='劍法'&&has42(114)&&rand()<.15){
           const extra=absorb(foe,Math.round(damage*.5))
@@ -201,7 +210,7 @@ function act40(p,party,enemies,rand,mitigate,a){
   if(id&&school==='琴法'&&has42(157))p.shield=daoShield42(p.shield||0,c.maxHP,c.maxHP*.03)
   const primary=enemies.find(e=>e.cell===event.hits.find(h=>!h.shared)?.cell)
   if(primary?.hp&&id&&ctx.attack){
-    if([3,7,8].includes(kind)&&!(kind===8&&effects[id][0]==='空間')&&!['失神','麻痺'].includes(effects[id][1])&&rand()<Math.min(.95,c.status42??.45))primary.locked=1
+    if([3,7,8].includes(kind)&&!(kind===8&&effects[id][0]==='空間')&&!['失神','感電'].includes(effects[id][1])&&rand()<Math.min(.95,c.status42??.45))primary.locked=1
     if(c.poisonGift&&rand()<c.poisonGift)stack(c,primary,'poison',rand,base,2,5,true)
     if(c.fireGift&&rand()<c.fireGift)stack(c,primary,'fire',rand,base,1,3,true)
   }

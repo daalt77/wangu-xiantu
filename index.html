@@ -2912,7 +2912,7 @@ function releaseNotes(){
  show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
- '<h3>2.0.44 ・ 持續傷害與控制</h3><p>流血倍率 10%。失神最多兩回合，王受連續硬控效果遞減。封招可普攻，禁錮清空蓄力。燃燒滿層保留強火，中毒隨攻擊成長，流血兼計招式與目標氣血。單人、雲端共用特殊王減傷。</p>'+
+ '<h3>2.0.44 ・ 持續傷害與控制</h3><p>流血倍率 10%。失神 3 回合，命中 −40 個百分點，無法暴擊，首次扣一格蓄力，王受連續硬控效果遞減。封招可普攻，禁錮清空蓄力。燃燒滿層保留強火，中毒隨攻擊成長，流血兼計招式與目標氣血。單人、雲端共用特殊王減傷。</p>'+
  '<h3>2.0.43 ・ 戰鬥狀態</h3><p>修正雲端流血、燃燒、失神、易傷等判定及單人中毒重複判定。點選狀態可查看層數與剩餘次數。</p>'+
  '<h3>2.0.42 ・ 天生道韻與功法比較</h3><p>靈獸普攻 3 次即施招，萬靈同契改為 2 次。格擋抵擋 80% 直接傷害，反擊採來傷一半加物防。18 本原生天品於主輔修入門啟用道韻，升品倍率每品加 10%，保留點數與解鎖。配置功法及換招時，修煉中的功法與關聯招式置頂，再依天、地、玄、黃排列。主輔修更換前可預覽屬性差異。</p><h3>2.0.41 ・ 火雷招式與功法排序</h3><p>單人與雲端統一線上掉落。領地王必掉裝備與功法，取消地品保底。重複靈獸給 1 片，滿額轉萬用。離線按一般巡遊估算。火雷術法依招式顯示流火或落雷，劍一保留化劍。功法圖鑑與藏經秘攤依重數、專屬殘頁降序排列。停用舊骨文、寶術、地圖秘典、秘境寶箱及末層天品功法掉落。既有收藏與招式保留。</p><h3>2.0.40 ・ 功法與靈獸</h3><p>招式流派固定，劍一保留化劍。武器專屬詞綴只適用普攻與同流派招式，基礎攻擊及一般屬性保留。雲端每勝，出戰主修與輔修各增 1 點熟練度。靈獸每階消耗 100 碎片，二階需鍛骨、三階需金丹。既有進化保留。</p><h3>2.0.39 ・ 戰鬥節奏</h3><p>單人與雲端戰鬥速度為原速 75%，戰鬥勝利經驗與靈石加三分之一，零頭累計。離線收益不變。招式特效放慢，傷害數字延長顯示。</p><h3>2.0.38 ・ 冒險畫面</h3><p>查看其他分頁或明細時暫停戰場刷新，返回時重新取得戰況。減少血條與文字重繪。單人與雲端戰鬥速度調至原本的 85%，每場獎勵不變。</p><h3>2.0.37 ・ 裝備與戰鬥</h3><p>修復雲端結算後裝備明細無法開啟的問題。角色和背包使用相同的換裝比較。格擋反擊顯示金色護盾與傷害，嘲諷顯示倒數和效果。</p><h3>靈獸進化</h3><p>選定後天體即結契本命靈獸。26 種靈獸各有三階，重複取得獲得 10 碎片，集滿 100 片可在靈獸圖鑑中進化。</p><h3>雲端戰場</h3><p>點選戰場右上角的收益即可查看掛機報告。冒險 → 同行，即可進入雲端戰場。建房即開始掛機，分享新 W- 邀請碼給好友。每人獨立結算經驗、靈石與裝備。雙方皆能推圖，換裝和招式於同步後下一場生效。雙方離線時依時間補算，最多 24 小時。</p><h3>雲端優先</h3><p>雲端版次較新且核對通過時，自動備份手機未同步的存檔，再載入雲端。未同步物品不合併。帳號設定可下載最近一次衝突備份。</p><h3>背包整理</h3><p>一鍵出售可查看保留原因。核對通過的舊裝需手動納入，再確認件數與靈石。鎖定和自訂保護仍有效。</p><h3>同行與打寶</h3><p>雙方在線時加快隊友帶隊畫面更新。巡邏掉裝基礎 8%，菁英傳說基礎 0.05%，小關王傳說基礎 1%。領地王傳說 5%、史詩 45%，每勝獨立抽取，無裝備保底。天運石及功法機率維持原設定。</p><h3>背包出售明細</h3><p>自動出售頁列出各品質可售件數和保留原因。現有裝備仍須確認才出售。</p><h3>舊版隊伍</h3><p>若顯示「寫入暫停」，請保留本機資料，記下錯誤碼並使用「安全重連」。請勿清除網站資料或退出隊伍。</p><h3>啟動畫面與存檔讀取</h3><p>開啟遊戲時先顯示載入狀態。登入或讀取存檔失敗時，可重試登入或選擇本機單機試玩。本機角色與 Google 角色分開保存。</p><h3>Google 登入與重試</h3><p>Google 登入會保存登入狀態。等待超過 10 秒時，遊戲頁會顯示卡住的步驟和錯誤代碼。若登入視窗仍開著，請先關閉，再回遊戲按「重試登入」。</p><h3>破擋與總數值表</h3><p>角色頁可查看傷害、命中、八系增傷和防禦。武器、指環與拳掌型功法可破擋。攻擊與法術格擋上限改為 75%，煉體型功法與檮杌斬可提高上限。青石村小關不新增敵方格擋。</p><h3>掛機收益修正</h3><p>組隊掛機經驗與靈石改按右上角的每分鐘數值計算。戰鬥期間不再因同步延遲補發掛機收益。點選收益欄可查看規則。</p><h3>同行戰鬥修正</h3><p>一人倒地後，存活隊友可繼續戰鬥。降低雙人敵方氣血，青石村第一關雙人巡邏最多三敵。同行選單可直接退隊，線上退隊會解散房間。</p><h3>功法升品</h3><p>本次更新沿用 2.0 存檔。功法十重後可在功法詳情突破，升品保留修習進度。招式不再分品階。</p><h3>十二流派</h3><p>單欄招式詳情、屬性徽章與戰術提示。空手可用拳法。</p><h3>三擊蓄力</h3><p>普攻三下，第四下施放招式。蓄力減一效果仍可提前出招。</p><h3>三書鼎立</h3><p>點兩側典籍移到中央，點中央查看圓滿加成。裝備圖示依品階發光。</p><h3>方格背包</h3><p>每頁 20 件，點選比較與出售。底部可批次出售史詩及以下裝備。</p><h3>藏經秘攤</h3><p>仙途可切換已解鎖領地。每本功法 50 張殘頁合成，同品萬能殘頁可補足。重複取得功法會轉成一張殘頁。已達天品十層時，改送一張原始品階的萬用殘頁。</p><h3>七界推圖</h3><p>過五關，戰領地王，解鎖下一圖。小關首通自動發獎。隊友登入後同步同行進度，掉落分開結算。</p>'+btn('備份與角色管理','slotMenu()','action'))
 }
@@ -3124,10 +3124,10 @@ window.addEventListener('online',()=>{if(!atGate&&cloud245.active&&!busy)syncNow
 
 </script><script>
 const $=id=>document.getElementById(id),R=Math.random,D=$('pop'),M=document.querySelector('main')
-const skills=[['普攻',0,'單體46，回靈20','#ffe68a'],['萬劍歸流',32,'全體72','#ffc025'],['紫霄雷落',24,'單體138，雷系麻痺兩回合，每回合 40% 機率無法行動','#9953ff'],['青木回春',18,'回復135氣血','#34db97'],['風捲殘葉',20,'全體50，當回合減傷25%','#53efff'],['格擋',0,'本回合減傷70%，回靈30','#8ddaff']]
+const skills=[['普攻',0,'單體46，回靈20','#ffe68a'],['萬劍歸流',32,'全體72','#ffc025'],['紫霄雷落',24,'單體138，雷系感電 8 戰鬥秒，每層承傷 +5%','#9953ff'],['青木回春',18,'回復135氣血','#34db97'],['風捲殘葉',20,'全體50，當回合減傷25%','#53efff'],['格擋',0,'本回合減傷70%，回靈30','#8ddaff']]
 skills.push(['太虛鯨・破陣',19,'選定目標及另兩敵各受74傷害，破甲易傷使後續兩次行動對其增傷20%','#a95eff'],['幻蝶迷蹤',0,'常駐閃避＋5%，每段攻擊獨立判定','#afd'],['鯤鵬法相',27,'接下來三回合傷害提高25%','#73e7e0'])
 skills.push(['赤潮斬',16,'單體 104，附加流血四回合，每層造成基礎傷害 10% 加最大氣血 0.3%（王 0.08%）的物理傷害。','#d24c34'],['滄浪訣',25,'全體 58，回復自身 45 氣血。','#27cad1'])
-skills.push(['九霄天罰',30,'單體 175，雷系麻痺兩回合，每回合 40% 機率無法行動。','#ae68ff'],['春雷生息',22,'單體 90，自身回復 80。','#4bb982'],['逐風穿雲',26,'全體 85，當回合減傷 25%。','#66dce2'])
+skills.push(['九霄天罰',30,'單體 175，雷系感電 8 戰鬥秒，每層承傷 +5%。','#ae68ff'],['春雷生息',22,'單體 90，自身回復 80。','#4bb982'],['逐風穿雲',26,'全體 85，當回合減傷 25%。','#66dce2'])
 skills[-1]=['空位',0,'戰勝後逐步領悟，亦可從功法、骨文取得。']
 const bookExtras={1:[114,24],3:[24,3],4:[7,3],9:[67,6],10:[74,6]}
 function extraLearned(i){
@@ -3813,7 +3813,7 @@ function thunder(i){return i===2&&linked(2)>0}
 function tile(i){
  if(i<0)return '<button disabled>空位</button>'
 let passive=i===7
-let hint=['','全體 72','單體＋麻痺','回復 135','全體＋減傷','','三敵易傷','常駐閃避＋5%','增傷 25%','單體＋流血','全體＋回血','雷擊＋麻痺','單體＋回血','全體＋減傷'][i]
+let hint=['','全體 72','單體＋感電','回復 135','全體＋減傷','','三敵易傷','常駐閃避＋5%','增傷 25%','單體＋流血','全體＋回血','雷擊＋感電','單體＋回血','全體＋減傷'][i]
 if(i>=30)hint=combatArt(i).style;else if(i>=22)hint=boneArts[i-22][5];else if(i>=14)hint=bloodArts[i-14][5]
 if(i===8)hint='增傷 '+(25)+'%'
 if(i===1)hint='全體攻擊'
@@ -3977,7 +3977,7 @@ function playNode(el,frames,ms){
  a.onfinish=()=>el.remove()
 }
 function powerAt(k,v){return directPower(k,v,casting,critical)}
-function directPower(k,v,casting,critical,stability,prior42){return Math.round(v*factor49(casting,critical)*factor188(casting,k,critical,stability,prior42)*passive94(casting,k,critical)*strikeFactor79(casting,k)*earthFactor(casting)*mult45(casting,k)*(branchChoice(casting)===1?1.2:1)*setFactor(casting)*(clan188()===6&&en[k].v<=en[k].max/2?1.12:1)*(bookKind(casting)===1&&en[k].v<=en[k].max/2?1.5:bookKind(casting)===12&&beast56()?1.3:1)*factor221(casting)*(casting===25&&(en[k].weak||en[k].bleed)?1.5:1)*(casting===17&&en[k].v<=en[k].max/2?1.5:1)*(casting===1&&linked(1)&&en[k].v<=en[k].max/2?1.25:1)*(critical?critMultiplier(casting):1)*(en[k].v<=en[k].max/2?1+mod('finish')/100:1)*(aura?1.25:1)*(en[k].weak?1.2:1))}
+function directPower(k,v,casting,critical,stability,prior42){return Math.round(v*factor49(casting,critical)*factor188(casting,k,critical,stability,prior42)*passive94(casting,k,critical)*strikeFactor79(casting,k)*earthFactor(casting)*mult45(casting,k)*(branchChoice(casting)===1?1.2:1)*setFactor(casting)*(clan188()===6&&en[k].v<=en[k].max/2?1.12:1)*(bookKind(casting)===1&&en[k].v<=en[k].max/2?1.5:bookKind(casting)===12&&beast56()?1.3:1)*factor221(casting)*(casting===25&&(en[k].weak||en[k].bleed)?1.5:1)*(casting===17&&en[k].v<=en[k].max/2?1.5:1)*(casting===1&&linked(1)&&en[k].v<=en[k].max/2?1.25:1)*(critical?critMultiplier(casting):1)*(en[k].v<=en[k].max/2?1+mod('finish')/100:1)*(aura?1.25:1))}
 function powerPerHit(i,v,scatter){return scatter?Math.round(v*(i===171?.54:.48)):v}
 function attackHeal(){return trait(9)+(data.race===6?5:0)+(innate(4)?8:0)+mod("drain")+(hasP(122)?12:0)}
 function basicMana(){return 20+trait(10)+(data.race===11?8:0)+(innate(5)?8:0)+mod("spirit")+(hasP(121)?8:0)}
@@ -4181,7 +4181,7 @@ function makeFX197(canvas,trial=false){
     for(let j=0;j<3;j++){let a=t*4+j*tau/3;c.fillText('✦',20*cos(a)-5,4+5*sin(a))}
     break
    case '失神':tint(w,h,'#fbfbff30');rim(w,h,'#8965bb',1+pulse*2);break
-   case '麻痺':
+   case '感電':case '麻痺':
     if(reduced.matches||sin(t*9)+sin(t*17)>.3){
      const pts=[[w*.7,0],[w*.48,h*.46],[w*.61,h*.42],[w*.4,h],[w*.48,h*.59],[w*.35,h*.62]]
      path(pts,'#983ce5',3);path(pts,'#fff',1.3)
@@ -4271,8 +4271,8 @@ const statusFX197=makeFX197(document.createElement("canvas"))
 </script><script>
 const legend196={
  致盲:['盲','#696380','攻擊有 15% 機率落空。'],寒氣:['寒','#206985','每層減速 5%，維持 8 戰鬥秒。五層清空並冰凍 2 秒，受控制抗性影響。'],雷印:['印','#765093','供靈獸引爆。'],助燃:['焰','#b84811','燃燒傷害增加 30%。'],霜印:['霜','#3388ad','持續 6 戰鬥秒，冰凍期間受到的非真實傷害提高 30%。'],
- 失神:['◎','#763ca2','暫停行動，領地王會延後出手。'],已失神:['◎','#625079','剛才因失神而中斷行動，效果已結束。'],
- 冰凍:['❄','#176596','暫停行動。'],暈眩:['✦','#98560c','暫停行動。'],麻痺:['ϟ','#773599','每次判定有 40% 機率無法行動。'],封招:['⊘','#834027','僅能普攻，可蓄力。'],禁錮:['鎖','#32586b','打斷蓄力且期間無法蓄力。'],
+ 失神:['◎','#763ca2','命中 −40 個百分點，無法暴擊，首次扣一格蓄力，持續 3 回合，重複刷新。'],已失神:['◎','#625079','剛才因失神而中斷行動，效果已結束。'],
+ 冰凍:['❄','#176596','暫停行動。'],暈眩:['✦','#98560c','暫停行動。'],感電:['電','#773599','每層承傷 +5%，最多 5 層，8 戰鬥秒，與易傷相加，中毒除外。'],麻痺:['ϟ','#773599','每次判定有 40% 機率無法行動。'],封招:['⊘','#834027','僅能普攻，可蓄力。'],禁錮:['鎖','#32586b','打斷蓄力且期間無法蓄力。'],
  混亂:['亂','#684388','轉為攻擊自身。'],緩速:['緩','#215a85','降低行動速度。'],衰弱:['衰','#606336','攻擊威力降低 25%。'],衰老:['老','#735936','攻速降低 15%，持續 3 回合。'],易傷:['傷','#aa4026','直接傷害與流血提高 20%，重複施加刷新。'],
  中毒:['毒','#477032','每層基礎傷害 8%＋境界真傷，5 回合，基礎 10 層，上限 25 層。'],流血:['滴','#aa1f36','每層基礎傷害 10%＋最大氣血 0.3%（王 0.08%），4 回合，基礎 6 層，上限 20 層。'],燃燒:['焰','#bb4516','每層造成點燃招式基礎傷害的 25%，3 回合，基礎 4 層，上限 15 層。'],
  霸體:['霸','#397065','免疫新異常。'],分傷:['援','#247273','施招者分擔隊友的直擊傷害。'],反制:['反','#77471e','抵銷下一次敵方招式並反擊。'],
@@ -4290,8 +4290,9 @@ function states196(a,k){
  }
  for(const [key,name] of Object.entries({ice29:'冰凍',shock29:'麻痺',daze29:'失神',blind29:'致盲',break29:'破甲',age29:'衰老',flame29:'助燃',frost29:'霜印'}))if(a[key]>now)add(name)
  if(a.coldEnd29>now&&a.cold29)add('寒氣',a.cold29)
+ if(charged44(a,now))add('感電',a.volt44)
  if(a.mark29)add('雷印',a.mark29)
- if(a.daze||a.daze29>now||a.ctrlName177==='失神'&&a.ctrlUntil177>now)add('失神')
+ if(a.daze||a.daze29>now||a.ctrlName177==='失神'&&a.ctrlUntil177>now)add('失神',a.daze||1)
  else if(a.recent196>now)add('已失神')
  if(a.ctrlUntil177>now)add(a.ctrlName177)
  if(a.bound177>now)add('禁錮')
@@ -4307,7 +4308,7 @@ function states196(a,k){
  }
  return list
 }
-const mark197={燃燒:'🔥',中毒:'☠',流血:'🩸',冰凍:'冰',暈眩:'暈',失神:'神',已失神:'神',麻痺:'麻',禁錮:'錮',封招:'封',混亂:'亂',緩速:'緩',易傷:'易',衰弱:'弱',衰老:'老',破甲:'破',重傷:'重',禁療:'禁',沉默:'默',嘲諷:'嘲'}
+const mark197={燃燒:'🔥',中毒:'☠',流血:'🩸',冰凍:'冰',暈眩:'暈',失神:'神',已失神:'神',感電:'電',麻痺:'麻',禁錮:'錮',封招:'封',混亂:'亂',緩速:'緩',易傷:'易',衰弱:'弱',衰老:'老',破甲:'破',重傷:'重',禁療:'禁',沉默:'默',嘲諷:'嘲'}
 function flags196(node,list,hero,foe){
  let box=node.querySelector('.flags196')
  const fx=list.map(x=>x[0]).join(' ')
@@ -4438,7 +4439,7 @@ async function assistTurn86(a){
     targets6=[t,...en.map((x,k)=>k).filter(k=>en[k].v&&k!==t)].slice(0,3)
     const result=drain86(castSteps86(i))
     again=result.again&&!!(i||!choose())
-    if(proc188()&&[3,7,8].includes(bookKind(i))&&!nativeDaze(i)&&effect55(i)!=='麻痺')if(en[result.aim])en[result.aim].locked=true
+    if(proc188()&&[3,7,8].includes(bookKind(i))&&!nativeDaze(i)&&effect55(i)!=='感電')if(en[result.aim])en[result.aim].locked=true
     if(i===247)weakUntil=turn+(again?1:2)
    }while(again&&t>=0)
    ward=bookKind(i)===6
@@ -4598,7 +4599,7 @@ async function hero89(){
   const result=step.value
   again=result.again&&!!(i||!choose())
   if(i&&!extra49&&id49()===30&&R()<.15&&next84()){extra49=true;charge84=need84(next84());again=true}
-  if(en[result.aim]&&proc188()&&([3,7,8].includes(bookKind(i))&&!nativeDaze(i)&&effect55(i)!=='麻痺'))en[result.aim].locked=true
+  if(en[result.aim]&&proc188()&&([3,7,8].includes(bookKind(i))&&!nativeDaze(i)&&effect55(i)!=='感電'))en[result.aim].locked=true
   if(i===247)weakUntil=turn+(again?1:2)
  }while(again&&h&&t>=0)
  ward=bookKind(i)===6
@@ -5195,7 +5196,7 @@ function formAction94(i){
   const name=f[0].replace(/體$/,'')+aspect94[k][3],live=en.map((a,j)=>j).filter(j=>en[j].v).sort((x,y)=>en[x].v-en[y].v)
   const a=en[t]?.v?en[t]:en[live[0]]
   report.push(name)
-  if(k===0&&a)a.daze=Math.max(1,a.daze||0)
+  if(k===0&&a)daze44(a)
   if(k===1){h=Math.min(hpMax(),h+Math.ceil(hpMax()*.04));for(const u of team)if(u.hp)u.hp=Math.min(u.max,u.hp+Math.ceil(u.max*.04))}
   if((k===2||k===8)&&live.length)deal45(k===2?live[0]:live.at(-1),28+s*4,name)
   if(k===3&&a)applyBleed(a,3)
@@ -6686,11 +6687,11 @@ async function enemy89(k,i){
  const frozen=a.ice55>0,state=control55(a);if(a.bound177>clock89.ms)state.bind=true;if(a.stun56){a.stun56--;state.blocked=true;state.stunned=true}
  a.noCast44=!!(state.bind||a.locked||state.blocked);if(state.bind)a.charge84=0
 
- if(a.daze||state.blocked){
-  const status=a.daze?'失神':state.stunned?'暈眩':frozen?'冰凍':state.blocked?'麻痺':'封招'
+ if(state.blocked){
+  const status=state.stunned?'暈眩':frozen?'冰凍':state.blocked?'麻痺':'封招'
   report.push(a.n+'・'+status+'，無法行動')
   damage120(a.cell,0,false,false,status)
-  if(isBoss102(a,k)&&a.charge84>=2){a.charge84=0;report.push(a.n+'・施招遭打斷')}if(a.daze){a.daze--;a.recent196=clock89.ms+950}continue}
+  if(isBoss102(a,k)&&a.charge84>=2){a.charge84=0;report.push(a.n+'・施招遭打斷')}continue}
  if(state.bind||state.scale<1)damage120(a.cell,0,false,false,state.bind?'禁錮':'衰弱')
  const sealed196=a.locked||a.silence>clock89.ms
  let [name,power,count]=state.bind||sealed196?['',15+k*3,1]:plan(k)
@@ -6712,6 +6713,7 @@ async function enemy89(k,i){
  if(total&&h)await gearEcho(i,true)
  if(k||!lord128()){if(en[k].age>0)en[k].age--}
  if(en[k].weak>0)en[k].weak--
+ if(en[k].daze>0)en[k].daze--
  en[k].locked=false;en[k].acts89=(en[k].acts89||0)+1;return total
 }
 // Only direct hits go through these two defenses. Status ticks retain their own rules.
@@ -6773,7 +6775,7 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  let j=(k+(a.acts89||0))%4
  if(targets){
   j=targets[n]
-  if(j>=4){hitPet177(j,k,raw,name);continue}
+  if(j>=4){if(a.daze&&R()<.4)continue;hitPet177(j,k,raw,name);continue}
   if(j!==3&&!team[j]?.hp)continue
  }else if(name==='瀾甲迴潮'||id===30||id>=0&&rites128[id][3]===0){j=n;if(j!==3&&!team[j]?.hp)continue}
  else if(name==='獵魂三噬')j=team[1]?.hp?1:team[2]?.hp?2:3
@@ -6790,10 +6792,10 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  if(name)hits108.push(j)
  if(!name)lunge99(a.cell,target.getBoundingClientRect().left+target.getBoundingClientRect().width/2>innerWidth/2,j)
  const guaranteed=j===3&&(ward||guard56)
- const blindMiss42=(j===3||j===0)&&a.blind29>clock89.ms&&R()<.15
- const rolled37=j===3&&!blindMiss42?guardCheck37(baseGuard37(),spellHits188.has(name),(live188('block')?20:0)+100*value29(clock89,'block'),guaranteed,id49()===46&&!wave&&count===1?1:dodgeChance(),R):''
+ const blindMiss42=j!==3&&miss44(a,clock89.ms)>0&&R()<miss44(a,clock89.ms)
+ const rolled37=j===3&&!blindMiss42?guardCheck37(baseGuard37(),spellHits188.has(name),(live188('block')?20:0)+100*value29(clock89,'block'),guaranteed,id49()===46&&!wave&&count===1?1:miss44(a,clock89.ms,dodgeChance()),R):''
  let evade=blindMiss42||rolled37==='完全閃避'
- if(j===1||j===2)evade=R()<petStats57().speed
+ if(j===1||j===2)evade=evade||R()<petStats57().speed
  const guardSign=j!==3||evade?'':rolled37||awakenSign('受擊',i,k)
  if(guardSign==='完全閃避')evade=true
  if(j===3&&evade&&!blindMiss42)awakenSign('閃避',i,k)
@@ -6849,7 +6851,7 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
 }
 
 function enemyTell(a,k){
- const move=a.silence>clock89.ms?'普攻':!k&&lord128()?(lord128().cast!=null?'施法':'普攻'):a.daze||a.ice55?'':a.bind55||a.locked?'普攻':pool49(a,k)<cost49(k)?'普攻・回靈':veteran104(k)&&a.charge84===2?'將施雙襲':isBoss102(a,k)&&a.charge84===2?'將施'+boss94(a)[0]:plan(k)[0]||'普攻'
+ const move=a.silence>clock89.ms?'普攻':!k&&lord128()?(lord128().cast!=null?'施法':'普攻'):a.ice55?'':a.bind55||a.locked?'普攻':pool49(a,k)<cost49(k)?'普攻・回靈':veteran104(k)&&a.charge84===2?'將施雙襲':isBoss102(a,k)&&a.charge84===2?'將施'+boss94(a)[0]:plan(k)[0]||'普攻'
  return '<span class="tell '+(move==='普攻'?'':'warn')+'">'+move+'</span>'
 }
 
@@ -7782,11 +7784,11 @@ function castLocal29(unit,live){
  if(id===5)pulse37($(echo86?'peer93':'self93'))
  const heal=(x,d,flat)=>{if(!health(x))return;const v=Math.min(max(x),health(x)+(flat?Math.round(d):petHeal57(d,id)));if(x===owner)h=v;else x.hp=v}
  const hit=(x,v)=>{if(!x.v)return 0;const k=en.indexOf(x),old=x.v;strike(k,Math.round(petDmg57(id,k,v,true)*(1+(unit.growth29||0))),title,unit.name,true);return old-x.v}
- cast29({id,l,foes,party,p:owner,now,rng:R,hit,heal,ratio:x=>health(x)/max(x),alive:x=>x.v>0,stunned:x=>x.shock29>now||x.paralysis55>0,boss:x=>x===en[0]&&!!battle,
+ cast29({id,l,foes,party,p:owner,now,rng:R,hit,heal,ratio:x=>health(x)/max(x),alive:x=>x.v>0,stunned:x=>charged44(x,now),boss:x=>x===en[0]&&!!battle,
  dot:(x,k,n)=>stack124(x,key(k),n,3,unit.name,petDmg57(id,en.indexOf(x),38),true),layers:(x,k)=>x[key(k)]||0,clear:(x,k)=>write124(x,key(k),0,0,0),
  mp:(x,v,fast)=>{if(x===owner){m=Math.min(mpMax(),m+Math.round(mpMax()*v));if(fast)owner.fast29=true}else if(x.state)x.state.m=Math.min(x.state.maxMP||1e6,(x.state.m||0)+Math.round(mpMax()*v))},
  buff:(x,k,v,end)=>{if(k==='shield'&&x===owner)shield45+=Math.round(max(x)*v);else (x.buff29??={})[k]={v,end}},
- status:(x,k,d)=>{if(k==='shock')x.paralysis55=2;else if(k==='age')x.age=3;else if(k==='frail')x.frail55=2;else if(k==='weak')x.weak=Math.max(x.weak||0,2);else x[k+'29']=now+d;if(k==='bind')x.bound177=now+d},
+ status:(x,k,d)=>{if(k==='shock')addVolt44(x,now);else if(k==='paralyze')x.paralysis55=1;else if(k==='daze')daze44(x);else if(k==='age')x.age=3;else if(k==='frail')x.frail55=2;else if(k==='weak')x.weak=Math.max(x.weak||0,2);else x[k+'29']=now+d;if(k==='bind')x.bound177=now+d},
  taunt:(x,d,v)=>{x.tank=echo86?0:3;x.taunt=x.rage29=now+d;x.shred29=v;const b=lord128();if(b){b.tank=x.tank;b.taunt=x.taunt}},
  clean:(x,all)=>{const bad=lord128()?.bad;if(bad)for(const k of Object.keys(bad))if(bad[k]>now){delete bad[k];if(!all)break}},
  revive:()=>{if(!owner.revived29&&other&&!other.empty&&!other.hp&&other.max>1){other.hp=Math.ceil(other.max*.3);owner.revived29=true}},
@@ -8282,7 +8284,7 @@ function apply42(){
 const boneArts=[
  ['空鏡裂隙',26,3,7,130,'單體易傷','目標後續三次行動承傷增加 20%'],
  ['風刃回旋',21,3,4,88,'群攻減冷卻','其餘一般招式冷卻再減一回合'],
- ['天鼓震魂',32,4,2,106,'群攻麻痺','雷系麻痺兩回合，每回合 40% 機率無法行動'],
+ ['天鼓震魂',32,4,2,106,'群攻感電','雷系感電 8 戰鬥秒，每層承傷 +5%'],
  ['斷金一擊',25,3,1,160,'破綻追擊','對易傷或流血目標額外增傷 50%'],
  ['青藤寄生',24,3,3,110,'單體汲取','主角回復 90 氣血，存活前排各回復 40'],
  ['滄海還潮',25,3,14,81,'群攻回靈','每命中一名敵人回靈 5，最多 20'],
@@ -8399,7 +8401,7 @@ function effect55(i){
  if([183,217].includes(i))return '禁錮'
  if([184,188].includes(i))return '中毒'
  if(i===153)return '失神'
- if([2,11,16,24,165,166,171].includes(i)||[3,7].includes(bookKind(i))&&moveElement(i)===atlasElements[2])return '麻痺'
+ if([2,11,16,24,165,166,171].includes(i)||[3,7].includes(bookKind(i))&&moveElement(i)===atlasElements[2])return '感電'
  if([192,197].includes(i))return '冰凍'
  if([161,210,216].includes(i))return '衰弱'
  if([201,202,206,209].includes(i))return '燃燒'
@@ -8408,8 +8410,8 @@ function effect55(i){
 function describe55(i){
  const b=combatArt(i),p=pattern55(i),e=effect55(i)
  const range={'十字':'目標與上下左右相鄰格','周圍':'目標與周圍八格','隨機五連擊':'每擊重抽存活敵人，可重複，每擊 '+(i===171?54:48)+'% 傷害','2～3體':'選定目標與隨機 1～2 名其他敵人，不重複'}[p]
- const note={'失神':'空間系，使目標失神一回合','護盾':'獲得氣血上限 12% 的護盾，累積上限 40%','禁錮':'兩回合內敵方招式改為普攻','中毒':'每層基礎傷害 8% 加真傷，練皮境 30，每大境界提升 15，持續五回合，再次施加刷新全部層數','麻痺':'雷系，兩回合內每回合有 40% 機率無法行動','冰凍':'本回合無法行動','衰弱':'兩回合內造成的傷害降低 25%','燃燒':'每層造成點燃一擊基礎傷害 25% 的火焰傷害，持續三回合，再次施加刷新全部層數'}[e]
- return atlasElements[b.element]+'系寶術・'+(p||(b.area?'全體':'單體'))+' '+b.power+'，'+(e==='麻痺'&&[3,7].includes(b.kind)?'雷擊':bookEffects[b.kind].replace('全敵','命中目標'))+'。'+(range?range+'。':'')+(note?e+'・'+note+'。':'')
+ const note={'失神':'空間系，使目標失神三回合','護盾':'獲得氣血上限 12% 的護盾，累積上限 40%','禁錮':'兩回合內敵方招式改為普攻','中毒':'每層基礎傷害 8% 加真傷，練皮境 30，每大境界提升 15，持續五回合，再次施加刷新全部層數','感電':'雷系，每層承傷 +5%，最多五層，8 戰鬥秒','冰凍':'本回合無法行動','衰弱':'兩回合內造成的傷害降低 25%','燃燒':'每層造成點燃一擊基礎傷害 25% 的火焰傷害，持續三回合，再次施加刷新全部層數'}[e]
+ return atlasElements[b.element]+'系寶術・'+(p||(b.area?'全體':'單體'))+' '+b.power+'，'+(e==='感電'&&[3,7].includes(b.kind)?'雷擊':bookEffects[b.kind].replace('全敵','命中目標'))+'。'+(range?range+'。':'')+(note?e+'・'+note+'。':'')
 }
 let picked55=[]
 function choose55(i){
@@ -8428,12 +8430,12 @@ function choose55(i){
  return []
 }
 function apply55(i,a,v){
- if(!['燃燒','中毒'].includes(effect55(i))&&!(effect55(i)==='麻痺'&&storm(i)&&dao42(0)?R()<Math.min(.95,chance188()+.15):proc188()))return
+ if(!['燃燒','中毒'].includes(effect55(i))&&!(effect55(i)==='感電'&&storm(i)&&dao42(0)?R()<Math.min(.95,chance188()+.15):proc188()))return
  switch(effect55(i)){
  case '禁錮':a.bind55=2;break
  case '中毒':stack124(a,'poison55',(i===132?3:1)*(hasP(105)?2:1),5,data.name,v);break
  case '衰弱':a.frail55=2;break
- case '麻痺':a.paralysis55=2;break
+ case '感電':electric44(a,i,clock89.ms,en);break
  case '冰凍':a.ice55=1;break
  case '燃燒':stack124(a,'fire',hasP(105)?2:1,3,data.name,v);break
  }
@@ -8658,10 +8660,10 @@ reg(3,8,'虛空葬道典/虛空放逐')
 reg(3,2,'萬象鎮獄功/萬象鎮獄')
 reg(3,14,'輪迴天書/六道輪轉')
 reg(3,12,'原始御靈經/群靈朝宗')
-const bookEffects=['橫掃全陣','半血以下增傷 50%','施加易傷 2 回合','封招一回合，仍可普攻','全隊本回合減傷 25%','回靈 10','格擋並反擊一次','封招一回合，仍可普攻','使目標本回合失神','全敵流血 4 次，每層造成基礎傷害 10% 加最大氣血 0.3%（王 0.08%）的物理傷害','自身回血 75','自身與存活前排回血 65','靈獸在場時增傷 30%','全敵流血 4 次，每層造成基礎傷害 10% 加最大氣血 0.3%（王 0.08%）的物理傷害','其餘一般招式冷卻減 1']
+const bookEffects=['橫掃全陣','半血以下增傷 50%','施加易傷 2 回合','封招一回合，仍可普攻','全隊本回合減傷 25%','回靈 10','格擋並反擊一次','封招一回合，仍可普攻','使目標失神三回合','全敵流血 4 次，每層造成基礎傷害 10% 加最大氣血 0.3%（王 0.08%）的物理傷害','自身回血 75','自身與存活前排回血 65','靈獸在場時增傷 30%','全敵流血 4 次，每層造成基礎傷害 10% 加最大氣血 0.3%（王 0.08%）的物理傷害','其餘一般招式冷卻減 1']
 function bookKind(i){return i>=30?combatArt(i).kind:-1}
 const thresholds66=[0,3,35,120,300,650,1100,1800]
-const daoText42={"0": "霄雷引｜雷系招式麻痺判定率 +15 個百分點，上限 95%", "112": "不滅薪火｜燃燒上限額外 +1 層", "113": "生生不息｜自身招式溢療 50% 轉護盾，補至氣血上限 20% 為止", "114": "劍外飛仙｜劍法直接命中 15% 追加 50% 傷害劍氣", "115": "金身護道｜格擋補氣血上限 5% 的護盾，最多補至 20%", "116": "虛空破隙｜招式對失神敵人增傷 18%", "117": "餘音繞梁｜琴法回靈 8", "118": "六道歸元｜施招回靈 5", "119": "萬靈同契｜靈獸普攻 2 次即可施招", "128": "吞星納氣｜靈力低於一半時普攻額外回靈 12", "129": "斷岳｜刀法對半血以下敵人增傷 18%", "137": "星河破陣｜槍法對高於半血敵人增傷 16%", "141": "扶搖九天｜扇法對滿血敵人增傷 25%", "145": "星杖破界｜杖法對易傷敵人增傷 20%", "149": "震霄｜鎚法對麻痺敵人增傷 22%", "153": "穿星｜弓法對氣血不高於三成敵人增傷 25%", "157": "天音護心｜琴法補氣血上限 3% 的護盾，最多補至 20%", "160": "群星共鳴｜雷系招式對麻痺敵人增傷 18%"}
+const daoText42={"0": "霄雷引｜雷系招式感電判定率 +15 個百分點，上限 95%", "112": "不滅薪火｜燃燒上限額外 +1 層", "113": "生生不息｜自身招式溢療 50% 轉護盾，補至氣血上限 20% 為止", "114": "劍外飛仙｜劍法直接命中 15% 追加 50% 傷害劍氣", "115": "金身護道｜格擋補氣血上限 5% 的護盾，最多補至 20%", "116": "虛空破隙｜招式對失神敵人增傷 18%", "117": "餘音繞梁｜琴法回靈 8", "118": "六道歸元｜施招回靈 5", "119": "萬靈同契｜靈獸普攻 2 次即可施招", "128": "吞星納氣｜靈力低於一半時普攻額外回靈 12", "129": "斷岳｜刀法對半血以下敵人增傷 18%", "137": "星河破陣｜槍法對高於半血敵人增傷 16%", "141": "扶搖九天｜扇法對滿血敵人增傷 25%", "145": "星杖破界｜杖法對易傷敵人增傷 20%", "149": "震霄｜鎚法對感電敵人增傷 22%", "153": "穿星｜弓法對氣血不高於三成敵人增傷 25%", "157": "天音護心｜琴法補氣血上限 3% 的護盾，最多補至 20%", "160": "群星共鳴｜雷系招式對感電敵人增傷 18%"}
 function dao42(i){return !!daoText42[i]&&library[i]?.grade===3&&(data.master===i||data.support?.includes(i))&&data.knownBooks.includes(i)&&bookStage(i)>=1}
 function daoInfo42(i){
  return library[i].grade===3&&daoText42[i]?'<div class="shape"><b>天生道韻・'+(dao42(i)?'已啟用':'主輔修達入門啟用')+'</b><br>'+daoText42[i]+'</div>':''
@@ -8708,7 +8710,7 @@ function initLibrary(){
  data.practice[i]??=0;data.bookRanks[i]??=0
  if(i<3)continue
  books[i]=b.name
- skills[b.skill]=[b.move,b.cost,atlasElements[b.element]+'系・'+(native123(b.skill)||(b.area?'全體':'單體'))+' '+b.power+'，'+(b.element===2&&[3,7].includes(b.kind)?'麻痺兩回合，每回合 40% 機率無法行動':native123(b.skill)&&b.kind===0?'劍氣掃擊':bookEffects[b.kind]),skills[b.fx===14?10:b.fx][3]]
+ skills[b.skill]=[b.move,b.cost,atlasElements[b.element]+'系・'+(native123(b.skill)||(b.area?'全體':'單體'))+' '+b.power+'，'+(b.element===2&&[3,7].includes(b.kind)?'感電 8 戰鬥秒，每層承傷 +5%':native123(b.skill)&&b.kind===0?'劍氣掃擊':bookEffects[b.kind]),skills[b.fx===14?10:b.fx][3]]
  if(b.school)skills[b.skill][2]=atlasElements[b.element]+'系・'+(b.focus?'全體轉單體，集中傷害 ×2':b.line||(b.area?'全體':'單體'))+'，基礎威力 '+b.power+'。'+[effect55(b.skill),reply128(b.skill)].filter(Boolean).join('、')
  limits[b.skill]=b.cd;normals.push(b.skill)
  }
@@ -9066,8 +9068,8 @@ function scaled60(n,r,birth=false){
 function wildText60(v){
  return {
  裂喉:'撕咬 '+v+'，流血目標加倍',鐵角衝陣:'撞穿攻擊者直排，各 '+v,穿心爪:'閃避並反爪 '+v,鯨落:'全敵各 '+v+'，孤敵三倍',
- 梟首:'追殺剩餘氣血最少者 '+v+'，半血以下加倍',破邪角:'角擊 '+v+'，失神或禁錮目標三倍',雷牙:'雷傷 '+v+' 並麻痺一回合',背山撞:'反撞 '+v+'，自身半血以下加倍',
- 斷影:'反擊 '+v+' 並使敵失神一回合',浴血焚天:'每戰一次，復活回復 '+2*v+' 氣血，全敵各受 '+v+' 傷害',蛟龍絞:'連絞三次，每擊 '+v,撼地:'敵方最前橫排各 '+v,
+ 梟首:'追殺剩餘氣血最少者 '+v+'，半血以下加倍',破邪角:'角擊 '+v+'，失神或禁錮目標三倍',雷牙:'雷傷 '+v+' 並感電一層',背山撞:'反撞 '+v+'，自身半血以下加倍',
+ 斷影:'反擊 '+v+' 並使敵失神三回合',浴血焚天:'每戰一次，復活回復 '+2*v+' 氣血，全敵各受 '+v+' 傷害',蛟龍絞:'連絞三次，每擊 '+v,撼地:'敵方最前橫排各 '+v,
  吞日:'撕咬 '+v+' 並吸取實際傷害等量氣血',裂岩:'反擊 '+v+' 並使攻擊者禁錮一回合',搏天:'撲擊剩餘氣血最高者 '+v+'，滿血加倍',逆流破:'貫穿目標橫排，各 '+v,
  斷筋:'反擊 '+v+' 並使攻擊者中毒五回合',踏陣:'目標及相鄰十字各 '+v,狼噬:'追加 '+v+' 傷害並造成四回合流血',絞殺:'回擊兩次，每擊 '+v+'，中毒時再加一擊',
  破空鳴:'目標及周圍八格各 '+v,凰火:'全敵各受 '+v+' 傷害並點燃一層',崩潮:'氣血最高兩敵各 '+v+'，單敵承受兩擊',碎嶽:'重擊 '+v+'，令目標易傷兩回合'
@@ -9088,9 +9090,9 @@ function wild60(act,v,k,id){
  case '鯨落':live.forEach(j=>hit(j,live.length===1?v*3:v));break
  case '梟首':hit(first,en[first]?.v<=en[first]?.max/2?2*v:v);break
  case '破邪角':hit(k,en[k]?.daze||en[k]?.bind55?v*3:v);break
- case '雷牙':hit(k);status('paralysis55');break
+ case '雷牙':hit(k);addVolt44(en[k],clock89.ms);break
  case '背山撞':hit(k,h<=hpMax()/2?v*2:v);break
- case '斷影':hit(k);status('daze');break
+ case '斷影':hit(k);daze44(en[k]);break
  case '浴血焚天':signUsed=true;h=Math.min(2*v,hpMax());live.forEach(j=>hit(j));return '復甦'
  case '蛟龍絞':for(let i=0;i<3;i++)hit(k);break
  case '撼地':{const front=Math.max(...live.map(row));sweep(j=>row(j)===front);break}
@@ -9110,7 +9112,7 @@ function wild60(act,v,k,id){
 }
 function signInfo(n,r=rank(),birth=false){
  const [when,chance,act,v]=scaled60(n,r,birth)
- const effect={...wildText60(v),凝神:'本招冷卻減一回合並回靈 '+v,破妄:'追擊一敵 '+v+' 並使其失神一回合',追擊:'對一敵追加 '+v+' 傷害',格擋:'格擋此次傷害',回靈:'回復 '+v+' 靈力',免冷卻:'本招不進入冷卻',全敵落雷:'全敵各受 '+v+' 雷傷',減半:'本次傷害減半',完全閃避:'完全閃避本次攻擊',療傷:'自身回復 '+v+' 氣血',減冷卻:'所有招式冷卻減 1 回合',震波:'全敵各受 '+v+' 傷害',雙擊:'普攻再打一次',復甦:'每戰限一次，復活並回復 '+v+' 氣血',再施放:'免費再施放該寶術一次',群療:'全隊存活者回復 '+v+' 氣血',反傷:'反擊攻擊者 '+v+' 傷害'}
+ const effect={...wildText60(v),凝神:'本招冷卻減一回合並回靈 '+v,破妄:'追擊一敵 '+v+' 並使其失神三回合',追擊:'對一敵追加 '+v+' 傷害',格擋:'格擋此次傷害',回靈:'回復 '+v+' 靈力',免冷卻:'本招不進入冷卻',全敵落雷:'全敵各受 '+v+' 雷傷',減半:'本次傷害減半',完全閃避:'完全閃避本次攻擊',療傷:'自身回復 '+v+' 氣血',減冷卻:'所有招式冷卻減 1 回合',震波:'全敵各受 '+v+' 傷害',雙擊:'普攻再打一次',復甦:'每戰限一次，復活並回復 '+v+' 氣血',再施放:'免費再施放該寶術一次',群療:'全隊存活者回復 '+v+' 氣血',反傷:'反擊攻擊者 '+v+' 傷害'}
  return (n>=24?act+'・':'')+when+'時 '+chance+'% '+effect[act]
 }
 function destinyName(n){return ancientNames[Math.floor(n/24)][n%24]+(n<24?'神骨':'血脈')}
@@ -9132,7 +9134,7 @@ function awakenSign(when,i,k,roll=R){
  return result
  }
  if(act==='凝神'){cd[i]=Math.max(0,(cd[i]||0)-1);m=Math.min(mpMax(),m+v)}
- if(act==='破妄'&&en[k]?.v){deal45(k,v,act,destinyName(id));if(en[k].v)en[k].daze=Math.max(1,en[k].daze||0)}
+ if(act==='破妄'&&en[k]?.v){deal45(k,v,act,destinyName(id));if(en[k].v)daze44(en[k])}
  if(act==='回靈')m=Math.min(mpMax(),m+v)
  if(act==='免冷卻')cd[i]=0
  if(act==='減冷卻')cd=cd.map(c=>Math.max(0,c-1))
@@ -9165,7 +9167,7 @@ function soul31(a){
  return i>=5?30000:spiritSteps[i]+Math.floor((n-old[i])*(spiritSteps[i+1]-spiritSteps[i])/(old[i+1]-old[i]))
 }
 const spiritLevel=a=>Math.max(0,spiritSteps.filter(n=>soul31(a)>=n).length-1)
-const book31=new Map(`雷獄神劍 暴擊 8/10/12 暴20落雷 暴20麻痺 暴20連鎖
+const book31=new Map(`雷獄神劍 暴擊 8/10/12 暴20落雷 暴20感電 暴20連鎖
 血河長刀 吸血 3/4/5 攻30流血 血回春 血護盾
 霜汐法杖 水 14/17/20 水寒氣 寒冰凍 寒冰爆
 裂雲長弓 高血增傷 15/20/25 首暴擊 首穿透 殺重置
@@ -9187,11 +9189,11 @@ const book31=new Map(`雷獄神劍 暴擊 8/10/12 暴20落雷 暴20麻痺 暴20�
 忘川古琴 節靈 10/13/16 招15免耗 免回靈 招4免耗
 鳴凰仙琴 靈獸攻擊 13/17/22 獸加速 獸回春 獸20追擊
 破軍龍槍 力量 10/15/20 攻15破防 弱龍擊 普貫穿
-逐電銀槍 雷 14/17/20 普15追刺 刺麻痺 招三刺
+逐電銀槍 雷 14/17/20 普15追刺 刺感電 招三刺
 流霞羽扇 風 14/17/20 風加速 風殘影 閃風刃
 玄冰折扇 蓄力 12/16/20 招寒氣 寒冰緩 招3群緩
 千影飛針 招式 8/12/16 普飛針 針暴擊 普3六針
-鳴雷甲 格擋 4/6/8 格落雷 格麻痺 格連鎖
+鳴雷甲 格擋 4/6/8 格落雷 格感電 格連鎖
 血焰衣 氣血 8/12/16 受20點燃 燃虛弱 危護盾
 寒潮鎧 魔防 12/16/20 受寒氣 寒冰緩 受4護盾
 孤雲袍 閃避 4/6/8 閃回春 閃回靈 閃2淨化
@@ -9211,7 +9213,7 @@ const book31=new Map(`雷獄神劍 暴擊 8/10/12 暴20落雷 暴20麻痺 暴20�
 逐日履 普攻 8/12/16 普3流血 血冰緩 血蓄力
 聽竹靴 治療 8/12/16 招援護 招加速 招全速
 星河履 空間 8/12/16 招15殘影 閃蓄力 死保命
-雷鳴佩 雷 10/15/20 雷麻痺 雷延麻 雷落雷
+雷鳴佩 雷 10/15/20 雷感電 雷強電 雷落雷
 丹霞佩 火 10/15/20 火助燃 燃增層 暴炎爆
 澄心玉 靈力 15/20/25 普回靈 盈蓄勢 盈護盾
 流風佩 風 10/15/20 風致盲 風加速 風25風刃
@@ -9221,7 +9223,7 @@ const book31=new Map(`雷獄神劍 暴擊 8/10/12 暴20落雷 暴20麻痺 暴20�
 丹鳳墜 吸血 2/3/4 火回春 火蓄勢 受火箭
 碧篁玉 木 10/15/20 木中毒 毒增層 毒毒爆
 天衡儀 屬性 5/8/12 換蓄勢 換聚力 換3追擊
-霹靂戒 暴擊 5/8/10 暴落雷 暴麻痺 暴3連鎖
+霹靂戒 暴擊 5/8/10 暴落雷 暴感電 暴3連鎖
 赤鱗戒 暴傷 15/20/30 暴點燃 燃蓄勢 燃炎爆
 滄海戒 節靈 5/8/12 招回靈 盈蓄勢 招5免耗
 飛羽戒 攻速 5/8/12 普10追擊 追蓄力 追三刺
@@ -9231,7 +9233,7 @@ const book31=new Map(`雷獄神劍 暴擊 8/10/12 暴20落雷 暴20麻痺 暴20�
 焚心戒 流血增傷 15/25/35 暴流血 血增層 血斬擊
 青藤戒 回復 10/15/20 招護盾 盾減傷 危援護
 星芒戒 首領 8/12/16 王20星擊 王穿透 斬星爆
-引雷幡 雷 10/15/20 普5落雷 幡麻痺 幡雷海
+引雷幡 雷 10/15/20 普5落雷 幡感電 幡雷海
 紅蓮燈 火 10/15/20 招3點燃 燈傳火 燃殺爆
 歸潮珠 治療 10/15/20 招4群療 珠群靈 珠淨化
 天風鈴 身法 12/18/25 首全速 首全閃 普6蓄力
@@ -9346,7 +9348,7 @@ function pulse31(k,s,x,rng){
    case '群療':out.groupHP=6;break
    case '群靈':out.groupMP=12;break
    case '寒氣':s.cold=(s.cold||0)+1;if(s.cold>=3){s.cold=0;add('寒')}break
-   case '流血':case '中毒':case '點燃':case '助燃':case '傳火':case '擴散':case '易傷':case '破防':case '延長':case '冰緩':case '群緩':case '群暈':case '群凍':case '冰凍':case '麻痺':case '延麻':case '失神':case '暈眩':case '致盲':case '虛弱':out.status.push(e);break
+   case '流血':case '中毒':case '點燃':case '助燃':case '傳火':case '擴散':case '易傷':case '破防':case '延長':case '冰緩':case '群緩':case '群暈':case '群凍':case '冰凍':case '感電':case '強電':case '失神':case '暈眩':case '致盲':case '虛弱':out.status.push(e);break
    case '連鎖':case '雷海':case '虛空':case '蓮華':case '地震':case '震波':case '貫穿':case '殺爆':case '冰爆':out.all+=40;out.area31=visual;break
    default:out.single31=visual;out.one+=({飛針:20,三刺:90,六針:120,三星:100,重擊:80,毒爆:70,咒爆:100,星隕:90,風刃:75,龍擊:80,炎爆:70})[e]||50
   }
@@ -9365,7 +9367,8 @@ function effects31(out,foes,first,amount,damage,dot,clock){
    else if(['破防','易傷','延長'].includes(key))e.weak=Math.max(2,(e.weak||0)+(key==='延長'?1:0))
    else if(['虛弱','冰緩','群緩'].includes(key))e.frail=e.frail55=2
    else if(key==='致盲')e.blind29=clock+3000
-   else if(['延麻','麻痺'].includes(key))e.shock29=clock+(key==='延麻'?1800:800)
+   else if(['強電','感電'].includes(key))addVolt44(e,clock,key==='強電'?2:1)
+   else if(key==='失神')daze44(e)
    else e.ice29=clock+1200
   }
  }
@@ -9765,7 +9768,7 @@ for(const [z,row] of Object.entries(crossings)){
 const oldSteps=[0,180,600,1800,4500,9500,19000,38000,76000]
 const treasures=['照世鏡','逆流盞','藏日爐','斬潮尺','太虛鐘','問道筆','萬靈幡','長生鼎','無盡舟']
 const vaultMoves=['返照萬象','江河倒轉','焚日成金','分海一線','空山鐘鳴','一筆封天','群靈渡夜','生生不息','渡盡劫波']
-const passiveText={0:'雷盾吸收生命上限 10%，受擊落雷反震，雷招追擊九霄天罰',2:'出招 25% 追加普攻',64:'全體攻擊集中為單體，傷害翻倍',80:'對失神敵人傷害翻倍',96:'劍招 25% 麻痺，雷招追擊雷劍天河',106:'溢出傷害波及相鄰八格',112:'出招疊燃燒，亡者留下三回合灰燼灼燒周圍',113:'體魄屬性 +5%，體招 +10%，開場氣盾 10%',114:'召喚劍心，所有招式化劍，劍招 +5%',115:'反擊加入最大氣血 3% 且增傷 30%，每戰復活一次回復 20%，其後格擋轉攻',116:'失神延長一回合，20% 免傷，受擊使對方失神',117:'琴招失神，暴擊奏鎮天曲，專修水體全能力 +10%',118:'冷卻減一，每回合兩動，命中使敵衰老一回合，全能力 −10%',119:'靈獸能力 +50%，主角減傷 20%，至寶技 +50%',120:'全能力 +5',122:'命中回血 12，擊殺時波及十字鄰格',123:'回合恢復氣血 10%、靈力 5%，青木回春 +65',128:'敵招 15% 吸為靈力，另有 15% 反彈，招式附加目前靈力 30%'}
+const passiveText={0:'雷盾吸收生命上限 10%，受擊落雷反震，雷招追擊九霄天罰',2:'出招 25% 追加普攻',64:'全體攻擊集中為單體，傷害翻倍',80:'對失神敵人傷害翻倍',96:'劍招 25% 失神，雷招追擊雷劍天河',106:'溢出傷害波及相鄰八格',112:'出招疊燃燒，亡者留下三回合灰燼灼燒周圍',113:'體魄屬性 +5%，體招 +10%，開場氣盾 10%',114:'召喚劍心，所有招式化劍，劍招 +5%',115:'反擊加入最大氣血 3% 且增傷 30%，每戰復活一次回復 20%，其後格擋轉攻',116:'失神延長一回合，20% 免傷，受擊使對方失神',117:'琴招失神，暴擊奏鎮天曲，專修水體全能力 +10%',118:'冷卻減一，每回合兩動，命中使敵衰老一回合，全能力 −10%',119:'靈獸能力 +50%，主角減傷 20%，至寶技 +50%',120:'全能力 +5',122:'命中回血 12，擊殺時波及十字鄰格',123:'回合恢復氣血 10%、靈力 5%，青木回春 +65',128:'敵招 15% 吸為靈力，另有 15% 反彈，招式附加目前靈力 30%'}
 const modes=['劍氣・攻擊增傷','破軍・殘血增傷','拳意・普攻增傷','截脈・命中失神機率','踏風・閃避率','聚靈・每回合回靈','鐵壁・格擋','引雷・雷招增傷','明鏡・暴擊率','腐骨・30% 點燃，燃燒增傷','汲血・命中回血','慈心・每回合回血','馭獸・召喚獸增傷','穿甲・單體增傷','陣勢・群攻增傷']
 function prepareVolumes(){
  Object.assign(library[112],{name:'焚訣',move:'萬火歸燼',element:6})
@@ -9911,6 +9914,7 @@ const skyHits={'格擋反擊':115,'落雷':0,'雷盾反擊':0,'九霄天罰':0,'
 function deal45(k,d,skill,who=data.name,meta){
  let a=en[k];if(!a?.v||d<=0)return
  if(!meta?.resolved44){
+ if(!/^中毒/.test(skill))d=Math.round(d*(1+(a.weak?.2:0)+charged44(a,clock89.ms)*.05))
  if(a.flame29>clock89.ms&&skill.startsWith('燃燒'))d=Math.round(d*1.3)
  if(skill!=='中毒'&&a.frost29>clock89.ms&&a.ice29>clock89.ms)d=Math.round(d*1.3)
  if(meta?.crit&&value29(clock89,'critical'))d=Math.round(d*1.3)
@@ -9953,16 +9957,20 @@ function extra45(i,k,v){
  if(testGuard(k,i))return false
  if(i===9||bookKind(i)===13)applyBleed(a,4,data.name,v)
  clock89.targets49?.push(k)
- const prior42=[a.daze||a.daze29>clock89.ms,a.weak,a.paralysis55]
- apply55(i,a,v);if((hasP(98)||hasP(99))&&proc188())earthStatus(i,a)
+ const prior42=[a.daze||a.daze29>clock89.ms,a.weak,charged44(a,clock89.ms)]
+ if(effect55(i)!=='感電')apply55(i,a,v);if((hasP(98)||hasP(99))&&proc188())earthStatus(i,a)
  if(i&&(hasP(112)||rune(9)&&R()<.3))stack124(a,'fire',hasP(105)?2:1,3,data.name,v)
  const qin=hasP(117)&&artSchool(i)==='琴法'
  if(qin)skyNotice(117,'琴音失神')
- if(qin||R()<rune(3)/100||(hasP(96)&&swordArt(i)&&R()<.25))a.daze=hasP(116)?2:1
- if(nativeDaze(i)&&proc188())a.daze=hasP(116)?2:1
+ if(qin||R()<rune(3)/100||(hasP(96)&&swordArt(i)&&R()<.25))daze44(a,hasP(116)||id49()===45?4:3)
+ if(nativeDaze(i)&&proc188())daze44(a,hasP(116)||id49()===45?4:3)
  const amount98=directPower(k,v,casting,critical,undefined,prior42),oldD=a.v
  deal45(k,amount98,(critical?'暴擊 ':'')+skills[i][0]+(i===247?'・'+bladeHit:''),data.name,!k&&lord128()?hitMeta128(i,critical,true):{direct187:true})
  const uD=stateD(),actualD=Math.max(0,oldD-a.v)
+ if(a.v&&effect55(i)==='感電'){
+  if(i===11&&charged44(a,clock89.ms))strike(k,discharge44(a,clock89.ms,atk(0)),'雷霆引爆')
+  else apply55(i,a,v)
+ }
  if(i&&actualD&&a.v&&artSchool(i)==='劍法'&&dao42(114)&&R()<.15)strike(k,Math.round(actualD*.5),'劍外飛仙')
  if(actualD){
  if(k||!lord128()){
@@ -9999,7 +10007,7 @@ function tick45(){
 }
 function retaliation(k,d,name,outcome={}){
  const a=en[k],raw=d
- if(hasP(116)){a.daze=2;if(R()<.2){d=0;outcome.text="免疫";skyNotice(116,"免疫")}}
+ if(hasP(116)){daze44(a,4);if(R()<.2){d=0;outcome.text="免疫";skyNotice(116,"免疫")}}
  if(d&&name&&hasP(128)){
  const p=R()
  if(p<.15){outcome.text='吸收';skyNotice(128,'吸收');m=Math.min(mpMax(),m+d);d=0}
@@ -10518,10 +10526,10 @@ function moveElement(i){return atlasElements[isBoneSkill(i)?boneElement(boneInde
 function moveTiles(key,ids,action,render,title){
  const filters=[['全屬性',atlasElements,moveElement]]
  filters.push(['招式類型',[...schools226,'火系','雷系'],i=>[school226(i,arm227()),swordArt(i)&&'劍法']],['修行流派',practices227(),practice227])
- const effects=[...Object.keys(replies128),'速攻','暈眩','流血','燃燒','失神','易傷','治療','護盾','中毒','衰弱','麻痺','冰凍','禁錮','減傷','反擊','閃避','增傷','三連擊','自身虛弱']
+ const effects=[...Object.keys(replies128),'速攻','暈眩','流血','燃燒','失神','易傷','治療','護盾','中毒','衰弱','感電','麻痺','冰凍','禁錮','減傷','反擊','閃避','增傷','三連擊','自身虛弱']
  filters.push(['全範圍',['單體','全體','橫排','直排','十字','周圍','隨機五連擊','2～3體','三體','全體轉單體','自身','常駐'],tagsFor],['全效果',effects,tagsFor])
  if(key==='moves')filters.unshift(['全類別',['一般','武器','招式'],moveType])
- return '<small>雷系・麻痺　空間系・失神</small>'+tiles(key,ids,filters,action,render,title,()=>0,i=>skills[i][0],i=>moveType(i)+'・×'+(+factor221(i).toFixed(2)))
+ return '<small>雷系・感電　指定空間招式・失神</small>'+tiles(key,ids,filters,action,render,title,()=>0,i=>skills[i][0],i=>moveType(i)+'・×'+(+factor221(i).toFixed(2)))
 }
 function loadout(j=-1){sequenceMenu(j)}
 function training(){sequenceMenu(4)}
@@ -10712,13 +10720,14 @@ function earthBooks(){
 }
 function tune56(){
  Object.assign(skills[124],{2:'水系刀法・十字攻擊 176，冰凍一回合，半血以下增傷 50%'})
- skills[126][2]='雷系指法・攻擊同一直排 171，命中失神一回合'
+ skills[126][2]='雷系指法・攻擊同一直排 171，命中感電'
  skills[129][2]='單體 161，接下來三個敵方回合格擋並反擊每一擊'
- skills[130][2]='雷系・全體基礎傷害 304，消耗 27 氣血，命中失神'
+ skills[130][2]='雷系・全體基礎傷害 304，消耗 27 氣血，命中感電'
  skills[132][2]='木系・全體 104，施加三層中毒，持續三回合，再次施加刷新全部層數'
  skills[133][2]='無消耗，恢復自身最大氣血 30%'
  skills[249][2]='土系掌法・全體 190，主目標易傷兩回合'
- skills[250][2]='空間系琴法・全體 126，失神一回合'
+ for(const i of [2,11,16,24,105,130,173,61,171])skills[i][2]+='。'+(i===11?'有感電時改為消耗所有層數，每層追加攻擊力 40%':i===61||i===171?'感電成功時傳導 1 層給另一敵人':'成功附加 2 層感電'+(i===16?'及 1 回合麻痺':''))
+ skills[250][2]='空間系琴法・全體 126，失神三回合'
  skills.forEach((s,i)=>{if(s&&trainsMove(i))limits[i]=quick56.includes(i)?1:group45(i)||pattern55(i)||(i>=30&&combatArt(i).power>=130)?3:2})
  petMilestones()
 }
@@ -10759,11 +10768,11 @@ function break44(x,id,now){
 function hard44(e,now,period,resistance){
  let span=0,label=''
  function take(name,ms){if(ms>span){span=ms;label=name}}
- for(const [key,name] of [['ice55','冰凍'],['ice','冰凍'],['stun56','暈眩'],['stun37','暈眩'],['daze','失神']]){
-  if(e[key]>0){take(name,period*Math.min(name==='失神'?2:1,e[key]));e[key]=0}
+ for(const [key,name] of [['ice55','冰凍'],['ice','冰凍'],['stun56','暈眩'],['stun37','暈眩']]){
+  if(e[key]>0){take(name,period*1);e[key]=0}
  }
- // Timed freeze and daze retain their effective expiry for other skills.
- for(const [key,name] of [['ice29','冰凍'],['daze29','失神']]){
+ // Timed freeze retain their effective expiry for other skills.
+ for(const [key,name] of [['ice29','冰凍']]){
   if(e[key]>now&&e[key]!==e['applied'+key])take(name,e[key]-now)
  }
  if(!span)return 0
@@ -10771,12 +10780,46 @@ function hard44(e,now,period,resistance){
  e.lastHard44=now;e.chain44=chain
  const end=now+Math.round(span*resistance*[1,.7,.4,.2][chain])
  const added=Math.max(0,end-Math.max(now,e.ctrlUntil177||0))
- if(added){e.ctrlUntil177=end;e.ctrlName177=label;if(label==='失神')e.recent196=end+850}
- for(const [key,name] of [['ice29','冰凍'],['daze29','失神']]){
+ if(added){e.ctrlUntil177=end;e.ctrlName177=label}
+ for(const [key,name] of [['ice29','冰凍']]){
   const old=e['applied'+key]||0
   if(name===label||e[key]>now&&e[key]!==old)e['applied'+key]=e[key]=Math.max(old,end)
  }
  return added
+}
+
+function charged44(e,now){
+ return e.voltEnd44>now?e.volt44||0:0
+}
+function addVolt44(e,now,n=1){
+ e.volt44=Math.min(5,charged44(e,now)+n)
+ e.voltEnd44=now+8000
+}
+function discharge44(e,now,attack){
+ const stacks=charged44(e,now)
+ e.volt44=e.voltEnd44=0
+ return Math.round(attack*.4*stacks)
+}
+function electric44(e,id,now,others){
+ addVolt44(e,now,[2,11,16,24,105,130,173].includes(id)?2:1)
+ if(id===16)e.paralysis=e.paralysis55=1
+ if(id===61||id===171){
+  const next=others.find(x=>x!==e&&(x.hp??x.v)>0)
+  if(next)addVolt44(next,now)
+ }
+}
+function daze44(e,turns=3){
+ if(!e.daze)e.drain44=true
+ e.daze=Math.max(e.daze||0,turns)
+}
+function drain44(e,boss){
+ if(!e.drain44)return
+ delete e.drain44
+ if(boss)boss.charge=Math.max(0,(boss.charge||0)-1)
+ else if(e.charge84)e.charge84--
+}
+function miss44(e,now,dodge=0){
+ return Math.min(1,dodge+(e.daze?.4:0)+(e.blind29>now?.15:0))
 }
 
 // Also embedded verbatim (without exports) for the offline entry. See dot44.test.mjs.
@@ -10827,7 +10870,7 @@ function tick44(key,d,x){
  const {max,king,hp,b,now,realm,shred,broken,shield=0}=x
  const bleed=key==='bleed',fire=key==='fire'
  const health=bleed?max*(king?Math.min(.0008,.015/d.values.length):.003):0
- const scale=bleed?(x.weak?1.2:1)*(x.exposed?1.25:1):fire&&x.flame?1.3:1
+ const scale=key==="poison"?1:(1+(x.volt||0)*.05+(bleed&&x.weak?.2:0))*(bleed&&x.exposed?1.25:fire&&x.flame?1.3:1)
  let total=0,piercing=0
  for(let i=0;i<d.values.length;i++){
   const raw=(d.values[i]+health)*scale
@@ -10843,7 +10886,7 @@ function tick44(key,d,x){
 function context44(e,b,now,realm,king){
  const broken=shred44(e,b,now)
  return {max:e.max,hp:e.hp??e.v,shield:b?.shield??e.barrier??0,king,b,now,realm,broken,
-  exposed:(b||e).break>now||e.break29>now,weak:e.weak,flame:e.flame29>now,frost:e.frost29>now&&e.ice29>now,
+  volt:charged44(e,now),exposed:(b||e).break>now||e.break29>now,weak:e.weak,flame:e.flame29>now,frost:e.frost29>now&&e.ice29>now,
   shred:broken}
 }
 function kind44(key){return key==='poison55'?'poison':key}
@@ -10903,7 +10946,7 @@ const effects29=[
 '單體，主人回靈15%|攻擊三敵，全隊回靈20%|全體攻擊，全隊回靈30%，下次蓄力減一',
 '全隊身法+10%六秒|全隊身法+20%八秒|全隊身法+30%、閃避+10%十秒',
 '治療氣血比例最低者|治療全隊|全隊治療並持續回血',
-'兩敵30%麻痺|四擊40%麻痺|六擊50%麻痺，對麻痺增傷40%',
+'兩敵30%感電|四擊40%感電|六擊50%感電，對感電增傷40%',
 '單體點燃2層|三敵點燃3層|全體點燃4層，燃燒增傷30%八秒',
 '主人嘲諷4秒，敵傷+10%、防禦−15%|主人嘲諷6秒，敵傷+10%、防禦−25%|主人嘲諷8秒，敵傷+10%、防禦−35%',
 '主人淨化一項|全隊淨化一項|全隊淨化，免疫異常三秒',
@@ -10913,7 +10956,7 @@ const effects29=[
 '單體失神|雙體失神|全體50%失神','單體衰弱|三敵衰弱|全體衰弱與衰老',
 '雙體攻擊|雙體，全隊命中+15%|雙體，命中及暴擊+15%',
 '全體攻擊|全體降低命中|降低命中且全隊閃避+10%',
-'單體麻痺|附雷霆印記|引爆雷霆印記','直排雷擊|跳躍三次|雷擊傳導至麻痺目標',
+'單體感電|附雷霆印記|引爆雷霆印記並麻痺一次','直排雷擊|跳躍三次|雷擊傳導至感電目標',
 '單體禁錮|全體50%禁錮|全體禁錮及破甲','流血一層|流血三層|引爆流血',
 '中毒2層|三敵中毒3層、禁錮2秒|全體中毒4層，依毒層治療全隊',
 '治療最低血量目標|附加持續治療|持續治療及免死一次',
@@ -10982,7 +11025,7 @@ function cast29(c){
  case 12:each(x=>{attack(x);status(x,'frail',5000);if(l===2)status(x,'age',6000)});break
  case 13:many(2);if(l)group('aim',.15);if(l===2)group('crit',.15);break
  case 14:many(f.length,26);if(l)f.forEach(x=>status(x,'blind',6000));if(l===2)group('dodge',.1);break
- case 15:attack(a,49);status(a,'shock',2000);if(l){a.mark29=(a.mark29||0)+1;if(l===2){attack(a,40*a.mark29);a.mark29=0}}break
+ case 15:attack(a,49);status(a,'shock',2000);if(l){a.mark29=(a.mark29||0)+1;if(l===2){attack(a,40*a.mark29);status(a,'paralyze',1);a.mark29=0}}break
  case 16:f.filter(x=>x.cell%3===a.cell%3).forEach(x=>attack(x));if(l)many(3,22);if(l===2)f.filter(c.stunned).forEach(x=>attack(x,46));break
  case 17:f.slice(0,l?f.length:1).forEach(x=>{attack(x);if(l!==1||rng()<.5)status(x,'bind',2000);if(l===2)status(x,'break',6000)});break
  case 18:case 22:{
@@ -11009,11 +11052,11 @@ const beasts57=[
  ['劍心','照心劍靈','萬劍真靈','劍心追斬',68,'斬擊殘血優先的單體'],
  ['幽骨將','玄骨戰將','不死冥將','白骨壁壘',38,'為主角增加 45 點護盾'],
  ['冥燈姬','渡魂燈姬','九幽冥后','引魂燈',42,'吸取魂火，主角回復 48 氣血'],
- ['幻月狐','銀月狐','月影天狐','月蝕',40,'使目標失神一回合'],
+ ['幻月狐','銀月狐','月影天狐','月蝕',40,'使目標失神三回合'],
  ['夜星鴉','逐星鴉','吞星神鴉','星蝕羽',46,'使目標衰弱兩回合'],
  ['蒼風隼','裂風隼','天穹獵隼','獵風雙翼',40,'另擊一敵 35'],
  ['翠羽孔雀','琉璃孔雀','五色明王','翠屏開扇',26,'同時攻擊全部敵人'],
- ['霆光虎','奔雷虎','白虎雷君','霆爪',49,'麻痺目標兩回合'],
+ ['霆光虎','奔雷虎','白虎雷君','霆爪',49,'附加一層感電'],
  ['紫淵鰻','雷淵蛟','淵海雷龍','紫電穿行',43,'同一直排的其他敵人各受 35 傷害'],
  ['金鬃獅','曜日獅','金焰獅王','獅王威壓',48,'禁錮目標兩回合'],
  ['刃翅螳','銀刃螳','裂天刀螳','雙鐮',54,'使目標流血四回合'],
@@ -11024,7 +11067,7 @@ const beasts57=[
  ['磐岩熊','山嶽熊','撼地神熊','地裂',52,'目標周圍敵人各受 30 傷害']
 ]
 beasts57.forEach(([a,b,c,s,v,d])=>familiars.push([[a,b,c],s,'單體 '+v+'，'+d,4,'',v]))
-const gifts57=['潮汐・每回合為主角回靈 3','嗜獵・對半血以下敵人增傷 20%','靈芽・每回合主角回血 12','引雷・自身命中有 20% 機率麻痺一回合','餘燼・自身命中燃燒敵人增傷 25%','護主・替主角承擔 20% 傷害','雲息・主角靈力低於一半時每回合回靈 6','背襲・自身攻擊易傷敵人增傷 30%','劍鳴・主角劍法增傷 10%','死守・替主角承擔 30% 傷害','招魂・每回合回復自身與幽骨將各 20 氣血','幻身・主角閃避率加 5 個百分點','暗翼・主角空間招式增傷 10%','掠影・獵風雙翼主目標增傷 50%','靈羽・開場為主角增加 60 護盾','雷威・主角雷招增傷 10%','導電・對麻痺敵人增傷 40%','獅心・主角暴擊率加 5 個百分點','割裂・自身命中有 25% 機率追加一層流血','蛇吻・對中毒目標增傷 35%','活泉・每回合為存活前排回血 10','寒潮・主角水系招式增傷 10%','浴火・每戰首次倒下回復自身 30% 氣血','岩甲・自身承傷減少 30%']
+const gifts57=['潮汐・每回合為主角回靈 3','嗜獵・對半血以下敵人增傷 20%','靈芽・每回合主角回血 12','引雷・自身命中有 20% 機率感電一層','餘燼・自身命中燃燒敵人增傷 25%','護主・替主角承擔 20% 傷害','雲息・主角靈力低於一半時每回合回靈 6','背襲・自身攻擊易傷敵人增傷 30%','劍鳴・主角劍法增傷 10%','死守・替主角承擔 30% 傷害','招魂・每回合回復自身與幽骨將各 20 氣血','幻身・主角閃避率加 5 個百分點','暗翼・主角空間招式增傷 10%','掠影・獵風雙翼主目標增傷 50%','靈羽・開場為主角增加 60 護盾','雷威・主角雷招增傷 10%','導電・對感電敵人增傷 40%','獅心・主角暴擊率加 5 個百分點','割裂・自身命中有 25% 機率追加一層流血','蛇吻・對中毒目標增傷 35%','活泉・每回合為存活前排回血 10','寒潮・主角水系招式增傷 10%','浴火・每戰首次倒下回復自身 30% 氣血','岩甲・自身承傷減少 30%']
 for(let i=0;i<26;i++){
  familiars[i]??=[routes29[i],titles29[i][0],effects29[i][0],4,'',40]
  familiars[i][0]=routes29[i];familiars[i][1]=titles29[i][0]
@@ -11045,7 +11088,7 @@ function petStats57(){
  return {hp:own.hp+Math.round(mod("petLife79")+(102+stat('根骨'))*.8+wis),atk:own.atk+Math.round(mod("petAtk79")+(86+stat('力量')+65+stat('靈力'))*.06+wis*.18),heal:own.heal+Math.round(mod("petHeal79")+(58+stat('神識'))*.08+wis*.2),speed:Math.min(.35,mod("petDodge79")/100+(73+stat('身法'))/1000)}
 }
 function petDmg57(id,k,v,skill=false){
- const a=en[k],bonus=id===1&&a.v<=a.max/2?1.2:id===4&&a.fire?1.25:id===7&&a.weak?1.3:id===13&&skill==="primary"?1.5:id===16&&a.paralysis55?1.4:id===19&&a.poison55?1.35:1
+ const a=en[k],bonus=id===1&&a.v<=a.max/2?1.2:id===4&&a.fire?1.25:id===7&&a.weak?1.3:id===13&&skill==="primary"?1.5:id===16&&charged44(a,clock89.ms)?1.4:id===19&&a.poison55?1.35:1
  return Math.round((v+petStats57().atk)*(1+boost31('靈獸攻擊')/100)*bonus*scale57(id)*(1+.08*style188(3)+(rank()>=5?.1:0))*(hasP(108)?1.09:1)*(1+rune(12)/100))
 }
 function petHeal57(v,id){return Math.round((v+petStats57().heal)*scale57(id))}
@@ -11065,11 +11108,11 @@ function petEffect57(id,k,live,unit,strength){
  const hit=(x,v)=>strike(x,petDmg57(id,x,v+strength,true),familiars[id][1],unit.name,true)
  if(id===9)shield45+=petHeal57(45+strength,id)
  if(id===10)restore57(petHeal57(48+strength,id))
- if(id===11)a.daze=Math.max(1,a.daze||0)
+ if(id===11)daze44(a)
  if(id===12)a.frail55=2
  if(id===13&&live.length>1)hit(live[1],35)
  if(id===14)live.slice(1).forEach(x=>hit(x,26))
- if(id===15)a.paralysis55=2
+ if(id===15)addVolt44(a,clock89.ms)
  if(id===16)live.slice(1).filter(x=>en[x].cell%3===a.cell%3).forEach(x=>hit(x,35))
  if(id===17)a.bind55=2
  if(id===18)applyBleed(a,3,unit.name)
@@ -12116,6 +12159,7 @@ function checkBreak128(){
   const slot=b?6:en[0]?.pass74?1:0
   const resist=resistance44(slot,!slot&&!!battle,k,!slot&&!battle&&k===1&&en.length>=5)
   if(a.ice55)a.freezeProc44=true
+  drain44(a)
   const extra=hard44(a,now,spans[key],resist)
   if(a.bind55||a.bound177>now)a.charge84=0
   if(b&&b.cast!=null&&(extra||a.bind55||a.bound177>now||a.locked))cancel128(b)
@@ -12448,7 +12492,7 @@ const cards49=[
   "route": 10,
   "tier": 3,
   "name": "鎮魔體",
-  "desc": "受傷有 20% 機率落雷，依異常率失神 2 回合"
+  "desc": "受傷有 20% 機率落雷，依異常率失神 3 回合"
  },
  {
   "route": 10,
@@ -12496,7 +12540,7 @@ const cards49=[
   "route": 14,
   "tier": 1,
   "name": "虛光體",
-  "desc": "失神 +1 回合，最多 3 回合"
+  "desc": "失神 +1 回合，最多 4 回合"
  },
  {
   "route": 14,
@@ -12637,7 +12681,7 @@ function after49(i,before,targets){
   if(id===18&&e==='火'&&proc188())a.ice55=Math.max(1,a.ice55||0)
   if(id===24&&e==='水')stack124(a,'poison55',1,5,data.name,atk(i))
   if(id===31&&i)stack124(a,'bleed',1,4,data.name,atk(i))
-  if(id===45&&a.daze&&a.daze>(clock89.beforeDaze49?.[k]||0))a.daze=Math.min(2,a.daze+1)
+  if(id===45&&a.daze&&a.daze>(clock89.beforeDaze49?.[k]||0))a.daze=4
  })
 }
 function defend49(k,d,power,blocked){
@@ -12648,7 +12692,7 @@ function defend49(k,d,power,blocked){
  if(id===11&&d>=h&&!clock89.saved49){clock89.saved49=true;return Math.max(0,h-1)}
  if(id===16)stack124(a,'fire',1,3,data.name,atk(0))
  if(id===20&&R()<.15){strike(k,d,'太極反彈');return 0}
- if((id===36||id===37)&&R()<.2){strike(k,atk(0),'落雷');if(id===37&&proc188())a.daze=2}
+ if((id===36||id===37)&&R()<.2){strike(k,atk(0),'落雷');if(id===37&&proc188())daze44(a)}
  return d
 }
 
@@ -12917,7 +12961,7 @@ function advance188(before){if(rank()>before)Party246.urgent()
 }
 const gifts188=[
  ['天威','10 秒異常機率 +30%',0],['涅槃','10 秒每秒回復 4%，結束 60% 淨化',0],['重瞳開天','10 秒迴避與暴擊 +25%',0],['燦爛一擊','武器威力三倍附加真傷',150],['踏天步','身法加倍 10 秒',0],['小輪迴','全體衰弱兩次行動',90],['天命暴擊','下一招必暴，暴傷加倍',0],['噬血狂潮','追加已損氣血 35%，回血 20%',100],['鎮魂鐘鳴','全體失神一次',105],['鬼話連篇','混亂 5 秒',95],['赤子之心','免疫異常 10 秒',0],['九竅玲瓏心','免疫暴擊 15 秒',0],
- ['饕餮吞天','普通怪血量低於 20% 斬殺回血',170],['檮杌斬','格擋 +20% 10 秒',160],['窮奇凶威','虛弱 5 秒',175],['混沌噬界','全體隨機異常',115],['九黎咒','混亂 5 秒',180],['夔牛雷震','全體雷擊麻痺',120],['猼訑寶光','免疫異常 10 秒，立即恢復最大氣血 12%',0],
+ ['饕餮吞天','普通怪血量低於 20% 斬殺回血',170],['檮杌斬','格擋 +20% 10 秒',160],['窮奇凶威','虛弱 5 秒',175],['混沌噬界','全體隨機異常',115],['九黎咒','混亂 5 秒',180],['夔牛雷震','全體雷擊感電',120],['猼訑寶光','免疫異常 10 秒，立即恢復最大氣血 12%',0],
  ['鯤鵬天禽變','身法 +50% 10 秒',170],['三昧真火金烏','單體火傷',260],['畢方火羽','全體點燃，點燃目標增傷 5%。狀如鶴，一足，青羽赤紋，白喙，所到之處有火光。',125],['不死鳥印','每秒回復 5% 共 10 秒',0],
  ['燭龍照','全體空間攻擊，下次蓄力減一',120],['狻猊雷擊','暴擊 +20% 10 秒',175],['應龍招風','全體風傷，隊伍身法提高 5 秒',110],['相柳毒沼','全體中毒兩次、減速 5 秒',105],['上蒼之手','破盾並嘗試暈眩',250]]
 const giftArts188=gifts188.map(([name,effect,power],j)=>({name,move:name,effect,power,kind:0,element:({17:2,20:6,21:6,24:2,25:1,26:4})[j]??0,branch:'傳承',grade:0,area:[5,8,15,17,21,23,25,26].includes(j),fx:2,style:'傳承',cost:20}))
@@ -13122,11 +13166,11 @@ function useGift188(i){
   if(j===26)stack124(u,'poison55',1,2)
   if(!proc188())continue
   if(j===5)u.frail55=2
-  if(j===8)u.daze=1
+  if(j===8)daze44(u)
   if(j===9||j===16)u.confuse188=now+5000
   if(j===14)u.frail188=now+5000
-  if(j===15)u[['daze','ice55','paralysis55'][Math.floor(R()*3)]]=1
-  if(j===17)u.paralysis55=2
+  if(j===15){const roll=R();if(roll<1/3)daze44(u);else if(roll<2/3)u.ice55=1;else addVolt44(u,now)}
+  if(j===17)addVolt44(u,now)
   if(j===26)u.slow188=now+5000
   if(j===27)u.stun56=1
  }
@@ -13177,7 +13221,7 @@ function nextTarget188(){
 }
 function status188(states,a,k){
  const icons={paralysis55:'ϟ',daze:'◎',blood:'滴',fire:'焰',ice55:'❄',weak:'↓',lock:'⊘',shield:'盾',poison55:'毒',frail55:'衰',bind55:'鎖',age:'老'}
- const info={paralysis55:'雷系麻痺・行動時 40% 無法行動',daze:'空間失神・停止行動',blood:'流血・基礎傷害 10% 加氣血比例',fire:'燃燒・火焰持續傷害',ice55:'冰凍・停止行動',weak:'易傷・承傷增加20%',lock:'封招・不可施招',shield:'先抵消受到的傷害',poison55:'中毒・基礎傷害 8% 加境界真傷'}
+ const info={paralysis55:'雷系麻痺・行動時 40% 無法行動',daze:'失神・命中 −40 個百分點，無法暴擊，扣一格蓄力',blood:'流血・基礎傷害 10% 加氣血比例',fire:'燃燒・火焰持續傷害',ice55:'冰凍・停止行動',weak:'易傷・承傷增加20%',lock:'封招・不可施招',shield:'先抵消受到的傷害',poison55:'中毒・基礎傷害 8% 加境界真傷'}
  if(!k&&lord128()?.shield)states.push({id:'shield',name:'護盾 '+points10(lord128().shield)})
  return '<span class="tell ailments flags188">'+states.map(x=>'<strong class="st-'+x.id+'" data-help188="'+x.name+' '+(info[x.id]||'')+'">'+(icons[x.id]||'◆')+'<small>'+x.name+'</small></strong>').join('')+'</span>'
 }
@@ -13243,7 +13287,7 @@ function factor188(i,k,crit=critical,stability,prior42){
  const multi=pattern55(i)==='隨機五連擊'||i===247
  const stable=stability??(i?stability188()+(1-stability188())*R():1)
  const bonus=gear188(5)+gear188(6)+(physical188(i)?0:gear188(3)*2)
- return (i?daoFactor42(dao42,artSchool(i),moveElement(i),a.v/a.max,...(prior42??[a.daze,a.weak,a.paralysis55])):1)*bonus31(load31(),echoTimers.s31||{},{basic:!i,el:moveElement(i),group:group45(i)||(!i&&lotus96(worn(0))),hp:a.v/a.max,boss:battle||a.pass74,weak:a.weak,bleed:a.bleed,crit})*factorD(i,k,crit,stability!=null)*stable*1.23**rank()*(1+bonus/100+passive188(5)*.04+learnedBooks28().filter(x=>!passiveText[x]&&bookStage(x)>=1).length*.02+(multi?style188(0)*.08:0))*
+ return (i?daoFactor42(dao42,artSchool(i),moveElement(i),a.v/a.max,...(prior42??[a.daze,a.weak,charged44(a,clock89.ms)])):1)*bonus31(load31(),echoTimers.s31||{},{basic:!i,el:moveElement(i),group:group45(i)||(!i&&lotus96(worn(0))),hp:a.v/a.max,boss:battle||a.pass74,weak:a.weak,bleed:a.bleed,crit})*factorD(i,k,crit,stability!=null)*stable*1.23**rank()*(1+bonus/100+passive188(5)*.04+learnedBooks28().filter(x=>!passiveText[x]&&bookStage(x)>=1).length*.02+(multi?style188(0)*.08:0))*
  (rank()>=1&&!i?1.05:1)*(rank()>=6&&i?1.1:1)*(rank()>=7?1.12:1)*(i&&(stability==null?b.doubled:b.guarantee)?2:1)*(clan188()===6&&h<hpMax()/2?1.2:1)*(clan188()===4&&!i?1.12:1)
 }
 function zoneFoes188(){
@@ -14901,7 +14945,8 @@ function arena199(){
   else if(!['冰凍','暈眩'].some(has))turn+=dt*(has('衰老')?.85:1)/(has('緩速')?3000:1500)
   if(turn>=1){
    turn=0
-   if(has('失神')||has('麻痺')&&Math.random()<.4)float(target,'跳過行動')
+   if(has('失神')&&Math.random()<.4)float(target,'MISS')
+   if(has('麻痺')&&Math.random()<.4)float(target,'跳過行動')
    else{
     const weak=has('衰弱')?.75:1,skill=!has('封招')&&!has('禁錮')&&!has('沉默')
     if(has('衰老')&&++states.get('衰老').turns>=3)states.delete('衰老')
@@ -15109,7 +15154,7 @@ function vulnerable201(z,meta){
 function status201(a,b,n){
  const now=clock89.ms
  const key=({強力破甲:'strong44',沉默:'silence',禁療:'stop',重傷:'wound',破甲:'break',嘲諷:'taunt',反制:'counter'})[n]
- const until=key?b[key]:n==='寒氣'?a.coldEnd29:n==='霜印'?a.frost29:a.ctrlName177===n?a.ctrlUntil177:({混亂:a.confuse188,緩速:a.slow188,衰弱:a.frail188,禁錮:a.bound177})[n]
+ const until=key?b[key]:n==='感電'?a.voltEnd44:n==='寒氣'?a.coldEnd29:n==='霜印'?a.frost29:a.ctrlName177===n?a.ctrlUntil177:({混亂:a.confuse188,緩速:a.slow188,衰弱:a.frail188,禁錮:a.bound177})[n]
  if(until>now)return Math.ceil((until-now)/1000)+'s'
  const dot=({燃燒:'fire',中毒:'poison55',流血:'bleed'})[n]
  const rounds=a.dot124?.[dot]?.left||a[({易傷:'weak',衰弱:'frail55',麻痺:'paralysis55',暈眩:'stun56',禁錮:'bind55',冰凍:'ice55',失神:'daze',衰老:'age',封招:'locked'})[n]]

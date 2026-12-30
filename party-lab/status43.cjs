@@ -15,7 +15,7 @@ for(const [i,type] of rows)ensure((effect55(i)||'')===type,'effect '+i+' '+effec
 const old=proc188
 try{
  for(const [i,type] of rows){
- const key=({中毒:'poison55',燃燒:'fire',麻痺:'paralysis55',禁錮:'bind55',冰凍:'ice55',衰弱:'frail55'})[type]
+ const key=({中毒:'poison55',燃燒:'fire',感電:'volt44',禁錮:'bind55',冰凍:'ice55',衰弱:'frail55'})[type]
  if(!key)continue
  let n=0;proc188=()=>++n===1
  const a={v:50000,max:50000};apply55(i,a,100)
