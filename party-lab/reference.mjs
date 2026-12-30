@@ -21,7 +21,7 @@ export function reference(file) {
  part('function plan(k)', 'function rename84()'),
  part('function sand30(','\n}')+'}', 'const R=()=>1,recent33=()=>{};',part('function victory28('),part('function units()'),part('function mapXP73('),
  part('function battleXP(', 'function xpSplit('),
- part('function payout79(', 'function strikeKeys79('),
+ 'const replay73=false;',part('function tempoReward39(', 'function strikeKeys79('),
  part('function idleRate()', 'function yields84()'),
  `
  const originalRealm=getStageRealm,lookup=Array.from({length:113},(_,n)=>originalRealm(n))
@@ -41,7 +41,8 @@ export function reference(file) {
    if(battle)formation()
    else if(slot)make74()
    const foes=en.map((a,k)=>[health101(a,k),force101(k),teamPower37(2*Math.round(plan(k)[1]*force101(k)),paired,slot)])
-   return {foes,xp:battleXP(units()),stones:payout79(units()).coins,idle:idleRate(),realm:tier(data.zone)}
+   const xp=battleXP(units())
+   return {foes,xp,paidXP:tempoReward39(data,xp,"xpThird39"),stones:payout79(units()).coins,idle:idleRate(),realm:tier(data.zone)}
  }
  return {catalog,check}
  `].join('\n')
