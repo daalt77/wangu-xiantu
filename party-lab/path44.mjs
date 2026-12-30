@@ -33,10 +33,10 @@ export function divineScale44(id,rank){
  const factor=({4:6,7:4,12:7,17:18,20:11,25:9,30:2.6,33:5,38:3,43:1,48:20})[id]||1
  return 1+(factor-1)*late44(rank)
 }
-export function grove44(hp,max,rank){
+export function grove44(hp,max,rank,wood=0){
  const cost=Math.ceil(max*.02)
  if(hp-cost<Math.ceil(max*.20))return null
- return {cost,damage:Math.round(max*(.05+.35*late44(rank)))}
+ return {cost,damage:Math.round(max*(.05+.35*late44(rank))*(1+Math.max(0,wood)/100))}
 }
 export function bodyStrike44(def,mdef){return Math.round(Math.max(0,def)+Math.max(0,mdef))}
 export function thorns44(def,mdef){
@@ -71,7 +71,7 @@ export function pathDescription44(id){
  if(a.mixed)v.push('攻擊招式隨機附一層燃燒、中毒或流血')
  if(a.regen)v.push('命中回復最大氣血 '+a.regen+'%')
  if(a.save)v.push('每場免死一次，保留 '+a.save+'% 氣血')
- if(a.hpHit)v.push('命中附加最大氣血4%至62%，焚生每秒耗血2%傷全敵5%至40%最大氣血，低於20%停用')
+ if(a.hpHit)v.push('命中附加最大氣血4%至62%，焚生每秒耗血2%傷全敵5%至40%最大氣血，套用木系增傷，低於20%停用')
  for(const key of ['火','水','風','雷'])pct(key,key+'傷')
  if(a.cap)v.push('燃燒上限 +'+a.cap)
  if(a.ignite)v.push('火招命中全敵燃燒 +1')

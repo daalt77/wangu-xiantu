@@ -1,6 +1,6 @@
 import {giftBuff44} from './divine44.mjs'
 import {path44,gust44,swiftDelta44,thunderWard44} from './path44.mjs'
-import {hitBudget44,voidTurns44,aim44,discharge44,charged44} from './control44.mjs'
+import {extraBook44,beastSkill44,hitBudget44,voidTurns44,aim44,discharge44,charged44} from './control44.mjs'
 import {bonus31,pulse31,effects31} from './spirits31.mjs'
 import {effects} from './catalog.mjs'
 import {stack} from './battle-effects.mjs?pets=1'
@@ -133,7 +133,9 @@ function act40(p,party,enemies,rand,mitigate,a){
   const scope=!id&&kit?.levels.佛怒金蓮!=null?'全體':group37||a.scope==='全體'?(c.single30?'全體轉單體':'全體'):a.scope
   const card=path44(c.physique),gust=gust44(p,p.time29)
   const agi44=Math.round(c.agility*(1+.05*gust)*(1+giftBuff44(p,'agi',p.time29)))
-  const delta=card.swift&&(!id||(!(id>=147&&id<219||id>=22&&id<30||id>=252&&id<280)&&/劍|刀|拳|掌|暗器|弓|鎚|槍/.test(a.school)))?swiftDelta44(c.physique,agi44,c.agility):0
+  const physical44=!id||(!(id>=147&&id<219||id>=22&&id<30||id>=252&&id<280)&&/劍|刀|拳|掌|暗器|弓|鎚|槍/.test(a.school))
+  // Overflow is shared by every attack; only physical attacks also gain flat AGI.
+  const delta=card.swift?swiftDelta44(c.physique,agi44,c.agility)-(physical44?0:agi44-c.agility):0
   const powerStats=delta?{...c,attack:c.attack+delta,swiftDelta:delta}:c
   const {base,mult,life,mana,school}=stats(powerStats,group37?{...a,scope}:a)
   const event={id,school,hits:[]}
@@ -181,7 +183,7 @@ function act40(p,party,enemies,rand,mitigate,a){
     if(bleedTurns)for(const foe of enemies)if(foe.hp)stack(c,foe,'bleed',rand,raw)
     const rankFactor=1.23**c.rank*(c.rank>=1&&!id?1.05:1)*(c.rank>=6&&id?1.1:1)*(c.rank>=7?1.12:1)
     const amount=(raw*mult*rankFactor*(scope==='全體轉單體'?2:1)*(p.aura?1.25:1))
-    const passes=scatter?5:id===247?3:1
+    const passes=(scatter?5:id===247?3:1)+extraBook44(id&&ctx.attack&&id!==5&&c.extraBook44,rand)
     for(let i=0;i<passes;i++){
       const live=enemies.filter(e=>e.hp>0)
       if(!live.length)break
@@ -194,7 +196,7 @@ function act40(p,party,enemies,rand,mitigate,a){
           if(rand()*100<rate){(event.misses42??=[]).push({cell:foe.cell,guard:true});continue}
         }
         if(id===9||kind===13)stack(c,foe,'bleed',rand,raw)
-        const rawHit=Math.round(amount*(rates?.training44??1)*(id?daoFactor42(has42,school,effects[id]?.[0],foe.hp/foe.max,foe.daze||foe.daze29>p.time29,foe.weak,charged44(foe,p.time29)):1)*(kit?bonus31(kit,s,{...ctx,...target31(foe)}):1)*(crit?(rates?.mult??(1.5+(card.burst||0)/100))+boost29(p,'critical'):1)*factor(p,a,foe))
+        const rawHit=Math.round(amount*((rates?.rune44??1)+(foe.hp<=foe.max/2?(rates?.finishRune44||0)/100:0))*beastSkill44(kind,p.pets?.some(u=>u.hp>0))*(rates?.training44??1)*(id?daoFactor42(has42,school,effects[id]?.[0],foe.hp/foe.max,foe.daze||foe.daze29>p.time29,foe.weak,charged44(foe,p.time29)):1)*(kit?bonus31(kit,s,{...ctx,...target31(foe)}):1)*(crit?(rates?.mult??(1.5+(card.burst||0)/100))*(1+boost29(p,'critical')):1)*factor(p,a,foe))
         const hit44=mitigate?mitigate(foe,rawHit,p,a,event.hits,crit):rawHit
         const damage=absorb(foe,hit44)
         foe.hp-=damage

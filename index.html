@@ -1620,11 +1620,11 @@ const Party246=(()=>{
   const b=cloudBuild32()
   if(!b||!rev||writing||echo86)throw Error('changed')
   const [strength,root,agility,magic,mind,wisdom]=b.stats
-  const keys=['drop79','sand79','venom184','pierce','art79','basic79','opening79','boss79','weak79','bone79','blood79','spell184','petAtk79','petLife79','petHeal79','bow184','thrift79','haste79','heal','jadeHeal30','legacyArt30',...atlasElements.map(e=>'e79'+e)]
+  const keys=['drop79','sand79','venom184','pierce','physPen','magicPen','art79','basic79','opening79','boss79','weak79','bone79','blood79','spell184','petAtk79','petLife79','petHeal79','bow184','thrift79','haste79','heal','jadeHeal30','legacyArt30',...atlasElements.map(e=>'e79'+e)]
   const books=[...new Set([45,64,83,82,84,112,105,106,108,119,...inherited30(),data.master,...(data.support||[]),...b.skills.map(([i])=>volume221(i)?.id),...b.pets.map(([i])=>studyBook57(i))])].filter(i=>Number.isInteger(i)&&library[i]&&data.knownBooks.includes(i))
-  return {revision:rev,strength,root,agility,magic,mind,wisdom,maxHP:b.hp,maxMP:b.mp,attack:b.attack,
+  return {revision:rev,wood44:elementTotal30(elementSources30('木')),strength,root,agility,magic,mind,wisdom,maxHP:b.hp,maxMP:b.mp,attack:b.attack,
    other40:Object.fromEntries(keys.map(k=>[k,Math.max(0,mod(k,true))])),guard37:projectedGuard37(),bleedStyle:style188(1),status43:{fireRune:rune(9),dazeRune:rune(3),poisonGift:pD(9)*.25,fireGift:pD(14)*.30},rates42:Object.fromEntries([0,...b.skills.map(x=>x[0])].map(i=>[i,skillScope40(i,()=>({
-    training44:trainingFactor44(i),attack44:Math.max(0,atk(i)),dart:Math.max(0,mod('dart184')),cutDot:Math.max(0,mod('cut184')),expose:Math.max(0,mod('break184')),linked9:i===9&&!!linked(i),hit:Math.min(1,hitRate188(true)),reserve44:Math.min(.08,Math.max(0,hitRate188(true)-1)),cut:breakPassive()+breakSkill(i),bypass:!!(i&&pD(2)),crit:Math.min(80,critRate(true)+bladeCrit(i)+(augment(i,3)?12:0)),mult:critMultiplier(i),status:.45+boost31('異常命中')/100+.10*pD(45)+stat('神識')/(300+stat('神識'))*.35
+    rune44:runeFactor44(i,false),finishRune44:rune(1),training44:trainingFactor44(i),attack44:Math.max(0,atk(i)),dart:Math.max(0,mod('dart184')),cutDot:Math.max(0,mod('cut184')),expose:Math.max(0,mod('break184')),linked9:i===9&&!!linked(i),hit:Math.min(1,hitRate188(true)),reserve44:Math.min(.08,Math.max(0,hitRate188(true)-1)),cut:breakPassive()+breakSkill(i),bypass:!!(i&&pD(2)),crit:Math.min(80,critRate(true)+bladeCrit(i)+(augment(i,3)?12:0)),mult:critMultiplier(i),status:.45+boost31('異常命中')/100+.10*pD(45)+stat('神識')/(300+stat('神識'))*.35
    }))])),unlocked:b.skills.map(x=>x[0]),bloodLevel:b.skills.find(x=>x[0]>=14&&x[0]<=21)?.[1]||1,
    stages:Object.fromEntries(books.map(i=>[i,bookStage(i)])),mods:Object.fromEntries(keys.map(k=>[k,Math.max(0,mod(k))]))}
  }
@@ -3977,7 +3977,7 @@ function playNode(el,frames,ms){
  a.onfinish=()=>el.remove()
 }
 function powerAt(k,v){return directPower(k,v,casting,critical)}
-function directPower(k,v,casting,critical,stability,prior42){return Math.round(v*frostHit44(id49(),en[k],clock89.ms)*voidDamage44(id49(),prior42?.[0]??en[k].daze)*factor49(casting,critical)*factor188(casting,k,critical,stability,prior42)*passive94(casting,k,critical)*strikeFactor79(casting,k)*earthFactor(casting)*mult45(casting,k)*(branchChoice(casting)===1?1.2:1)*setFactor(casting)*(clan188()===6&&en[k].v<=en[k].max/2?1.12:1)*(bookKind(casting)===1&&en[k].v<=en[k].max/2?1.5:bookKind(casting)===12&&beast56()?1.3:1)*factor221(casting)*(casting===25&&(en[k].weak||en[k].bleed)?1.5:1)*(casting===17&&en[k].v<=en[k].max/2?1.5:1)*(casting===1&&linked(1)&&en[k].v<=en[k].max/2?1.25:1)*(critical?critMultiplier(casting):1)*(en[k].v<=en[k].max/2?1+mod('finish')/100:1)*(aura?1.25:1))}
+function directPower(k,v,casting,critical,stability,prior42){return Math.round(v*frostHit44(id49(),en[k],clock89.ms)*voidDamage44(id49(),prior42?.[0]??en[k].daze)*factor49(casting,critical)*factor188(casting,k,critical,stability,prior42)*passive94(casting,k,critical)*strikeFactor79(casting,k)*earthFactor(casting)*mult45(casting,k)*(branchChoice(casting)===1?1.2:1)*setFactor(casting)*(clan188()===6&&en[k].v<=en[k].max/2?1.12:1)*(bookKind(casting)===1&&en[k].v<=en[k].max/2?1.5:beastSkill44(bookKind(casting),beast56()))*factor221(casting)*(casting===25&&(en[k].weak||en[k].bleed)?1.5:1)*(casting===17&&en[k].v<=en[k].max/2?1.5:1)*(casting===1&&linked(1)&&en[k].v<=en[k].max/2?1.25:1)*(critical?critMultiplier(casting):1)*(en[k].v<=en[k].max/2?1+mod('finish')/100:1)*(aura?1.25:1))}
 function powerPerHit(i,v,scatter){return scatter?Math.round(v*(i===171?.54:.48)):v}
 function attackHeal(){return trait(9)+(data.race===6?5:0)+(innate(4)?8:0)+mod("drain")+(hasP(122)?12:0)}
 function basicMana(){return 20+trait(10)+(data.race===11?8:0)+(innate(5)?8:0)+mod("spirit")+(hasP(121)?8:0)}
@@ -4631,7 +4631,7 @@ async function action89(key){
    en.forEach((e,k)=>{if(e.v)deal45(k,damage,'體擊術',data.name,{physical:false})})
   }
  }else if(key==='grove'){
-  const pulse=id49()===12&&grove44(h,hpMax(),rank())
+  const pulse=id49()===12&&grove44(h,hpMax(),rank(),elementTotal30(elementSources30('木')))
   if(pulse){
    h-=pulse.cost
    en.forEach((e,k)=>{if(e.v)deal45(k,pulse.damage,'長青焚生',data.name,{physical:false,element:'木'})})
@@ -6782,6 +6782,7 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  if(targets)count=targets.length
  if(boss)raw=Math.round(power177(raw,basic,wave,heavy,id,count,a,scale177)*difficulty187())
  if(b)raw=Math.round(raw*1.386)
+ if(battle<4)raw=foePower44(raw,defenseTarget44(k),spellHits188.has(name))
  if(battle<4&&pair109())raw=teamPower37(raw,true,battle||en[0]?.pass74)
 
  if(a.frail188>clock89.ms&&scale177===1&&!(id>=0&&a.frail55))raw=Math.round(raw*.75)
@@ -6813,11 +6814,11 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  if(!name)lunge99(a.cell,target.getBoundingClientRect().left+target.getBoundingClientRect().width/2>innerWidth/2,j)
  const guaranteed=j===3&&(clock89.forceDiv44||ward||guard56)
  const blindMiss42=j!==3&&miss44(a,clock89.ms)>0&&R()<miss44(a,clock89.ms)
- const dodge44=j===3?dodgeChance():0
+ const dodge44=j===3?foeEvade44(dodgeChance(),defenseTarget44(k)):0
  let firstRoll44
  const rolled37=j===3&&!blindMiss42?guardCheck37(baseGuard37(),spellHits188.has(name),giftBuff44(clock89,'guard',clock89?.ms)+(live188('block')?20:0)+100*value29(clock89,'block'),guaranteed,miss44(a,clock89.ms,dodge44),()=>{const x=R();firstRoll44??=x;return x}):''
  let evade=blindMiss42||rolled37==='完全閃避'
- if(j===1||j===2)evade=evade||R()<petStats57().speed
+ if(j===1||j===2)evade=evade||R()<foeEvade44(petStats57().speed,defenseTarget44(k))
  const guardSign=j!==3||evade?'':rolled37||awakenSign('受擊',i,k)
  if(guardSign==='完全閃避')evade=true
  if(j===3&&evade&&!blindMiss42){
@@ -7005,6 +7006,7 @@ const traits={
  spellGuard:['法障','法術格擋率','%',2,6],
  weaponBreak:['裂盾','武器破擋率','%',3,12],
  ringBreak:['破勢','指環破擋率','%',2,8],
+ physPen:['物理穿透','物理直接攻擊忽略部分物防','%',3,10],magicPen:['魔法穿透','魔法直接攻擊忽略部分魔防','%',3,10],
  pierce:['透甲','直接命中時忽略部分敵方境界防禦','%',3,10],
  finish:['斬魂','對半血以下敵人增傷','%',5,10],
  strength79:['蠻力','力量','',2,6],
@@ -7049,7 +7051,7 @@ const traits={
 }
 const groups79=[
  ['基礎屬性','strength79 root79 speed79 magic79 mind79 wit79 life79 mana79'],
- ['攻擊與暴擊','weaponBreak ringBreak pierce crit cleave hunt finish basic79 art79 blood79 bone79 burst79 opening79 weak79 boss79'],
+ ['攻擊與暴擊','weaponBreak ringBreak pierce physPen magicPen crit cleave hunt finish basic79 art79 blood79 bone79 burst79 opening79 weak79 boss79'],
  ['元素傷害','e79空間 e79風 e79雷 e79金 e79木 e79水 e79火 e79土'],
  ['格擋與回復','drain heal guard spellGuard shield79 dodge79 recover79'],
  ['靈力與冷卻','spirit flow79 thrift79 haste79'],
@@ -7192,7 +7194,7 @@ function skillScope40(i,run){
  }finally{offSchool40=prev}
 }
 function mod(key,exclude=offSchool40){
- const skip=exclude&&/^(?:e79|crit$|drain$|cleave$|hunt$|finish$|heal$|jadeHeal30$|legacyArt30$|pierce$|weaponBreak$|(?:art|basic|opening|boss|weak|bone|blood|thrift|haste|burst|flow|recover)79$|(?:spell|venom|boneFree|surge|thunder|double|charge)184$)/.test(key)
+ const skip=exclude&&/^(?:e79|crit$|drain$|cleave$|hunt$|finish$|heal$|jadeHeal30$|legacyArt30$|pierce$|physPen$|magicPen$|weaponBreak$|(?:art|basic|opening|boss|weak|bone|blood|thrift|haste|burst|flow|recover)79$|(?:spell|venom|boneFree|surge|thunder|double|charge)184$)/.test(key)
  const specialHeal=key==='jadeHeal30'
  if(specialHeal)key='heal'
  let sum=0
@@ -7263,7 +7265,7 @@ function max184(a){return Math.min(5,1+(a.gearTier77||0))}
 function range184(k,t){
  if(k==='weaponBreak')return [[3,4],[5,6],[7,8],[9,10],[11,11],[12,12]][6-t]
  if(k==='ringBreak')return [[2,2],[3,3],[4,4],[5,5],[6,7],[8,8]][6-t]
- if(k==='pierce')return [[3,3],[4,4],[5,6],[7,8],[9,9],[10,10]][6-t]
+ if(['pierce','physPen','magicPen'].includes(k))return [[3,3],[4,4],[5,6],[7,8],[9,9],[10,10]][6-t]
  if(k==='crit')return [[1,2],[3,4],[5,6],[7,8],[9,10],[11,13]][6-t]
  const hi=traits[k][4],j=6-t
  const cap=[.42,.7,1,1.25,1.55,1.9]
@@ -7292,6 +7294,7 @@ function mint184(a){
 function poolFor184(a,index){
  const slot=Math.min(5,a.slot),side=index%2
  let keys=pool184[slot][side].split(' ')
+ if(side&&[0,4,5].includes(slot))keys.push('physPen','magicPen')
  if(!side&&[0,4,5].includes(slot))keys.push(...Object.keys(traits).filter(k=>k.startsWith('e79')))
  if(a.gearTier77>=2&&grade(a)>=2)keys.push(...rare184[slot][side].split(' '))
  return keys.filter(k=>k&&!a.mods.some(x=>x[0]===k)&&a.pendingRune?.next?.[0]!==k)
@@ -9943,8 +9946,11 @@ function base122(i,power,extra=0,type=spread122(i)){
  return (base+power)*(type==='all'?.52:.72)
 }
 function storm(i){return moveElement(i)==='雷'}
+function runeFactor44(i,low){
+ return 1+(rune(0)+(low?rune(1):0)+(!i?rune(2):0)+(storm(i)?rune(7):0)+rune(group45(i)||pattern55(i)?14:13))/100
+}
 function mult45(i,k){
- return (weakness()?.7:1)*(focus239(i)?2:1)*(hasP(80)&&(en[k].daze||en[k].daze29>clock89.ms)?2:1)*(hasP(114)&&i?1.05:1)*(hasP(119)&&isTreasure172(i)?1.5:1)*(hasP(113)&&bodies.includes(i)?1.1:1)*(1+(rune(0)+(en[k].v<=en[k].max/2?rune(1):0)+(!i?rune(2):0)+(storm(i)?rune(7):0)+rune(group45(i)||pattern55(i)?14:13))/100)
+ return (weakness()?.7:1)*(focus239(i)?2:1)*(hasP(80)&&(en[k].daze||en[k].daze29>clock89.ms)?2:1)*(hasP(114)&&i?1.05:1)*(hasP(119)&&isTreasure172(i)?1.5:1)*(hasP(113)&&bodies.includes(i)?1.1:1)*runeFactor44(i,en[k].v<=en[k].max/2)
 }
 function near45(c,b,cross=false){
  let x=Math.abs(c%3-b%3),y=Math.abs(Math.floor(c/3)-Math.floor(b/3));return cross?x+y===1:Math.max(x,y)===1
@@ -9956,8 +9962,12 @@ function deal45(k,d,skill,who=data.name,meta){
  if(!/^中毒/.test(skill))d=Math.round(d*(1+Math.max(a.weak?.2:0,a.vulnDiv44>clock89.ms?a.vulnPct44:0)+charged44(a,clock89.ms)*.05))
  if(a.flame29>clock89.ms&&skill.startsWith('燃燒'))d=Math.round(d*1.3)
  if(skill!=='中毒'&&a.frost29>clock89.ms&&a.ice29>clock89.ms)d=Math.round(d*1.3)
- if(meta?.crit&&value29(clock89,'critical'))d=Math.round(d*1.3)
- if(battle<4&&!meta?.peer&&!/^中毒/.test(skill))d=foeDefense37(d,tier(data.zone),shred44(a,!k&&lord128(),clock89.ms),meta?.direct187?Math.max(mod('pierce',!!meta.divine44),meta.physical===false?0:path44(id49()).pierce||0):0)
+ if(meta?.crit&&value29(clock89,'critical'))d=Math.round(d*(1+value29(clock89,'critical')))
+ if(battle<4&&!meta?.peer&&!/^中毒/.test(skill)){
+  const physical=meta?.physical??!meta?.petFX,div=!!meta?.divine44
+  const pen=meta?.direct187?foePierce44(physical,mod('pierce',div||offSchool40),mod(physical?'physPen':'magicPen',div||offSchool40),path44(id49()).pierce):0
+  d=foeDefense37(d,foeRating44(defenseTarget44(k),physical),shred44(a,!k&&lord128(),clock89.ms),pen)
+ }
  }
  const source=skyHits[skill]
  if(source!==undefined&&hasP(source))skyNotice(source,skill)
@@ -10788,7 +10798,7 @@ function earthFactor(i){
 }
 function earthHits(i){
  if(!i||!artAttack(i))return 1
- return 1+(hasP(100)&&R()<.2?1:0)+(hasP(109)&&artSchool(i)==='暗器'?1:0)+(hasP(110)&&moveElement(i)==='空間'?5:0)
+ return 1+extraBook44(hasP(100),R)+(hasP(109)&&artSchool(i)==='暗器'?1:0)+(hasP(110)&&moveElement(i)==='空間'?5:0)
 }
 function earthStatus(i,a){
  if(hasP(98)&&artSchool(i)==='拳法'&&R()<.25)a.stun56=1
@@ -10881,6 +10891,28 @@ function defenses44(zone,slot,special,k,count,name){
   patrol&&/(影衛|鷹|靈猿)$/.test(name)?8:2
  return {guard,dodge:dodge/100}
 }
+// Effective enemy ratings are derived on demand, including summons and resumed rooms.
+function monster44(zone,realm,slot,special,k,count,name){
+ const r=Math.max(0,realm||0),z=zone||1
+ const chief=k===0&&!!(slot||special),elite=!slot&&!special&&k===1&&count>=5
+ const type=(z+k)%3-1,quality=chief?4:elite?2:0
+ const initial=defenses44(z,slot,special,k,count,name)
+ const agi=Math.round(initial.dodge*1000)
+ return {base:100+2*r+quality,str:100+2*r+quality+3*type,int:100+2*r+quality-3*type,
+  def:Math.round(20*r*(1+.12*type)+quality),mdef:Math.round(20*r*(1-.12*type)+quality),
+  agi,dex:r*4+quality*2,guard:initial.guard,dodge:agi/1000}
+}
+function foePower44(d,m,magic){
+ // Map scaling already includes level and class. Only apply the attack specialization.
+ return m?Math.round(d*(magic?m.int:m.str)/m.base):d
+}
+function foeEvade44(dodge,m){return Math.max(0,dodge-(m?.dex||0)/4000)}
+function foePierce44(physical,base,typed,body){
+ return Math.min(100,Math.max(base||0,physical?body||0:0)+(typed||0))
+}
+function foeRating44(m,physical){return (physical?m.def:m.mdef)/20}
+function beastSkill44(kind,alive){return kind===12&&alive?1.3:1}
+function extraBook44(active,roll){return active&&roll()<.2?1:0}
 function evade44(e,rate=e.dodge44||0){
  return Math.max(0,rate-(e.daze?.20:0))
 }
@@ -10964,7 +10996,7 @@ function tick44(key,d,x){
   const raw=(d.values[i]+health)*scale
   if(key==='poison'){piercing+=raw;continue}
   const skip=d.bypass?.[i]
-  const v=raw*(x.frost?1.3:1)/(1+.02*realm*(1-shred)*(1-Number(skip||0)))
+  const v=raw*(x.frost?1.3:1)/(1+.02*(x.monster?(bleed?x.monster.def:x.monster.mdef)/20:realm)*(1-shred)*(1-Number(skip||0)))
   if(fire&&skip)piercing+=v*(b?armor44(b,false,broken,0):1)
   else total+=v*(b?armor44(b,bleed,broken,skip):1)
  }
@@ -11011,6 +11043,7 @@ function tick124(a,key,k,instant=false){
  if(!d||!a.v||!a[key])return
  const b=!k&&lord128()||null
  const state=context44(a,b,clock89.ms,battle<4?tier(data.zone):0,!!(isBoss102(a,k)||king177(k)))
+ if(battle<4)state.monster=defenseTarget44(k)
  const out=tick44(kind44(key),{...d,values:a.layers125?.[key]||Array(a[key]).fill(0)},state)
  if(b)b.shield=out.shield
  const label=key==='fire'?'燃燒 ×'+a.fire:key==='bleed'?'流血':'中毒'
@@ -12388,10 +12421,10 @@ function divineScale44(id,rank){
  const factor=({4:6,7:4,12:7,17:18,20:11,25:9,30:2.6,33:5,38:3,43:1,48:20})[id]||1
  return 1+(factor-1)*late44(rank)
 }
-function grove44(hp,max,rank){
+function grove44(hp,max,rank,wood=0){
  const cost=Math.ceil(max*.02)
  if(hp-cost<Math.ceil(max*.20))return null
- return {cost,damage:Math.round(max*(.05+.35*late44(rank)))}
+ return {cost,damage:Math.round(max*(.05+.35*late44(rank))*(1+Math.max(0,wood)/100))}
 }
 function bodyStrike44(def,mdef){return Math.round(Math.max(0,def)+Math.max(0,mdef))}
 function thorns44(def,mdef){
@@ -12426,7 +12459,7 @@ function pathDescription44(id){
  if(a.mixed)v.push('攻擊招式隨機附一層燃燒、中毒或流血')
  if(a.regen)v.push('命中回復最大氣血 '+a.regen+'%')
  if(a.save)v.push('每場免死一次，保留 '+a.save+'% 氣血')
- if(a.hpHit)v.push('命中附加最大氣血4%至62%，焚生每秒耗血2%傷全敵5%至40%最大氣血，低於20%停用')
+ if(a.hpHit)v.push('命中附加最大氣血4%至62%，焚生每秒耗血2%傷全敵5%至40%最大氣血，套用木系增傷，低於20%停用')
  for(const key of ['火','水','風','雷'])pct(key,key+'傷')
  if(a.cap)v.push('燃燒上限 +'+a.cap)
  if(a.ignite)v.push('火招命中全敵燃燒 +1')
@@ -13184,7 +13217,7 @@ function defenseTarget44(k){
  const a=en[k]
  if(!a)return {guard:0,dodge:0}
  const slot=battle===2?6:en[0]?.pass74||0
- return defenses44(routeIndex101(data.zone)+1,slot,!slot&&!!battle,k,en.length,a.n)
+ return monster44(routeIndex101(data.zone)+1,tier(data.zone),slot,!slot&&!!battle,k,en.length,a.n)
 }
 function enemyGuard(k){return defenseTarget44(k).guard}
 function guardAfterBreak(chance,cut){return Math.max(0,chance-cut)}
@@ -13296,8 +13329,8 @@ function abilityPage(){
  note('每 10 點防禦 VIT 增加 1 魔防，悟性 INT 提升魔攻、魔防及靈力上限。八系增傷另計，物理招式即使有屬性仍採物攻。')+
  head('八系增傷')+'<div class="aGrid">'+Object.keys(colors).map(element).join('')+'</div>'+
  note('點選屬性查看來源。僅試算各系專屬倍率，通用和條件增傷另計。')+
- head('攻擊與暴擊')+grid([['普攻間隔',(2.07/speed84()).toFixed(2)+' 秒'],['普攻暴擊率',pct(actualCrit(0))],['暴擊倍率',pct(critMultiplier(0)*100)],['招式威力下限',pct(stability188()*100)],['物攻加值',points10(Math.round(stat('力量')*1.6)+swiftAttack188(0))],['魔攻加值',points10(Math.round(stat('靈力')*1.6))],['單體附傷',points10(mod('hunt'))],['範圍附傷',points10(mod('cleave'))],['武器攻擊',points10(gear188(0))],['境界穿透',pct(Math.min(100,mod('pierce')))],['普攻增傷',add(mod('basic79'))],['招式增傷',add(mod('art79'))],['屬性招式',add(mod('spell184'))],['魔法增傷',add(gear188(3)*2)],['全傷裝備',add(gear188(5)+gear188(6))],['首領增傷',add(mod('boss79'))],['高血增傷',add(mod('opening79'))],['半血增傷',add(mod('finish'))],['虛弱增傷',add(mod('weak79'))],['異常機率',pct(chance188()*100)]])+
- (k<0?'':head('對戰試算・'+plain73(en[k].n))+grid([['普攻傷害',preview(false)],['暴擊傷害',preview(true)],['敵方迴避',pct(100*evade44(en[k],defenseTarget44(k).dodge))],['實際命中',pct(100*aim44(hitRate188(),en[k],defenseTarget44(k).dodge))],['敵方格擋',pct(enemy)],['破擋後',pct(guardAfterBreak(enemy,cut))]])+note('依目前狀態試算單次普攻，未扣敵方減傷，不含追擊。')+(moves.length?head('出戰招式・單擊傷害')+moves.map(moveRow).join('')+note('以目前目標試算非暴擊單段範圍，未扣減傷，不含持續傷害與後續連擊。'):''))+
+ head('攻擊與暴擊')+grid([['普攻間隔',(2.07/speed84()).toFixed(2)+' 秒'],['普攻暴擊率',pct(actualCrit(0))],['暴擊倍率',pct(critMultiplier(0)*100)],['招式威力下限',pct(stability188()*100)],['物攻加值',points10(Math.round(stat('力量')*1.6)+swiftAttack188(0))],['魔攻加值',points10(Math.round(stat('靈力')*1.6))],['單體附傷',points10(mod('hunt'))],['範圍附傷',points10(mod('cleave'))],['武器攻擊',points10(gear188(0))],['通用透甲',pct(Math.min(100,mod('pierce')))],['物理穿透',pct(mod('physPen'))],['魔法穿透',pct(mod('magicPen'))],['普攻增傷',add(mod('basic79'))],['招式增傷',add(mod('art79'))],['屬性招式',add(mod('spell184'))],['魔法增傷',add(gear188(3)*2)],['全傷裝備',add(gear188(5)+gear188(6))],['首領增傷',add(mod('boss79'))],['高血增傷',add(mod('opening79'))],['半血增傷',add(mod('finish'))],['虛弱增傷',add(mod('weak79'))],['異常機率',pct(chance188()*100)]])+
+ (k<0?'':head('對戰試算・'+plain73(en[k].n))+grid([['力量 STR',defenseTarget44(k).str],['智力 INT',defenseTarget44(k).int],['物防 DEF',defenseTarget44(k).def],['魔防 MDEF',defenseTarget44(k).mdef],['身法 AGI',defenseTarget44(k).agi],['靈巧 DEX',defenseTarget44(k).dex],['普攻傷害',preview(false)],['暴擊傷害',preview(true)],['敵方迴避',pct(100*evade44(en[k],defenseTarget44(k).dodge))],['實際命中',pct(100*aim44(hitRate188(),en[k],defenseTarget44(k).dodge))],['敵方格擋',pct(enemy)],['破擋後',pct(guardAfterBreak(enemy,cut))]])+note('依目前狀態試算單次普攻，未扣敵方減傷，不含追擊。')+(moves.length?head('出戰招式・單擊傷害')+moves.map(moveRow).join('')+note('以目前目標試算非暴擊單段範圍，未扣減傷，不含持續傷害與後續連擊。'):''))+
  head('破擋')+grid([['常駐破擋',pct(cut)],['常駐上限','50%'],['武器',pct(mod('weaponBreak'))],['指環',pct(mod('ringBreak'))],['功法',pct(breakFromBooks())],['上蒼之手',pD(2)?'20%':'未啟用']])+
  moves.filter(breakSkill).map(i=>pair([plain73(skills[i][0])+'・本招破擋',add(breakSkill(i))])).join('')+
  note('命中 93% 起，每點額外靈巧 DEX +0.2 個百分點，最多加 7。裝備與增益可超過 100% 抵銷迴避，實際命中最高 100%。命中後另判格擋，破擋最低減至 0%。上蒼之手觸發時可無視一次格擋。')+

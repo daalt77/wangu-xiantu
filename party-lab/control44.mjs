@@ -83,6 +83,28 @@ export function defenses44(zone,slot,special,k,count,name){
   patrol&&/(影衛|鷹|靈猿)$/.test(name)?8:2
  return {guard,dodge:dodge/100}
 }
+// Effective enemy ratings are derived on demand, including summons and resumed rooms.
+export function monster44(zone,realm,slot,special,k,count,name){
+ const r=Math.max(0,realm||0),z=zone||1
+ const chief=k===0&&!!(slot||special),elite=!slot&&!special&&k===1&&count>=5
+ const type=(z+k)%3-1,quality=chief?4:elite?2:0
+ const initial=defenses44(z,slot,special,k,count,name)
+ const agi=Math.round(initial.dodge*1000)
+ return {base:100+2*r+quality,str:100+2*r+quality+3*type,int:100+2*r+quality-3*type,
+  def:Math.round(20*r*(1+.12*type)+quality),mdef:Math.round(20*r*(1-.12*type)+quality),
+  agi,dex:r*4+quality*2,guard:initial.guard,dodge:agi/1000}
+}
+export function foePower44(d,m,magic){
+ // Map scaling already includes level and class. Only apply the attack specialization.
+ return m?Math.round(d*(magic?m.int:m.str)/m.base):d
+}
+export function foeEvade44(dodge,m){return Math.max(0,dodge-(m?.dex||0)/4000)}
+export function foePierce44(physical,base,typed,body){
+ return Math.min(100,Math.max(base||0,physical?body||0:0)+(typed||0))
+}
+export function foeRating44(m,physical){return (physical?m.def:m.mdef)/20}
+export function beastSkill44(kind,alive){return kind===12&&alive?1.3:1}
+export function extraBook44(active,roll){return active&&roll()<.2?1:0}
 export function evade44(e,rate=e.dodge44||0){
  return Math.max(0,rate-(e.daze?.20:0))
 }

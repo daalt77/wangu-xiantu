@@ -91,6 +91,43 @@ for(const r of rows){
  r.kit=k
  delete r.calculated
 }
+// PICK=1 SAFE=final PAIR_CHECK=1 node party-lab/audit44.cjs party-lab/chosen44.json
+if(process.env.PAIR_CHECK){
+const {act,reset}=await import('./hero.mjs')
+const row=rows.find(x=>x.id===30)
+const results=await p.evaluate(state=>{
+ current=1;wait=async()=>{};auto=false;damage120=draw=logG=cast102=actionBarsG=shine=banner128=()=>{}
+ Object.assign(data,JSON.parse(state));data.zone=trail[111]
+ start(false,2);auto=false
+ for(const key of ['physPen','magicPen']){
+  for(const slot of [0,4,5,6])if(!poolFor184({slot,mods:[],gearTier77:0},1).includes(key))throw Error('pool '+slot)
+  if(range184(key,6)[0]!==3||range184(key,1)[1]!==10)throw Error('range')
+ }
+ const w=worn(0),old=w.mods
+ w.mods=[['physPen',7],['magicPen',8]]
+ if(mod('physPen')!==7||mod('magicPen')!==8||skillScope40(287,()=>mod('physPen')+mod('magicPen'))!==0)throw Error('weapon scope')
+ w.mods=old
+ const res=[]
+ for(const ratio of [.75,.3])for(const critical of [false,true])for(const level of [0,5])for(const i of [0,...data.moves])skillScope40(i,()=>{
+ en[0].v=en[0].max*ratio;clock89.gust44=level;clock89.gustEnd44=99999
+ clock89.gifts44=level?{agi:{v:.25,end:99999}}:{}
+ const v=base122(i,powerForArt(i))
+ res.push([level,i,critical,ratio,directPower(0,v,i,critical,1)])
+ })
+ return res
+},row.record.state)
+for(const [level,i,crit,ratio,want] of results){
+ const c={...row.kit,rotation:[i]},x={build:c}
+ reset(x);x.swings=3;x.time29=0;x.spirit31={started:true,crit};x.gust44=level;x.gustEnd44=99999
+ x.gifts44=level?{agi:{v:.25,end:99999}}:{}
+ const f={hp:1000000*ratio,max:1000000,cell:4,chief:true}
+ let n
+ act(x,[x],[f],()=>.95,(e,d)=>{n??=d;return d})
+ if(n!==want)throw Error(JSON.stringify({level,i,crit,ratio,want,n}))
+}
+console.log('OK 神行普攻、四招、暴擊、半血、身法與雙穿透詞綴',results.length)
+return
+}
 if(!process.env.SOLO){console.log(JSON.stringify(rows.map(({record,...r})=>r)));return}
 
 const cases=rows.filter(x=>picked[x.id]===x.variant&&(!process.env.ONLY||process.env.ONLY.split(',').map(Number).includes(x.id)))

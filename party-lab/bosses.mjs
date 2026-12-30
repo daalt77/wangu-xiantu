@@ -1,7 +1,8 @@
+import {spellHits188} from './rules37.mjs'
 import {weakHit44} from './path44.mjs'
 const weak44=["火", "水", "雷", "風", "劍", "風", "火", "木", "土", "雷", "木", "土", "空間", "水", "木", "空間", "火", "風", "劍", "雷", "劍", "火", "水", "木", "雷", "空間", "空間", "土", "劍", "雷", "火", "風", "土", "木", "雷", "水", "雷", "空間", "火", "木", "風", "劍", "劍", "水", "土", "風", "水", "木", "土", "雷", "空間", "劍", "火", "風", "水", "土", "劍", "土", "火", "雷", "木", "風", "水", "木", "火", "空間", "火", "風", "劍", "土", "水", "土", "木", "水", "劍", "風", "雷", "木", "空間", "劍", "火", "空間", "雷", "水", "雷", "木", "風", "水", "木", "土", "土", "雷", "劍", "雷", "火", "空間", "劍", "土", "空間", "風", "火", "木", "風", "空間", "雷", "土", "劍", "木", "土", "火", "水", "雷"]
 import {path44} from './path44.mjs'
-import {drain44,break44,shred44} from './control44.mjs'
+import {foeEvade44,foePower44,drain44,break44,shred44} from './control44.mjs'
 import {armor44,ward44} from './dot44.mjs'
 import {teamPeriod33} from './encounter.mjs'
 import {confused44,defend37} from './battle-effects.mjs'
@@ -120,7 +121,7 @@ function volley(r,name,raw,all,emit,id=-1,rng=()=>.5,mitigate){
  const target=list.find(x=>e.rage29>now&&x.i===e.tank29&&x.slot===-1)||list.find(x=>b.taunt>now&&x.i===b.tank&&x.slot===-1)||list[b.turn%list.length]
  const hits=[],rage=now<180000?0:1+Math.floor((now-180000)/10000)
  const scale=Math.min(1,.42+.15*b.t+.09*(b.depth-b.t))*(r.players[0].build.rank>=b.t+2?.6:1)
- const base=teamAttack28(b.lord?Math.round(Math.round(raw*scale)*1.386):Math.round(raw*scale),r.players.length===2,r.fight.slot)
+ const base=foePower44(teamAttack28(b.lord?Math.round(Math.round(raw*scale)*1.386):Math.round(raw*scale),r.players.length===2,r.fight.slot),mitigate?.monster?.(e),spellHits188.has(name))
  if(e.confuse188>now){confused44(e,base,ev=>emit(ev,null),mitigate);return}
  for(const {p,i,slot,max} of all?[...list.slice(1),list[0]]:[target]){
   if(!p.hp||!e.hp)continue
@@ -142,7 +143,12 @@ function volley(r,name,raw,all,emit,id=-1,rng=()=>.5,mitigate){
   }
   const hp=p.hp
   if(slot===-1)defend37(e,p,d,rng,ev=>emit(ev,i),name,mitigate,!all)
-  else if(!e.daze||rng()>=.4)p.hp=Math.max(0,p.hp-Math.round(d*(p.id===23?.7:1)))
+  else if(!e.daze||rng()>=.4){
+   const owner=r.players[i],c=owner.build
+   const agi=mitigate?.petAgi44?.(owner)??c.agility??0
+   const dodge=foeEvade44(Math.min(.35,(c.gear?.mods?.petDodge79||0)/100+(73+agi)/1000),mitigate?.monster?.(e))
+   if(rng()>=dodge)p.hp=Math.max(0,p.hp-Math.round(d*(p.id===23?.7:1)))
+  }
   hits.push({i,slot,damage:Math.max(0,hp-p.hp)})
   if(slot>=0&&!p.hp&&p.id===22&&!p.reborn){p.hp=Math.ceil(max*.3);p.reborn=true}
  }

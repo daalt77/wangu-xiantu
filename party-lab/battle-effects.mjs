@@ -1,6 +1,6 @@
 import {giftBuff44} from './divine44.mjs'
 import {swiftDelta44,petEl44,petScale44,thorns44,path44,pathFactor44,pathBonus44,bodyHit44,bodyDefense44,gust44,wardAbsorb44,frostHit44} from './path44.mjs'
-import {discharge44,voidDodge44,voidDamage44,voidTurns44,voidHeal44,voidEvade44,endDaze44,addVolt44,charged44,electric44,daze44,miss44} from './control44.mjs'
+import {foePower44,foeEvade44,discharge44,voidDodge44,voidDamage44,voidTurns44,voidHeal44,voidEvade44,endDaze44,addVolt44,charged44,electric44,daze44,miss44} from './control44.mjs'
 import {cap44,add44,value44,context44,tick44} from './dot44.mjs'
 import {guardedDamage42,shock37,guardCheck37,counter37,spellHits188} from './rules37.mjs'
 import {growth29,inherit29,cast29,routes29,titles29,level29} from './beast29.mjs'
@@ -158,7 +158,7 @@ export function defend37(e,p,d,rng,emit,name='',mitigate,single=true){
  const dodge=giftBuff44(p,'windDodge',now)+Math.min(.6,giftBuff44(p,"avoid",now)+(p.build.agility||0)*((1+.05*gust44(p,now))*(1+giftBuff44(p,'agi',now))-1)/1000+voidDodge44(p.build.physique)+boost29(p,'dodge')+(g?.dodge??((stats.閃避||0)/100))+(active(p,11)?.05:0)+(p.eyesUntil37>now?.25:0)+(p.spirit31?.dodge?.15:0))
  const forced=p.forceDiv44||p.ward||p.guardTurns37>0
  let firstRoll44
- const roll=guardCheck37(g||{disabled:path44(p.build.physique).noGuard,limit:90,base:(stats.格擋||0)+(path44(p.build.physique).guard||0),spell:0},magic,giftBuff44(p,'guard',now)+(p.blockUntil37>now?20:0)+100*boost29(p,'block'),forced,miss44(e,now,dodge),()=>{const x=rng();firstRoll44??=x;return x})
+ const roll=guardCheck37(g||{disabled:path44(p.build.physique).noGuard,limit:90,base:(stats.格擋||0)+(path44(p.build.physique).guard||0),spell:0},magic,giftBuff44(p,'guard',now)+(p.blockUntil37>now?20:0)+100*boost29(p,'block'),forced,miss44(e,now,foeEvade44(dodge,mitigate?.monster?.(e))),()=>{const x=rng();firstRoll44??=x;return x})
  const counterDiv=(n,name)=>{
   if(!n||!e.hp)return
   const hits=[],damage=absorb(e,mitigate?mitigate(e,n,p,null,hits):n)
@@ -267,7 +267,7 @@ export function enemyTurn(e,p,rng,emit,chief=null,casting=false,mitigate){
  const bound=!!e.bind||e.bind29>p.time29,scale=e.frail?.75:1,sealed=!!e.locked
  for(const k of casting?(blocked?['stun37','ice']:[]):['stun37','locked','ice','paralysis','bind','frail','weak'])if(e[k])e[k]--
  if(chief){chief(blocked,bound,scale,sealed);if(!casting)endDaze44(e);return}
- const d=Math.round(e.basic*scale)
+ const d=foePower44(Math.round(e.basic*scale),mitigate?.monster?.(e),false)
  if(!blocked&&e.confuse188>p.time29)confused44(e,d,emit,mitigate)
  else if(!blocked)defend37(e,p,d,rng,emit,"",mitigate)
  endDaze44(e)

@@ -54,7 +54,7 @@ export function tick44(key,d,x){
   const raw=(d.values[i]+health)*scale
   if(key==='poison'){piercing+=raw;continue}
   const skip=d.bypass?.[i]
-  const v=raw*(x.frost?1.3:1)/(1+.02*realm*(1-shred)*(1-Number(skip||0)))
+  const v=raw*(x.frost?1.3:1)/(1+.02*(x.monster?(bleed?x.monster.def:x.monster.mdef)/20:realm)*(1-shred)*(1-Number(skip||0)))
   if(fire&&skip)piercing+=v*(b?armor44(b,false,broken,0):1)
   else total+=v*(b?armor44(b,bleed,broken,skip):1)
  }
