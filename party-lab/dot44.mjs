@@ -1,7 +1,7 @@
 import {shred44,charged44} from './control44.mjs'
 // Also embedded verbatim (without exports) for the offline entry. See dot44.test.mjs.
 export const rules44={fire:[4,15,3],poison:[15,30,5],bleed:[6,20,4]}
-export function cap44(key,bonus){const [base,limit]=rules44[key];return Math.min(limit,base+bonus)}
+export function cap44(key,bonus,body){const [base,limit]=rules44[key];return Math.min(limit,base+bonus)+(key==='poison'&&body===25?10:0)}
 export function value44(key,base,rank,strong,fire,rune){
  const boost=strong?1.15:1
  if(key==='bleed')return Math.round(base*.10)
@@ -10,7 +10,7 @@ export function value44(key,base,rank,strong,fire,rune){
 export function add44(d,key,cap,n,value,body){
  if(body===25&&key==='poison')value*=4
  const flags=d.bypass??=d.values.map(()=>false)
- d.cap=Math.min(rules44[key][1],Math.max(d.cap||0,cap))
+ d.cap=Math.min(key==='poison'&&(body===25||d.cap>30)?40:rules44[key][1],Math.max(d.cap||0,cap))
  d.left=rules44[key][2]
  const bypass=key==='fire'?body===17:key==='bleed'?({32:.6,41:.5,42:.70,43:.75}[body]||0):0
  while(n-->0){

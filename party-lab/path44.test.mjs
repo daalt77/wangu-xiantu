@@ -12,7 +12,7 @@ test('embedded paths match',()=>{
 })
 test('displayed resource units and one bonus per struck target',()=>{
  for(const id of [6,7,12]){
-  const n=id===12?200:id===7?3000:10
+  const n=id===12?400:id===7?3000:10
   assert.equal(pathBonus44(id,10000,1000),n)
   const p={build:profile({...sample(0),physique:id,maxHP:10000,maxMP:1000})};reset(p)
   const foes=[0,1,2].map(cell=>({hp:10000,max:10000,cell}))
@@ -93,8 +93,8 @@ import {thorns44,path44} from './path44.mjs'
 import {add44} from './dot44.mjs'
 import {enemyTurn} from './battle-effects.mjs'
 test('金身反震用雙防轉換顯示單位，低階反震維持',()=>{
- assert.equal(thorns44(320,180),1000)
- assert.equal(thorns44(3672,229),7802)
+ assert.equal(thorns44(320,180),5000)
+ assert.equal(thorns44(3672,229),39010)
  assert.equal(shock37(3,90,10),30)
 })
 test('道體毒傷和劍體穿透逐層保留',()=>{

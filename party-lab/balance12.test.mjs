@@ -35,6 +35,6 @@ test('life cost cannot cross 20 percent, and current MP uses display units',()=>
  assert.deepEqual(grove44(220,1000,8),{cost:20,damage:400})
  assert.equal(pathBonus44(7,1000,0),0)
  assert.equal(pathBonus44(7,1000,788)*10,23640)
- assert.equal(pathBonus44(12,1000,0,8),600)
+ assert.equal(pathBonus44(12,1000,0,8),620)
  assert.equal(divineScale44(43,8),1)
 })

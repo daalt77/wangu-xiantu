@@ -6775,7 +6775,7 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  const targets=basic||wave?targets177(a,b||a,basic):null
  if(targets)count=targets.length
  if(boss)raw=Math.round(power177(raw,basic,wave,heavy,id,count,a,scale177)*difficulty187())
- if(b)raw=Math.round(raw*1.2)
+ if(b)raw=Math.round(raw*1.26)
  if(battle<4&&pair109())raw=teamPower37(raw,true,battle||en[0]?.pass74)
 
  if(a.frail188>clock89.ms&&scale177===1&&!(id>=0&&a.frail55))raw=Math.round(raw*.75)
@@ -6847,7 +6847,7 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  logHit(a.n,name||'普攻',j===3?data.name:team[j].name,d)
  let label=guardSign==='格擋'?'格擋':evade?'閃避':d?'−'+d:outcome.text||'抵消'
  if(guardSign==='格擋'){
- ward=false;h-=d;lost56(d);if(h)onGuard()
+ ward=false;h-=d;lost56(d);if(h){onGuard();if(id49()===4)h=Math.min(hpMax(),h+Math.round(hpMax()*.01))}
  if(h&&dao42(115))shield45=daoShield42(shield45,hpMax(),hpMax()*.05)
  const counter=counter37(power,defenseRating188(false),hpMax(),hasP(115),hasP(102))
  const before=a.v
@@ -10609,7 +10609,7 @@ function passiveMenu(){
  const caps=Object.entries(dots124).map(([key,[,,,name]],j)=>'<span style="color:'+['#abe798','#ff9b94','#ffbf72'][j]+'">'+name+' '+limit124(key)+' 層</span>').join('')
  show(detailStyle23()+'<div class="ink23"><h2>功法被動　'+ids.length+' / '+(3+capacity30())+'</h2>'+btn('管理圓滿傳承　'+inherited30().length+' / '+capacity30(),'manage30()','gold action')+(rows||'<p>暫無生效被動，入門後設為主修或輔修即可啟用。</p>')+
  '<b>每名敵人的疊層上限</b><div class="chips23">'+caps+'</div>'+btn('更換功法','changeManual()','action')+
- '<details><summary>傷害與持續時間</summary><p>中毒　基礎傷害 10%＋30＋每大境界 15，真傷 5 回合。</p><p>流血　基礎傷害 10%＋最大氣血 0.3%（王 0.08%，每回合比例合計至多 1.5%），4 回合。易傷增傷 20%，破甲增傷 25%。</p><p>燃燒　基礎傷害 25%，3 回合，滿層強火取代弱火。</p><p>一回合按目標的一次正常行動計算，追加攻擊與吟唱不另扣回合。戰鬥時間按 75% 推進。寒氣每層減速 5%，8 戰鬥秒內疊滿 5 層轉冰凍。同類一起刷新，同行取較高上限。燃燒、中毒、流血最多 15、30、20 層。</p></details></div>')
+ '<details><summary>傷害與持續時間</summary><p>中毒　基礎傷害 10%＋30＋每大境界 15，真傷 5 回合。</p><p>流血　基礎傷害 10%＋最大氣血 0.3%（王 0.08%，每回合比例合計至多 1.5%），4 回合。易傷增傷 20%，破甲增傷 25%。</p><p>燃燒　基礎傷害 25%，3 回合，滿層強火取代弱火。</p><p>一回合按目標的一次正常行動計算，追加攻擊與吟唱不另扣回合。戰鬥時間按 75% 推進。寒氣每層減速 5%，8 戰鬥秒內疊滿 5 層轉冰凍。同類一起刷新，同行取較高上限。燃燒、中毒、流血最多 15、30、20 層，純陰道體中毒最高40層。</p></details></div>')
 }
 function passiveInfo(i){
  const b=library[i]
@@ -10904,7 +10904,7 @@ function endDaze44(e){
 
 // Also embedded verbatim (without exports) for the offline entry. See dot44.test.mjs.
 const rules44={fire:[4,15,3],poison:[15,30,5],bleed:[6,20,4]}
-function cap44(key,bonus){const [base,limit]=rules44[key];return Math.min(limit,base+bonus)}
+function cap44(key,bonus,body){const [base,limit]=rules44[key];return Math.min(limit,base+bonus)+(key==='poison'&&body===25?10:0)}
 function value44(key,base,rank,strong,fire,rune){
  const boost=strong?1.15:1
  if(key==='bleed')return Math.round(base*.10)
@@ -10913,7 +10913,7 @@ function value44(key,base,rank,strong,fire,rune){
 function add44(d,key,cap,n,value,body){
  if(body===25&&key==='poison')value*=4
  const flags=d.bypass??=d.values.map(()=>false)
- d.cap=Math.min(rules44[key][1],Math.max(d.cap||0,cap))
+ d.cap=Math.min(key==='poison'&&(body===25||d.cap>30)?40:rules44[key][1],Math.max(d.cap||0,cap))
  d.left=rules44[key][2]
  const bypass=key==='fire'?body===17:key==='bleed'?({32:.6,41:.5,42:.70,43:.75}[body]||0):0
  while(n-->0){
@@ -10974,7 +10974,7 @@ function kind44(key){return key==='poison55'?'poison':key}
 const dots124={poison55:[15,82,105,'中毒'],bleed:[6,84,106,'流血'],fire:[4,83,112,'燃燒']}
 function limit124(key){
  const [base,minor,major]=dots124[key]
- return cap44(kind44(key),(key==='fire'&&dao42(112)?1:0)+cap31(load31(),key)+(key==="fire"?path44(id49()).cap||0:0)+(key==="bleed"?style188(1):0)+(key==="poison55"?Math.floor(mod("venom184")):0)+Number(hasP(minor))+2*Number(hasP(major)))
+ return cap44(kind44(key),(key==='fire'&&dao42(112)?1:0)+cap31(load31(),key)+(key==="fire"?path44(id49()).cap||0:0)+(key==="bleed"?style188(1):0)+(key==="poison55"?Math.floor(mod("venom184")):0)+Number(hasP(minor))+2*Number(hasP(major)),id49())
 }
 // One timer per enemy and ailment. Retain the strongest contributor's cap until expiry.
 function write124(a,key,count,left,cap,who){
@@ -11609,7 +11609,7 @@ function merge123(x,y,who){
   const vals=y.dots?.[key]
   if(!Array.isArray(vals)||vals.length!==4||!vals.slice(0,3).every(Number.isInteger))continue
   const [count,left,cap]=vals
-  if(cap<(key==='poison55'?10:base)||cap>rules44[kind44(key)][1]||count<1||count>cap||left<1||left>rules44[kind44(key)][2])continue
+  if(cap<(key==='poison55'?10:base)||cap>(key==='poison55'?40:rules44[kind44(key)][1])||count<1||count>cap||left<1||left>rules44[kind44(key)][2])continue
   if(key!=='bleed'||vals[3]?.length){
    const values=vals[3]
    if(!Array.isArray(values)||values.length!==count||values.some(n=>!Number.isInteger(n)||n<1||n>1000000))continue
@@ -12040,7 +12040,7 @@ function banner128(){
  node.textContent=time+' ｜ '+(casting?'可打斷・':'')+(b.phase?'第'+(b.phase+1)+'階・':'')+(b.cast!=null?(b.pulses?'施放':'詠唱')+' '+rites128[b.cast][0]+' '+Math.max(0,((clock89.due.e0-ms)/1000)+(b.pulses||1)-1).toFixed(1)+'秒':b.until>ms?b.note:'將施 '+rites128[id][0]+' '+(a.charge84||0)+'/'+needLord128(b))
 }
 function needLord128(b){return b.phase&&(b.id===10||b.r<4)?2:3}
-function interval128(b){return (en[0]?.slow188>clock89.ms?1/.7:1)*(b.id===10?1550:2250)/1.05/(1+b.rush*.08+(b.id===10&&b.phase?.25:0)+(b.phase===2?.2:0))}
+function interval128(b){return (en[0]?.slow188>clock89.ms?1/.7:1)*(b.id===10?1550:2250)/1.1025/(1+b.rush*.08+(b.id===10&&b.phase?.25:0)+(b.phase===2?.2:0))}
 function cancel128(b){
  if(b.cast==null)return
  tell128(b,'打斷・'+rites128[b.cast][0])
@@ -12222,7 +12222,7 @@ function castEffect128(b,id,power){
 function badTick128(b){
  const now=clock89.ms
  const fixed=(b.bad.毒>now?b.poison*Math.round(30+15*b.r):0)+(b.bad.火>now?b.burn*Math.max(1,Math.round(b.fireBase197*.2)):0)
- const damage=max=>Math.round(1.2*(fixed+(b.bad.血>now?b.cuts197*Math.max(1,Math.round(max*.01)):0)))
+ const damage=max=>Math.round(1.26*(fixed+(b.bad.血>now?b.cuts197*Math.max(1,Math.round(max*.01)):0)))
  const d=damage(hpMax())
  if(!d)return
  h=Math.max(0,h-d)
@@ -12351,9 +12351,9 @@ function describe10(){
 const paths44=[
  {guard:5},{guard:8,def:15,dr:5},{guard:10,def:20,dr:8,shock:15},{guard:12,def:25,dr:10,shock:30},{guard:15,def:80,dr:15,dualShock:1},
  {noGuard:1,hp:30,all:20},{noGuard:1,hp:50,all:30,mpHit:10},{noGuard:1,hp:75,all:35,mpHit:30,mixed:1},
- {hp:15},{hp:25,regen:2},{hp:50,regen:3},{hp:75,regen:3,save:1},{hp:100,regen:4,save:30,hpHit:2},
+ {hp:15},{hp:25,regen:2},{hp:50,regen:3},{hp:75,regen:3,save:1},{hp:100,regen:4,save:30,hpHit:4},
  {火:15},{火:20,cap:1},{火:25,cap:2,ignite:1},{火:30,cap:3,ignite:1,burnBack:1},{火:40,cap:4,ignite:1,burnBack:1,trueFire:1,regen:1},
- {火:15,水:15,cross:1},{火:25,水:25,cross:1,blast:100},{火:35,水:35,cross:1,blast:180,reflect:15,attributes:15,twin:1},
+ {火:15,水:15,cross:1},{火:25,水:25,cross:1,blast:100},{火:35,水:35,cross:1,blast:350,reflect:15,attributes:25,twin:1},
  {水:15,heal:10},{水:20,heal:20,fast:1},{水:25,heal:25,fast:1,over:100},{水:30,heal:30,fast:1,over:120,toxin:1},{水:40,heal:40,fast:1,over:1000,toxin:1,mana:10},
  {風:15,speed:5},{風:20,agi:15,speed:8},{風:25,agi:20,speed:10,gust:1},{風:30,agi:25,speed:12,gust:1,swift:1},{風:35,agi:30,speed:15,gust:1,swift:1,repeat:20},
  {agi:10,雷:15,cut:1},{agi:20,雷:25,cut:1,pierce:60},{agi:30,雷:35,cut:1,shatter:1,short:1,purple:1},
@@ -12388,7 +12388,7 @@ function grove44(hp,max,rank){
 }
 function thorns44(def,mdef){
  // Ratings are displayed as-is, damage uses ten displayed points per internal unit.
- return Math.round((Math.max(0,def)+Math.max(0,mdef))*20/10)
+ return Math.round((Math.max(0,def)+Math.max(0,mdef))*100/10)
 }
 function confuseTaiji44(id,e,now,boss){
  if(id!==20||e.taijiReady44>now)return
@@ -12413,12 +12413,12 @@ function pathDescription44(id){
  pct('guard','格擋');pct('def','防禦');pct('dr','減傷')
  if(a.shock)v.push((id===4?'全體':'')+'格擋反震 '+a.shock+'%')
  pct('hp','氣血');pct('all','傷害')
- if(a.dualShock)v.push('全體格擋反震（物理防禦力＋魔法防禦力）×2000%')
+ if(a.dualShock)v.push('全體格擋反震（物理防禦力＋魔法防禦力）×10000%，格擋存活回復最大氣血1%')
  if(a.mpHit)v.push(id===7?'命中附加目前靈力 ×30 傷害':'命中附加最大靈力 '+a.mpHit+'% 傷害')
  if(a.mixed)v.push('攻擊招式隨機附一層燃燒、中毒或流血')
  if(a.regen)v.push('命中回復最大氣血 '+a.regen+'%')
  if(a.save)v.push('每場免死一次，保留 '+a.save+'% 氣血')
- if(a.hpHit)v.push('命中附加最大氣血2%至60%，焚生每秒耗血2%傷全敵5%至40%最大氣血，低於20%停用')
+ if(a.hpHit)v.push('命中附加最大氣血4%至62%，焚生每秒耗血2%傷全敵5%至40%最大氣血，低於20%停用')
  for(const key of ['火','水','風','雷'])pct(key,key+'傷')
  if(a.cap)v.push('燃燒上限 +'+a.cap)
  if(a.ignite)v.push('火招命中全敵燃燒 +1')
@@ -12433,7 +12433,7 @@ function pathDescription44(id){
  pct('heal','主動治療')
  if(a.fast)v.push('治療後下次蓄力 −1')
  if(a.over)v.push('自身主動治療及神通全隊溢療轉傷 '+a.over+'%')
- if(a.toxin)v.push(id===25?'水攻附毒、中毒傷害 +300%':'水攻附毒')
+ if(a.toxin)v.push(id===25?'水系招式附毒3層、中毒傷害 +300%、中毒上限額外10層（最高40層）':'水攻附毒')
  if(a.mana)v.push('施招回靈 10')
  pct('agi','身法');pct('speed','攻速')
  if(a.gust)v.push('風招疾風 +5% 身法，10 秒至多 5 層')
@@ -12455,7 +12455,7 @@ function pathDescription44(id){
 }
 function pathBonus44(id,hp,mp,rank=0){
  if(id===7)return Math.round(Math.max(0,mp)*3)
- if(id===12)return Math.round(hp*(.02+.58*late44(rank)))
+ if(id===12)return Math.round(hp*(.04+.58*late44(rank)))
  const a=path44(id)
  return Math.round(hp*(a.hpHit||0)/100+mp*(a.mpHit||0)/1000)
 }
@@ -12470,7 +12470,7 @@ function bodyHit44(id,i,el,e,now,rng,io){
  if(i&&a.mixed)io.dot(['fire','poison','bleed'][Math.floor(rng()*3)])
  if(i&&a.cut)io.dot('bleed')
  if(i&&a.shatter)e.break29=now+6000
- if(a.toxin&&el==='水')io.dot('poison')
+ if(a.toxin&&el==='水')io.dot('poison',id===25&&i?3:1)
  if(!i&&a.volt&&rng()<a.volt/100)io.volt(1)
  if(a.cross){
   if(el==='火'){
@@ -12855,7 +12855,7 @@ for(const [first,names,element,scope,power,counts,details] of [
  [10,'生命之泉 生命之河 生命長河','木','全體',[100,150,320],null,Array(3).fill('消耗最大氣血20%，以消耗量計傷，氣血不足保留蓄力')],
  [15,'烈日焚空 大日金烏 焚天滅世','火','全體',[200,280,360],null,['燃燒2層、火傷+15% 6秒','燃燒3層、立即結算1次、火傷+25% 6秒','燃燒4層、立即結算2次、火傷+30% 8秒']],
  [18,'冰火雙生 兩儀輪轉 陰陽逆轉','火','全體',[100,140,180],[2,2,2],['燃燒寒氣各1、爆裂80%','燃燒寒氣各2、爆裂150%、降攻15% 6秒','燃燒寒氣各3、爆裂250%不耗層、降攻20% 6秒、回血10%']],
- [23,'靈泉洗髓 月華聖泉 天降甘霖','水','全體',[120,170,220],null,['全隊治療150%、淨化1、自回靈5%','全隊治療220%、淨化2、自回靈10%、中毒2層','全隊治療300%、淨化、回靈10%、護盾10%、中毒3層']],
+ [23,'靈泉洗髓 月華聖泉 天降甘霖','水','全體',[120,170,220],null,['全隊治療150%、淨化1、自回靈5%','全隊治療220%、淨化2、自回靈10%、中毒2層','全隊治療300%、淨化、回靈10%、護盾10%、中毒8層']],
  [28,'風刃連斬 神行無影 神行百變','風','隨機',[90,90,90],[4,6,8],['身法+15%、攻速+10% 6秒','身法+20%、攻速+15% 6秒、疾風+2','身法+25%、攻速+10%、迴避+10百分點（可達70%）8秒、疾風滿層、下次一般攻擊招式追加50%']],
  [31,'破空雷刃 墮天雷獄 太初寂滅','雷','全體',[190,260,340],null,['流血2、感電1、破甲40% 6秒','流血3、感電2、破甲40% 8秒、紫金渾雷120%','流血4、感電3、破甲70% 6秒、結算流血、紫金渾雷170%']],
  [36,'萬鈞落雷 天雷鎮魔 九天鎮魔雷','雷','全體',[220,300,400],null,['感電2、雷傷+15% 6秒','感電3、滿層引爆、主目標落雷80%×2','感電5、引爆後留2層、主目標落雷100%×3']],
@@ -12925,7 +12925,7 @@ function divineTurn44(x,basic,io){
     if(j){e.weakenDiv44=now+6000;e.weakenPct44=j===1?.15:.2}
    }
   }
-  if(f===23&&j)io.dot(e,'poison',j+1)
+  if(f===23&&j)io.dot(e,'poison',j===2?8:j+1)
   if(f===31){
    io.dot(e,'bleed',j+2);addVolt44(e,now,j+1)
    const key=j===2?'strongDiv44':'break29'
@@ -13060,7 +13060,7 @@ function after49(i,before,targets,mpHit44=m){
  const added=pathBonus44(id,hpMax(),id===7?mpHit44:mpMax(),rank())
  en.forEach((a,k)=>{
   if(!a.v)return
-  const dot=key=>stack124(a,key==='poison'?'poison55':key,1,3,data.name,atk(i),true)
+  const dot=(key,n=1)=>stack124(a,key==='poison'?'poison55':key,n,3,data.name,atk(i),true)
   if(card.ignite&&e==='火')dot('fire')
   if(!targets.includes(k))return
   if(added)strike(k,added,card.hpHit?'長青附傷':'霸泉附傷')

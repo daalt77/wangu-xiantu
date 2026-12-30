@@ -43,7 +43,7 @@ export function stack(c,e,key,rng,base=c.attack+(c.gear?.attack||0)||0,count=1,l
  if(!e.hp||!forced&&!proc(c,rng))return
  const bonus=({fire:(path44(c.physique).cap||0)+(c.dao42?.includes(112)?1:0),bleed:c.bleedStyle||0,poison:Math.floor(mod(c,'venom184'))})[key]+(c.extraCap?.[key]||0)
  const d=(e.dots??={})[key]??={values:[]}
- add44(d,key,cap44(key,bonus),count,value44(key,base,c.rank,c.strongDot,mod(c,'e79火')+(path44(c.physique).火||0),c.fireRune||0),c.physique)
+ add44(d,key,cap44(key,bonus,c.physique),count,value44(key,base,c.rank,c.strongDot,mod(c,'e79火')+(path44(c.physique).火||0),c.fireRune||0),c.physique)
 }
 export function onHit(c,a,e,v,rng,first=true,now=0,others=[],discharged=false){
  if(!e.hp)return
@@ -90,7 +90,7 @@ export function after(p,a,foes,hits,rng,mitigate,over=0,healed=false,mpHit44=p.m
   if(card.regen&&!(b===17&&[5,7].includes(i)))clampHeal(p,Math.ceil(c.maxHP*card.regen/100))
   const added=pathBonus44(b,c.maxHP,b===7?mpHit44:c.maxMP,c.rank)
   for(const e of foes)if(e.hp){
-   const dot=key=>stack(c,e,key,rng,attack,1,3,true)
+   const dot=(key,n=1)=>stack(c,e,key,rng,attack,n,3,true)
    if(card.ignite&&el==='火')dot('fire')
    if(!struck.has(e.cell))continue
    extra(e,added,card.hpHit?'長青附傷':'霸泉附傷',true)
@@ -196,6 +196,7 @@ export function defend37(e,p,d,rng,emit,name='',mitigate,single=true){
  const taken=before-p.hp
  if(blocked){
   if(p.hp&&p.build.dao42?.includes(115))p.shield=Math.max(p.shield||0,Math.min(Math.floor(p.build.maxHP*.2),(p.shield||0)+Math.floor(p.build.maxHP*.05)))
+  if(p.hp&&p.build.physique===4)p.hp=Math.min(p.build.maxHP,p.hp+Math.round(p.build.maxHP*.01))
   if(p.hp&&g){
    p.hp=Math.min(p.build.maxHP,p.hp+g.hp)
    p.mp=Math.min(p.build.maxMP,p.mp+g.mp)

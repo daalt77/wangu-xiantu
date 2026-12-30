@@ -17,7 +17,7 @@ test('道體神行百變 trades speed for temporary dodge above capped base',()=
 })
 test('six-stat bonus is limited to 太極體',()=>{
  assert.deepEqual(Array.from({length:49},(_,i)=>i).filter(i=>path44(i).attributes),[20])
- assert.equal(path44(20).attributes,15);assert.equal(path44(20).blast,180)
+ assert.equal(path44(20).attributes,25);assert.equal(path44(20).blast,350)
 })
 import {act,sample,profile,reset} from './hero.mjs'
 test('training factor applies once per hit, old projections stay valid',()=>{

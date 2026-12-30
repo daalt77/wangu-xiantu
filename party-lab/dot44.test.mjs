@@ -45,3 +45,12 @@ test('all 30 traits, cast phases, break, resistance cycle, guards and repeated e
   if(i===16)assert.equal(ward44(b,physical,100,5,'火'),.88)
  }
 })
+test('純陰額外十層，其他來源保留已建立的共用上限',()=>{
+ assert.equal(cap44('poison',0,25),25)
+ assert.equal(cap44('poison',100,25),40)
+ assert.equal(cap44('poison',100,24),30)
+ const d={values:[]}
+ add44(d,'poison',40,39,1,25)
+ add44(d,'poison',30,3,1,24)
+ assert.equal(d.values.length,40)
+})
