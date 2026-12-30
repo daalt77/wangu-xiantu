@@ -39,7 +39,7 @@ const layout=`
 #live25 .pets33{height:19%;display:flex;gap:2px}
 #live25 .pets33:empty{display:none}
 #live25 .pets33 .pet26{position:relative;flex:none;width:49%;height:100%;border-radius:3px}
-#live25 .pets33 img{height:calc(100% - 5px);width:100%}
+#live25 .pets33 img{height:calc(100% - 11px);width:100%}
 #live25 .pets33 progress{width:100%;margin:0}
 #live25 .pets33 progress::-webkit-progress-value{background:#efb643}
 #live25.play26 .bank26{display:none}
@@ -70,6 +70,12 @@ body main:not(.reading):has(#live25) #scroll{display:none!important}
 #live25.play26 .enemy26{line-height:1.05;font-size:clamp(11px,3.2vw,15px)}
 #live25.play26 .enemy26 progress{margin:1px auto}
 #live25.play26 .notify21[hidden]{display:none!important}
+#live25.play26 .pets33 .pet26 progress{display:block;position:static!important;height:4px;margin:0;width:100%;accent-color:#efb643}
+#live25.play26 .pets33 .pet26 .hp35{height:6px;margin:0 0 1px;accent-color:#e94e42}
+#live25.play26 .pets33 .pet26 .hp35::-webkit-progress-value{background:linear-gradient(#ff8572,#ba211d)}
+#live25.play26 section[data-controls]{grid-template-columns:1fr auto 1fr;height:43px;flex:none;font-variant-numeric:tabular-nums}
+#live25.play26 section[data-controls]>span{white-space:nowrap;font-size:clamp(10px,3vw,13px)}
+#live25.play26 .banner26{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
 body:has(#live25.play26) #next{display:none!important}
 `
 function draw26(root,arena,v,api){
@@ -79,10 +85,12 @@ function draw26(root,arena,v,api){
  const order=[...v.party].sort((a,b)=>Number(b.self)-Number(a.self))
  if(fresh){
   root.classList.add('play26')
-  root.style.backgroundImage='linear-gradient(#09102155,#080d1980),url("./領地場景/'+v.fight.name+'.webp")'
+  if(arena.dataset.zone!==String(v.zone))root.style.backgroundImage='linear-gradient(#09102155,#080d1980),url("./領地場景/'+v.fight.name+'.webp")'
+  arena.dataset.zone=String(v.zone)
   arena.dataset.match=key
-  arena.innerHTML='<div class="banner26"></div><div class="foes26"></div><div class="hero21"></div><div class="bank26"></div>'
+  if(!arena.children.length)arena.innerHTML='<div class="banner26"></div><div class="foes26"></div><div class="hero21"></div><div class="bank26"></div>'
   const field=arena.children[1]
+  field.replaceChildren()
   for(const [i,e] of v.fight.enemies.entries()){
    const n=document.createElement('div')
    n.className='enemy26';n.dataset.cell=e.cell
@@ -97,29 +105,37 @@ function draw26(root,arena,v,api){
    }
    field.append(n)
   }
+  const roster=JSON.stringify(order.map(p=>[p.identity,p.pets?.map(u=>[u.id,u.stage29,u.slot])]))
+  if(arena.dataset.roster!==roster||!arena.children[2].childElementCount){
+   arena.dataset.roster=roster
+   arena.children[2].replaceChildren()
   for(const p of order){
    const card=document.createElement('article')
    card.innerHTML='<div class="pets33"></div>'+api.portrait(p.identity)+'<strong></strong><small></small>'+['#b12d21','#195eae','#997522'].map(c=>'<small class="stat33" style="--ink:'+c+'"></small>').join('')
    card.querySelector('strong').textContent=p.identity.name
    for(const u of p.pets||[]){
     const pet=document.createElement('div');pet.className='pet26';pet.style.opacity=u.hp?'1':'.45'
-    const img=document.createElement('img');img.src=api.petSrc(u.id,u.stage29||0);img.alt=u.name;pet.append(img,document.createElement('progress'));card.firstChild.append(pet)
+    const img=document.createElement('img');img.src=api.petSrc(u.id,u.stage29||0);img.alt=u.name;const hp=document.createElement('progress'),charge=document.createElement('progress')
+    hp.className='hp35';charge.className='charge35'
+    hp.setAttribute('aria-label',u.name+' 氣血');charge.setAttribute('aria-label',u.name+' 蓄力')
+    pet.append(img,hp,charge);card.firstChild.append(pet)
    }
    arena.children[2].append(card)
   }
   if(order.length===1)arena.children[2].insertAdjacentHTML('beforeend','<article style="display:grid;place-content:center;color:#f6d99c">＋ 等待同行</article>')
+  }
  }
  const serial=arena.serial26??Infinity
  arena.serial26=v.events.at(-1)?.serial??0
  const events=v.events.filter(e=>e.serial>serial&&e.wave===v.wave).slice(-20)
- const now=performance.now(),gap=Math.min(500,3600/Math.max(1,events.length))
+ const now=performance.now(),gap=Math.min(180,770/Math.max(1,events.length))
  const cells=new Map([...arena.querySelectorAll('[data-cell]')].map(n=>[+n.dataset.cell,n]))
  const boss=arena.querySelector('.boss26'),chief=v.fight.enemies[0]?.cell
  const dest=cell=>cell===chief&&boss||cells.get(cell)
  events.forEach((e,i)=>{
   for(const hit of e.hits||[]){
    const n=cells.get(hit.cell)
-   if(n&&hit.damage)n.hold28=Math.max(n.hold28||0,now+i*gap+1550)
+   if(n&&hit.damage)n.hold28=Math.max(n.hold28||0,now+i*gap+900)
   }
  })
  const rage=v.fight.boss?.lord&&v.battleMs>=180000?20*(1+Math.floor((v.battleMs-180000)/10000)):0
@@ -146,8 +162,11 @@ function draw26(root,arena,v,api){
   labels[2].textContent='靈力 '+p.mp+'/'+p.maxMP
   labels[3].textContent=stat?.label||'同行經驗 +'+(p.earned32||0)
   ;[100*p.hp/p.maxHP,100*p.mp/p.maxMP,stat?.pct||0].forEach((pct,j)=>labels[j+1].style.setProperty('--fill',pct+'%'))
-  n.querySelectorAll('.pet26 progress').forEach((bar,j)=>{
-   const u=p.pets[j];bar.value=u.charge/4;bar.parentNode.style.opacity=u.hp?'1':'.45'
+  n.querySelectorAll('.pet26').forEach((pet,j)=>{
+   const u=p.pets[j],hp=pet.querySelector('.hp35'),charge=pet.querySelector('.charge35')
+   hp.max=u.max;hp.value=u.hp;hp.title='氣血 '+api.points10(u.hp)+' / '+api.points10(u.max)
+   charge.max=4;charge.value=u.charge;charge.title='蓄力 '+u.charge+' / 4'
+   pet.style.opacity=u.hp?'1':'.45'
   })
  })
  events.forEach((e,i)=>setTimeout(()=>{
@@ -189,12 +208,21 @@ export function delta(a,v){
  if(items.reduce((s,x)=>s+x.n,0)!==diff(v.drops,a.drops))throw Error('count')
  return {xp:diff(v.xp,a.xp),stones:diff(v.stones,a.stones),items}
 }
+export const cadence35=slot=>slot===6?800:1000
 export function connect(api){
  const {root,portrait,url,load,credentials,project,apply,prepare}=api
  if(!api.signature){root.textContent="請重新整理至 v2.0.26，您的隊伍會保留。";return ()=>{}}
  let busy=false,timer,room,stopped=false,queued=false,pending=null,lastBuild=null
  root.innerHTML='<style>'+css.replaceAll('#trial21','#live25')+layout+'</style><h2>雲端戰場</h2><div class="notify21" role="status"></div><div class="screen"></div><section></section>'
  const note=root.querySelector('.notify21'),arena=root.querySelector('.screen'),actions=root.querySelector('section')
+ const main=root.closest('main'),dialog=document.getElementById('pop'),drops=document.getElementById('dropPanel33')
+ const away35=()=>document.hidden||main?.classList.contains('reading')||dialog?.open||!!(drops&&!drops.hidden)||!!root.querySelector('.team33')
+ let paused35=away35()
+ const observer35=new MutationObserver(visible)
+ for(const [el,key] of [[main,'class'],[dialog,'open'],[drops,'hidden']]){
+  if(el)observer35.observe(el,{attributeFilter:[key]})
+ }
+ observer35.observe(root,{childList:true})
  function button(label,fn){
   const b=document.createElement('button');b.textContent=label;b.onclick=fn;actions.append(b)
  }
@@ -228,7 +256,18 @@ export function connect(api){
   })
   button('返回個人冒險',api.back)
  }
+ let clock35,anchor35,elapsed35
+ function tick35(){
+  if(stopped||!room||document.hidden||!actions.dataset.controls||!actions.firstChild)return
+  const ms=elapsed35+Math.min(1800,performance.now()-anchor35)
+  actions.firstChild.textContent='即時戰鬥 '+(ms/1000).toFixed(1)+' 秒'
+ }
  function paint(v){
+  const stamp=performance.now()
+  const same=room&&room.wave===v.wave&&room.code===v.code
+  elapsed35=same?Math.max(v.battleMs,Math.min(v.battleMs+300,elapsed35+stamp-anchor35)):v.battleMs
+  anchor35=stamp
+  if(!paused35)clock35??=setInterval(tick35,100)
   room=v
   note.textContent=v.party.length===1?'獨自掛機中 ・ 等待好友加入':v.party.some(p=>!p.self&&!p.online)?'好友離線 ・ 仍在同行':'雙方在線'
   note.textContent+=' ・ 已同步 '+new Date().toLocaleTimeString('zh-TW',{hour12:false})
@@ -245,20 +284,22 @@ export function connect(api){
    button('報告',()=>api.report?.())
    actions.lastChild.className='report34'
   }
-  actions.firstChild.textContent='即時戰鬥 '+(v.battleMs/1000).toFixed(1)+' 秒'
+  actions.querySelector(".push34").disabled=!!(v.cleared&&v.zone>=112)
+  tick35()
   actions.lastChild.textContent='經驗 +'+v.xp+'\n靈石 +'+v.stones
 
  }
- function retry(ms=5000){clearTimeout(timer);if(!document.hidden&&!stopped)timer=setTimeout(()=>send(room?'sync':'open'),ms)}
+ function retry(ms=5000){clearTimeout(timer);if(!paused35&&!stopped)timer=setTimeout(()=>{if(!away35())send(room?'sync':'open')},ms)}
  async function send(action,invite){
   if(stopped)return
   if(busy){
    if(action==='leave'||(['next','push','retreat'].includes(action)&&pending?.action!=='leave')){
     pending={action,wave:room?.wave,zone:room?.zone,pass:room?.pass}
-    note.hidden=false;note.textContent='同步完成後執行…'
+    note.textContent='同步完成後執行…';if(actions.querySelector('.push34'))actions.querySelector('.push34').disabled=true
    }
    return
   }
+  const sent35=performance.now()
   busy=true;clearTimeout(timer)
   const start=['create','join'].includes(action)
   try{
@@ -278,6 +319,7 @@ export function connect(api){
      body.refresh=true
     }
    }
+   if(stopped||((action==='open'||action==='sync')&&away35()))return
    const res=await fetch(url+'/adventure',{method:'POST',redirect:'error',signal:AbortSignal.timeout(14000),credentials:'omit',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)})
    const v=await res.json()
    if(stopped||load()?.session!==a.session)return
@@ -288,11 +330,15 @@ export function connect(api){
     note.textContent='尚未入隊，請取消後再建立或加入。'
     delete actions.dataset.controls;actions.replaceChildren();button('取消入隊',()=>send('cancel'));return
    }
+   if(paused35&&!v.closed&&['open','sync'].includes(action))return
    if(body.calculated)lastBuild=signature
    await apply(v,delta)
    if(stopped)return
    if(v.closed){pending=null;stop();api.back();return}
-   paint(v);retry(action==='open'?300:5000)
+   if(action==='open')delete arena.serial26
+   paint(v)
+   // One request at a time. Count response latency toward the foreground interval.
+   retry(Math.max(150,cadence35(v.fight.slot)-(performance.now()-sent35)))
    if(action==='create'&&api.friendAction?.op==='host'){
     const tag=api.friendAction.tag;api.friendAction=null
     try{await api.invite33(tag);note.hidden=false;note.textContent='已送出好友邀請'}catch{note.hidden=false;note.textContent='已建房，邀請未送出。請在好友名單重試。'}
@@ -314,10 +360,24 @@ export function connect(api){
    }
    if(queued&&!stopped){queued=false;retry(50)}}
  }
- function visible(){clearTimeout(timer);if(!load())return;if(!document.hidden){if(busy)queued=true;else send('open')}else if(room)send('pause')}
- function stop(){stopped=true;clearTimeout(timer);document.removeEventListener('visibilitychange',visible)}
+ function visible(){
+  const away=away35()
+  if(stopped||paused35===away)return
+  paused35=away
+  clearTimeout(timer)
+  clearInterval(clock35);clock35=null
+  if(away){
+   queued=false
+   delete arena.serial26
+   return
+  }
+  if(!load())return
+  if(busy)queued=true
+  else send('open')
+ }
+ function stop(){stopped=true;observer35.disconnect();clearInterval(clock35);clearTimeout(timer);document.removeEventListener('visibilitychange',visible)}
  document.addEventListener('visibilitychange',visible)
- if(load()){note.textContent='正在同步戰場…';send('open')}
+ if(load()){note.textContent='正在同步戰場…';if(!paused35)send('open')}
  else if(api.friendAction)send(api.friendAction.op==='host'?'create':'join')
  else lobby()
  return stop
