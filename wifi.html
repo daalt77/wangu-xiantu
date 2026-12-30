@@ -4,7 +4,7 @@
 <h1>萬古仙途</h1><progress value="0"></progress><p role="status">準備載入</p><button hidden>重新載入</button>
 <script>
 (()=>{
- const files=["b21ee8d62b9bc6ddc405ccf4e82ec36a6c5b335e4485aef63fa04148b5e0752d.bin","f4a583b55a1a8674039fcf7cab2a554d89bd280eaf7c987d44ba389e46dba3d1.bin","6962e3617f5a9c22802fcf30599d9d71abf01ad82d159100c1c216f4d5dfbb0d.bin","7a5da873c0deba6a14c128353233c7f9a022ddb9759b9345cc939e7b6859b959.bin","2f4721be8cc0ed6faa1313de0f05deb531e54a40f9e9a253907bfab24e01f6be.bin","b3bf7df9cef7393e68e35a97c83844a9cc26645ceb19b2471c281fdfdcdfc1d4.bin","dbf2ce92e67867b518038dcac6a4145905b3ffce69ed8739fcd757f4a7a13426.bin","4a2b3aa91255eba00e2a13a3402d5015f83f191a3450c6c4503344b45de0c8db.bin"],parts=[],bar=document.querySelector('progress'),msg=document.querySelector('p'),retry=document.querySelector('button')
+ const files=["8ba5cdacf82dabdee375f27ae31c8355073c68b8ee8c30ce1cdefe1151c941b8.bin","84a75d5a615d873d3005d5792d7e14d1fa16f20734d79f40bda7e24347808255.bin","cce1c42d304182f5a960af603f316faf7db5a8b9b296982f6519c2f7f4159df5.bin","8d3c04aaa9fcf470fa28971ad443464966e83e2fed1b47e881611ec0b76748c5.bin","bfe5d5b289b7793ac57fd7667e517b26d88350c016145575ee206e2e6526e792.bin","39036c4225a72dae118573db3bf3219f1987e92fd642e4e5d304d4b0724df48b.bin","4fd64d08d0d5e010e4e6028b92339533963a8f0d5569adae3b5f940c63f64985.bin","6c1076c2f3533e1942eb11427797d44af55c869520021d214c9733798a5c556e.bin"],parts=[],bar=document.querySelector('progress'),msg=document.querySelector('p'),retry=document.querySelector('button')
  bar.max=files.length
  async function read(file){
   const c=new AbortController(),timer=setTimeout(()=>c.abort(),12000)

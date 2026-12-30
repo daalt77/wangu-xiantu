@@ -1,3 +1,4 @@
+import {context44} from './dot44.mjs'
 import {foeDefense37} from './rules37.mjs'
 import {teamPeriod33} from './encounter.mjs'
 import {incoming,chiefState,chiefTurn,checkPhase,field,reply} from './bosses.mjs'
@@ -127,27 +128,15 @@ function attack(r) {
     if(r.events.length>20)r.events.shift()
   }
   const b=r.fight.boss,chief=enemies[0]
-  const mitigate=(e,d,p,a,hits)=>{
+  const mitigate=(e,d,p,a,hits,crit=false)=>{
    const now=r.battleMs
    const raw=Math.round(d*(e.ice29>now&&e.frost29>now?1.3:1))
    const shred=e.rage29>now?e.shred29:e.break29>now?.25:0
    const adjusted=e.break>now||b?.break>now&&e===chief?raw:foeDefense37(raw,r.fight.realm,shred,a?p?.build.gear?.mods?.pierce:0)
-   return incoming(r,e,adjusted,p,a,rand,hits)
+   return incoming(r,e,adjusted,p,a,rand,hits,crit)
   }
-  mitigate.dot43=(e,d,key)=>{
-    const now=r.battleMs,king=e===chief&&b?.lord
-    const shred=e.rage29>now?e.shred29:e.break29>now?.25:0
-    if(e.frost29>now&&e.ice29>now)d=Math.round(d*1.3)
-    if(!(e.break>now)&&(!king||!(b.break>now)))d=foeDefense37(d,r.fight.realm,shred,0)
-    if(king){
-      if(key==='bleed'&&!(b.break>now)){
-       if(b.traits.includes(10)||b.traits.includes(26))d*=.7
-       if(b.traits.includes(15))d*=.5
-      }
-      if(b.pulses)d*=b.cast===10?.35:.2
-    }
-    return Math.round(d)
-  }
+  mitigate.phase44=()=>checkPhase(r)
+  mitigate.dot44=e=>context44(e,e===chief&&b?.lord?b:null,r.battleMs,r.fight.realm,!!(e.chief||e===chief&&r.fight.special41))
   mitigate.foes=enemies
   mitigate.guard42=e=>{
    if(r.zone===1)return 0
@@ -252,7 +241,7 @@ function attack(r) {
   }
   nextWave(r)
 }
-function advance(r, now) {
+export function advance(r, now) {
   const lastOnline=Math.max(...r.players.map(p=>p.until))
   const active=Math.max(0,Math.min(now,lastOnline)-r.at)
   // Only live adventure sessions use scaled time. Presence and idle payouts use wall time.

@@ -51,18 +51,18 @@ test('24 pets target lowest HP, three basics then a skill, no overkill',()=>{
 test('mixed sources retain poison strengths, burn cap, boss bleed, expiry and stun',()=>{
  const p=actor(),e=enemy(),log=[]
  e.chief=true;e.ice=1
- stack(p.build,e,'poison',rng)
- stack({...p.build,rank:2},e,'poison',rng)
+ stack(p.build,e,'poison',rng,0)
+ stack({...p.build,rank:2},e,'poison',rng,0)
  stack(p.build,e,'fire',rng,100,9)
  stack(p.build,e,'bleed',rng,0,1,2)
  enemyTurn(e,p,rng,x=>log.push(x.hits[0].damage))
- assert.deepEqual(log,[90,80,175])
+ assert.deepEqual(log,[90,100,40])
  assert.equal(p.hp,574)
  enemyTurn(e,p,rng,()=>{})
- assert.equal(e.dots.bleed,undefined)
+ assert.equal(e.dots.bleed.left,2)
  stack(p.build,e,'fire',rng,1)
  enemyTurn(e,p,rng,()=>{})
- assert.equal(e.dots.poison,undefined)
+ assert.equal(e.dots.poison.left,2)
  assert.equal(e.dots.fire.left,2)
 })
 test('defenders absorb in order, ward counters only once',()=>{
@@ -78,7 +78,7 @@ test('defenders absorb in order, ward counters only once',()=>{
 test('both phones see identical pet and status state across JSON restore and split time',()=>{
  let r=room()
  for(const e of r.fight.enemies){e.max=e.hp=100000;e.basic=35}
- stack(r.players[0].build,r.fight.enemies[0],'fire',rng,120,2,10)
+ stack(r.players[0].build,r.fight.enemies[0],'fire',rng,120,2,3)
  const guard=r.players[1].pets[0];r.players[0].hp=1
  const batch=step(r,'a',{seq:2,action:'sync'},12500)
  const observed=[]
@@ -89,7 +89,7 @@ test('both phones see identical pet and status state across JSON restore and spl
  assert.deepEqual(r.fight,batch.fight)
  assert.deepEqual(r.events,batch.events)
  assert.ok(observed.some(x=>x.pet===3&&x.name==='紫電穿梭'))
- assert.ok(r.events.some(x=>x.dot==='fire'))
+ assert.ok(observed.some(x=>x.dot==="fire"));assert.equal(r.fight.enemies[0].dots?.fire,undefined)
  assert.ok(r.players[1].pets[0].hp<guard.max)
  for(const [i,p] of r.players.entries())assert.deepEqual(p.pets,batch.players[i].pets)
  assert.deepEqual(view(r,'a').party.map(p=>p.pets),view(r,'b').party.map(p=>p.pets))

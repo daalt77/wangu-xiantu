@@ -159,9 +159,10 @@ function act40(p,party,enemies,rand,mitigate,a){
   else {
     // Mirror the independent area status roll in solo before direct damage.
     const bleedTurns=id===28?4:id===20||kind===9&&id!==132?3:0
-    if(bleedTurns)for(const foe of enemies)if(foe.hp)stack(c,foe,'bleed',rand,0,1,bleedTurns)
+
     const scatter=scope==='隨機五連擊'
     const raw=scatter?Math.round(base*(id===171?.54:.48)):base
+    if(bleedTurns)for(const foe of enemies)if(foe.hp)stack(c,foe,'bleed',rand,raw)
     const rankFactor=1.23**c.rank*(c.rank>=1&&!id?1.05:1)*(c.rank>=6&&id?1.1:1)*(c.rank>=7?1.12:1)
     const amount=(raw*mult*rankFactor*(scope==='全體轉單體'?2:1)*(p.aura?1.25:1))
     const passes=scatter?5:id===247?3:1
@@ -175,9 +176,10 @@ function act40(p,party,enemies,rand,mitigate,a){
           const rate=bypass?0:Math.max(0,guard-(rates?.cut||0));bypass=false
           if(rand()*100<rate){(event.misses42??=[]).push({cell:foe.cell,guard:true});continue}
         }
-        if(id===9||kind===13)stack(c,foe,'bleed',rand,0,1,id===9&&rates?.linked9?3:2)
+        if(id===9||kind===13)stack(c,foe,'bleed',rand,raw)
         const rawHit=Math.round(amount*(id?daoFactor42(has42,school,effects[id]?.[0],foe.hp/foe.max,foe.daze,foe.weak,foe.paralysis):1)*(kit?bonus31(kit,s,{...ctx,...target31(foe)}):1)*(crit?(rates?.mult??1.5)+boost29(p,'critical'):1)*factor(p,a,foe))
-        const damage=absorb(foe,mitigate?mitigate(foe,rawHit,p,a,event.hits):rawHit)
+        const hit44=mitigate?mitigate(foe,rawHit,p,a,event.hits,crit):rawHit
+        const damage=crit&&c.physique===43&&mitigate?.dot44?.(foe).b?Math.min(foe.hp,hit44):absorb(foe,hit44)
         foe.hp-=damage
         onHit(c,a,foe,raw,rand,i===0)
         event.hits.push({cell:foe.cell,damage})
@@ -200,8 +202,8 @@ function act40(p,party,enemies,rand,mitigate,a){
   const primary=enemies.find(e=>e.cell===event.hits.find(h=>!h.shared)?.cell)
   if(primary?.hp&&id&&ctx.attack){
     if([3,7,8].includes(kind)&&!(kind===8&&effects[id][0]==='空間')&&!['失神','麻痺'].includes(effects[id][1])&&rand()<Math.min(.95,c.status42??.45))primary.locked=1
-    if(c.poisonGift&&rand()<c.poisonGift)stack(c,primary,'poison',rand,0,2,2,true)
-    if(c.fireGift&&rand()<c.fireGift)stack(c,primary,'fire',rand,event.hits.find(h=>h.cell===primary.cell).damage,1,3,true)
+    if(c.poisonGift&&rand()<c.poisonGift)stack(c,primary,'poison',rand,base,2,5,true)
+    if(c.fireGift&&rand()<c.fireGift)stack(c,primary,'fire',rand,base,1,3,true)
   }
   after(p,a,enemies,event.hits,rand)
   if(kit){

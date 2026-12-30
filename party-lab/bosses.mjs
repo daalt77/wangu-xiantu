@@ -1,3 +1,4 @@
+import {armor44,ward44} from './dot44.mjs'
 import {teamPeriod33} from './encounter.mjs'
 import {defend37} from './battle-effects.mjs'
 import rites from './rites.mjs'
@@ -243,29 +244,19 @@ export function chiefTurn(r,rng,emit,blocked,bound,weak,mitigate){
 }
 
 // Apply mitigation before recording actual HP loss. Pets never proc direct-hit traits.
-export function incoming(r,e,d,actor,art,rng,hits){
+export function incoming(r,e,d,actor,art,rng,hits,crit=false){
  const b=r.fight.boss,now=r.battleMs
  if(!b?.lord||e!==r.fight.enemies[0])return d
  const has=i=>b.traits.includes(i),guards=r.fight.enemies.slice(1).filter(x=>x.hp)
- const physical=!art?.id||/劍|刀|拳|掌|暗器|弓|鎚|槍/.test(art.school)&&!(art.id>=147&&art.id<219||art.id>=22&&art.id<30)
-
- if(physical&&!(b.break>now)&&![32,41].includes(actor?.build.physique)){
-   if(has(10)||has(26))d*=.7
-   if(has(15))d*=.5
- }
- if(b.pulses)d*=b.cast===10?.35:.2
+ const physical=!!art&&(!art.id||/劍|刀|拳|掌|暗器|弓|鎚|槍/.test(art.school))
+ if(actor?.build.physique===43&&crit)return d
+ d*=armor44(b,physical,b.break>now,[32,41].includes(actor?.build.physique))
  if(e.invUntil>now||has(9)&&rng()<.2*guards.filter(x=>x.title==='幻影').length)return 0
- if(has(25)&&physical===(Math.floor(now/8000)%2===0))d*=.2
- if(has(22))d*=1-.2*Math.min(3,guards.length)
+ d*=ward44(b,physical,now,guards.length,art?.id&&effects[art.id][0])
  if(has(23)&&guards.length){
    const g=guards[0],damage=Math.min(g.hp,Math.round(d*.8))
    g.hp-=damage;d-=damage
    if(damage)hits.push({cell:g.cell,damage,shared:true})
- }
- const element=art&&effects[art.id][0]
- if(has(16)&&element){
-   b.same=b.last===element?Math.min(4,b.same+1):0
-   b.last=element;d*=1-.12*b.same
  }
  if(actor&&b.lastDirect!==now){
    b.lastDirect=now;b.direct=(b.direct||0)+1
