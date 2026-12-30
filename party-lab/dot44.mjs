@@ -7,7 +7,7 @@ export function value44(key,base,rank,strong,fire,rune){
  if(key==='bleed')return Math.round(base*.10)
  return Math.max(1,Math.round(boost*(key==='poison'?base*.10+30+15*rank:base*.25*(1+fire/100)*(1+rune/100))))
 }
-export function add44(d,key,cap,n,value,body){
+export function add44(d,key,cap,n,value,body,owner){
  if(body===25&&key==='poison')value*=4
  const flags=d.bypass??=d.values.map(()=>false)
  d.cap=Math.min(key==='poison'&&(body===25||d.cap>30)?40:rules44[key][1],Math.max(d.cap||0,cap))
@@ -22,6 +22,7 @@ export function add44(d,key,cap,n,value,body){
    j=d.values.indexOf(min)
   }
   d.values[j]=value;flags[j]=bypass
+  if(key==="fire"&&owner!=null)(d.owners44??=[])[j]=owner
  }
 }
 export function armor44(b,physical,broken,bypass){
@@ -59,6 +60,7 @@ export function tick44(key,d,x){
   else total+=v*(b?armor44(b,bleed,broken,skip):1)
  }
  const normal=Math.round(total),lost=Math.min(normal,shield)
+ if(fire&&d.owners44)d.pureLoss44=Math.min(Math.round(piercing),Math.max(0,hp-normal+lost))
  return {damage:Math.min(hp,normal-lost+Math.round(piercing)),shield:shield-lost}
 }
 export function context44(e,b,now,realm,king){

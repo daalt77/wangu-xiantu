@@ -1,5 +1,5 @@
 import {giftBuff44} from './divine44.mjs'
-import {swiftDelta44,petEl44,petScale44,thorns44,path44,pathFactor44,pathBonus44,bodyHit44,bodyDefense44,gust44,wardAbsorb44,frostHit44} from './path44.mjs'
+import {swiftDelta44,petEl44,petScale44,thorns44,path44,pathFactor44,pathBonus44,bodyHit44,bodyDefense44,gust44,wind44,wardAbsorb44,frostHit44} from './path44.mjs'
 import {foePower44,foeEvade44,discharge44,voidDodge44,voidDamage44,voidTurns44,voidHeal44,voidEvade44,endDaze44,addVolt44,charged44,electric44,daze44,miss44} from './control44.mjs'
 import {cap44,add44,value44,context44,tick44} from './dot44.mjs'
 import {guardedDamage42,shock37,guardCheck37,counter37,spellHits188} from './rules37.mjs'
@@ -43,7 +43,7 @@ export function stack(c,e,key,rng,base=c.attack+(c.gear?.attack||0)||0,count=1,l
  if(!e.hp||!forced&&!proc(c,rng))return
  const bonus=({fire:(path44(c.physique).cap||0)+(c.dao42?.includes(112)?1:0),bleed:c.bleedStyle||0,poison:Math.floor(mod(c,'venom184'))})[key]+(c.extraCap?.[key]||0)
  const d=(e.dots??={})[key]??={values:[]}
- add44(d,key,cap44(key,bonus,c.physique),count,value44(key,base,c.rank,c.strongDot,mod(c,'e79火')+(path44(c.physique).火||0),c.fireRune||0),c.physique)
+ add44(d,key,cap44(key,bonus,c.physique),count,value44(key,base,c.rank,c.strongDot,mod(c,'e79火')+(path44(c.physique).火||0),c.fireRune||0),c.physique,c.owner44)
 }
 export function onHit(c,a,e,v,rng,first=true,now=0,others=[],discharged=false){
  if(!e.hp)return
@@ -97,7 +97,7 @@ export function after(p,a,foes,hits,rng,mitigate,over=0,healed=false,mpHit44=p.m
    if(!e.hp)continue
    bodyHit44(b,i,el,e,now,rng,{
     dot,volt:n=>addVolt44(e,now,n),layers:key=>e.dots?.[key]?.values.length||0,
-    consume:()=>{const d=e.dots.fire;d.values.pop();d.bypass?.pop();if(!d.values.length)delete e.dots.fire},
+    consume:()=>{const d=e.dots.fire;d.values.pop();d.bypass?.pop();d.owners44?.pop();if(!d.values.length)delete e.dots.fire},
     refresh:()=>{e.dots.bleed.left=4},
     hit:(pct,label)=>extra(e,Math.round(attack*pct/100),label)
    })
@@ -165,6 +165,7 @@ export function defend37(e,p,d,rng,emit,name='',mitigate,single=true){
   e.hp-=damage;hits.push({cell:e.cell,damage});emit({counter:true,name,hits})
  }
  if(roll==='完全閃避'){
+  if(p.build.physique===30&&firstRoll44<foeEvade44(dodge,mitigate?.monster?.(e)))wind44(p,p.build.maxHP,now)
   if(p.evadeDiv44){p.evadeDiv44=false;counterDiv(2*(p.build.attack+(p.build.gear?.attack||0)),'歸墟反擊')}
   p.guard31='閃'
   if(firstRoll44<dodge&&e.hp&&voidEvade44(e,p.build.physique,mitigate?.slot44?.(p)??0,rng)){
@@ -257,6 +258,7 @@ export function enemyTurn(e,p,rng,emit,chief=null,casting=false,mitigate){
    const ctx=mitigate?.dot44?.(e)??context44(e,null,p.time29||0,0,e.chief)
    const {damage,shield}=tick44(key,d,ctx)
    e.barrier=shield
+   if(key==="fire")mitigate?.burn44?.(d)
    e.hp-=damage
    emit({dot:key,hits:[{cell:e.cell,damage}]})
    if(!--d.left)delete e.dots[key]

@@ -31,8 +31,8 @@ test('critical reflection takes precedence, respects cap, excludes secondary hit
  p.build.maxHP=100;hit(art,p,true);assert.equal(p.hp,9952)
 })
 test('life cost cannot cross 20 percent, and current MP uses display units',()=>{
- assert.equal(grove44(219,1000,8),null)
- assert.deepEqual(grove44(220,1000,8),{cost:20,damage:400})
+ assert.equal(grove44(369,1000,8),null)
+ assert.deepEqual(grove44(370,1000,8),{cost:20,damage:400})
  assert.equal(pathBonus44(7,1000,0),0)
  assert.equal(pathBonus44(7,1000,788)*10,23640)
  assert.equal(pathBonus44(12,1000,0,8),620)

@@ -21,7 +21,7 @@ export function lordScale44(r,rank){
  // Only territory lords. Realm 8 is 合道. Do not stack another party multiplier.
  const gap=Math.min(2,Math.max(0,r-rank))
  const ramp=[0,0,0,0,0,.08,.25,.55,1,1,1][r]||0
- return [1+ramp*([6.5,8,9][gap]-1),1+ramp*([3,7,15][gap]-1)]
+ return [(1+ramp*([6.5,8,9][gap]-1))*[1,4,8][gap],(1+ramp*([3,7,15][gap]-1))*[1,3,6][gap]]
 }
 export function encounter(zone,slot,rank,paired,pets,pass,size=6,special41=0){
   const r=realm(zone),[map,name,lord,minis,rite]=route[zone-1]

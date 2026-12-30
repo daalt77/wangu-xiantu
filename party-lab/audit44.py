@@ -39,5 +39,10 @@ with TemporaryDirectory() as tmp:
    s=s.replace('const endHP=',"globalThis.record44=(e,n,key)=>{if(e===foes[0]&&n)tot[key]=(tot[key]||0)+n};const endHP=").replace('const runs=', 'tot={};const runs=').replace('const selected=', 'let tot;const selected=')
    s=s.replace("let hp=p.hp","let hp=p.hp;const a=p.audit17={max:hp,min:hp,taken:0,cause:'',acts:{},extra:0,echo:0}").replace("hp=v;if(r.wave===wave)endHP[i]=v","if(r.wave===wave){if(v<hp){a.min=Math.min(a.min,v);if(p.reason17){a.taken+=hp-v;if(!v)a.cause=p.reason17}}endHP[i]=v}delete p.reason17;hp=v").replace('left*100]',"left*100,players.map((p,i)=>({...p.audit17,left:endHP[i],ms:r.at,win:!!r.cleared,cause:endHP[i]?'':p.audit17.cause||'未辨識'}))]")
    s=s[:s.index(' console.log([z,n,id')]+" console.log(JSON.stringify([z,id,wins.length,+(sum(1,wins)/wins.length||0).toFixed(2),Math.round(sum(2)/sum(1)),tot,sum(2)*n/10,runs.flatMap(x=>x[6]),sum(1)*750]))\n }}\n"
+  if __import__('os').getenv('TRACE44'):
+   if file.name=='lordTrial44.mjs':
+    s=s.replace('function fight(k,n,z,seed){','function fight(k,n,z,seed){globalThis.seed44=seed;').replace('let hp=p.hp',"""let q=p.shield||0;Object.defineProperty(p,'shield',{configurable:true,get(){return q},set(v){if(v>q&&r.wave===wave&&p.build.physique===4)console.error(JSON.stringify({source:new Error().stack.split(String.fromCharCode(10)).slice(2,4).map(l=>l.split('/').pop()),gain:v-q}));q=v}});let hp=p.hp""")
+   if file.name=='battle-effects.mjs':
+    s=s.replace('receive(e,p,loss44,emit)',"""const shieldBefore=p.shield||0,petBefore=p.pets.reduce((a,x)=>a+x.hp,0);receive(e,p,loss44,emit);if([4,33].includes(p.build.physique))console.error(JSON.stringify({seed:globalThis.seed44,id:p.build.physique,slot:mitigate?.slot44?.(p),now,name,magic,power,blocked,incoming,loss44,shieldBefore,absorbed:shieldBefore-(p.shield||0),pet:petBefore-p.pets.reduce((a,x)=>a+x.hp,0),before,after:p.hp,max:p.build.maxHP}))""")
   (Path(tmp)/file.name).write_text(s)
  subprocess.run(['node',tmp+'/lordTrial44.mjs',*sys.argv[1:]],check=True)

@@ -3,10 +3,10 @@ import assert from 'node:assert/strict'
 import {encounter,lordScale44} from './encounter.mjs'
 import {arts,stats,sample} from './hero.mjs'
 test('late lord multipliers apply to the chief, not guards or patrols',()=>{
- for(let r=0;r<5;r++)assert.deepEqual(lordScale44(r,0),[1,1])
+ for(let r=0;r<5;r++)assert.deepEqual(lordScale44(r,r),[1,1])
  assert.deepEqual(lordScale44(8,8),[6.5,3])
- assert.deepEqual(lordScale44(9,8),[8,7])
- assert.deepEqual(lordScale44(10,8),[9,15])
+ assert.deepEqual(lordScale44(9,8),[32,21])
+ assert.deepEqual(lordScale44(10,8),[72,90])
  assert.deepEqual(lordScale44(10,0),lordScale44(10,8))
  for(const n of [93,103,112]){
   const a=encounter(n,6,8,false,2,5),b=encounter(n,6,8,true,2,5)

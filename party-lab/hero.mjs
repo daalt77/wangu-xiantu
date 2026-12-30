@@ -47,7 +47,7 @@ export function speed(c) {
 export const interval=c=>Math.max(1,Math.round(2070/speed(c)))
 export function reset(p){
   p.hp=p.build.maxHP;p.mp=p.build.maxMP;p.pos=0;p.swings=0;p.fast=false;p.aura=0
-  p.thunder44=p.thunderEnd44=0;p.chargeDiv44=0;p.gifts44={};p.evadeDiv44=p.forceDiv44=p.repeatDiv44=false
+  p.windEnd44=0;p.burnLog44=[];p.grovePaused44=false;p.thunder44=p.thunderEnd44=0;p.chargeDiv44=0;p.gifts44={};p.evadeDiv44=p.forceDiv44=p.repeatDiv44=false
   p.saved44=false;p.gust44=p.gustEnd44=0;p.spirit31={}
   startPets(p)
   p.wait=interval(p.build)

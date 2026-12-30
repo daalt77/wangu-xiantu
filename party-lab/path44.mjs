@@ -4,7 +4,7 @@ export const paths44=[
  {guard:5},{guard:8,def:15,dr:5},{guard:10,def:20,dr:8,shock:15},{guard:12,def:25,dr:10,shock:30},{guard:15,def:80,dr:15,dualShock:1},
  {noGuard:1,hp:30,all:20},{noGuard:1,hp:50,all:30,mpHit:10},{noGuard:1,hp:75,all:35,mpHit:30,mixed:1},
  {hp:15},{hp:25,regen:2},{hp:50,regen:3},{hp:75,regen:3,save:1},{hp:100,regen:4,save:30,hpHit:4},
- {火:15},{火:20,cap:1},{火:25,cap:2,ignite:1},{火:30,cap:3,ignite:1,burnBack:1},{火:40,cap:4,ignite:1,burnBack:1,trueFire:1,regen:1},
+ {火:15},{火:20,cap:1},{火:25,cap:2,ignite:1},{火:30,cap:3,ignite:1,burnBack:1},{火:40,cap:4,ignite:1,burnBack:1,trueFire:1,regen:1.5},
  {火:15,水:15,cross:1},{火:25,水:25,cross:1,blast:100},{火:35,水:35,cross:1,blast:350,reflect:15,attributes:25,twin:1},
  {水:15,heal:10},{水:20,heal:20,fast:1},{水:25,heal:25,fast:1,over:100},{水:30,heal:30,fast:1,over:120,toxin:1},{水:40,heal:40,fast:1,over:1000,toxin:1,mana:10},
  {風:15,speed:5},{風:20,agi:15,speed:8},{風:25,agi:20,speed:10,gust:1},{風:30,agi:25,speed:12,gust:1,swift:1},{風:35,agi:30,speed:15,gust:1,swift:1,repeat:20},
@@ -33,9 +33,12 @@ export function divineScale44(id,rank){
  const factor=({4:6,7:4,12:7,17:18,20:11,25:9,30:2.6,33:5,38:3,43:1,48:20})[id]||1
  return 1+(factor-1)*late44(rank)
 }
-export function grove44(hp,max,rank,wood=0){
+export function grove44(hp,max,rank,wood=0,state){
  const cost=Math.ceil(max*.02)
- if(hp-cost<Math.ceil(max*.20))return null
+ if(state?.grovePaused44&&hp<Math.ceil(max*.45))return null
+ const pause=hp-cost<Math.ceil(max*.35)
+ if(state)state.grovePaused44=pause
+ if(pause)return null
  return {cost,damage:Math.round(max*(.05+.35*late44(rank))*(1+Math.max(0,wood)/100))}
 }
 export function bodyStrike44(def,mdef){return Math.round(Math.max(0,def)+Math.max(0,mdef))}
@@ -53,8 +56,21 @@ export function thunderWard44(x,max,now){
  x.thunder44=Math.round(max*.1)
  x.thunderEnd44=now+4000
 }
-export function wardLeft44(x,now){return x?.thunderEnd44>now?x.thunder44:0}
+export function wind44(x,max,now){
+ x.windHP44=Math.min(Math.floor(max*.15),(x.windEnd44>now?x.windHP44:0)+Math.round(max*.03))
+ x.windEnd44=now+5000
+}
+export function fireHeal44(x,now,damage,hp,max){
+ if(!hp||hp>=max||!damage)return 0
+ const log=x.burnLog44=(x.burnLog44||[]).filter(([t])=>now-t<1000)
+ const n=Math.max(0,Math.min(max-hp,Math.round(damage*.02),Math.floor(max*.05)-log.reduce((s,v)=>s+v[1],0)))
+ if(n)log.push([now,n])
+ return n
+}
+export function wardLeft44(x,now){return (x?.thunderEnd44>now?x.thunder44:0)+(x?.windEnd44>now?x.windHP44:0)}
 export function wardAbsorb44(x,d,now){
+ const w=x.windEnd44>now?Math.min(d,x.windHP44):0
+ if(w){x.windHP44-=w;d-=w}
  const n=Math.min(d,wardLeft44(x,now))
  if(n)x.thunder44-=n
  return d-n
@@ -69,9 +85,10 @@ export function pathDescription44(id){
  if(a.dualShock)v.push('全體格擋反震（物理防禦力＋魔法防禦力）×10000%，格擋存活回復最大氣血1%，體擊術每5戰鬥秒對全體造成雙防總和1000%傷害')
  if(a.mpHit)v.push(id===7?'命中附加目前靈力 ×30 傷害':'命中附加最大靈力 '+a.mpHit+'% 傷害')
  if(a.mixed)v.push('攻擊招式隨機附一層燃燒、中毒或流血')
- if(a.regen)v.push('命中回復最大氣血 '+a.regen+'%')
+ if(id===30)v.push('風影脫身，成功迴避獲得3%氣血護盾，上限15%，刷新5秒')
+ if(a.regen)v.push('燃燒實傷回復2%，每秒至多5%最大氣血','命中回復最大氣血 '+a.regen+'%')
  if(a.save)v.push('每場免死一次，保留 '+a.save+'% 氣血')
- if(a.hpHit)v.push('命中附加最大氣血4%至62%，焚生每秒耗血2%傷全敵5%至40%最大氣血，套用木系增傷，低於20%停用')
+ if(a.hpHit)v.push('命中附加最大氣血4%至62%，焚生每秒耗血2%傷全敵5%至40%最大氣血，套用木系增傷，扣血後將低於35%時暫停，回到45%重啟')
  for(const key of ['火','水','風','雷'])pct(key,key+'傷')
  if(a.cap)v.push('燃燒上限 +'+a.cap)
  if(a.ignite)v.push('火招命中全敵燃燒 +1')

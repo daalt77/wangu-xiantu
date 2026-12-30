@@ -1,4 +1,4 @@
-import {bodyStrike44,grove44,wardLeft44} from './path44.mjs'
+import {bodyStrike44,grove44,wardLeft44,fireHeal44} from './path44.mjs'
 import {divineTurn44,giftBuff44,giftSpeed44} from './divine44.mjs'
 import {stack,absorb} from './battle-effects.mjs?pets=1'
 import {path44,gust44,swiftDelta44,thunderWard44} from './path44.mjs'
@@ -118,6 +118,7 @@ export function nextWave(r) {
       p.build=profile({...p.build,sequence:p.nextSequence})
       delete p.nextSequence
     }
+    p.build={...p.build,owner44:r.players.indexOf(p)}
     p.sealed=false
     p.buff29={};p.revive29=p.rescued29=false;p.time29=0;reset(p)
   }
@@ -149,6 +150,16 @@ function attack(r) {
   mitigate.phase44=()=>checkPhase(r)
   mitigate.dot44=e=>({...context44(e,e===chief&&b?.lord?b:null,r.battleMs,r.fight.realm,!!(e.chief||e===chief&&r.fight.special41)),monster:defense(e)})
   mitigate.foes=enemies
+  mitigate.burn44=d=>{
+    if(!d.pureLoss44)return
+    const weights=r.players.map(()=>0)
+    d.values.forEach((v,i)=>{if(d.bypass[i]&&d.owners44[i]!=null)weights[d.owners44[i]]+=v})
+    const total=weights.reduce((a,b)=>a+b,0)
+    weights.forEach((v,i)=>{
+      const p=r.players[i]
+      if(v&&p.build.physique===17)p.hp+=fireHeal44(p,r.battleMs,d.pureLoss44*v/total,p.hp,p.build.maxHP)
+    })
+  }
   mitigate.slot44=p=>r.players.indexOf(p)
   const defense=e=>monster44(r.zone,r.fight.realm,slot,r.fight.special41,enemies.indexOf(e),enemies.length,e.title)
   mitigate.monster=defense
@@ -173,7 +184,7 @@ function attack(r) {
   if(r.grove44?.wait===0){
     r.grove44.wait=1000
     for(const p of r.players){
-      const pulse=p.build.physique===12&&grove44(p.hp,p.build.maxHP,p.build.rank,p.build.wood44)
+      const pulse=p.build.physique===12&&grove44(p.hp,p.build.maxHP,p.build.rank,p.build.wood44,p)
       if(!pulse||!enemies.some(e=>e.hp))continue
       p.hp-=pulse.cost
       const hits=[]
@@ -489,10 +500,10 @@ function castDiv44(r,p,event,rand,mitigate){
    return over
   },
   dot:(e,k,n)=>stack(c,e,k,rand,atk,n,3,true),burning:e=>e.dots?.fire?.values.length,
-  consume:e=>{const d=e.dots.fire;d.values.pop();d.bypass?.pop();if(!d.values.length)delete e.dots.fire},
+  consume:e=>{const d=e.dots.fire;d.values.pop();d.bypass?.pop();d.owners44?.pop();if(!d.values.length)delete e.dots.fire},
   tick:(e,k)=>{
    const d=e.dots?.[k];if(!d)return
-   const {damage,shield}=tick44(k,d,mitigate.dot44(e));e.barrier=shield;e.hp-=damage;hits.push({cell:e.cell,damage});mitigate.phase44()
+   const {damage,shield}=tick44(k,d,mitigate.dot44(e));e.barrier=shield;if(k==="fire")mitigate.burn44(d);e.hp-=damage;hits.push({cell:e.cell,damage});mitigate.phase44()
   }
  })
  if(name)return {name,divine44:true,hits,misses42}

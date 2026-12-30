@@ -4631,7 +4631,7 @@ async function action89(key){
    en.forEach((e,k)=>{if(e.v)deal45(k,damage,'體擊術',data.name,{physical:false})})
   }
  }else if(key==='grove'){
-  const pulse=id49()===12&&grove44(h,hpMax(),rank(),elementTotal30(elementSources30('木')))
+  const pulse=id49()===12&&grove44(h,hpMax(),rank(),elementTotal30(elementSources30('木')),clock89)
   if(pulse){
    h-=pulse.cost
    en.forEach((e,k)=>{if(e.v)deal45(k,pulse.damage,'長青焚生',data.name,{physical:false,element:'木'})})
@@ -6822,6 +6822,7 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  const guardSign=j!==3||evade?'':rolled37||awakenSign('受擊',i,k)
  if(guardSign==='完全閃避')evade=true
  if(j===3&&evade&&!blindMiss42){
+  if(id49()===30&&(firstRoll44<dodge44||guardSign==="完全閃避"))wind44(clock89,hpMax(),clock89.ms)
   if(clock89.evadeDiv44&&a.v){clock89.evadeDiv44=false;deal45(k,atk(0)*2,'歸墟反擊',data.name,{physical:false})}
   awakenSign('閃避',i,k)
   if(a.v&&(guardSign==='完全閃避'||firstRoll44<dodge44)&&voidEvade44(a,id49(),0,R)){
@@ -7435,7 +7436,7 @@ function lordScale44(r,rank){
  // Only territory lords. Realm 8 is 合道. Do not stack another party multiplier.
  const gap=Math.min(2,Math.max(0,r-rank))
  const ramp=[0,0,0,0,0,.08,.25,.55,1,1,1][r]||0
- return [1+ramp*([6.5,8,9][gap]-1),1+ramp*([3,7,15][gap]-1)]
+ return [(1+ramp*([6.5,8,9][gap]-1))*[1,4,8][gap],(1+ramp*([3,7,15][gap]-1))*[1,3,6][gap]]
 }
 function health101(a,k){
  const multiplier=battle>=4?(pair109()?1.5:1):teamHealth37(pair109(),battle||en[0]?.pass74)
@@ -10949,7 +10950,7 @@ function value44(key,base,rank,strong,fire,rune){
  if(key==='bleed')return Math.round(base*.10)
  return Math.max(1,Math.round(boost*(key==='poison'?base*.10+30+15*rank:base*.25*(1+fire/100)*(1+rune/100))))
 }
-function add44(d,key,cap,n,value,body){
+function add44(d,key,cap,n,value,body,owner){
  if(body===25&&key==='poison')value*=4
  const flags=d.bypass??=d.values.map(()=>false)
  d.cap=Math.min(key==='poison'&&(body===25||d.cap>30)?40:rules44[key][1],Math.max(d.cap||0,cap))
@@ -10964,6 +10965,7 @@ function add44(d,key,cap,n,value,body){
    j=d.values.indexOf(min)
   }
   d.values[j]=value;flags[j]=bypass
+  if(key==="fire"&&owner!=null)(d.owners44??=[])[j]=owner
  }
 }
 function armor44(b,physical,broken,bypass){
@@ -11001,6 +11003,7 @@ function tick44(key,d,x){
   else total+=v*(b?armor44(b,bleed,broken,skip):1)
  }
  const normal=Math.round(total),lost=Math.min(normal,shield)
+ if(fire&&d.owners44)d.pureLoss44=Math.min(Math.round(piercing),Math.max(0,hp-normal+lost))
  return {damage:Math.min(hp,normal-lost+Math.round(piercing)),shield:shield-lost}
 }
 function context44(e,b,now,realm,king){
@@ -11048,6 +11051,7 @@ function tick124(a,key,k,instant=false){
  if(b)b.shield=out.shield
  const label=key==='fire'?'燃燒 ×'+a.fire:key==='bleed'?'流血':'中毒'
  deal45(k,out.damage,label,data.name,{resolved44:true})
+ if(key==="fire"&&id49()===17)h+=fireHeal44(clock89,clock89.ms,out.damage,h,hpMax())
  if(key==='bleed')report.push(a.n+' 流血 −'+out.damage)
  if(!instant&&!--d.left)write124(a,key,0,0,0)
 }
@@ -12392,7 +12396,7 @@ const paths44=[
  {guard:5},{guard:8,def:15,dr:5},{guard:10,def:20,dr:8,shock:15},{guard:12,def:25,dr:10,shock:30},{guard:15,def:80,dr:15,dualShock:1},
  {noGuard:1,hp:30,all:20},{noGuard:1,hp:50,all:30,mpHit:10},{noGuard:1,hp:75,all:35,mpHit:30,mixed:1},
  {hp:15},{hp:25,regen:2},{hp:50,regen:3},{hp:75,regen:3,save:1},{hp:100,regen:4,save:30,hpHit:4},
- {火:15},{火:20,cap:1},{火:25,cap:2,ignite:1},{火:30,cap:3,ignite:1,burnBack:1},{火:40,cap:4,ignite:1,burnBack:1,trueFire:1,regen:1},
+ {火:15},{火:20,cap:1},{火:25,cap:2,ignite:1},{火:30,cap:3,ignite:1,burnBack:1},{火:40,cap:4,ignite:1,burnBack:1,trueFire:1,regen:1.5},
  {火:15,水:15,cross:1},{火:25,水:25,cross:1,blast:100},{火:35,水:35,cross:1,blast:350,reflect:15,attributes:25,twin:1},
  {水:15,heal:10},{水:20,heal:20,fast:1},{水:25,heal:25,fast:1,over:100},{水:30,heal:30,fast:1,over:120,toxin:1},{水:40,heal:40,fast:1,over:1000,toxin:1,mana:10},
  {風:15,speed:5},{風:20,agi:15,speed:8},{風:25,agi:20,speed:10,gust:1},{風:30,agi:25,speed:12,gust:1,swift:1},{風:35,agi:30,speed:15,gust:1,swift:1,repeat:20},
@@ -12421,9 +12425,12 @@ function divineScale44(id,rank){
  const factor=({4:6,7:4,12:7,17:18,20:11,25:9,30:2.6,33:5,38:3,43:1,48:20})[id]||1
  return 1+(factor-1)*late44(rank)
 }
-function grove44(hp,max,rank,wood=0){
+function grove44(hp,max,rank,wood=0,state){
  const cost=Math.ceil(max*.02)
- if(hp-cost<Math.ceil(max*.20))return null
+ if(state?.grovePaused44&&hp<Math.ceil(max*.45))return null
+ const pause=hp-cost<Math.ceil(max*.35)
+ if(state)state.grovePaused44=pause
+ if(pause)return null
  return {cost,damage:Math.round(max*(.05+.35*late44(rank))*(1+Math.max(0,wood)/100))}
 }
 function bodyStrike44(def,mdef){return Math.round(Math.max(0,def)+Math.max(0,mdef))}
@@ -12441,8 +12448,21 @@ function thunderWard44(x,max,now){
  x.thunder44=Math.round(max*.1)
  x.thunderEnd44=now+4000
 }
-function wardLeft44(x,now){return x?.thunderEnd44>now?x.thunder44:0}
+function wind44(x,max,now){
+ x.windHP44=Math.min(Math.floor(max*.15),(x.windEnd44>now?x.windHP44:0)+Math.round(max*.03))
+ x.windEnd44=now+5000
+}
+function fireHeal44(x,now,damage,hp,max){
+ if(!hp||hp>=max||!damage)return 0
+ const log=x.burnLog44=(x.burnLog44||[]).filter(([t])=>now-t<1000)
+ const n=Math.max(0,Math.min(max-hp,Math.round(damage*.02),Math.floor(max*.05)-log.reduce((s,v)=>s+v[1],0)))
+ if(n)log.push([now,n])
+ return n
+}
+function wardLeft44(x,now){return (x?.thunderEnd44>now?x.thunder44:0)+(x?.windEnd44>now?x.windHP44:0)}
 function wardAbsorb44(x,d,now){
+ const w=x.windEnd44>now?Math.min(d,x.windHP44):0
+ if(w){x.windHP44-=w;d-=w}
  const n=Math.min(d,wardLeft44(x,now))
  if(n)x.thunder44-=n
  return d-n
@@ -12457,9 +12477,10 @@ function pathDescription44(id){
  if(a.dualShock)v.push('全體格擋反震（物理防禦力＋魔法防禦力）×10000%，格擋存活回復最大氣血1%，體擊術每5戰鬥秒對全體造成雙防總和1000%傷害')
  if(a.mpHit)v.push(id===7?'命中附加目前靈力 ×30 傷害':'命中附加最大靈力 '+a.mpHit+'% 傷害')
  if(a.mixed)v.push('攻擊招式隨機附一層燃燒、中毒或流血')
- if(a.regen)v.push('命中回復最大氣血 '+a.regen+'%')
+ if(id===30)v.push('風影脫身，成功迴避獲得3%氣血護盾，上限15%，刷新5秒')
+ if(a.regen)v.push('燃燒實傷回復2%，每秒至多5%最大氣血','命中回復最大氣血 '+a.regen+'%')
  if(a.save)v.push('每場免死一次，保留 '+a.save+'% 氣血')
- if(a.hpHit)v.push('命中附加最大氣血4%至62%，焚生每秒耗血2%傷全敵5%至40%最大氣血，套用木系增傷，低於20%停用')
+ if(a.hpHit)v.push('命中附加最大氣血4%至62%，焚生每秒耗血2%傷全敵5%至40%最大氣血，套用木系增傷，扣血後將低於35%時暫停，回到45%重啟')
  for(const key of ['火','水','風','雷'])pct(key,key+'傷')
  if(a.cap)v.push('燃燒上限 +'+a.cap)
  if(a.ignite)v.push('火招命中全敵燃燒 +1')

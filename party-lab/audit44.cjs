@@ -5,6 +5,7 @@ p.on('pageerror',e=>console.log(e.message))
 p.on('dialog',d=>d.accept())
 await p.route('**/*',r=>{let u=new URL(r.request().url()),path='.'+decodeURIComponent(u.pathname)
 if(path==='./index.html')return r.fulfill({contentType:'text/html',body:fs.readFileSync(process.env.SOURCE||path,'utf8').replaceAll('h-=d;lost56(d)',"window.injury?.(d,name||'普攻');h-=d;lost56(d)")
+.replace("h-=pulse.cost","h-=pulse.cost;window.auditMin20?.(h)").replace("pay:n=>h-=n","pay:n=>{h-=n;window.auditMin20?.(h)}")
 .replace('else h=Math.max(0,h-hit)',"else {window.injury?.(hit,'反震');h=Math.max(0,h-hit)}")
 .replace('h=Math.max(0,h-d)',"window.injury?.(d,'異常侵蝕');h=Math.max(0,h-d)")
 .replace('if(b.guard===3)h-=n',"if(b.guard===3){window.injury?.(n,'分攤');h-=n}")
@@ -144,6 +145,7 @@ for(const z of (process.env.ZONES||'93,103,112').split(',').map(Number)){
    Math.random=window.rollFull44;Date.now=()=>1800000000000+(clock89?.ms||0);Object.assign(data,JSON.parse(state));data.zone=trail[z-1]
    start(false,2);auto=false
    const boss=en[0],max=hpMax(),r={max,min:h,taken:0,cause:'',acts:{},extra:0,echo:0}
+   window.auditMin20=v=>{r.min=Math.min(r.min,v)}
    window.injury=(d,key)=>{if(h>0&&d>0){r.taken+=Math.min(h,d);r.min=Math.min(r.min,Math.max(0,h-d));if(h<=d)r.cause=key}}
    window.actionAudit=(i,ex)=>{r.acts[i]=(r.acts[i]||0)+1;if(ex)r.extra++}
    window.echoAudit=()=>r.echo++
@@ -151,6 +153,7 @@ for(const z of (process.env.ZONES||'93,103,112').split(',').map(Number)){
    while(h>0&&t>=0&&clock89.ms<240000){
     const due=Object.values(clock89.due).filter(x=>x>clock89.ms)
     await advanceTime89(Math.min(240000,clock89.ms+1000,...due))
+    r.min=Math.min(r.min,h)
    }
    r.min=Math.min(r.min,h);r.left=h;r.ms=clock89.ms;r.win=h>0&&t<0
    if(h>0)r.cause=r.win?'':'超時'
