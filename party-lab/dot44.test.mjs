@@ -4,21 +4,21 @@ import {readFileSync} from 'node:fs'
 import {stack,enemyTurn} from './battle-effects.mjs'
 import {armor44,ward44,context44,tick44,cap44,add44,value44} from './dot44.mjs'
 test('offline bundle includes the same rules as the Worker',()=>{
- const source=readFileSync(new URL('./dot44.mjs',import.meta.url),'utf8').replaceAll('export ','')
+ const source=readFileSync(new URL('./dot44.mjs',import.meta.url),'utf8').split('\n').slice(1).join('\n').replaceAll('export ','')
  assert.ok(readFileSync(new URL('../index.html',import.meta.url),'utf8').includes(source))
 })
 const ctx={max:1000000,hp:1000000,king:true,realm:0,shred:0,now:0}
 test('full caps, scaling, armor, true damage and aggregate bleed health ceiling',()=>{
- for(const [k,cap,max,n] of [['fire',4,15,10000],['poison',10,25,8900],['bleed',6,20,8400]]){
+ for(const [k,cap,max,n] of [['fire',4,15,10000],['poison',10,25,8900],['bleed',6,20,10800]]){
   const d={values:[]}
   assert.equal(cap44(k,0),cap);assert.equal(cap44(k,100),max)
   add44(d,k,cap,100,value44(k,10000,4,false,0,0),0)
   assert.equal(tick44(k,d,ctx).damage,n)
   if(k==='bleed'){
-   add44(d,k,max,100,600,0)
-   assert.equal(tick44(k,d,ctx).damage,27000)
-   assert.equal(tick44(k,d,{...ctx,king:false}).damage,72000)
-   assert.equal(tick44(k,d,{...ctx,weak:1,exposed:true}).damage,40500)
+   add44(d,k,max,100,1000,0)
+   assert.equal(tick44(k,d,ctx).damage,35000)
+   assert.equal(tick44(k,d,{...ctx,king:false}).damage,80000)
+   assert.equal(tick44(k,d,{...ctx,weak:1,exposed:true}).damage,52500)
   }
  }
 })
@@ -33,7 +33,7 @@ test('paired bleed keeps each source physical piercing across a JSON restore',()
  for(const physique of [32,0])stack({physique,rank:0},e,'bleed',()=>0,10000)
  const copy=JSON.parse(JSON.stringify(e))
  enemyTurn(copy,{},()=>0,()=>{},()=>{},false,{dot44:a=>context44(a,{traits:[15]},0,0,true)})
- assert.equal(copy.hp,998000);assert.equal(copy.barrier,0)
+ assert.equal(copy.hp,997400);assert.equal(copy.barrier,0)
 })
 test('all 30 traits, cast phases, break, resistance cycle, guards and repeated elements',()=>{
  for(let i=0;i<30;i++)for(const physical of [true,false])for(const broken of [true,false])for(const bypass of [true,false])for(const cast of [null,10,15]){

@@ -1,9 +1,10 @@
+import {shred44} from './control44.mjs'
 // Also embedded verbatim (without exports) for the offline entry. See dot44.test.mjs.
 export const rules44={fire:[4,15,3],poison:[10,25,5],bleed:[6,20,4]}
 export function cap44(key,bonus){const [base,limit]=rules44[key];return Math.min(limit,base+bonus)}
 export function value44(key,base,rank,strong,fire,rune){
  const boost=strong?1.15:1
- if(key==='bleed')return Math.round(base*.06)
+ if(key==='bleed')return Math.round(base*.10)
  return Math.max(1,Math.round(boost*(key==='poison'?base*.08+30+15*rank:base*.25*(1+fire/100)*(1+rune/100))))
 }
 export function add44(d,key,cap,n,value,body){
@@ -24,9 +25,10 @@ export function add44(d,key,cap,n,value,body){
 }
 export function armor44(b,physical,broken,bypass){
  let m=1
- if(physical&&!broken&&!bypass){
+ if(physical&&!bypass){
   if(b.traits.includes(10)||b.traits.includes(26))m*=.7
   if(b.traits.includes(15))m*=.5
+  m+=(1-m)*Number(broken||0)
  }
  return m*(b.pulses?(b.cast===10?.35:.2):1)
 }
@@ -51,7 +53,7 @@ export function tick44(key,d,x){
   const raw=(d.values[i]+health)*scale
   if(key==='poison'){piercing+=raw;continue}
   const skip=d.bypass?.[i]
-  const v=raw*(x.frost?1.3:1)/(broken?1:1+.02*realm*(1-shred))
+  const v=raw*(x.frost?1.3:1)/(1+.02*realm*(1-shred))
   if(fire&&skip&&b)piercing+=v
   else total+=v*(b?armor44(b,bleed,broken,skip):1)
  }
@@ -59,8 +61,8 @@ export function tick44(key,d,x){
  return {damage:Math.min(hp,normal-lost+Math.round(piercing)),shield:shield-lost}
 }
 export function context44(e,b,now,realm,king){
- const broken=(b||e).break>now
+ const broken=shred44(e,b,now)
  return {max:e.max,hp:e.hp??e.v,shield:b?.shield??e.barrier??0,king,b,now,realm,broken,
-  exposed:broken||e.break29>now,weak:e.weak,flame:e.flame29>now,frost:e.frost29>now&&e.ice29>now,
-  shred:e.rage29>now?e.shred29||0:e.break29>now?.25:0}
+  exposed:(b||e).break>now||e.break29>now,weak:e.weak,flame:e.flame29>now,frost:e.frost29>now&&e.ice29>now,
+  shred:broken}
 }

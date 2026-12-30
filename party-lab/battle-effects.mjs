@@ -35,7 +35,7 @@ export function factor(p,a,e){
   [33,34].includes(b)&&el==='雷'||b===19&&['水','火'].includes(el)
  const body=b===6?1.25:b===5||b===39||b===35&&!i||affinity?1.15:1
  const pet=active(p,({空間:12,雷:15,水:21})[el])?1.1:1
- return (i&&c.skill37?1.05:1)*(c.daze37&&e.daze?2:1)*body*pet*(active(p,8)&&a.school==='劍法'?1.1:1)*(1+keys.reduce((v,k)=>v+mod(c,k),0)/100)*(e.weak?1.2:1)
+ return (i&&c.skill37?1.05:1)*(c.daze37&&(e.daze||e.daze29>p.time29)?2:1)*body*pet*(active(p,8)&&a.school==='劍法'?1.1:1)*(1+keys.reduce((v,k)=>v+mod(c,k),0)/100)*(e.weak?1.2:1)
 }
 export function stack(c,e,key,rng,base=c.attack+(c.gear?.attack||0)||0,count=1,left=3,forced=false){
  if(!e.hp||!forced&&!proc(c,rng))return
@@ -59,8 +59,8 @@ export function onHit(c,a,e,v,rng,first=true){
  if(c.music43&&a.school==='琴法'||c.dazeRune&&rng()<c.dazeRune/100||
     c.sword43&&(a.school==='劍法'||i&&c.skill37)&&rng()<.25||
     (type==='失神'||a.kind===8&&el==='空間')&&proc(c,rng))e.daze=Math.max(was,c.long43?2:1)
- if(c.physique===45&&e.daze>was)e.daze=Math.min(3,e.daze+1)
- if(c.age43)e.age=1
+ if(c.physique===45&&e.daze>was)e.daze=Math.min(2,e.daze+1)
+ if(c.age43)e.age=3
  if(first){
   if(rates?.dart&&rng()*100<rates.dart)stack(c,e,'poison',rng,v)
   if(rates?.cutDot&&rng()*100<rates.cutDot)stack(c,e,'bleed',rng,v)
@@ -119,7 +119,7 @@ export function petAct(p,u,enemies,rng,mitigate,party=[p],now=0){
   dot:(x,k,n)=>stack(c,x,k,rng,power(x,38),n,3,true),layers:(x,k)=>x.dots?.[k]?.values.length||0,clear:(x,k)=>{if(x.dots)delete x.dots[k]},
   mp:(x,f,fast)=>{x.mp=Math.min(x.build.maxMP,x.mp+Math.round(f*x.build.maxMP));if(fast)x.fast=true},
   buff:(x,k,v,end)=>{if(k==='shield')x.shield+=Math.round(x.build.maxHP*v);else(x.buff29??={})[k]={v,end:Number.isFinite(end)?end:1e9}},
-  status:(x,k,d)=>{x[k+'29']=now+d;if(k==='frail'||k==='weak')x[k]=2},
+  status:(x,k,d)=>{if(k==='shock')x.paralysis=2;else if(k==='age')x.age=3;else if(k==='frail'||k==='weak')x[k]=Math.max(2,x[k]||0);else x[k+'29']=now+d},
   taunt:(x,d,v)=>{x.rage29=now+d;x.tank29=party.indexOf(p);x.shred29=v},
   clean:(x,all)=>{x.sealed=false;x.clean29=now+(all?3000:1000)},
   revive:()=>{const y=party.find(x=>!x.hp);if(y&&!p.revive29){y.hp=Math.ceil(y.build.maxHP*.3);p.revive29=true}},
@@ -131,7 +131,7 @@ export function petAct(p,u,enemies,rng,mitigate,party=[p],now=0){
 export function boost29(p,k){const a=p.buff29?.[k];return a?.end>p.time29?a.v:0}
 export function defend37(e,p,d,rng,emit,name='',mitigate,single=true){
  const now=p.time29||0,g=p.build.guard37,stats=p.build.kit31?.stats||{}
- const power=Math.round(d*(e.rage29>now?1.1:1)*(e.age29>now?.85:1))
+ const power=Math.round(d*(e.rage29>now?1.1:1))
  const magic=spellHits188.has(name)
  if(e.blind29>now&&rng()<.15)return
  const dodge=Math.min(.6,boost29(p,'dodge')+(g?.dodge??((stats.閃避||0)/100))+(active(p,11)?.05:0)+(p.eyesUntil37>now?.25:0)+(p.spirit31?.dodge?.15:0))
@@ -185,7 +185,7 @@ export function protect29(e,p,d,rng,checked=false){
  }
  const evade=checked?0:boost29(p,'dodge')+(e.blind29>now?.15:0)
  if(evade&&rng()<evade)return 0
- return Math.round(d*(1-boost29(p,'armor'))*(e.rage29>now?1.1:1)*(e.age29>now?.85:1))
+ return Math.round(d*(1-boost29(p,'armor'))*(e.rage29>now?1.1:1))
 }
 export function absorb(e,amount){
  const lost=Math.min(amount,e.barrier||0)
@@ -206,14 +206,11 @@ export function enemyTurn(e,p,rng,emit,chief=null,casting=false,mitigate){
    if(e.chief)mitigate?.phase44?.()
  }
  if(!e.hp)return
- const blocked=e.ice29>p.time29||e.shock29>p.time29||e.daze29>p.time29||e.stun37||e.locked||e.daze||e.ice||e.paralysis&&rng()<.5
- let d=Math.round(e.basic*(e.frail?.7:1))
- const bound=!!e.bind||e.bind29>p.time29,scale=e.frail?.7:1
- for(const k of casting?(blocked?['stun37','locked','daze','ice','paralysis']:[]):['stun37','locked','daze','ice','paralysis','bind','frail','weak'])if(e[k])e[k]--
- const age=!blocked&&e.age?.9:1
- if(!blocked)e.age=0
- if(chief)return chief(blocked,bound,scale*age)
- d=Math.round(d*age)
+ const blocked=!!(e.stun37||e.daze||e.ice||!casting&&(e.paralysis||e.shock29>p.time29)&&rng()<.4)
+ const bound=!!e.bind||e.bind29>p.time29,scale=e.frail?.75:1,sealed=!!e.locked
+ for(const k of casting?(blocked?['stun37','daze','ice']:[]):['stun37','locked','daze','ice','paralysis','bind','frail','weak'])if(e[k])e[k]--
+ if(chief)return chief(blocked,bound,scale,sealed)
+ const d=Math.round(e.basic*scale)
  if(!blocked)defend37(e,p,d,rng,emit,"",mitigate)
 }
 export function receive(e,p,d,emit){

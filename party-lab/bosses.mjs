@@ -1,3 +1,4 @@
+import {break44,shred44} from './control44.mjs'
 import {armor44,ward44} from './dot44.mjs'
 import {teamPeriod33} from './encounter.mjs'
 import {defend37} from './battle-effects.mjs'
@@ -18,7 +19,7 @@ export function chiefState(r){
   cast:null,pulses:0,rush:0,sword:0,bad:{},history:[r.fight.enemies[0].hp],
   wait:1000,depth:depth(r.zone,slot)}
 }
-const interval=b=>b.lord?Math.round((b.id===10?1550:2250)/(1+.08*b.rush+(b.id===10&&b.phase?.25:0)+(b.phase===2?.2:0))):1750
+export const intervalBoss44=b=>b.lord?Math.round((b.id===10?1550:2250)/(1+.08*b.rush+(b.id===10&&b.phase?.25:0)+(b.phase===2?.2:0))):1750
 function shield(b,e,p){
  e.barrier=Math.min(Math.ceil(e.max*(10+2*b.t)/100),(e.barrier||0)+Math.ceil(e.max*p))
 }
@@ -40,8 +41,8 @@ function summon(r,title,p,count){
   a[k]={summoned:true,title,cell,hp:max,max,period,wait:period,basic:a[1].basic,force:a[1].force}
  }
 }
-function cancel(b,e){
- if(b.cast!==null)e.wait=interval(b)
+export function cancel(b,e){
+ if(b.cast!==null)e.wait=intervalBoss44(b)
  b.cast=null;b.pulses=b.charge=0
 }
 export function checkPhase(r){
@@ -80,7 +81,7 @@ export function reply(r,actor,a,event){
    case '破盾':foe.barrier=0;break
    case '禁療':foe.stop=now+6000;break
    case '重傷':foe.wound=now+8000;break
-   case '破甲':foe.break=now+6000;foe.weak=Math.max(foe.weak||0,2);break
+   case '破甲':break44(foe,a.id,now);foe.weak=Math.max(foe.weak||0,2);break
    case '嘲諷':foe.taunt=now+2000;foe.tank=actor;break
    case '反制':foe.counter=now+6000;break
    case '沉默':foe.silence=now+2000;break
@@ -98,7 +99,7 @@ export function reply(r,actor,a,event){
  case '霸體':b.protect=now+5000;break
  case '禁療':b.stop=now+6000;break
  case '重傷':b.wound=now+8000;break
- case '破甲':b.break=now+6000;e.weak=Math.max(e.weak||0,2);break
+ case '破甲':break44(b,a.id,now);e.weak=Math.max(e.weak||0,2);break
  case '分傷':b.share=now+6000;b.guard=actor;break
  case '嘲諷':b.taunt=now+2000;b.tank=actor;break
  case '反制':b.counter=now+6000;break
@@ -193,10 +194,10 @@ export function field(r,emit,rng,mitigate){
    volley(r,'領域震盪',Math.max(Math.round(36*e.force),Math.round(105*(1+.1*b.depth))),true,emit,30,rng,mitigate)
  }
 }
-export function chiefTurn(r,rng,emit,blocked,bound,weak,mitigate){
+export function chiefTurn(r,rng,emit,blocked,bound,weak,sealed,mitigate){
  const b=r.fight.boss,e=r.fight.enemies[0],now=r.battleMs,slot=r.fight.slot
  if(blocked){cancel(b,e);return}
- if(bound||b.silence>now)cancel(b,e)
+ if(bound||sealed||b.silence>now){if(b.cast!==null)cancel(b,e);if(bound)b.charge=0}
  const scale=(1+.10*b.depth)*weak
  if(b.cast===null){
   if(b.lord)erosion(r,emit)
@@ -205,10 +206,10 @@ export function chiefTurn(r,rng,emit,blocked,bound,weak,mitigate){
   volley(r,'普攻',Math.round(base*scale),false,emit,-1,rng,mitigate)
   b.turn++
   b.spirit=Math.min(b.lord?180:100,b.spirit+(b.lord?25:12))
-  b.charge=Math.min(3,b.charge+1)
+  b.charge=bound?0:Math.min(3,b.charge+1)
   if(b.lord&&b.traits.includes(18))b.rush=Math.min(10,b.rush+1)
-  e.wait=interval(b)
-  if(!e.hp||bound||b.silence>now||b.charge<(b.lord&&b.phase&&(b.id===10||b.t<4)?2:3)||b.spirit<(b.lord?90:50))return
+  e.wait=intervalBoss44(b)
+  if(!e.hp||sealed||bound||b.silence>now||b.charge<(b.lord&&b.phase&&(b.id===10||b.t<4)?2:3)||b.spirit<(b.lord?90:50))return
   if(b.lord)b.cast=b.acts[b.index++%b.acts.length]
   if(b.counter>now){
    b.counter=0;cancel(b,e)
@@ -240,7 +241,7 @@ export function chiefTurn(r,rng,emit,blocked,bound,weak,mitigate){
  volley(r,name,r.zone===1&&id===0?raw:Math.max(raw,Math.round((id===10||id===15?105:270)*scale)),true,emit,id,rng,mitigate)
  if(b.pulses&&--b.pulses){e.wait=1000;return}
  if(b.traits.includes(2))b.sword=Math.min(5,b.sword+1)
- b.cast=null;e.wait=interval(b)
+ b.cast=null;e.wait=intervalBoss44(b)
 }
 
 // Apply mitigation before recording actual HP loss. Pets never proc direct-hit traits.
@@ -250,7 +251,7 @@ export function incoming(r,e,d,actor,art,rng,hits,crit=false){
  const has=i=>b.traits.includes(i),guards=r.fight.enemies.slice(1).filter(x=>x.hp)
  const physical=!!art&&(!art.id||/劍|刀|拳|掌|暗器|弓|鎚|槍/.test(art.school))
  if(actor?.build.physique===43&&crit)return d
- d*=armor44(b,physical,b.break>now,[32,41].includes(actor?.build.physique))
+ d*=armor44(b,physical,shred44(e,b,now),[32,41].includes(actor?.build.physique))
  if(e.invUntil>now||has(9)&&rng()<.2*guards.filter(x=>x.title==='幻影').length)return 0
  d*=ward44(b,physical,now,guards.length,art?.id&&effects[art.id][0])
  if(has(23)&&guards.length){

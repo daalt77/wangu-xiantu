@@ -1,7 +1,8 @@
+import {hard44,resistance44,speed44,shred44} from './control44.mjs'
 import {context44} from './dot44.mjs'
 import {foeDefense37} from './rules37.mjs'
 import {teamPeriod33} from './encounter.mjs'
-import {incoming,chiefState,chiefTurn,checkPhase,field,reply} from './bosses.mjs'
+import {incoming,chiefState,chiefTurn,checkPhase,field,reply,cancel,intervalBoss44} from './bosses.mjs'
 import {boost29,enemyTurn,petAct,petTempo21} from './battle-effects.mjs?pets=1'
 // The adapter supplies authenticated identity and server time. No player save writes.
 const DAY = 86400000
@@ -131,8 +132,8 @@ function attack(r) {
   const mitigate=(e,d,p,a,hits,crit=false)=>{
    const now=r.battleMs
    const raw=Math.round(d*(e.ice29>now&&e.frost29>now?1.3:1))
-   const shred=e.rage29>now?e.shred29:e.break29>now?.25:0
-   const adjusted=e.break>now||b?.break>now&&e===chief?raw:foeDefense37(raw,r.fight.realm,shred,a?p?.build.gear?.mods?.pierce:0)
+   const shred=shred44(e,e===chief?b:null,now)
+   const adjusted=foeDefense37(raw,r.fight.realm,shred,a?p?.build.gear?.mods?.pierce:0)
    return incoming(r,e,adjusted,p,a,rand,hits,crit)
   }
   mitigate.phase44=()=>checkPhase(r)
@@ -149,6 +150,21 @@ function attack(r) {
     if(!b.wait)field(r,emit,rand,mitigate)
     if(r.battleMs>=240000){r.push=false;nextWave(r);return}
   }
+  function controls44(){
+    enemies.forEach((e,k)=>{
+      if(!e.hp)return
+      const boss=!k&&b,now=r.battleMs
+      const resist=resistance44(slot,r.fight.special41,k,!slot&&!r.fight.special41&&k===1&&enemies.length>=5)
+      const span=(boss?intervalBoss44(b):e.period)/speed44(e,now)
+      const extra=hard44(e,now,span,resist)
+      if(boss){
+        const bound=e.bind||e.bind29>now
+        if((extra||bound||e.locked)&&b.cast!==null)cancel(b,e)
+        if(bound)b.charge=0
+      }
+      e.wait+=extra
+    })
+  }
   for(const [index,p] of r.players.entries()){
     if(!p.wait){
       if(p.hp)p.hp=Math.min(p.build.maxHP,p.hp+Math.round(p.build.maxHP*boost29(p,"regen")))
@@ -157,6 +173,7 @@ function attack(r) {
       const event=act(p,r.players,enemies,rand,mitigate)
       if(b?.bad.curse?.until>r.battleMs&&chief.hp&&p.hp>hpBefore)p.hp=hpBefore+Math.round((p.hp-hpBefore)*.3)
       if(event)reply(r,index,arts.get(event.id),event)
+      if(event)controls44()
       emit(event,index)
       checkPhase(r)
       p.wait=Math.round(interval(p.build)/(p.spirit31?.fast?1.15:1)/(1+boost29(p,"wind"))*(b?.bad.slow?.until>r.battleMs&&chief.hp?1/.7:1))
@@ -171,6 +188,7 @@ function attack(r) {
          const keys=Object.keys(b.bad).filter(k=>b.bad[k].until>r.battleMs)
          for(const k of keys.slice(0,u.stage29===2?keys.length:1))delete b.bad[k]
         }
+        controls44()
         emit(event,index)
         checkPhase(r)
       }
@@ -181,12 +199,17 @@ function attack(r) {
   }
   for(const e of enemies) {
     if(e.wait||!e.hp)continue
-    e.wait=Math.round(e.period/(e.coldEnd29>r.battleMs?1-.05*e.cold29:1))
+    e.wait=e.period
+    const cast44=!!(b&&e===chief&&b.cast!==null)
     const target=e.rage29>r.battleMs&&r.players[e.tank29]?.hp?e.tank29:e.taunt>r.battleMs&&r.players[e.tank]?.hp?e.tank:r.players.findIndex(p=>p.hp>0)
     if(target<0)break
     const handler=b&&e===chief?(...args)=>chiefTurn(r,rand,emit,...args,mitigate):null
     const previousHP=r.players[target].hp,prior=r.players.map(x=>x.hp)
     enemyTurn(e,r.players[target],rand,event=>emit(event.counter?event:{...event,victim:target},event.counter?target:null),handler,!!handler&&b.cast!==null,mitigate)
+    if(!(b&&e===chief&&b.cast!==null)){
+      e.wait=Math.max(1,Math.round(e.wait/speed44(e,r.battleMs)))
+      if(!cast44&&e.age>0)e.age--
+    }
     for(const [idx,actor31] of r.players.entries()){
     const loss=prior[idx]-actor31.hp
     if(actor31.build.kit31&&(actor31.guard31||loss>0)){
@@ -194,6 +217,7 @@ function attack(r) {
       trigger31(actor31,r.players,enemies,rand,mitigate,ev,{type:actor31.guard31||'hurt',foe:e,loss})
       if(ev.hits.length)emit(ev,idx)
     }
+    if(actor31.guard31||loss>0)controls44()
     delete actor31.guard31
     }
     if(!handler&&r.players[0].session&&previousHP>r.players[target].hp)

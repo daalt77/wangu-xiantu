@@ -22,12 +22,20 @@ function once(key,n,want){
 }
 once('fire',4,10000)
 once('poison55',10,8300+150*rank())
-once('bleed',6,2940)
-clock89.lord128.break=5000;a.weak=2;once('bleed',6,12600)
+once('bleed',6,3780)
+clock89.lord128.break=5000;a.weak=2;once('bleed',6,9882)
 for(const v of [400,800,1200,1600,2000,40])stack124(a,'fire',1,3,data.name,v,true)
 ensure(a.layers125.fire.reduce((v,k)=>v+k,0)===1400,'strong fire')
 for(let i=0;i<3;i++)burn124(a,0)
 ensure(!a.fire,'expired')
+data.master=6;data.knownBooks=[6];clock89.lord128={cast:null,bad:{},id:0,rush:0,phase:0,traits:[]}
+clock89.due.e0=2250;a.ice55=1
+checkBreak128()
+ensure(clock89.due.e0===3375&&a.ice29===1125,'lord freeze')
+checkBreak128()
+ensure(clock89.due.e0===3375,'no duplicate')
+a.frail55=2;a.locked=true;a.age=3
+ensure(control55(a).scale===.75&&speed44(a,0)===.85,'frail and aging')
 })
 console.log('OK 2.0.44 solo damage, armor, refresh')
 }finally{await b.close()}})()

@@ -20,7 +20,7 @@ export const effects29=[
 '單體禁錮|全體50%禁錮|全體禁錮及破甲','流血一層|流血三層|引爆流血',
 '中毒2層|三敵中毒3層、禁錮2秒|全體中毒4層，依毒層治療全隊',
 '治療最低血量目標|附加持續治療|持續治療及免死一次',
-'單體寒氣2層|三敵寒氣3層|全體寒氣4層，冰凍增傷30%',
+'單體寒氣2層|三敵寒氣3層|全體寒氣4層，霜印6秒，冰凍時增傷30%',
 '全體點燃|擴散點燃|引爆點燃','主人減傷|全隊減傷|全隊減傷及格擋',
 '傷害吸血30%|全體吸血20%，擊殺疊攻|全體吞噬護盾，擊殺疊攻至30%',
 '單體二連擊|隨機四連擊|六連擊附加破甲'
@@ -94,9 +94,9 @@ export function cast29(c){
  case 19:each(x=>{attack(x,38);dot(x,'poison',n);if(l===1)status(x,'bind',2000)})
   if(l===2)party.forEach(x=>heal(x,8*f.reduce((s,y)=>s+layers(y,'poison'),0)));break
  case 20:{const x=lowest();heal(x,70);if(l)group('regen',.04,8000,[x]);if(l===2)group('rescue',1,Infinity,[x]);break}
- case 21:each(x=>{attack(x,44);x.cold29=(x.coldEnd29>now?x.cold29:0)+n;x.coldEnd29=now+6000
+ case 21:each(x=>{attack(x,44);x.cold29=(x.coldEnd29>now?x.cold29:0)+n;x.coldEnd29=now+8000
   if(l===2)x.frost29=now+6000
-  if(x.cold29>=5){x.cold29=0;status(x,'ice',c.boss(x)?1000:2000)}});break
+  if(x.cold29>=5){x.cold29=0;status(x,'ice',2000)}});break
  case 23:group('armor',.15+.05*l,8000,l?party:[p]);if(l===2)group('block',.2);break
  case 24:f.slice(0,l?f.length:1).forEach(x=>{if(l===2)steal(x);const d=attack(x,55);c.leech(d*(l?.2:.3));if(l&&!c.alive(x))c.grow()});break
  }

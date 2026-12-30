@@ -119,11 +119,13 @@ export function statusList43(e,b,now,hero=false){
  for(const [k,name] of Object.entries({ice:'冰凍',daze:'失神',stun37:'暈眩',paralysis:'麻痺',locked:'封招',bind:'禁錮',frail:'衰弱',weak:'易傷',age:'衰老'}))
   if(e[k]>0)add(name,0,'剩餘 '+Number(e[k])+' 次')
  for(const [k,name] of Object.entries({ice29:'冰凍',shock29:'麻痺',daze29:'失神',bind29:'禁錮',blind29:'致盲',break29:'破甲',age29:'衰老',flame29:'助燃',frost29:'霜印',confuse188:'混亂',slow188:'緩速',frail188:'衰弱'}))time(name,e[k])
+ if(e.ctrlName177)time(e.ctrlName177,e.ctrlUntil177)
  if(e.coldEnd29>now&&e.cold29)add('寒氣',e.cold29,'剩餘 '+Math.ceil((e.coldEnd29-now)/1000)+' 秒')
  if(e.mark29)add('雷印',e.mark29)
  if(e.barrier)add('護盾')
  time('無敵',e.invUntil)
- for(const [k,name] of Object.entries({silence:'沉默',stop:'禁療',wound:'重傷',break:'破甲',counter:'反制'}))time(name,Math.max(e[k]||0,b?.[k]||0))
+ for(const [k,name] of Object.entries({silence:'沉默',stop:'禁療',wound:'重傷',break:'破甲',counter:'反制'}))if(k!=='break'||!((b||e).strong44>now))time(name,Math.max(e[k]||0,b?.[k]||0))
+ time('強力破甲',(b||e).strong44)
  time('嘲諷',Math.max(e.rage29||0,b?.taunt||0,e.taunt||0))
  if(b?.traits?.includes(25))add(Math.floor(now/8000)%2?'法抗':'物抗')
  return list
@@ -144,7 +146,8 @@ function badges43(node,list,title,wide=false){
    const head=document.createElement('strong');head.textContent=title+' · 戰鬥狀態';dialog.append(head)
    for(const s of node.states43){
     const line=document.createElement('div');line.style.color=palette43[s.name]||'#badeff'
-    line.textContent=s.name+(s.count?' ×'+s.count:'')+' '+s.detail;dialog.append(line)
+    const hint=({寒氣:'每層減速 5%，8 戰鬥秒內滿 5 層轉冰凍',霜印:'冰凍期間非真實傷害 +30%',冰凍:'延後下次行動，首領連續受控時效果遞減',失神:'最多 2 回合',麻痺:'每回合 40% 機率停動',封招:'只能普攻，可蓄力',禁錮:'打斷並禁止蓄力',衰老:'攻速 −15%',衰弱:'傷害 −25%',易傷:'直接傷害及流血 +20%',破甲:'防禦 −40%',強力破甲:'防禦 −70%'})[s.name]
+    line.textContent=s.name+(s.count?' ×'+s.count:'')+' '+s.detail+(hint?' · '+hint:'');dialog.append(line)
    }
    const close=document.createElement('button');close.textContent='關閉';close.onclick=()=>dialog.close();dialog.append(close)
    document.body.append(dialog);dialog.onclose=()=>dialog.remove();dialog.showModal()
@@ -156,7 +159,7 @@ function badges43(node,list,title,wide=false){
  const limit=wide?Math.max(3,Math.floor(node.clientWidth/54)):3
  const shown=list.length>limit?limit-1:limit
  const compact=!wide&&list.length>1
- const short={燃燒:'燃',中毒:'毒',流血:'血',失神:'神',麻痺:'麻',封招:'封',禁錮:'鎖',暈眩:'暈',冰凍:'冰',衰老:'老',衰弱:'衰',易傷:'傷',重傷:'創',禁療:'禁',沉默:'默',破甲:'破',嘲諷:'怒'}
+ const short={強力破甲:'破',寒氣:'寒',霜印:'霜',燃燒:'燃',中毒:'毒',流血:'血',失神:'神',麻痺:'麻',封招:'封',禁錮:'鎖',暈眩:'暈',冰凍:'冰',衰老:'老',衰弱:'衰',易傷:'傷',重傷:'創',禁療:'禁',沉默:'默',破甲:'破',嘲諷:'怒'}
  bar.replaceChildren()
  for(const s of list.slice(0,shown)){
   const badge=document.createElement('b')
