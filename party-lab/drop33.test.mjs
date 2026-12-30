@@ -18,18 +18,17 @@ function setup(){
 }
 test('one draw per win, all 10000 outcomes',()=>{
  const x=setup()
- for(const [kind,want] of Object.entries({normal:[300,30,0,0],elite:[500,100,5,0],elder:[1000,500,30,0],stage:[1500,1000,100,0],king:[1500,1200,200,0],lord:[2000,2000,500,10]})){
+ for(const [kind,want] of Object.entries({normal:[300,30,0,0],elite:[500,100,5,0],elder:[1000,500,30,0],stage:[1500,1000,100,0],king:[1500,1200,200,0],lord:[4500,3500,1900,100]})){
   const counts=[0,0,0,0]
   for(let i=0;i<10000;i++){const g=x.manualGrade33(kind,(i+.5)/10000);if(g>=0)counts[g]++}
   assert.deepEqual(counts,want)
  }
- assert.equal(x.manualRoll33('lord',[],()=>.4501).id,145)
+ assert.equal(x.manualRoll33('lord',[],()=>.9901).id,157)
 })
-test('40th dry victory gives fresh earth, random earth resets pity',()=>{
- const x=setup(),win=()=>x.reward187(false,0,()=>.99,true)
- for(let i=0;i<39;i++)win()
- assert.equal(x.won.length,0);win();assert.equal(x.won.length,1);assert.equal(x.data.lord187.pity,0)
- win();x.reward187(false,0,()=>.41,true);assert.equal(x.data.lord187.pity,0)
+test('no extra book on dry streak or legacy pity',()=>{
+ const x=setup();x.data.lord187={pity:39}
+ for(let i=0;i<81;i++)x.reward187(false,0,()=>.3,true)
+ assert.equal(x.won.length,81);assert.ok(x.won.every(id=>id<64))
 })
 test('cloud replays, fixed grant and independent rolls',()=>{
  function run(session){

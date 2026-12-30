@@ -28,6 +28,24 @@ function add(r, xp, stones, drops) {
     p.drops += drops
   }
 }
+import route41 from './route.mjs'
+function observePatrol41(p,z,ms,win){
+ if(!(ms>0))return
+ if(p.pace41?.z!==z)p.pace41={z,rows:[]}
+ const rows=p.pace41.rows
+ rows.push([Math.round(ms*4/3),win?1:0])
+ if(rows.length>20)rows.shift()
+}
+function offlineWins41(p,z,ms){
+ const rows=p.pace41?.z===z?p.pace41.rows:[]
+ const wins=rows.reduce((n,r)=>n+r[1],0)
+ const period=rows.length?rows.reduce((n,r)=>n+r[0],0)/wins:60000
+ if(!Number.isFinite(period))return 0
+ const units=(p.partial41||0)+ms/period
+ const count=Math.floor(units+1e-9)
+ p.partial41=Math.max(0,units-count)
+ return count
+}
 export function idle(r, ms) {
   // Carry fractional experience across offline periods.
   for(const p of r.players) {
@@ -37,27 +55,55 @@ export function idle(r, ms) {
     p.xp+=Math.floor(p.xpDust/150000)
     p.stones+=Math.floor(p.goldDust/90000)
     const count=Math.floor(p.lootDust/900000)
-    if(p.session&&count)p.sand30=(p.sand30||0)+count
-    if(p.session&&count)recordDrop(p,r.zone,0,count)
-    p.drops+=count
+    if(p.session){
+      if(count)p.idleForge41=(p.idleForge41||0)+count
+      const n=offlineWins41(p,r.zone,ms)
+      if(n){
+        const key='normal:'+route41[r.zone-1][0],books=p.books33??={}
+        books[key]=(books[key]||0)+n
+        let sand=0,drops=0
+        for(let i=0;i<n;i++){
+          for(let j=0;j<6;j++)if(Math.random()<.01)sand++
+          if(Math.random()<.08)drops++
+        }
+        p.sand30=(p.sand30||0)+sand
+        if(drops){recordDrop(p,r.zone,0,drops);p.drops+=drops}
+      }
+    }else p.drops+=count
     p.xpDust%=150000
     p.goldDust%=90000
     p.lootDust%=900000
   }
 }
 // Only the server chooses wave inputs. Hero rank and output remain lab fixtures.
+// type: ordinary, stage, lord, elite, elder, king, vault
+const drops41=[
+ [.08,.0001,.10,.02],[1,.01,.20,.08],[1,.05,.50,.20],
+ [.15,.01/.15/100,.10,.04],[1,.001,.10,.08],[1,.005,.15,.10],[.10,1,1,.05]
+]
+function sandRoll41(type,n,rand){
+ if(type===2||type===6)return rand()<.5?5+Math.floor(rand()*6):0
+ if(type===1)return rand()<.15?2+Math.floor(rand()*3):0
+ if(type===4)return rand()<.05?1+Math.floor(rand()*2):0
+ if(type===5)return rand()<.1?2+Math.floor(rand()*2):0
+ let total=0
+ for(let i=0;i<n;i++)if(rand()<(type===3?.02:.01))total++
+ return total
+}
 export function nextWave(r) {
   for(const p of r.players)if(p.nextBuild){p.build=p.nextBuild;delete p.nextBuild}
   const slot=r.push?r.pass+1:0
   const size=r.zone===1&&!r.pass&&r.players.length===2?3:6
-  r.fight=encounter(r.zone,slot,r.advanced?r.players[0].build.rank:realm(r.zone),r.players.length===2,r.players[0].build.companions?.length||0,r.pass,size)
+  const special=!slot&&r.players[0].session?Math.random():1
+  const mode=special<.05?1:special<.1?3:0
+  r.fight=encounter(r.zone,slot,r.advanced?r.players[0].build.rank:realm(r.zone),r.players.length===2,r.players[0].build.companions?.length||0,r.pass,size,mode)
   if(slot&&r.advanced)r.fight.boss=chiefState(r)
   r.wave++
   r.battleMs=0
   for(const [k,e] of r.fight.enemies.entries()){
     if(slot&&k===0)e.chief=true
     const span=(1800+k*115)*1.15
-    e.period=e.wait=teamPeriod33(k===0&&slot?(slot===6?(r.fight.rite===10?1550:2250):1750):Math.round(span*(k>0&&slot===6&&r.zone===1?1.2:1)),r.players.length===2,slot)
+    e.period=e.wait=teamPeriod33(mode&&k===0?2150:k===0&&slot?(slot===6?(r.fight.rite===10?1550:2250):1750):Math.round(span*(k>0&&slot===6&&r.zone===1?1.2:1)),r.players.length===2,slot||mode)
   }
   for(const p of r.players) {
     if(p.nextSequence){
@@ -139,12 +185,13 @@ function attack(r) {
     checkPhase(r)
   }
   if(enemies.some(e=>e.hp)){
-    if(!r.players.some(p=>p.hp)){r.push=false;nextWave(r)}
+    if(!r.players.some(p=>p.hp)){if(!slot&&!r.fight.special41)for(const p of r.players)observePatrol41(p,r.zone,r.battleMs,false);r.push=false;nextWave(r)}
     return
   }
   if(r.players[0].session){
     add(r,xp,stones,0)
     for(const p of r.players){
+      if(!slot&&!r.fight.special41)observePatrol41(p,r.zone,r.battleMs,true)
       if(p.build.practiceIds40){
         const points=p.practice40??={}
         for(const id of p.build.practiceIds40)points[id]=(points[id]||0)+1
@@ -153,15 +200,18 @@ function attack(r) {
         const earned=p.training31??={}
         earned[id]=(earned[id]||0)+1
       }
-      const kind=slot===6?"lord":slot?"stage":enemies.length>=5?"elite":"normal"
+      const type=slot===6?2:slot?1:r.fight.special41===1?4:r.fight.special41===3?5:enemies.length>=5?3:0
+      const kind=['normal','stage','lord','elite','elder','king'][type]
+      const online=p.online41??={}
+      online[type]=(online[type]||0)+1
       const key=kind+":"+r.fight.map,books=p.books33??={}
       books[key]=(books[key]||0)+1
-      let sand=0
-      if(slot===6){if(Math.random()<.5)sand=5+Math.floor(Math.random()*6)}
-      else if(slot){if(Math.random()<.15)sand=2+Math.floor(Math.random()*3)}
-      else for(const enemy of enemies)if(Math.random()<.01)sand++
-      p.sand30=(p.sand30||0)+sand
-      if(slot||Math.random()<0.08){recordDrop(p,r.zone,slot,1);p.drops++}
+      const mods=p.build.gear?.mods||{}
+      p.sand30=(p.sand30||0)+sandRoll41(type,enemies.length,Math.random)+Math.round(mods.sand79||0)
+      if(drops41[type][0]===1||Math.random()<drops41[type][0]+(mods.drop79||0)/100){
+       const key=r.zone+'-'+(type||6),loot=p.loot??={}
+       loot[key]=(loot[key]||0)+1;p.drops++
+      }
       if(slot&&r.players.length===2)p.teamClears28=(p.teamClears28||0)+1
       if(slot){p.progress??={};p.progress[r.fight.map]=Math.max(p.progress[r.fight.map]||0,slot)}
     }

@@ -33,7 +33,10 @@ export function unlock29(d,i,repeat=false){
  if(!routes29[i])return
  d.pets??={};d.shards29??={};d.petNews??=[]
  if(!d.pets[i]){d.pets[i]=true;if(!d.petNews.includes(i))d.petNews.push(i);return routes29[i][0]}
- if(repeat){d.shards29[i]=(d.shards29[i]||0)+10;return routes29[i][0]+'碎片 ×10'}
+ if(repeat){
+  if(level29(d,i)>=2||(d.shards29[i]||0)>=100){d.wildShard41=(d.wildShard41||0)+1;return '萬用靈獸碎片 ×1'}
+  d.shards29[i]=(d.shards29[i]||0)+1;return routes29[i][0]+'碎片 ×1'
+ }
 }
 export function sync29(d){
  d.pets??={};d.shards29??={};d.evo29??={};d.petNews??=[]
@@ -43,8 +46,10 @@ export function sync29(d){
 }
 export function evolve29(d,i,realm=d.realmIndex){
  const l=level29(d,i)
- if(!Number.isInteger(realm)||realm<(l===0?2:4)||!d.pets?.[i]||l>=2||!(d.shards29?.[i]>=100))return false
- d.shards29[i]-=100;(d.evo29??={})[i]=l+1;return true
+ if(!Number.isInteger(realm)||realm<(l===0?2:4)||!d.pets?.[i]||l>=2)return false
+ const own=Math.min(100,d.shards29?.[i]||0),use=100-own
+ if(use>(d.wildShard41||0))return false
+ d.shards29??={};d.shards29[i]=(d.shards29[i]||0)-own;if(use)d.wildShard41-=use;(d.evo29??={})[i]=l+1;return true
 }
 export function cast29(c){
  const {id:i,l,foes:f,party,p,now,rng,hit,dot,layers,clear,heal,mp,buff,status,steal,revive}=c

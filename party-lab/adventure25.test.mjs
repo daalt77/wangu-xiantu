@@ -19,7 +19,8 @@ function setup(){
   return official(sql,uid,{session,action,code,seq,...opts},kit,time,()=>code)
  }
 }
-test('shared room, simultaneous sync, offline close and lost response replay',()=>{
+test('shared room, simultaneous sync, offline close and lost response replay',t=>{
+ t.mock.method(Math,'random',()=>.05)
  const run=setup(),first=run('a','create',0),b=run('b','join',1)
  assert.equal(b.party.length,2)
  const x=run('a','sync',5000,first.seq+1)
@@ -55,7 +56,7 @@ test('returning guest receives post-disband idle once',()=>{
  run('b','join',1)
  const last=run('a','leave',2,first.seq+1)
  const resumed=run('b','open',28800002)
- assert.ok(resumed.xp>last.xp&&resumed.drops>=32)
+ assert.ok(resumed.xp>last.xp&&Object.values(resumed.books33).reduce((x,y)=>x+y,0)===480)
  assert.deepEqual(resumed,run('b','open',86400002))
 })
 test('existing solo invitation remains usable after one day; open is current',()=>{
@@ -197,7 +198,7 @@ test('停止輪詢後恢復可取回離線收益，重讀不重複領取',()=>{
  const run=setup(),a=run('a','create',0)
  run('b','join',1)
  const after=run('a','open',1800000)
- assert.ok(after.xp>a.xp&&after.stones>a.stones&&after.drops>a.drops)
+ assert.ok(after.xp>a.xp&&after.stones>a.stones&&after.drops>=a.drops&&Object.keys(after.books33).some(k=>k.startsWith("normal:")))
  assert.equal(after.pass,a.pass)
  assert.deepEqual(delta(after,run('a','open',1800000)),{xp:0,stones:0,items:[]})
 })

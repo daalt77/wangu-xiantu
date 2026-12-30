@@ -17,7 +17,7 @@ export function depth(n,slot){
 }
 const patrolCells=[[],[7],[6,8],[7,3,5],[6,8,3,5],[6,7,3,5,1],[6,3,5,1,7,8],[6,3,5,1,7,8,0]]
 // zone is always a 1-based route number. slot 0 = patrol, 1..5 = pass, 6 = lord.
-export function encounter(zone,slot,rank,paired,pets,pass,size=6){
+export function encounter(zone,slot,rank,paired,pets,pass,size=6,special41=0){
   const r=realm(zone),[map,name,lord,minis,rite]=route[zone-1]
   if(![slot,rank,pets,pass,size].every(Number.isInteger)||slot<0||slot>6||
      rank<0||rank>10||pets<0||pets>2||pass<0||pass>5||size<1||size>7)throw RangeError('wave')
@@ -25,11 +25,14 @@ export function encounter(zone,slot,rank,paired,pets,pass,size=6){
   const difficulty=Math.min(1,.42+.15*r+.09*(d-r))*(rank>=r+2?.6:1)
   const growth=(1+.43*d+.018*d*d)*Math.sqrt(difficulty)
   const boss=slot===6
-  const cells=boss?[4,7,6,8,1]:slot?(slot>=4?[7,6,8]:[7,6]):patrolCells[size]
+  const cells=special41?[4,7,6,8].slice(0,special41===1?3:4):boss?[4,7,6,8,1]:slot?(slot>=4?[7,6,8]:[7,6]):patrolCells[size]
   const enemies=cells.map((cell,k)=>{
-    const chief=!!slot&&k===0,elite=!slot&&size>=5&&k===1
+    const chief=!!(slot||special41)&&k===0,elite=!special41&&!slot&&size>=5&&k===1
     let base,title
-    if(boss){
+    if(special41){
+      base=k?245:special41===1?920:1100
+      title=[special41===1?'守境長老':['霜牙妖王','夜魘妖王','赤藤妖王','碧鱗妖王','石心妖王','逐日妖王','玄焰妖王'][map>>4],'護衛','弓手','咒師'][k]
+    }else if(boss){
       base=k?245:1720+Math.min(120,6*(zone-1))
       title=[lord,'護衛','弓手','咒師','近衛'][k]
     }else if(slot){
@@ -39,17 +42,17 @@ export function encounter(zone,slot,rank,paired,pets,pass,size=6){
       base=(elite?(210+20*(size-1))*1.3:210+20*k)*(size>=5?1.15+.15*pets:1)*Math.sqrt(6/Math.max(5,size))
       title=name.slice(0,2)+['狼','影衛','狐','巡使','虎','鷹','蛇','靈猿'][(k+map)%8]
     }
-    let max=Math.round(base*growth*teamHealth37(paired,slot)*(r>=1?1.25:1))
+    let max=Math.round(base*growth*teamHealth37(paired,slot||special41)*(r>=1?1.25:1))
     const early=Math.min(1,d)
     if(chief||elite){
       const pressure=elite?1.05+.10*early:boss?1.15+.30*early:1.10+.20*early
       max=Math.round(max*pressure*(chief&&boss?1.25*1.033**(zone-1):1))
     }
-    const scale=boss?(k?.54:.94):slot?(k?.62:1.08):.51*6/Math.max(5,size)
+    const scale=boss||special41?(k?.54:.94):slot?(k?.62:1.08):.51*6/Math.max(5,size)
     const force=(chief?1:difficulty)*scale*(1+.27*d)*(elite?1.2:1)
     const basic=2*Math.round((15+k*3+(boss?12+depth(zone,1)*1.5:0))*force)
-    return {title,cell,max,hp:max,force,basic:teamAttack28(basic,paired,slot)}
+    return {title,cell,max,hp:max,force,basic:teamAttack28(basic,paired,slot||special41)}
   })
-  const units=(boss?17:cells.length)+r
-  return {map,name,slot,rite,enemies,realm:r,xp:7+zone+pass+Math.max(0,Math.min(6,units)-2),stones:6*units}
+  const units=(boss?17:cells.length)+(special41?5:0)+r
+  return {...(special41?{special41}:{}),map,name,slot,rite,enemies,realm:r,xp:7+zone+pass+Math.max(0,Math.min(6,units)-2),stones:6*units}
 }
