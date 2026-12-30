@@ -14,6 +14,9 @@ test('all eight roots, no repeated grants, legacy pets and fragment persistence'
    for(let k=0;k<9;k++)unlock29(d,id,true)
    assert.equal(evolve29(d,id),false)
    unlock29(d,id,true);d=JSON.parse(JSON.stringify(d))
+   d.realmIndex=l?3:1
+   assert.equal(evolve29(d,id),false);assert.equal(d.shards29[id],100)
+   d.realmIndex++
    assert.ok(evolve29(d,id));assert.equal(d.shards29[id],0)
   }
   d.shards29[id]=100;assert.equal(evolve29(d,id),false)

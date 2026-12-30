@@ -10,6 +10,7 @@ export function buildFromRecord(uid,record,projection){
  // Save XP already includes the acknowledged portion of this session.
  const credited=a.adventure25?.xp??0
  if(a.adventure25?.session&&Number.isSafeInteger(credited)&&credited>=0&&credited<=a.xp)build.baseXP32=a.xp-credited
+ build.practiceIds40=[...new Set([a.master,...(a.support||[]).slice(0,2)].filter(i=>Number.isSafeInteger(i)&&i>=0&&a.knownBooks.includes(i)))]
  build.identity.gender188=build.identity.gender
  build.identity.form49=build.physique
  return {build,session:a.adventure25?.session,allowed:!record.roomId&&(!a.pendingSettlement?.length||a.pendingSettlement.every(x=>x?.confirmed===true&&x.key&&x.claim248?.key===x.key&&['xp','g','n','sand','seq'].every(k=>Number.isSafeInteger(x.claim248[k])&&x.claim248[k]>=0)))&&!a.field25?.id,
@@ -90,7 +91,7 @@ export function command(sql,uid,input,kit,time,random){
 }
 
 function receipt(r,p){
- return {session:p.session,books33:p.books33||{},training31:p.training31||{},sand30:p.sand30||0,teamClears28:p.teamClears28||0,zone:r.zone,progress:p.progress,loot:p.loot||{},xp:p.xp,stones:p.stones,drops:p.drops,closed:r.closed}
+ return {session:p.session,study40:p.practice40||{},books33:p.books33||{},training31:p.training31||{},sand30:p.sand30||0,teamClears28:p.teamClears28||0,zone:r.zone,progress:p.progress,loot:p.loot||{},xp:p.xp,stones:p.stones,drops:p.drops,closed:r.closed}
 }
 // Separate Durable Object from the sandbox. A terminal receipt survives disband
 // even when the other member is offline or the response is lost.
@@ -132,5 +133,6 @@ export function official(sql,uid,input,kit,time,random){
  const out=command(sql,uid,input,kit,time,random)
  if(out.closed)return official(sql,uid,{session,action:'open'},null,time,random)
  const r=JSON.parse(sql.exec('SELECT state FROM battles WHERE code=?',out.code).toArray()[0].state)
- return {...out,...receipt(r,r.players.find(p=>p.uid===uid))}
+ const me=r.players.find(p=>p.uid===uid)
+ return {...out,...receipt(r,me)}
 }

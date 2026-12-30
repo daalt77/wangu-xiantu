@@ -41,9 +41,9 @@ export function sync29(d){
  if(i!=null&&d.natal29==null){d.natal29=i;unlock29(d,i);if(!(d.pet>=0)&&!(d.pet2>=0))d.pet2=i}
  for(const [k,b] of Object.entries(contracts29))if(d.knownBooks?.includes(b))unlock29(d,+k)
 }
-export function evolve29(d,i){
+export function evolve29(d,i,realm=d.realmIndex){
  const l=level29(d,i)
- if(!d.pets?.[i]||l>=2||!(d.shards29?.[i]>=100))return false
+ if(!Number.isInteger(realm)||realm<(l===0?2:4)||!d.pets?.[i]||l>=2||!(d.shards29?.[i]>=100))return false
  d.shards29[i]-=100;(d.evo29??={})[i]=l+1;return true
 }
 export function cast29(c){

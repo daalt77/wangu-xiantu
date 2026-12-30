@@ -145,6 +145,10 @@ function attack(r) {
   if(r.players[0].session){
     add(r,xp,stones,0)
     for(const p of r.players){
+      if(p.build.practiceIds40){
+        const points=p.practice40??={}
+        for(const id of p.build.practiceIds40)points[id]=(points[id]||0)+1
+      }
       for(const id of p.build.ids31||[]){
         const earned=p.training31??={}
         earned[id]=(earned[id]||0)+1
