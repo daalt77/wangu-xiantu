@@ -77,7 +77,7 @@ export function command(sql,uid,input,kit,time,random){
    const map=route[next.zone-1][0]
    p.progress[map]=Math.max(p.progress[map]||0,next.cleared?6:next.pass)
    if(next.closed)sql.exec('INSERT INTO settlements VALUES(?,?,?)',p.uid,p.session,JSON.stringify({...receipt(next,p),closedAt:now,pass:next.pass,
-     xpDust:p.xpDust,goldDust:p.goldDust,lootDust:p.lootDust}))
+     xpDust:p.xpDust,goldDust:p.goldDust,lootDust:p.lootDust,pace41:p.pace41,partial41:p.partial41}))
   }
  }
  if(next.closed){

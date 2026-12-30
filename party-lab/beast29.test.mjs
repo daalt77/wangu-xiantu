@@ -11,7 +11,7 @@ test('all eight roots, no repeated grants, legacy pets and fragment persistence'
   assert.equal(d.pet2,id);assert.ok(d.pets[20]);assert.deepEqual(d.shards29,{})
   for(const k in contracts29)assert.ok(d.pets[k])
   for(let l=0;l<2;l++){
-   for(let k=0;k<9;k++)unlock29(d,id,true)
+   for(let k=0;k<99;k++)unlock29(d,id,true)
    assert.equal(evolve29(d,id),false)
    unlock29(d,id,true);d=JSON.parse(JSON.stringify(d))
    d.realmIndex=l?3:1
@@ -47,4 +47,11 @@ test('all 78 stage names, art, four basics, skill, taunt, ignition and chill',()
 test('靈獸繼承主人的數值與三階倍率',()=>{
  assert.deepEqual(inherit29(11880,430,220),{hp:1782,atk:52,heal:22})
  assert.deepEqual([0,1,2].map(growth29),[1,1.2,1.45])
+})
+
+test('overflow becomes universal, no retroactive conversion',()=>{
+ const d={pets:{0:true,1:true},shards29:{0:130,1:99},realmIndex:4}
+ unlock29(d,0,true);assert.equal(d.shards29[0],130);assert.equal(d.wildShard41,1)
+ assert.ok(evolve29(d,1));assert.equal(d.wildShard41,0);assert.equal(d.shards29[1],0)
+ d.evo29[1]=2;unlock29(d,1,true);assert.equal(d.wildShard41,1)
 })

@@ -2909,7 +2909,7 @@ function releaseNotes(){
  show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
- '<h3>2.0.41 ・ 火雷招式與功法排序</h3><p>火雷術法依招式顯示流火或落雷，劍一保留化劍。功法圖鑑與藏經秘攤依重數、專屬殘頁降序排列。停用舊骨文、寶術、地圖秘典、秘境寶箱及末層天品功法掉落。既有收藏與招式保留。</p><h3>2.0.40 ・ 功法與靈獸</h3><p>招式流派固定，劍一保留化劍。武器專屬詞綴只適用普攻與同流派招式，基礎攻擊及一般屬性保留。雲端每勝，出戰主修與輔修各增 1 點熟練度。靈獸每階消耗 100 碎片，二階需鍛骨、三階需金丹。既有進化保留。</p><h3>2.0.39 ・ 戰鬥節奏</h3><p>單人與雲端戰鬥速度為原速 75%，戰鬥勝利經驗與靈石加三分之一，零頭累計。離線收益不變。招式特效放慢，傷害數字延長顯示。</p><h3>2.0.38 ・ 冒險畫面</h3><p>查看其他分頁或明細時暫停戰場刷新，返回時重新取得戰況。減少血條與文字重繪。單人與雲端戰鬥速度調至原本的 85%，每場獎勵不變。</p><h3>2.0.37 ・ 裝備與戰鬥</h3><p>修復雲端結算後裝備明細無法開啟的問題。角色和背包使用相同的換裝比較。格擋反擊顯示金色護盾與傷害，嘲諷顯示倒數和效果。</p><h3>靈獸進化</h3><p>選定後天體即結契本命靈獸。26 種靈獸各有三階，重複取得獲得 10 碎片，集滿 100 片可在靈獸圖鑑中進化。</p><h3>雲端戰場</h3><p>點選戰場右上角的收益即可查看掛機報告。冒險 → 同行，即可進入雲端戰場。建房即開始掛機，分享新 W- 邀請碼給好友。每人獨立結算經驗、靈石與裝備。雙方皆能推圖，換裝和招式於同步後下一場生效。雙方離線時依時間補算，最多 24 小時。</p><h3>雲端優先</h3><p>雲端版次較新且核對通過時，自動備份手機未同步的存檔，再載入雲端。未同步物品不合併。帳號設定可下載最近一次衝突備份。</p><h3>背包整理</h3><p>一鍵出售可查看保留原因。核對通過的舊裝需手動納入，再確認件數與靈石。鎖定和自訂保護仍有效。</p><h3>同行與打寶</h3><p>雙方在線時加快隊友帶隊畫面更新。巡邏掉裝基礎 8%，菁英傳說基礎 0.05%，小關王傳說基礎 1%。領地王傳說 5%、史詩 25%，每勝獨立抽取，無裝備保底。天運石及功法機率維持原設定。</p><h3>背包出售明細</h3><p>自動出售頁列出各品質可售件數和保留原因。現有裝備仍須確認才出售。</p><h3>舊版隊伍</h3><p>若顯示「寫入暫停」，請保留本機資料，記下錯誤碼並使用「安全重連」。請勿清除網站資料或退出隊伍。</p><h3>啟動畫面與存檔讀取</h3><p>開啟遊戲時先顯示載入狀態。登入或讀取存檔失敗時，可重試登入或選擇本機單機試玩。本機角色與 Google 角色分開保存。</p><h3>Google 登入與重試</h3><p>Google 登入會保存登入狀態。等待超過 10 秒時，遊戲頁會顯示卡住的步驟和錯誤代碼。若登入視窗仍開著，請先關閉，再回遊戲按「重試登入」。</p><h3>破擋與總數值表</h3><p>角色頁可查看傷害、命中、八系增傷和防禦。武器、指環與拳掌型功法可破擋。攻擊與法術格擋上限改為 75%，煉體型功法與檮杌斬可提高上限。青石村小關不新增敵方格擋。</p><h3>掛機收益修正</h3><p>組隊掛機經驗與靈石改按右上角的每分鐘數值計算。戰鬥期間不再因同步延遲補發掛機收益。點選收益欄可查看規則。</p><h3>同行戰鬥修正</h3><p>一人倒地後，存活隊友可繼續戰鬥。降低雙人敵方氣血，青石村第一關雙人巡邏最多三敵。同行選單可直接退隊，線上退隊會解散房間。</p><h3>功法升品</h3><p>本次更新沿用 2.0 存檔。功法十重後可在功法詳情突破，升品保留修習進度。招式不再分品階。</p><h3>十二流派</h3><p>單欄招式詳情、屬性徽章與戰術提示。空手可用拳法。</p><h3>三擊蓄力</h3><p>普攻三下，第四下施放招式。蓄力減一效果仍可提前出招。</p><h3>三書鼎立</h3><p>點兩側典籍移到中央，點中央查看圓滿加成。裝備圖示依品階發光。</p><h3>方格背包</h3><p>每頁 20 件，點選比較與出售。底部可批次出售史詩及以下裝備。</p><h3>藏經秘攤</h3><p>仙途可切換已解鎖領地。每本功法 50 張殘頁合成，同品萬能殘頁可補足。重複取得功法會轉成一張殘頁。已達天品十層時，改送一張原始品階的萬用殘頁。</p><h3>七界推圖</h3><p>過五關，戰領地王，解鎖下一圖。小關首通自動發獎。隊友登入後同步同行進度，掉落分開結算。</p>'+btn('備份與角色管理','slotMenu()','action'))
+ '<h3>2.0.41 ・ 火雷招式與功法排序</h3><p>領地王必掉功法，取消地品保底。重複靈獸給 1 片，滿額轉萬用。離線按一般巡遊估算。火雷術法依招式顯示流火或落雷，劍一保留化劍。功法圖鑑與藏經秘攤依重數、專屬殘頁降序排列。停用舊骨文、寶術、地圖秘典、秘境寶箱及末層天品功法掉落。既有收藏與招式保留。</p><h3>2.0.40 ・ 功法與靈獸</h3><p>招式流派固定，劍一保留化劍。武器專屬詞綴只適用普攻與同流派招式，基礎攻擊及一般屬性保留。雲端每勝，出戰主修與輔修各增 1 點熟練度。靈獸每階消耗 100 碎片，二階需鍛骨、三階需金丹。既有進化保留。</p><h3>2.0.39 ・ 戰鬥節奏</h3><p>單人與雲端戰鬥速度為原速 75%，戰鬥勝利經驗與靈石加三分之一，零頭累計。離線收益不變。招式特效放慢，傷害數字延長顯示。</p><h3>2.0.38 ・ 冒險畫面</h3><p>查看其他分頁或明細時暫停戰場刷新，返回時重新取得戰況。減少血條與文字重繪。單人與雲端戰鬥速度調至原本的 85%，每場獎勵不變。</p><h3>2.0.37 ・ 裝備與戰鬥</h3><p>修復雲端結算後裝備明細無法開啟的問題。角色和背包使用相同的換裝比較。格擋反擊顯示金色護盾與傷害，嘲諷顯示倒數和效果。</p><h3>靈獸進化</h3><p>選定後天體即結契本命靈獸。26 種靈獸各有三階，重複取得獲得 10 碎片，集滿 100 片可在靈獸圖鑑中進化。</p><h3>雲端戰場</h3><p>點選戰場右上角的收益即可查看掛機報告。冒險 → 同行，即可進入雲端戰場。建房即開始掛機，分享新 W- 邀請碼給好友。每人獨立結算經驗、靈石與裝備。雙方皆能推圖，換裝和招式於同步後下一場生效。雙方離線時依時間補算，最多 24 小時。</p><h3>雲端優先</h3><p>雲端版次較新且核對通過時，自動備份手機未同步的存檔，再載入雲端。未同步物品不合併。帳號設定可下載最近一次衝突備份。</p><h3>背包整理</h3><p>一鍵出售可查看保留原因。核對通過的舊裝需手動納入，再確認件數與靈石。鎖定和自訂保護仍有效。</p><h3>同行與打寶</h3><p>雙方在線時加快隊友帶隊畫面更新。巡邏掉裝基礎 8%，菁英傳說基礎 0.05%，小關王傳說基礎 1%。領地王傳說 5%、史詩 25%，每勝獨立抽取，無裝備保底。天運石及功法機率維持原設定。</p><h3>背包出售明細</h3><p>自動出售頁列出各品質可售件數和保留原因。現有裝備仍須確認才出售。</p><h3>舊版隊伍</h3><p>若顯示「寫入暫停」，請保留本機資料，記下錯誤碼並使用「安全重連」。請勿清除網站資料或退出隊伍。</p><h3>啟動畫面與存檔讀取</h3><p>開啟遊戲時先顯示載入狀態。登入或讀取存檔失敗時，可重試登入或選擇本機單機試玩。本機角色與 Google 角色分開保存。</p><h3>Google 登入與重試</h3><p>Google 登入會保存登入狀態。等待超過 10 秒時，遊戲頁會顯示卡住的步驟和錯誤代碼。若登入視窗仍開著，請先關閉，再回遊戲按「重試登入」。</p><h3>破擋與總數值表</h3><p>角色頁可查看傷害、命中、八系增傷和防禦。武器、指環與拳掌型功法可破擋。攻擊與法術格擋上限改為 75%，煉體型功法與檮杌斬可提高上限。青石村小關不新增敵方格擋。</p><h3>掛機收益修正</h3><p>組隊掛機經驗與靈石改按右上角的每分鐘數值計算。戰鬥期間不再因同步延遲補發掛機收益。點選收益欄可查看規則。</p><h3>同行戰鬥修正</h3><p>一人倒地後，存活隊友可繼續戰鬥。降低雙人敵方氣血，青石村第一關雙人巡邏最多三敵。同行選單可直接退隊，線上退隊會解散房間。</p><h3>功法升品</h3><p>本次更新沿用 2.0 存檔。功法十重後可在功法詳情突破，升品保留修習進度。招式不再分品階。</p><h3>十二流派</h3><p>單欄招式詳情、屬性徽章與戰術提示。空手可用拳法。</p><h3>三擊蓄力</h3><p>普攻三下，第四下施放招式。蓄力減一效果仍可提前出招。</p><h3>三書鼎立</h3><p>點兩側典籍移到中央，點中央查看圓滿加成。裝備圖示依品階發光。</p><h3>方格背包</h3><p>每頁 20 件，點選比較與出售。底部可批次出售史詩及以下裝備。</p><h3>藏經秘攤</h3><p>仙途可切換已解鎖領地。每本功法 50 張殘頁合成，同品萬能殘頁可補足。重複取得功法會轉成一張殘頁。已達天品十層時，改送一張原始品階的萬用殘頁。</p><h3>七界推圖</h3><p>過五關，戰領地王，解鎖下一圖。小關首通自動發獎。隊友登入後同步同行進度，掉落分開結算。</p>'+btn('備份與角色管理','slotMenu()','action'))
 }
 function applyRelease(){
  if(!latestRelease||movingSlot)return
@@ -4063,6 +4063,7 @@ function finishBattle68(){
 const shared186=h&&battle===2&&duo68&&!duo68.host&&!data.crowns.includes(data.zone)
 const repeat187=h&&battle===2&&data.crowns.includes(data.zone)
 if(h&&battle===2&&!repeat187&&!shared186&&!lordReady75(data.zone)){end=true;$('msg').textContent='請先通過五個小關';draw();return}
+if(battle===0&&!en[0]?.pass74&&!duo68)observePatrol41(data,data.zone,clock89?.ms,!!h)
 const carried=h&&battle!==7?capture73():null
 aura=0;end=true;m=mpMax()
 if(h){
@@ -7468,14 +7469,44 @@ const partyRoster=[
 ]
 partyRoster.push(['蘇照雪','雪落無聲','單體 48，封招',48,1],['溫夜','暗巷伏刃','單體 52，流血兩回合',52,12],['凌素衣','流雲分劍','單體 42，另傷兩敵各 32',42,1],['曲三笑','笑裡藏鋒','單體 50，易傷兩回合',50,7],['姬映蓮','金蓮照世','單體 44，主角回靈 14',44,3],['丹霞','丹火還元','單體 32，主角回血 70',32,3],['封棋','七星護陣','單體 46，本回合護陣',46,5])
 partyRoster.push(['夜照','冥燈引魂','單體 46，易傷兩回合',46,7],['淨蓮','青蓮護心','單體 35，主角回血 70',35,3],['渡螢','引渡幽火','單體 49，封招一回合',49,7],['行願','伏魔禪杖','單體 48，本回合護陣',48,5])
+function observePatrol41(p,z,ms,win){
+ if(!(ms>0))return
+ if(p.pace41?.z!==z)p.pace41={z,rows:[]}
+ const rows=p.pace41.rows
+ rows.push([Math.round(ms*4/3),win?1:0])
+ if(rows.length>20)rows.shift()
+}
+function offlineWins41(p,z,ms){
+ const rows=p.pace41?.z===z?p.pace41.rows:[]
+ const wins=rows.reduce((n,r)=>n+r[1],0)
+ const period=rows.length?rows.reduce((n,r)=>n+r[0],0)/wins:60000
+ if(!Number.isFinite(period))return 0
+ const units=(p.partial41||0)+ms/period
+ const count=Math.floor(units+1e-9)
+ p.partial41=Math.max(0,units-count)
+ return count
+}
+function idleLoot41(seconds){
+ const count=offlineWins41(data,data.zone,seconds*1000)
+ const notes=[]
+ let sand=0
+ for(let i=0;i<count;i++){
+  manualRoll33('normal',notes)
+  for(let j=0;j<6;j++)if(R()<.01)sand++
+  if(R()<.08){rollPet29(.25);receive(weapon(false,data.zone,rareRate))}
+ }
+ if(sand){data.mat=(data.mat||0)+sand;recent33('凝靈砂',sand)}
+ if(notes.length)data.found=[...notes.reverse(),...data.found].slice(0,50)
+}
 function tick242(credit,now=now245()){
  const before=rank(),start=Number(data.lastTickAt??data.away??now)
  data.lastTickAt=Number.isFinite(start)?Math.max(start,now):now
  if(Party246.active25()||Party246.bound()||!credit||!data.created||cloudMode||duo68||!Number.isFinite(start)||start>=now)return false
  const seconds=Math.min(86400,(now-start)/1000)
  const elapsed=(data.forgeSeconds||0)+seconds
- if(elapsed>=900){grantMaterials(rollMaterials(Math.floor(elapsed/900)));for(let j=0;j<Math.floor(elapsed/900);j++)rollPet29(.25)}
+ if(elapsed>=900){grantMaterials(rollMaterials(Math.floor(elapsed/900)));}
  data.forgeSeconds=elapsed%900
+ idleLoot41(seconds)
  const rate=idleRate()
  const xp=(data.idleXP242||0)+seconds*rate.xp
  const gold=(data.idleGold242||0)+seconds*rate.g
@@ -7580,15 +7611,16 @@ function rollPet29(prob){
  if(data.natal29==null||R()>=prob)return
  const pool=[...wild29,data.natal29]
  const msg=unlock29(data,pool[Math.floor(R()*pool.length)],true)
- if(msg)treasure28('靈獸・'+msg.replace(' ×10',''),msg.endsWith('×10')?10:1)
+ if(msg)treasure28('靈獸・'+msg.replace(' ×1',''),1)
  return msg
 }
 function evolution40(i,l,n){
  if(l>=2)return '<p>三階已滿</p>'
  const needs=[],realm=l?4:2,label=l?'金丹':'鍛骨'
- if(n<100)needs.push('尚缺 '+(100-n)+' 片')
+ const use=Math.max(0,100-n),wild=data.wildShard41||0
+ if(use>wild)needs.push('尚缺 '+(use-wild)+' 片')
  if(rank()<realm)needs.push('需達'+label+'境')
- const title='進化為'+routes29[i][l+1]+'（消耗 100 片）'
+ const title='進化為'+routes29[i][l+1]+'（專屬 '+(100-use)+' ＋ 萬用 '+use+'）'
  return '<div class="shape">進化加成 '+[0,20][l]+'% → '+[20,45][l+1]+'% ・ '+label+'境<br>'+titles29[i][l]+' → '+titles29[i][l+1]+'<br>'+effects29[i][l+1]+'</div>'+
  (needs.length?'<p style="color:#ff9287">'+needs.join(' ・ ')+'</p><button disabled style="opacity:.65;filter:grayscale(1)">'+title+'</button>':btn(title,'upgradePet29('+i+')','gold'))
 }
@@ -7606,7 +7638,7 @@ function petBook(){
  const tag=!own?'未結契':data.pet===i||data.pet2===i?'出戰':fresh.includes(i)?'新得':l===2?'圓滿':(data.shards29[i]||0)+'/100'
  return '<button class="beastTile29" onclick="petDetail('+i+')"><img loading="lazy" style="opacity:'+(own?1:.45)+'" src="'+petSrc(i)+'"><b>'+petName(i)+'</b><small>'+(data.natal29===i?'本命・':'')+tag+'</small></button>'
  }).join('')
- show('<h2>靈獸圖鑑・'+routes29.filter((_,i)=>data.pets[i]).length+' / 26</h2><p>'+petRoster66()+'｜重複結契獲得 10 碎片，每次進化需 100 片。二階需鍛骨，三階需金丹。</p><div class="beasts29">'+box+'</div>')
+ show('<h2>靈獸圖鑑・'+routes29.filter((_,i)=>data.pets[i]).length+' / 26</h2><p>'+petRoster66()+'｜重複結契獲得 1 片，專屬滿 100 片或三階後改得萬用碎片。每次進化需 100 片，優先用專屬。萬用庫存 '+(data.wildShard41||0)+' 片。二階需鍛骨，三階需金丹。</p><div class="beasts29">'+box+'</div>')
 }
 const huePet29=['#71efda','#a7ccff','#ffce70']
 function beastSummary29(i){
@@ -7616,7 +7648,7 @@ function beastSummary29(i){
 function petDetail(id){
  const l=level29(data,id),r=routes29[id],own=data.pets[id],n=data.shards29[id]||0
  const steps=r.map((name,j)=>'<div class="step29 '+(own&&j===l?'active29':'')+'"><img src="'+petSrc(id,j)+'"><div><b style="color:'+huePet29[j]+'">'+name+' · '+titles29[id][j]+'</b><br>'+effects29[id][j]+'</div></div>').join('')
- show(btn('‹ 靈獸圖鑑','petBook()')+'<h2>'+petName(id)+'</h2><p>'+summonSource(id)+'</p>'+(own?beastSummary29(id):'')+steps+'<p>普攻四次後施招，與主人共用靈力。'+(own?petStudyText(id):'')+'</p>'+(own?'<p>碎片 '+n+(l===2?' · 已滿階':' / 100')+'</p>'+evolution40(id,l,n)+(can57(id)?petSlots(id):'主修或輔修對應功法後可出戰'):'尚未取得'))
+ show(btn('‹ 靈獸圖鑑','petBook()')+'<h2>'+petName(id)+'</h2><p>'+summonSource(id)+'</p>'+(own?beastSummary29(id):'')+steps+'<p>普攻四次後施招，與主人共用靈力。'+(own?petStudyText(id):'')+'</p>'+(own?'<p>萬用 '+(data.wildShard41||0)+' 片 ・ 專屬碎片 '+n+(l===2?' · 已滿階':' / 100')+'</p>'+evolution40(id,l,n)+(can57(id)?petSlots(id):'主修或輔修對應功法後可出戰'):'尚未取得'))
 }
 function value29(x,key,now=clock89.ms){const b=x?.buff29?.[key];return b?.end>now?b.v:0}
 function castLocal29(unit,live){
@@ -8656,7 +8688,7 @@ function pool187(grade,fresh=false){
 }
 // One mutually exclusive draw per won encounter, in basis points.
 const skyPool33=[137,141,145,149,153,157]
-const rates33={normal:[300,30,0,0],elite:[500,100,5,0],elder:[1000,500,30,0],stage:[1500,1000,100,0],king:[1500,1200,200,0],lord:[2000,2000,500,10]}
+const rates33={normal:[300,30,0,0],elite:[500,100,5,0],elder:[1000,500,30,0],stage:[1500,1000,100,0],king:[1500,1200,200,0],lord:[4500,3500,1900,100]}
 function manualGrade33(kind,r){
  let n=Math.floor(r*10000)
  return rates33[kind].findIndex(weight=>(n-=weight)<0)
@@ -8695,30 +8727,21 @@ function cloudBooks33(a,v){
  }
  data.adventure25.books33={...counts}
 }
-const lordEarth207={page:.15,limit:40}
+const lordEarth207={page:.15}
 function fixedBook219(z){return z===18?133:[4,20,36].includes(z)?130+(z-4)/16:null}
 function reward187(first,z=data.zone,roll=R,cloud=false){
  const s=data.lord187??={pity:0,earth:0,sky:0}
  const notes=[],sharedBooks=[];let sharedEarth=0,sharedSky=0
- let earthWon=false
- function draw(grade,fresh=false){
-  if(grade===2)earthWon=true
-  let pool=pool187(grade,fresh)
-  if(!pool.length)pool=pool187(grade)
-  const b=pool[Math.floor(roll()*pool.length)]
-  notes.push((fresh?'保底':grade===2?'地品':'天品')+'《'+b.name+'》')
-  sharedBooks.push(b.id);gainBook(b.id,notes)
- }
  if(first){
   const fixed=fixedBook219(z)
   if(fixed!=null){
    sharedBooks.push(fixed);gainBook(fixed,notes)
-   earthWon=library[fixed]?.grade===2
+
   }
 
  }
  const random=manualRoll33('lord',notes,roll)
- if(random){sharedBooks.push(random.id);if(random.grade===2)earthWon=true}
+ if(random)sharedBooks.push(random.id)
  if(roll()<lordEarth207.page){
   notes.push('地品萬能殘頁 +1')
   sharedEarth++;s.earth=(s.earth||0)+1
@@ -8727,16 +8750,11 @@ function reward187(first,z=data.zone,roll=R,cloud=false){
   notes.push('天品萬能殘頁 +1')
   sharedSky++;s.sky=(s.sky||0)+1
  }
- s.pity=earthWon?0:(s.pity||0)+1
- if(s.pity>=lordEarth207.limit){
-  s.pity=0
-  if(pool187(2,true).length)draw(2,true)
- }
  pages28(sharedEarth,sharedSky);if(!cloud)Party246.lord({books:sharedBooks,earth:sharedEarth,sky:sharedSky});s.last=notes.join('、')||'本次未掉殘頁'
 }
 function lordInfo187(){
  const s=data.lord187||{}
- return '<p>傳說 5%、史詩 25%，每勝獨立抽取，無裝備保底。每勝黃品 20%、玄品 20%、地品 5%、天品 0.1%。每場 15% 掉地品殘頁（'+(s.earth||0)+' 張）。<br>首勝與重刷皆有 10% 掉天品殘頁（'+(s.sky||0)+' 張）。可在仙途補齊同品階指定殘頁至 50 張。<br>'+(pool187(2,true).length?'連續 40 勝未獲地品功法，保底一本未收藏地品・'+(s.pity||0)+'/40':'地品已集齊')+'。'+(s.last?'<br>上次討伐・'+plain73(s.last):'')+'</p>'
+ return '<p>傳說 5%、史詩 25%，每勝獨立抽取，無裝備保底。每勝必得一本功法，黃品 45%、玄品 35%、地品 19%、天品 1%。每場 15% 掉地品殘頁（'+(s.earth||0)+' 張）。<br>首勝與重刷皆有 10% 掉天品殘頁（'+(s.sky||0)+' 張）。可在仙途補齊同品階指定殘頁至 50 張。'+(s.last?'<br>上次討伐・'+plain73(s.last):'')+'</p>'
 }
 
 </script><script>
@@ -10638,7 +10656,10 @@ function unlock29(d,i,repeat=false){
  if(!routes29[i])return
  d.pets??={};d.shards29??={};d.petNews??=[]
  if(!d.pets[i]){d.pets[i]=true;if(!d.petNews.includes(i))d.petNews.push(i);return routes29[i][0]}
- if(repeat){d.shards29[i]=(d.shards29[i]||0)+10;return routes29[i][0]+'碎片 ×10'}
+ if(repeat){
+  if(level29(d,i)>=2||(d.shards29[i]||0)>=100){d.wildShard41=(d.wildShard41||0)+1;return '萬用靈獸碎片 ×1'}
+  d.shards29[i]=(d.shards29[i]||0)+1;return routes29[i][0]+'碎片 ×1'
+ }
 }
 function sync29(d){
  d.pets??={};d.shards29??={};d.evo29??={};d.petNews??=[]
@@ -10648,8 +10669,10 @@ function sync29(d){
 }
 function evolve29(d,i,realm=d.realmIndex){
  const l=level29(d,i)
- if(!Number.isInteger(realm)||realm<(l===0?2:4)||!d.pets?.[i]||l>=2||!(d.shards29?.[i]>=100))return false
- d.shards29[i]-=100;(d.evo29??={})[i]=l+1;return true
+ if(!Number.isInteger(realm)||realm<(l===0?2:4)||!d.pets?.[i]||l>=2)return false
+ const own=Math.min(100,d.shards29?.[i]||0),use=100-own
+ if(use>(d.wildShard41||0))return false
+ d.shards29??={};d.shards29[i]=(d.shards29[i]||0)-own;if(use)d.wildShard41-=use;(d.evo29??={})[i]=l+1;return true
 }
 function cast29(c){
  const {id:i,l,foes:f,party,p,now,rng,hit,dot,layers,clear,heal,mp,buff,status,steal,revive}=c
@@ -15009,7 +15032,7 @@ function prize219(i){
  const first=fixed==null?'':('首勝獲得《'+books[fixed]+'》。')
  const details=[
  '每次討伐勝利有 10% 機率取得 1 頁，可在仙途補齊同品階指定殘頁至 50 張。<p>背包・材料　'+(s.sky||0)+' 張</p>',
- (data.crowns.includes(zone)?'本領地首勝已領取。':first+'每勝另有 5% 機率取得隨機地品。')+'<p>'+(pool187(2,true).length?'連續 '+lordEarth207.limit+' 勝未得地品，保底一本未收藏地品。<br>目前累計　'+(s.pity||0)+' / '+lordEarth207.limit:'地品已集齊')+'</p>',
+ (data.crowns.includes(zone)?'本領地首勝已領取。':first)+'<p>每勝必得一本功法，黃品 45%、玄品 35%、地品 19%、天品 1%。</p>',
  '每次討伐勝利有 '+pct(lordEarth207.page)+' 機率取得 1 頁，可在仙途補齊同品階指定殘頁至 50 張。<p>背包・材料　'+(s.earth||0)+' 張</p>',
  levels[tier(zone)]+'裝備・領地王每勝傳說 5%、史詩 25%。每勝獨立抽取，無裝備保底。',
  '每次勝利按敵人數結算，每名 6 靈石，另計裝備加成。<p>目前持有　'+data.g.toLocaleString('en-US')+'</p>'
@@ -15672,7 +15695,7 @@ function addPages33(i,g,count){
  return grades221[g]+'品專屬殘頁 ×'+count
 }
 function receive221(i,note=[]){
- if([51,89,108,133].includes(i)&&data.knownBooks.includes(i))for(const [id,b] of Object.entries(contracts29))if(i===b){sync29(data);note.push(unlock29(data,+id,true));treasure28(routes29[id][0]+'碎片',10)}
+ if([51,89,108,133].includes(i)&&data.knownBooks.includes(i))for(const [id,b] of Object.entries(contracts29))if(i===b){sync29(data);const msg=unlock29(data,+id,true);note.push(msg);treasure28(msg.replace(' ×1',''),1)}
  const b=library[i]
  let msg
  if(!data.knownBooks.includes(i)){
