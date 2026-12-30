@@ -16,10 +16,10 @@ function foeDefense37(d,realm,shred=0,pierce=0){
  return d<=0?0:Math.max(1,Math.round(d/(1+.02*realm*(1-shred)*(1-Math.min(100,pierce)/100))))
 }
 function shock37(id,power,root){
- return id>=2&&id<=4?Math.round((power+root)*[.1,.2,.5][id-2]):0
+ return id>=2&&id<=4?Math.round((power+root)*[.15,.30,.5][id-2]):0
 }
 function guardCheck37(g,magic,bonus,forced,dodge,rng){
- if(forced)return '格擋'
+ if(forced&&!g.disabled)return '格擋'
  if(dodge>0&&rng()<dodge)return '完全閃避'
  const rate=guardRate37(g,magic,bonus)
  return rate>0&&rng()*100<rate?'格擋':''

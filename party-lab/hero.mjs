@@ -1,3 +1,4 @@
+import {path44,gust44} from './path44.mjs'
 import {hitBudget44,voidTurns44,aim44,discharge44,charged44} from './control44.mjs'
 import {bonus31,pulse31,effects31} from './spirits31.mjs'
 import {effects} from './catalog.mjs'
@@ -40,12 +41,12 @@ export function sample(index) {
     maxHP:574,maxMP:131,attack:104,agility:16,rank:0,books:{},levels:{}})
 }
 export function speed(c) {
-  return (1+((c.kit31?.stats.身法||0)+(c.kit31?.stats.攻速||0))/100)*(c.wind?1.2:1)*(c.swift?1.1:1)*(1+Math.min(.85,Math.max(0,c.agility)/450))*(1+(c.bow184||0)/100)
+  return (1+(path44(c.physique).speed||0)/100+((c.kit31?.stats.身法||0)+(c.kit31?.stats.攻速||0))/100)*(c.wind?1.2:1)*(c.swift?1.1:1)*(1+Math.min(.85,Math.max(0,c.agility)/450))*(1+(c.bow184||0)/100)
 }
 export const interval=c=>Math.max(1,Math.round(2070/speed(c)))
 export function reset(p){
   p.hp=p.build.maxHP;p.mp=p.build.maxMP;p.pos=0;p.swings=0;p.fast=false;p.aura=0
-  p.spirit31={}
+  p.saved44=false;p.gust44=p.gustEnd44=0;p.spirit31={}
   startPets(p)
   p.wait=interval(p.build)
 }
@@ -81,7 +82,9 @@ export function stats(c,a){
   const level=Math.min(10,Math.max(1,c.levels[id]??book?.level??1))
   const power=a.power+(book&&a.power>0?(book.grade-a.grade)*(id>=280||!['全體','全體轉單體'].includes(scope)?29:18):0)+(bone?15*(level-1):0)
   const mult=id?(1+.05*c.rank)*(1+.05*(level-1))*(book?(1+.1*(book.grade-a.grade))*(1+.10*(book.level-1)+.02*book.stage):1):1
-  const attack=c.attack+(c.gear?.attack||0)
+  const card=path44(c.physique),baseAtk=c.attack+(c.gear?.attack||0)
+  const attack=card.convert&&id&&effects[id]?.[0]==='雷'&&(bone||!/劍|刀|拳|掌|暗器|弓|鎚|槍/.test(school40(c,a)))?
+   (c.rates42?.[id]?.attack44??(baseAtk+Math.max(0,Math.round(1.6*((c.magic||0)-(c.strength||0)))))):baseAtk
   const extra=id?(c.gear?.mods?.legacyArt30||0):0
   const base=!id?46+attack:scope==='單體'?power+attack+extra:
     (46+attack+power+extra)*(['全體','全體轉單體'].includes(scope)?.52:.72)
@@ -125,14 +128,16 @@ function act40(p,party,enemies,rand,mitigate,a){
   const kit=c.kit31,s=p.spirit31??={}
   const group37=id&&((c.fist37&&a.school==='拳法')||(c.hidden37&&a.school==='暗器'))
   const scope=!id&&kit?.levels.佛怒金蓮!=null?'全體':group37||a.scope==='全體'?(c.single30?'全體轉單體':'全體'):a.scope
-  const {base,mult,life,mana,school}=stats(c,group37?{...a,scope}:a)
+  const card=path44(c.physique),gust=gust44(p,p.time29)
+  const powerStats=card.swift&&gust?{...c,attack:c.attack+Math.round(1.6*(Math.max(c.strength||0,c.agility*(1+.05*gust))-Math.max(c.strength||0,c.agility)))}:c
+  const {base,mult,life,mana,school}=stats(powerStats,group37?{...a,scope}:a)
   const event={id,school,hits:[]}
   const has42=i=>c.dao42?.includes(i),low42=p.mp<c.maxMP/2
   let over42=0
   const rates=c.rates42?.[id]
   const accuracy=(rates?.hit??hitBudget44(c.wisdom??35,(kit?.stats.命中||0)/100))+(rates?.reserve44||0)+boost29(p,'aim')
   let bypass=!!rates?.bypass&&rand()<.2
-  const critRate=Math.min(80,(rates?.crit??kit?.stats.暴擊??0)+(p.eyesUntil37>p.time29?25:0)+(p.pets?.some(u=>u.hp&&u.id===17)?5:0)+100*boost29(p,'crit'))+(c.physique===40&&id?20:0)
+  const critRate=Math.min(80,(id?card.crit||0:0)+(rates?.crit??kit?.stats.暴擊??0)+(p.eyesUntil37>p.time29?25:0)+(p.pets?.some(u=>u.hp&&u.id===17)?5:0)+100*boost29(p,'crit'))
   const crit=!!(s.crit||(!s.started&&kit?.levels.裂雲長弓>=3)||critRate>0&&rand()*100<critRate)
   const first=enemies.find(y=>y.hp)
   const ctx={type:'act',attack:![3,8,133].includes(id),basic:!id,el:effects[id]?.[0],group:scope==='全體',crit,mana}
@@ -144,9 +149,11 @@ function act40(p,party,enemies,rand,mitigate,a){
     p.fast=rand()<Math.min(.95,(c.haste79||0)/100)||kind===14||id===23
   }else p.swings++
   const spring=c.gear?.mods?.heal||0
+  let activeHeal=false
   const heal=(target,value)=>{
     if(target.hp>0){
-     const sum=target.hp+Math.round((value+spring)*(1+(kit?.stats.治療||0)/100))
+     if(target===p)activeHeal=true
+     const sum=target.hp+Math.round((value+spring)*(1+(kit?.stats.治療||0)/100)*(1+(card.heal||0)/100))
      if(target===p)over42+=Math.max(0,sum-c.maxHP)
      target.hp=Math.min(target.build.maxHP,sum)
     }
@@ -179,9 +186,9 @@ function act40(p,party,enemies,rand,mitigate,a){
           if(rand()*100<rate){(event.misses42??=[]).push({cell:foe.cell,guard:true});continue}
         }
         if(id===9||kind===13)stack(c,foe,'bleed',rand,raw)
-        const rawHit=Math.round(amount*(id?daoFactor42(has42,school,effects[id]?.[0],foe.hp/foe.max,foe.daze||foe.daze29>p.time29,foe.weak,charged44(foe,p.time29)):1)*(kit?bonus31(kit,s,{...ctx,...target31(foe)}):1)*(crit?(rates?.mult??1.5)+boost29(p,'critical'):1)*factor(p,a,foe))
+        const rawHit=Math.round(amount*(id?daoFactor42(has42,school,effects[id]?.[0],foe.hp/foe.max,foe.daze||foe.daze29>p.time29,foe.weak,charged44(foe,p.time29)):1)*(kit?bonus31(kit,s,{...ctx,...target31(foe)}):1)*(crit?(rates?.mult??(1.5+(card.burst||0)/100))+boost29(p,'critical'):1)*factor(p,a,foe))
         const hit44=mitigate?mitigate(foe,rawHit,p,a,event.hits,crit):rawHit
-        const damage=crit&&c.physique===43&&mitigate?.dot44?.(foe).b?Math.min(foe.hp,hit44):absorb(foe,hit44)
+        const damage=absorb(foe,hit44)
         foe.hp-=damage
         const burst44=id===11&&foe.hp&&charged44(foe,p.time29)
         if(burst44){
@@ -215,7 +222,7 @@ function act40(p,party,enemies,rand,mitigate,a){
     if(c.poisonGift&&rand()<c.poisonGift)stack(c,primary,'poison',rand,base,2,5,true)
     if(c.fireGift&&rand()<c.fireGift)stack(c,primary,'fire',rand,base,1,3,true)
   }
-  after(p,a,enemies,event.hits,rand)
+  after(p,a,enemies,event.hits,rand,mitigate,over42,activeHeal)
   if(kit){
    const foe=enemies.find(e=>e.cell===event.hits[0]?.cell)||first
    trigger31(p,party,enemies,rand,mitigate,event,{...ctx,...target31(foe),kill:!foe.hp,foe})

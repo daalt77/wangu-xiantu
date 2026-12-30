@@ -35,6 +35,7 @@ const rows=await p.evaluate(()=>{
   return [id,c.name,...statLine]
  })
  for(const [i,j] of transitions)if(i>=44)check(rows[j][10]>=rows[i][10],'void dodge progression')
+ data.form49=38;const oldStat=stat;try{for(const [s,l] of [[100,200],[200,100]]){stat=k=>k==="力量"?s:k==="靈力"?l:oldStat(k);check(offense188(0)===s&&offense188(2)===200&&offense188(220)===s,"雷招取高與普攻、劍招隔離")}}finally{stat=oldStat}
  return rows
 })
 console.log('ID 名稱 氣血 靈力上限 力量 身法 根骨 悟性 神識 靈力 迴避 格擋 攻擊 命中')

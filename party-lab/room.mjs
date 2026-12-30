@@ -1,3 +1,4 @@
+import {path44,gust44} from './path44.mjs'
 import {defenses44,charged44,drain44,hard44,resistance44,speed44,shred44} from './control44.mjs'
 import {context44} from './dot44.mjs'
 import {foeDefense37} from './rules37.mjs'
@@ -7,7 +8,7 @@ import {boost29,enemyTurn,petAct,petTempo21} from './battle-effects.mjs?pets=1'
 // The adapter supplies authenticated identity and server time. No player save writes.
 const DAY = 86400000
 const LEASE = 15000
-import {trigger31,arts,act,profile,interval,reset,sample} from './hero.mjs?pets=1'
+import {select,trigger31,arts,act,profile,interval,reset,sample} from './hero.mjs?pets=1'
 import {realm,encounter} from './encounter.mjs'
 const valid = condition => { if (!condition) throw new Error('invalid action') }
 function member(uid, now,index,lab) {
@@ -133,7 +134,9 @@ function attack(r) {
    const now=r.battleMs
    const raw=Math.round(d*(1+(e.weak?.2:0)+charged44(e,now)*.05)*(e.ice29>now&&e.frost29>now?1.3:1))
    const shred=shred44(e,e===chief?b:null,now)
-   const adjusted=foeDefense37(raw,r.fight.realm,shred,a?p?.build.gear?.mods?.pierce:0)
+   const physical=a&&(!a.id||(!(a.id>=147&&a.id<=218||a.id>=22&&a.id<=29)&&/劍|刀|拳|掌|暗器|弓|鎚|槍/.test(a.school)))
+   const cut=physical?path44(p?.build.physique).pierce||0:0
+   const adjusted=foeDefense37(raw,r.fight.realm,shred,Math.max(cut,a?p?.build.gear?.mods?.pierce||0:0))
    return incoming(r,e,adjusted,p,a,rand,hits,crit)
   }
   mitigate.phase44=()=>checkPhase(r)
@@ -167,7 +170,12 @@ function attack(r) {
   for(const [index,p] of r.players.entries()){
     if(!p.wait){
       if(p.hp)p.hp=Math.min(p.build.maxHP,p.hp+Math.round(p.build.maxHP*boost29(p,"regen")))
-      p.sealed=!(p.clean29>r.battleMs)&&!!(b?.bad.seal?.until>r.battleMs&&chief.hp)
+      const affected=key=>{
+       const x=b?.bad[key];if(!x)return false
+       const end=path44(p.build.physique).short&&x.start44!=null?(x.start44+x.until)/2:x.until
+       return end>r.battleMs&&chief.hp
+      }
+      p.sealed=!(p.clean29>r.battleMs)&&!!affected('seal')
       const hpBefore=p.hp
       const event=act(p,r.players,enemies,rand,mitigate)
       if(b?.bad.curse?.until>r.battleMs&&chief.hp&&p.hp>hpBefore)p.hp=hpBefore+Math.round((p.hp-hpBefore)*.3)
@@ -175,7 +183,15 @@ function attack(r) {
       if(event)controls44()
       emit(event,index)
       checkPhase(r)
-      p.wait=Math.round(interval(p.build)/(p.spirit31?.fast?1.15:1)/(1+boost29(p,"wind"))*(b?.bad.slow?.until>r.battleMs&&chief.hp?1/.7:1))
+      if(event?.id&&p.build.physique===30&&p.hp&&enemies.some(e=>e.hp)&&rand()<.2){
+       const before=p.swings;p.swings=3
+       if(select(p).id){
+        const extra=act(p,r.players,enemies,rand,mitigate)
+        if(extra){reply(r,index,arts.get(extra.id),extra);controls44();emit(extra,index);checkPhase(r)}
+       }else p.swings=before
+      }
+      const winds=gust44(p,r.battleMs)
+      p.wait=Math.round(interval(winds?{...p.build,agility:Math.round(p.build.agility*(1+.05*winds))}:p.build)/(p.spirit31?.fast?1.15:1)/(1+boost29(p,"wind"))*(affected('slow')?1/.7:1))
     }
     for(const u of p.pets)if(u.hp&&!u.wait){
       u.goal42=p.build.dao42?.includes(119)?2:3

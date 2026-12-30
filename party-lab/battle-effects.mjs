@@ -1,4 +1,5 @@
-import {voidDodge44,voidDamage44,voidTurns44,voidHeal44,voidEvade44,endDaze44,addVolt44,charged44,electric44,daze44,miss44} from './control44.mjs'
+import {path44,pathFactor44,pathBonus44,bodyHit44,bodyDefense44,gust44} from './path44.mjs'
+import {discharge44,voidDodge44,voidDamage44,voidTurns44,voidHeal44,voidEvade44,endDaze44,addVolt44,charged44,electric44,daze44,miss44} from './control44.mjs'
 import {cap44,add44,value44,context44,tick44} from './dot44.mjs'
 import {guardedDamage42,shock37,guardCheck37,counter37,spellHits188} from './rules37.mjs'
 import {growth29,inherit29,cast29,routes29,titles29,level29} from './beast29.mjs'
@@ -32,17 +33,15 @@ export function factor(p,a,e){
  if(e.hp>.8*e.max)keys.push('opening79')
  if(e.weak)keys.push('weak79')
  if(e.chief)keys.push('boss79')
- const affinity=b===13&&el==='火'||b===21&&el==='水'||b===26&&el==='風'||
-  [33,34].includes(b)&&el==='雷'||b===19&&['水','火'].includes(el)
- const body=b===6?1.25:b===5||b===39||b===35&&!i||affinity?1.15:1
+ const body=pathFactor44(b,i,el,(i?a.school:c.weapon)==='劍法')
  const pet=active(p,({空間:12,雷:15,水:21})[el])?1.1:1
  return voidDamage44(b,e.daze)*(i&&c.skill37?1.05:1)*(c.daze37&&(e.daze||e.daze29>p.time29)?2:1)*body*pet*(active(p,8)&&a.school==='劍法'?1.1:1)*(1+keys.reduce((v,k)=>v+mod(c,k),0)/100)
 }
 export function stack(c,e,key,rng,base=c.attack+(c.gear?.attack||0)||0,count=1,left=3,forced=false){
  if(!e.hp||!forced&&!proc(c,rng))return
- const bonus=({fire:Number(c.physique===14)+(c.dao42?.includes(112)?1:0),bleed:c.bleedStyle||0,poison:Math.floor(mod(c,'venom184'))})[key]+(c.extraCap?.[key]||0)
+ const bonus=({fire:(path44(c.physique).cap||0)+(c.dao42?.includes(112)?1:0),bleed:c.bleedStyle||0,poison:Math.floor(mod(c,'venom184'))})[key]+(c.extraCap?.[key]||0)
  const d=(e.dots??={})[key]??={values:[]}
- add44(d,key,cap44(key,bonus),count,value44(key,base,c.rank,c.strongDot,mod(c,'e79火'),c.fireRune||0),c.physique)
+ add44(d,key,cap44(key,bonus),count,value44(key,base,c.rank,c.strongDot,mod(c,'e79火')+(path44(c.physique).火||0),c.fireRune||0),c.physique)
 }
 export function onHit(c,a,e,v,rng,first=true,now=0,others=[],discharged=false){
  if(!e.hp)return
@@ -70,20 +69,37 @@ export function onHit(c,a,e,v,rng,first=true,now=0,others=[],discharged=false){
  }
 }
 const petHeal=(u,v)=>Math.round((v+u.heal)*u.scale)
-export function after(p,a,foes,hits,rng){
+export function after(p,a,foes,hits,rng,mitigate,over=0,healed=false){
  const c=p.build,b=c.physique,i=a.id,el=effects[i][0]
  if(i===48||effects[i][1]==='護盾')p.shield=Math.max(p.shield,Math.min(Math.round(c.maxHP*.4),p.shield+Math.round(c.maxHP*.12)))
  if(i&&[25,47,48].includes(b)){mana(p,10);if(b===48)clampHeal(p,voidHeal44(c.maxHP))}
- if(![3,8,133].includes(i)){
-   if(b===9)clampHeal(p,Math.ceil(c.maxHP*.03))
-   for(const e of foes)if(e.hp){
-    if(b===15&&el==='火')stack(c,e,'fire',rng,c.attack+(c.gear?.attack||0))
-    if(!hits.some(h=>h.cell===e.cell))continue
-    if(b===7&&i)stack(c,e,['bleed','fire','poison'][Math.floor(3*rng())],rng,c.attack+(c.gear?.attack||0))
-    if(b===18&&el==='火'&&proc(c,rng))e.ice=1
-    if(b===24&&el==='水')stack(c,e,'poison',rng)
-    if(b===31&&i)stack(c,e,'bleed',rng)
-   }
+ const card=path44(b),now=p.time29||0,attack=c.attack+(c.gear?.attack||0)
+ const struck=new Set(hits.filter(h=>!h.shared&&!h.spirit31).map(h=>h.cell))
+ const extra=(e,raw,label,physical=false)=>{
+  if(!e?.hp||!raw)return
+  const kind=physical?{id:0,school:'拳法'}:null
+  const n=absorb(e,mitigate?mitigate(e,raw,p,kind,hits):raw)
+  e.hp-=n;hits.push({cell:e.cell,damage:n,spirit31:label})
+ }
+ if(i&&card.fast&&healed)p.fast=true
+ if(i&&card.over&&over)extra(foes.find(e=>e.hp),Math.round(over*card.over/100),'聖泉溢療',true)
+ if(i&&el==='風'&&card.gust)gust44(p,now,true)
+ if(![3,8,133].includes(i)&&struck.size){
+  if(card.regen)clampHeal(p,Math.ceil(c.maxHP*card.regen/100))
+  const added=pathBonus44(b,c.maxHP,c.maxMP)
+  for(const e of foes)if(e.hp){
+   const dot=key=>stack(c,e,key,rng,attack,1,3,true)
+   if(card.ignite&&el==='火')dot('fire')
+   if(!struck.has(e.cell))continue
+   extra(e,added,card.hpHit?'長青附傷':'霸泉附傷',true)
+   if(!e.hp)continue
+   bodyHit44(b,i,el,e,now,rng,{
+    dot,volt:n=>addVolt44(e,now,n),layers:key=>e.dots?.[key]?.values.length||0,
+    consume:()=>{const d=e.dots.fire;d.values.pop();d.bypass?.pop();if(!d.values.length)delete e.dots.fire},
+    refresh:()=>{e.dots.bleed.left=4},
+    hit:(pct,label)=>extra(e,Math.round(attack*pct/100),label)
+   })
+  }
  }
  if(active(p,0))mana(p,3)
  if(active(p,2))clampHeal(p,petHeal(active(p,2),12))
@@ -134,10 +150,10 @@ export function defend37(e,p,d,rng,emit,name='',mitigate,single=true){
  const power=Math.round(d*(e.rage29>now?1.1:1))
  const magic=spellHits188.has(name)
  
- const dodge=Math.min(.6,voidDodge44(p.build.physique)+boost29(p,'dodge')+(g?.dodge??((stats.閃避||0)/100))+(active(p,11)?.05:0)+(p.eyesUntil37>now?.25:0)+(p.spirit31?.dodge?.15:0))
+ const dodge=Math.min(.6,(p.build.agility||0)*.05*gust44(p,now)/1000+voidDodge44(p.build.physique)+boost29(p,'dodge')+(g?.dodge??((stats.閃避||0)/100))+(active(p,11)?.05:0)+(p.eyesUntil37>now?.25:0)+(p.spirit31?.dodge?.15:0))
  const forced=p.ward||p.guardTurns37>0
  let firstRoll44
- const roll=guardCheck37(g||{limit:90,base:stats.格擋||0,spell:0},magic,(p.blockUntil37>now?20:0)+100*boost29(p,'block'),forced,miss44(e,now,dodge),()=>{const x=rng();firstRoll44??=x;return x})
+ const roll=guardCheck37(g||{disabled:path44(p.build.physique).noGuard,limit:90,base:(stats.格擋||0)+(path44(p.build.physique).guard||0),spell:0},magic,(p.blockUntil37>now?20:0)+100*boost29(p,'block'),forced,miss44(e,now,dodge),()=>{const x=rng();firstRoll44??=x;return x})
  if(roll==='完全閃避'){
   p.guard31='閃'
   if(firstRoll44<dodge&&e.hp&&voidEvade44(e,p.build.physique,mitigate?.slot44?.(p)??0,rng)){
@@ -157,7 +173,18 @@ export function defend37(e,p,d,rng,emit,name='',mitigate,single=true){
   incoming=Math.round(loss*Math.max(.1,1-(stats.減傷||0)/100-(p.spirit31?.guard?.1:0)))
  }else incoming=protect29(e,p,d,rng,true)
  const before=p.hp
- receive(e,p,blocked?guardedDamage42(incoming):incoming,emit)
+ const card=path44(p.build.physique),atk=p.build.attack+(p.build.gear?.attack||0)
+ const loss44=bodyDefense44(p.build.physique,e,now,rng,blocked?guardedDamage42(incoming):incoming,{
+  atk,volt:n=>addVolt44(e,now,n),discharge:()=>discharge44(e,now,atk),
+  burn:()=>stack(p.build,e,'fire',rng,atk,1,3,true),
+  hit:(n,label)=>{
+   if(!e.hp)return
+   const hits=[],damage=absorb(e,mitigate?mitigate(e,n,p,null,hits):n)
+   e.hp-=damage;hits.push({cell:e.cell,damage});emit({counter:true,name:label,hits})
+  }
+ })
+ receive(e,p,loss44,emit)
+ if(!p.hp&&card.save&&!p.saved44){p.saved44=true;p.hp=Math.ceil(p.build.maxHP*card.save/100)}
  const taken=before-p.hp
  if(blocked){
   if(p.hp&&p.build.dao42?.includes(115))p.shield=Math.max(p.shield||0,Math.min(Math.floor(p.build.maxHP*.2),(p.shield||0)+Math.floor(p.build.maxHP*.05)))
@@ -203,7 +230,7 @@ export function absorb(e,amount){
  return Math.min(e.hp,amount-lost)
 }
 export function enemyTurn(e,p,rng,emit,chief=null,casting=false,mitigate){
- if(!casting){e.voidMask44=0;delete e.freshVoid44}
+ if(!casting){e.blast44=e.purple44=false;e.voidMask44=0;delete e.freshVoid44}
  if(!casting)
  for(const key of ['poison','fire','bleed']){
    const d=e.dots?.[key]

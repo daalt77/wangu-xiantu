@@ -1,0 +1,105 @@
+// Percent values are percentage points. HP and damage are stored in tenths
+// of the displayed number. MP is already in display units.
+export const paths44=[
+ {guard:5},{guard:8,def:15,dr:5},{guard:10,def:20,dr:8,shock:15},{guard:12,def:25,dr:10,shock:30},{guard:15,def:30,dr:15,shock:50},
+ {noGuard:1,hp:30,all:20},{noGuard:1,hp:50,all:30,mpHit:10},{noGuard:1,hp:75,all:35,mpHit:10,mixed:1},
+ {hp:15},{hp:25,regen:2},{hp:50,regen:3},{hp:75,regen:3,save:1},{hp:100,regen:4,save:30,hpHit:2},
+ {火:15},{火:20,cap:1},{火:25,cap:2,ignite:1},{火:30,cap:3,ignite:1,burnBack:1},{火:40,cap:4,ignite:1,burnBack:1,trueFire:1},
+ {火:15,水:15,cross:1},{火:25,水:25,cross:1,blast:100},{火:35,水:35,cross:1,blast:180,reflect:15},
+ {水:15,heal:10},{水:20,heal:20,fast:1},{水:25,heal:25,fast:1,over:100},{水:30,heal:30,fast:1,over:120,toxin:1},{水:40,heal:40,fast:1,over:150,toxin:1,mana:10},
+ {風:15,speed:5},{風:20,agi:15,speed:8},{風:25,agi:20,speed:10,gust:1},{風:30,agi:25,speed:12,gust:1,swift:1},{風:35,agi:30,speed:15,gust:1,swift:1,repeat:20},
+ {agi:10,雷:15,cut:1},{agi:20,雷:25,cut:1,pierce:60},{agi:30,雷:35,cut:1,shatter:1,short:1,purple:1},
+ {雷:15},{雷:20,basic:15,volt:20},{雷:25,basic:20,volt:25,bolt:20,zap:100},{雷:30,basic:25,volt:30,bolt:25,zap:130,charge:1},{雷:40,str:50,convert:1,bolt:30,zap:160,charge:2,detonate:1},
+ {sword:15},{sword:20,crit:15},{sword:25,crit:20,pierce:50},{sword:30,crit:20,burst:40,pierce:75},{sword:35,crit:25,burst:60,pierce:100}
+]
+export function path44(id){return paths44[id]||{}}
+export function pathFactor44(id,i,el,sword){
+ const a=path44(id)
+ return 1+((a.all||0)+(a[el]||0)+(!i?a.basic||0:0)+(sword?a.sword||0:0))/100
+}
+export function pathDescription44(id){
+ const a=path44(id),v=[]
+ const pct=(k,label)=>{if(a[k])v.push(label+' +'+a[k]+'%')}
+ if(a.noGuard)v.push('格擋率歸零')
+ pct('guard','格擋');pct('def','防禦');pct('dr','減傷')
+ if(a.shock)v.push((id===4?'全體':'')+'格擋反震 '+a.shock+'%')
+ pct('hp','氣血');pct('all','傷害')
+ if(a.mpHit)v.push('命中附加最大靈力 10% 傷害')
+ if(a.mixed)v.push('攻擊招式隨機附一層燃燒、中毒或流血')
+ if(a.regen)v.push('命中回復最大氣血 '+a.regen+'%')
+ if(a.save)v.push('每場免死一次，保留 '+a.save+'% 氣血')
+ if(a.hpHit)v.push('命中附加最大氣血 2% 傷害')
+ for(const key of ['火','水','風','雷'])pct(key,key+'傷')
+ if(a.cap)v.push('燃燒上限 +'+a.cap)
+ if(a.ignite)v.push('火招命中全敵燃燒 +1')
+ if(a.burnBack)v.push('受擊反燒')
+ if(a.trueFire)v.push('燃燒真傷，保留王轉階保護')
+ if(a.cross)v.push('火攻附寒氣、水攻附燃燒')
+ if(a.blast)v.push('冰火爆裂 '+a.blast+'%')
+ if(a.reflect)v.push('15% 抵消並反彈')
+ pct('heal','主動治療')
+ if(a.fast)v.push('治療後下次蓄力 −1')
+ if(a.over)v.push('自身溢療轉傷 '+a.over+'%')
+ if(a.toxin)v.push('水攻附毒')
+ if(a.mana)v.push('施招回靈 10')
+ pct('agi','身法');pct('speed','攻速')
+ if(a.gust)v.push('風招疾風 +5% 身法，10 秒至多 5 層')
+ if(a.swift)v.push('物攻取力量、身法較高值')
+ if(a.repeat)v.push('20% 追加下一招一次')
+ if(a.cut)v.push('攻擊招式流血 +1')
+ if(a.shatter)v.push('攻擊招式破甲 40% 六秒')
+ if(a.short)v.push('緩速與封招減半')
+ if(a.purple)v.push('流血兼感電觸發紫金渾雷 120%，刷新流血、感電 +1')
+ pct('basic','普攻');pct('str','力量')
+ if(a.convert)v.push('雷系魔法招式取物攻或魔攻較高者')
+ if(a.volt)v.push('普攻 '+a.volt+'% 感電')
+ if(a.bolt)v.push('受擊 '+a.bolt+'% 落雷，威力 '+a.zap+'%'+(a.charge?'，感電 +'+a.charge:''))
+ if(a.detonate)v.push('落雷滿層引爆')
+ pct('sword','劍法傷害');pct('crit','招式暴擊率');pct('burst','暴擊倍率')
+ if(a.pierce)v.push('物理護甲穿透 '+a.pierce+'%')
+ return v.join('、')
+}
+export function pathBonus44(id,hp,mp){
+ const a=path44(id)
+ return Math.round(hp*(a.hpHit||0)/100+mp*(a.mpHit||0)/1000)
+}
+export function gust44(x,now,add=false){
+ const n=x.gustEnd44>now?x.gust44||0:0
+ if(!add)return n
+ x.gustEnd44=now+10000
+ return x.gust44=Math.min(5,n+1)
+}
+export function bodyHit44(id,i,el,e,now,rng,io){
+ const a=path44(id)
+ if(i&&a.mixed)io.dot(['fire','poison','bleed'][Math.floor(rng()*3)])
+ if(i&&a.cut)io.dot('bleed')
+ if(i&&a.shatter)e.break29=now+6000
+ if(a.toxin&&el==='水')io.dot('poison')
+ if(!i&&a.volt&&rng()<a.volt/100)io.volt(1)
+ if(a.cross){
+  if(el==='火'){
+   e.cold29=(e.coldEnd29>now?e.cold29:0)+1;e.coldEnd29=now+8000
+   if(e.cold29>=5){e.cold29=0;e.ice29=now+2000}
+  }
+  if(el==='水')io.dot('fire')
+  if(a.blast&&!e.blast44&&e.coldEnd29>now&&e.cold29&&io.layers('fire')){
+   e.blast44=true;e.cold29--;io.consume();io.hit(a.blast,'冰火爆裂')
+  }
+ }
+ if(a.purple&&!e.purple44&&io.layers('bleed')&&e.voltEnd44>now&&e.volt44){
+  e.purple44=true;io.refresh();io.volt(1);io.hit(120,'紫金渾雷')
+ }
+}
+export function bodyDefense44(id,e,now,rng,d,io){
+ const a=path44(id)
+ if(d<=0)return 0
+ d=Math.round(d*(1-(a.dr||0)/100))
+ if(a.reflect&&rng()<a.reflect/100){io.hit(d,'太極反彈');return 0}
+ if(a.burnBack)io.burn()
+ if(a.bolt&&rng()<a.bolt/100){
+  io.hit(Math.round(io.atk*a.zap/100),'落雷')
+  if(a.charge)io.volt(a.charge)
+  if(a.detonate&&e.voltEnd44>now&&e.volt44>=5)io.hit(io.discharge(),'雷霆引爆')
+ }
+ return d
+}

@@ -66,7 +66,7 @@ export function character(uid,{owner,record,calculated:c}){
  // Static totals follow the revision-checked character snapshot. Never persist temporary buffs.
  const g=c.guard37
  const guard37=g?{
-  disabled:[5,6].includes(a.form49),limit:num(g.limit,75,90),base:num(g.base,-100,1000000),spell:num(g.spell,0,100000),
+  disabled:[5,6,7].includes(a.form49),limit:num(g.limit,75,90),base:num(g.base,-100,1000000),spell:num(g.spell,0,100000),
   physical:num(g.physical,0,45),magical:num(g.magical,0,45),dodge:num(g.dodge,-1,.6),
   hp:num(g.hp,0,10000000),mp:num(g.mp,0,5),
   def:integer(g.def??Math.round((102+stats.root)*(1+(kit.stats?.物防||0)/100)),0,10000000),strong:has(115),boost:has(102)
@@ -74,7 +74,7 @@ export function character(uid,{owner,record,calculated:c}){
  const rates42={}
  for(const i of [0,...unlocked]){
   const v=c.rates42?.[i]
-  if(v)rates42[i]={dart:num(v.dart??0),cutDot:num(v.cutDot??0),expose:num(v.expose??0),linked9:i===9&&v.linked9===true,hit:num(v.hit,0,1),reserve44:num(v.reserve44??0,0,.08),cut:num(v.cut,0,80),bypass:v.bypass===true,crit:num(v.crit,0,80),mult:num(v.mult,1,1000),status:num(v.status,0,10)}
+  if(v)rates42[i]={...(v.attack44==null?{}:{attack44:integer(v.attack44,0,10000000)}),dart:num(v.dart??0),cutDot:num(v.cutDot??0),expose:num(v.expose??0),linked9:i===9&&v.linked9===true,hit:num(v.hit,0,1),reserve44:num(v.reserve44??0,0,.08),cut:num(v.cut,0,80),bypass:v.bypass===true,crit:num(v.crit,0,80),mult:num(v.mult,1,1000),status:num(v.status,0,10)}
  }
  const status43={}
  for(const key of ['fireRune','dazeRune','poisonGift','fireGift'])status43[key]=num(c.status43?.[key]??0,0,200)

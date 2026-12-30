@@ -11,7 +11,7 @@ export function add44(d,key,cap,n,value,body){
  const flags=d.bypass??=d.values.map(()=>false)
  d.cap=Math.min(rules44[key][1],Math.max(d.cap||0,cap))
  d.left=rules44[key][2]
- const bypass=key==='fire'?body===17:key==='bleed'&&[32,41].includes(body)
+ const bypass=key==='fire'?body===17:key==='bleed'?({32:.6,41:.5,42:.75,43:1}[body]||0):0
  while(n-->0){
   let j=d.values.length
   if(j>=d.cap){
@@ -25,10 +25,10 @@ export function add44(d,key,cap,n,value,body){
 }
 export function armor44(b,physical,broken,bypass){
  let m=1
- if(physical&&!bypass){
+ if(physical){
   if(b.traits.includes(10)||b.traits.includes(26))m*=.7
   if(b.traits.includes(15))m*=.5
-  m+=(1-m)*Number(broken||0)
+  m+=(1-m)*(1-(1-Number(broken||0))*(1-Number(bypass||0)))
  }
  return m*(b.pulses?(b.cast===10?.35:.2):1)
 }
@@ -53,8 +53,8 @@ export function tick44(key,d,x){
   const raw=(d.values[i]+health)*scale
   if(key==='poison'){piercing+=raw;continue}
   const skip=d.bypass?.[i]
-  const v=raw*(x.frost?1.3:1)/(1+.02*realm*(1-shred))
-  if(fire&&skip&&b)piercing+=v
+  const v=raw*(x.frost?1.3:1)/(1+.02*realm*(1-shred)*(1-Number(skip||0)))
+  if(fire&&skip)piercing+=v*(b?armor44(b,false,broken,0):1)
   else total+=v*(b?armor44(b,bleed,broken,skip):1)
  }
  const normal=Math.round(total),lost=Math.min(normal,shield)

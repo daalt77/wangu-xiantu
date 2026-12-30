@@ -1,3 +1,4 @@
+import {path44} from './path44.mjs'
 import {drain44,break44,shred44} from './control44.mjs'
 import {armor44,ward44} from './dot44.mjs'
 import {teamPeriod33} from './encounter.mjs'
@@ -149,7 +150,7 @@ function effect(r,id,power,rng){
  const bane=(key,ms,cap=1)=>{
    if(b.protect>now||r.players.some(p=>p.hp&&(p.buff29?.immune?.end>now||p.clean29>now))||rng()>=.45*(1-Math.max(0,...r.players.map(p=>p.build.kit31?.stats.異抗||0))/100))return
    const old=b.bad[key]
-   b.bad[key]={until:now+ms,count:Math.min(cap,1+(old?.until>now?old.count:0)),power,left:3}
+   b.bad[key]={start44:now,until:now+ms,count:Math.min(cap,1+(old?.until>now?old.count:0)),power,left:3}
  }
  switch(id){
  case 0:summon(r,'山狼',.055,2);break
@@ -250,9 +251,8 @@ export function incoming(r,e,d,actor,art,rng,hits,crit=false){
  const b=r.fight.boss,now=r.battleMs
  if(!b?.lord||e!==r.fight.enemies[0])return d
  const has=i=>b.traits.includes(i),guards=r.fight.enemies.slice(1).filter(x=>x.hp)
- const physical=!!art&&(!art.id||/劍|刀|拳|掌|暗器|弓|鎚|槍/.test(art.school))
- if(actor?.build.physique===43&&crit)return d
- d*=armor44(b,physical,shred44(e,b,now),[32,41].includes(actor?.build.physique))
+ const physical=!!art&&(!art.id||(!(art.id>=147&&art.id<=218||art.id>=22&&art.id<=29)&&/劍|刀|拳|掌|暗器|弓|鎚|槍/.test(art.school)))
+ d*=armor44(b,physical,shred44(e,b,now),physical?(path44(actor?.build.physique).pierce||0)/100:0)
  if(e.invUntil>now||has(9)&&rng()<.2*guards.filter(x=>x.title==='幻影').length)return 0
  d*=ward44(b,physical,now,guards.length,art?.id&&effects[art.id][0])
  if(has(23)&&guards.length){

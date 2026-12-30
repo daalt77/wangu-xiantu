@@ -16,7 +16,7 @@ test('server kit controls school, additive attack and conditional modifiers',()=
  const p=actor({physique:6,gear:{school:'刀法',attack:10,mods:{opening79:10,basic79:20}}})
  const e=enemy(),event=act(p,[p],[e],rng)
  assert.equal(event.school,'刀法')
- assert.equal(event.hits[0].damage,260)
+ assert.equal(event.hits[0].damage,270)
  p.swings=3
  assert.equal(act(p,[p],[e],rng).school,'拳法')
  assert.equal(e.weak,2);e.weak=0 // Isolate affinity from the preceding fist vulnerability.

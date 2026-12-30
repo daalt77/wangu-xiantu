@@ -26,14 +26,14 @@ test('strong fire inherits the new source, refresh without extending beyond 3 ti
  const d={values:[]}
  for(const [v,f] of [[5,0],[8,0],[20,17],[1,0]])add44(d,'fire',2,1,v,f)
  assert.deepEqual(d.values,[20,8]);assert.equal(d.left,3)
- assert.deepEqual(tick44('fire',d,{...ctx,b:{traits:[],pulses:1,cast:10},shield:99}),{damage:20,shield:96})
+ assert.deepEqual(tick44('fire',d,{...ctx,b:{traits:[],pulses:1,cast:10},shield:99}),{damage:7,shield:96})
 })
 test('paired bleed keeps each source physical piercing across a JSON restore',()=>{
  const e={hp:1e6,max:1e6,chief:true,barrier:100}
  for(const physique of [32,0])stack({physique,rank:0},e,'bleed',()=>0,10000)
  const copy=JSON.parse(JSON.stringify(e))
  enemyTurn(copy,{},()=>0,()=>{},()=>{},false,{dot44:a=>context44(a,{traits:[15]},0,0,true)})
- assert.equal(copy.hp,997400);assert.equal(copy.barrier,0)
+ assert.equal(copy.hp,997760);assert.equal(copy.barrier,0)
 })
 test('all 30 traits, cast phases, break, resistance cycle, guards and repeated elements',()=>{
  for(let i=0;i<30;i++)for(const physical of [true,false])for(const broken of [true,false])for(const bypass of [true,false])for(const cast of [null,10,15]){
