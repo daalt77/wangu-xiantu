@@ -19,7 +19,7 @@ test('both members syncing at the same instant causes one attack',()=>{
   assert.equal(view(r,'b').hp,hp)
   assert.equal(view(r,'a').party[1].swings,3)
   r=send(JSON.parse(JSON.stringify(r)),'b','resume',12000)
-  assert.equal(hp,741)
+  assert.equal(hp,269)
   assert.equal(r.pass,1)
   assert.equal(r.fight.slot,2)
   assert.equal(r.players[0].xp,8)

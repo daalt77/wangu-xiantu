@@ -43,17 +43,18 @@ test('first realm 1 patrol awards scaled XP once, including sync replay',()=>{
  assert.equal(step(r,'a',{action:'sync',seq},now,kit).players[0].xp,r.players[0].xp)
 })
 test('paired patrols, minibosses and lords scale HP and attack without changing rewards',()=>{
- for(const zone of [1,19,112])for(const slot of [0,1,6]){
+ for(const zone of [1,24,19,112])for(const slot of [0,1,5,6]){
   const single=encounter(zone,slot,1,false,2,2)
   const pair=encounter(zone,slot,1,true,2,2)
   assert.equal(pair.xp,single.xp)
   assert.equal(pair.stones,single.stones)
   for(const [k,e] of pair.enemies.entries()){
    const base=single.enemies[k]
-   assert.ok(Math.abs(e.max/base.max-2.376)<.015)
+   assert.ok(Math.abs(e.max/base.max-(slot?1.65:2.376))<.015)
    assert.equal(e.hp,e.max)
-   assert.equal(e.basic,Math.round(base.basic*1.26))
+   assert.equal(e.basic,Math.round(base.basic*(slot?1.05:1.26)))
    assert.equal(e.force,base.force)
   }
  }
 })
+test('玉髓礦脈雙人領地王氣血',()=>assert.equal(encounter(24,6,1,true,2,5).enemies[0].max,22603))

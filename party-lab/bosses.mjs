@@ -35,7 +35,7 @@ function summon(r,title,p,count){
   if(k<0)k=a.length
   if(k>=9)break
   const cell=a[k]?.cell??[0,1,2,3,4,5,6,7,8].find(c=>!a.some(x=>x.cell===c))
-  const period=teamPeriod33(Math.round((1800+k*115)*1.15),r.players.length===2)
+  const period=teamPeriod33(Math.round((1800+k*115)*1.15),r.players.length===2,r.fight.slot)
   a[k]={summoned:true,title,cell,hp:max,max,period,wait:period,basic:a[1].basic,force:a[1].force}
  }
 }
@@ -95,7 +95,7 @@ function volley(r,name,raw,all,emit,id=-1,rng=()=>.5){
  const target=list.find(x=>e.rage29>now&&x.i===e.tank29&&x.slot===-1)||list.find(x=>b.taunt>now&&x.i===b.tank&&x.slot===-1)||list[b.turn%list.length]
  const hits=[],rage=now<180000?0:1+Math.floor((now-180000)/10000)
  const scale=Math.min(1,.42+.15*b.t+.09*(b.depth-b.t))*(r.players[0].build.rank>=b.t+2?.6:1)
- const base=teamAttack28(Math.round(raw*scale),r.players.length===2)
+ const base=teamAttack28(Math.round(raw*scale),r.players.length===2,r.fight.slot)
  for(const {p,i,slot,max} of all?[...list.slice(1),list[0]]:[target]){
   if(!p.hp||!e.hp)continue
   let d=base
