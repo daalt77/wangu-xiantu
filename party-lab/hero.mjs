@@ -248,7 +248,7 @@ export function trigger31(p,party,enemies,rng,mitigate,event,x){
  const c=p.build,k=c.kit31
  if(!k)return
  const e=x.foe||enemies.find(y=>y.hp),s=p.spirit31??={}
- const o=pulse31(k,s,{...x,low:p.hp<=c.maxHP/2,full:p.mp>=c.maxMP,shield:p.shield,dead:!p.hp,count:enemies.filter(y=>y.hp).length},rng)
+ const o=pulse31(k,s,{now:p.time29,...x,low:p.hp<=c.maxHP/2,full:p.mp>=c.maxMP,shield:p.shield,dead:!p.hp,count:enemies.filter(y=>y.hp).length},rng)
  if(o.revive)p.hp=Math.ceil(c.maxHP*o.revive/100)
  const amount=c.attack+(c.gear?.attack||0)
  const damage=event.hits.reduce((sum,x)=>sum+x.damage,0)
@@ -256,7 +256,7 @@ export function trigger31(p,party,enemies,rng,mitigate,event,x){
   const heal=(c.maxHP*o.hp+damage*(o.leech||0))/100
   p.hp=Math.min(c.maxHP,p.hp+Math.round(heal*(1+((k.stats.回復||0)+(k.stats.受治||0)+(k.stats.治療||0))/100)))
   p.mp=Math.min(c.maxMP,p.mp+o.mp+(o.refund?x.mana||0:0))
-  p.shield=Math.min(c.maxHP,p.shield+Math.round(c.maxHP*o.shield/100))
+  p.shield=Math.max(p.shield,Math.min(Math.floor(c.maxHP*.25),p.shield+Math.round(c.maxHP*o.shield/100)))
   p.swings=Math.min(3,p.swings+o.charge)
   if(o.clean){p.clean29=(p.time29||0)+3000;p.sealed=false}
  }
@@ -267,7 +267,7 @@ export function trigger31(p,party,enemies,rng,mitigate,event,x){
   if(o.evade)(y.spirit31??={}).dodge=4
   y.hp=Math.min(max,y.hp+Math.round(max*((o.groupHP||0)+(y===alive[0]?o.ally||0:0))/100))
   y.mp=Math.min(y.build.maxMP,y.mp+(o.groupMP||0))
-  y.shield=Math.min(max,y.shield+Math.round(max*(o.groupShield||0)/100))
+  y.shield=Math.max(y.shield,Math.min(Math.floor(max*.25),y.shield+Math.round(max*(o.groupShield||0)/100)))
  }
  o.one+=(x.loss||0)*(o.reflect||0)/Math.max(1,amount)
  effects31(o,enemies,e,amount,(target,n,spirit31)=>{

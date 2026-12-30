@@ -192,6 +192,10 @@ function pulse31(k,s,x,rng){
    default:out.single31=visual;out.one+=({飛針:20,三刺:90,六針:120,三星:100,重擊:80,毒爆:70,咒爆:100,星隕:90,風刃:75,龍擊:80,炎爆:70})[e]||50
   }
  }
+ if(out.shield&&x.now!=null){
+  if(s.shieldReady31>x.now)out.shield=0
+  else s.shieldReady31=x.now+3000
+ }
  return out
 }
 function effects31(out,foes,first,amount,damage,dot,clock,dazeTurns=3){

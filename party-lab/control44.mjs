@@ -89,13 +89,16 @@ export function monster44(zone,realm,slot,special,k,count,name){
  const chief=k===0&&!!(slot||special),elite=!slot&&!special&&k===1&&count>=5
  const type=(z+k)%3-1,quality=chief?4:elite?2:0
  const initial=defenses44(z,slot,special,k,count,name)
- const agi=Math.round(initial.dodge*1000)
- return {base:100+2*r+quality,str:100+2*r+quality+3*type,int:100+2*r+quality-3*type,
-  def:Math.round(20*r*(1+.12*type)+quality),mdef:Math.round(20*r*(1-.12*type)+quality),
-  agi,dex:r*4+quality*2,guard:initial.guard,dodge:agi/1000}
+ // Native lord progression, independent of the attacking player.
+ const lord=slot===6&&chief
+ const [atk,armor,speed,aim]=lord?[[1.05,1.1,1.1,1.1],[1.15,1.25,1.25,1.25],[1.4,1.5,1.5,1.5],[2,2,2,2],[4,3,3,3],[7,4,4,4]][Math.max(0,Math.min(5,r-5))]:[1,1,1,1]
+ const agi=Math.round(initial.dodge*1000*speed),base=100+2*r+quality
+ return {base,str:Math.round((base+3*type)*atk),int:Math.round((base-3*type)*atk),
+  def:Math.round((20*r*(1+.12*type)+quality)*armor),mdef:Math.round((20*r*(1-.12*type)+quality)*armor),
+  agi,dex:Math.round((r*4+quality*2)*aim),guard:initial.guard,dodge:agi/1000}
 }
 export function foePower44(d,m,magic){
- // Map scaling already includes level and class. Only apply the attack specialization.
+ // Map scaling already includes level and class. Apply specialization and the intrinsic lord multiplier once.
  return m?Math.round(d*(magic?m.int:m.str)/m.base):d
 }
 export function foeEvade44(dodge,m){return Math.max(0,dodge-(m?.dex||0)/4000)}

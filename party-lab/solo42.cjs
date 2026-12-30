@@ -45,7 +45,7 @@ data.created=true;current=0;document.querySelector('#gate')?.remove();M.hidden=f
  try{
   data.zone=trail[1];battle=0;en=['沙狼','精英','影衛','靈猿','山鷹'].map(n=>({n,v:1}))
   ensure([.02,.03,.08,.08,.08].every((d,k)=>defenseTarget44(k).dodge===d),'patrol evasion')
-  battle=2;ensure(enemyGuard(0)===15&&defenseTarget44(0).dodge===.03,'lord rates')
+  battle=2;ensure(enemyGuard(0)===15&&defenseTarget44(0).dodge===.033,'lord rates')
   battle=3;ensure(defenseTarget44(0).dodge===.05,'demon')
   battle=0;en[0].pass74=1;ensure(defenseTarget44(0).dodge===.04,'pass')
   boost31=(key,...args)=>key==='命中'?20:saved[3](key,...args)

@@ -21,7 +21,7 @@ await p.addInitScript(()=>{let seed=90210
  window.rollFull44=roll;Math.random=roll;Date.now=()=>1800000000000;window.setInterval=()=>0;window.requestAnimationFrame=()=>0})
 await p.goto('http://localhost/index.html',{waitUntil:'domcontentloaded'})
 const picked=process.env.SOLO||process.env.PICK?JSON.parse(fs.readFileSync(process.argv[2])):null
-const rows=await p.evaluate(({picked,safe})=>{
+const rows=await p.evaluate(({picked,safe,gear})=>{
  let seed=44187;window.rollFull44=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
  Object.assign(data,{created:true,name:'試煉',base248:1,room248:'',dirty248:false,master:114,support:[0,112],inherit30:[],knownBooks:[114,0,112],practice:[],bookRanks:[],promoted2:{},body:[],items:[],worn:{},slots:[-1,-1,-1],moves:[1,2,139,141],sequence:[0,1,2,3],pet:2,pet2:3,pets:{2:true,3:true},evo29:{2:2,3:2},xp:Math.ceil(threshold73(8,8)),realmIndex:8,points188:[],race:0,curve179:true,slotForge30:[],basicOnlyG:false})
  current=0;reset89();battle=0;data.zone=trail[83];team=[]
@@ -72,6 +72,14 @@ const rows=await p.evaluate(({picked,safe})=>{
   const items=[weapons.split(' ')[variant&1],...parts].map((name,i)=>{
    const item=pool[name]
    if(!item||!gearFits(item,i))throw Error(name+' '+i+' '+Object.keys(pool).join(' '))
+   if(gear==='epic'){
+    for(let tries=0;tries<2000;tries++){
+     const a=weapon(false,data.zone,0,1)
+     if(a.q==='史詩'&&gearFits(a,i)&&(i||a.weaponSchool===item.weaponSchool))return a
+    }
+    throw Error('epic '+name)
+   }
+   if(gear==='normal')return {...item,soul:0,spirit31:false}
    return {...item}
   })
   const knownBooks=[...new Set(moves.map(i=>i===1?114:i===2||i===11?0:i===247?129:i>=280?i-146:i-27))]
@@ -84,11 +92,11 @@ const rows=await p.evaluate(({picked,safe})=>{
   rows.push({id,variant,info,calculated:window.test42(),record:{roomId:'',schema:248,revision:1,state:JSON.stringify(data)}})
  }
  return rows
-},{picked,safe:process.env.SAFE})
+},{picked,safe:process.env.SAFE,gear:process.env.GEAR})
 const {character}=await import('./character.mjs')
 for(const r of rows){
  const k=character('test',{owner:'test',...r})
- if(k.rotation.length!==4||k.ids31?.length!==7||k.companions.length!==2||Object.values(k.books).some(b=>b.stage!==7||b.level!==10))throw Error('invalid '+r.id+JSON.stringify([k.books,k.rotation,k.ids31]))
+ if(k.rotation.length!==4||(!process.env.GEAR&&k.ids31?.length!==7)||k.companions.length!==2||Object.values(k.books).some(b=>b.stage!==7||b.level!==10))throw Error('invalid '+r.id+JSON.stringify([k.books,k.rotation,k.ids31]))
  r.kit=k
  delete r.calculated
 }

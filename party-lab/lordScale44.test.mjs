@@ -4,15 +4,15 @@ import {encounter,lordScale44} from './encounter.mjs'
 import {arts,stats,sample} from './hero.mjs'
 test('late lord multipliers apply to the chief, not guards or patrols',()=>{
  for(let r=0;r<5;r++)assert.deepEqual(lordScale44(r,r),[1,1])
- assert.deepEqual(lordScale44(8,8),[6.5,3])
- assert.deepEqual(lordScale44(9,8),[32,21])
- assert.deepEqual(lordScale44(10,8),[72,90])
+ assert.deepEqual(lordScale44(8,8),[10,3])
+ assert.deepEqual(lordScale44(9,8),[16,3])
+ assert.deepEqual(lordScale44(10,8),[24,3])
  assert.deepEqual(lordScale44(10,0),lordScale44(10,8))
  for(const n of [93,103,112]){
   const a=encounter(n,6,8,false,2,5),b=encounter(n,6,8,true,2,5)
   assert.ok(Math.abs(b.enemies[0].max/a.enemies[0].max-1.65)<.002)
   assert.ok(Math.abs(b.enemies[0].basic/a.enemies[0].basic-1.05)<.002)
-  assert.deepEqual(a.enemies.slice(1),encounter(n,6,7,false,2,5).enemies.slice(1))
+  for(let rank=0;rank<=10;rank++)assert.deepEqual(a.enemies,encounter(n,6,rank,false,2,5).enemies)
   for(let i=0;i<6;i++)assert.deepEqual(encounter(n,i,7,false,2,0).enemies,encounter(n,i,8,false,2,0).enemies)
  }
 })

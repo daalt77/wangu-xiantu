@@ -7430,13 +7430,12 @@ function patrolScale104(){
 function difficulty187(z=data.zone){
  if(battle>=4)return 1
  const r=tier(z),depth=combatDepth206(z)
- return Math.min(1,.42+.15*r+.09*(depth-r))*(rank()>=r+2?.6:1)
+ return Math.min(1,.42+.15*r+.09*(depth-r))*(battle!==2&&rank()>=r+2?.6:1)
 }
-function lordScale44(r,rank){
+function lordScale44(r){
  // Only territory lords. Realm 8 is 合道. Do not stack another party multiplier.
- const gap=Math.min(2,Math.max(0,r-rank))
  const ramp=[0,0,0,0,0,.08,.25,.55,1,1,1][r]||0
- return [(1+ramp*([6.5,8,9][gap]-1))*[1,4,8][gap],(1+ramp*([3,7,15][gap]-1))*[1,3,6][gap]]
+ return [[1+5.5*ramp,1+2*ramp],[10,3],[16,3],[24,3]][Math.max(0,r-7)]
 }
 function health101(a,k){
  const multiplier=battle>=4?(pair109()?1.5:1):teamHealth37(pair109(),battle||en[0]?.pass74)
@@ -7452,13 +7451,13 @@ function health101(a,k){
  if(!elite&&!lord&&!minor)return scaled
  const early=Math.min(1,depth)
  const pressure=lord?1.15+.30*early:elite?1.05+.10*early:1.10+.20*early
- return Math.round(scaled*pressure*(lord?lordScale44(tier(data.zone),rank())[0]*1.25*1.033**routeIndex101(data.zone):1))
+ return Math.round(scaled*pressure*(lord?lordScale44(tier(data.zone))[0]*1.25*1.033**routeIndex101(data.zone):1))
 }
 function force101(k){
  if(battle>=4)return .73
  const depth=combatDepth206()
  const scale=en[k].pass74 ? 1.08 : en[0]?.pass74 ? .62 : battle ? (k ? 0.54 : 0.94) : 0.51*6/Math.max(5,en.length)
- return (battle===2&&k===0?lordScale44(tier(data.zone),rank())[1]:1)*(king177(k)?1:difficulty187())*scale*(1+.27*depth)*(veteran104(k)?1.2:1)
+ return (battle===2&&k===0?lordScale44(tier(data.zone))[1]:1)*(king177(k)?1:difficulty187())*scale*(1+.27*depth)*(veteran104(k)?1.2:1)
 }
 function pathInfo(){
  const i=rank(),xp=data.xp
@@ -9395,6 +9394,10 @@ function pulse31(k,s,x,rng){
    default:out.single31=visual;out.one+=({飛針:20,三刺:90,六針:120,三星:100,重擊:80,毒爆:70,咒爆:100,星隕:90,風刃:75,龍擊:80,炎爆:70})[e]||50
   }
  }
+ if(out.shield&&x.now!=null){
+  if(s.shieldReady31>x.now)out.shield=0
+  else s.shieldReady31=x.now+3000
+ }
  return out
 }
 function effects31(out,foes,first,amount,damage,dot,clock,dazeTurns=3){
@@ -9536,14 +9539,14 @@ function combat31(type,i=0,a=en[t],d=0){
  const k=load31()
  if(!Object.keys(k.levels).length)return
  const state=echoTimers.s31??={},atk31=Math.max(1,atk(0))
- const o=pulse31(k,state,{type,attack:![3,5,8].includes(i),basic:!i,el:moveElement(i),group:group45(i)||(!i&&lotus96(worn(0))),crit:critical,low:h<=hpMax()/2,full:m>=mpMax(),dead:!h,shield:shield45,boss:!!(battle||a?.pass74),hp:a?.v/a?.max,kill:echoTimers.kills31,stun:a?.locked||a?.ice29>clock89.ms,weak:a?.weak,fire:a?.fire,bleed:a?.bleed,poison:a?.poison55,count:en.filter(x=>x.v).length},R)
+ const o=pulse31(k,state,{now:clock89.ms,type,attack:![3,5,8].includes(i),basic:!i,el:moveElement(i),group:group45(i)||(!i&&lotus96(worn(0))),crit:critical,low:h<=hpMax()/2,full:m>=mpMax(),dead:!h,shield:shield45,boss:!!(battle||a?.pass74),hp:a?.v/a?.max,kill:echoTimers.kills31,stun:a?.locked||a?.ice29>clock89.ms,weak:a?.weak,fire:a?.fire,bleed:a?.bleed,poison:a?.poison55,count:en.filter(x=>x.v).length},R)
  if(type==='act')echoTimers.kills31=false
  const pct=(100+(k.stats.回復||0)+(k.stats.受治||0)+(k.stats.治療||0))/100
  if(o.revive)h=Math.ceil(hpMax()*o.revive/100)
  if(h){
   h=Math.min(hpMax(),h+Math.round((hpMax()*(o.hp+(o.groupHP||0))+(o.leech||0)*(echoTimers.damage31||0))*pct/100))
   m=Math.min(mpMax(),m+o.mp+(o.groupMP||0)+(o.refund?echoTimers.paid31||0:0))
-  shield45=Math.min(hpMax(),shield45+Math.round(hpMax()*(o.shield+(o.groupShield||0))/100))
+  shield45=Math.max(shield45,Math.min(Math.floor(hpMax()*.25),shield45+Math.round(hpMax()*(o.shield+(o.groupShield||0))/100)))
   charge84=Math.min(3,charge84+o.charge)
   if(o.speed)state.fast=4
   if(o.evade)state.dodge=4
@@ -10898,13 +10901,16 @@ function monster44(zone,realm,slot,special,k,count,name){
  const chief=k===0&&!!(slot||special),elite=!slot&&!special&&k===1&&count>=5
  const type=(z+k)%3-1,quality=chief?4:elite?2:0
  const initial=defenses44(z,slot,special,k,count,name)
- const agi=Math.round(initial.dodge*1000)
- return {base:100+2*r+quality,str:100+2*r+quality+3*type,int:100+2*r+quality-3*type,
-  def:Math.round(20*r*(1+.12*type)+quality),mdef:Math.round(20*r*(1-.12*type)+quality),
-  agi,dex:r*4+quality*2,guard:initial.guard,dodge:agi/1000}
+ // Native lord progression, independent of the attacking player.
+ const lord=slot===6&&chief
+ const [atk,armor,speed,aim]=lord?[[1.05,1.1,1.1,1.1],[1.15,1.25,1.25,1.25],[1.4,1.5,1.5,1.5],[2,2,2,2],[4,3,3,3],[7,4,4,4]][Math.max(0,Math.min(5,r-5))]:[1,1,1,1]
+ const agi=Math.round(initial.dodge*1000*speed),base=100+2*r+quality
+ return {base,str:Math.round((base+3*type)*atk),int:Math.round((base-3*type)*atk),
+  def:Math.round((20*r*(1+.12*type)+quality)*armor),mdef:Math.round((20*r*(1-.12*type)+quality)*armor),
+  agi,dex:Math.round((r*4+quality*2)*aim),guard:initial.guard,dodge:agi/1000}
 }
 function foePower44(d,m,magic){
- // Map scaling already includes level and class. Only apply the attack specialization.
+ // Map scaling already includes level and class. Apply specialization and the intrinsic lord multiplier once.
  return m?Math.round(d*(magic?m.int:m.str)/m.base):d
 }
 function foeEvade44(dodge,m){return Math.max(0,dodge-(m?.dex||0)/4000)}
