@@ -77,9 +77,19 @@ body main:not(.reading):has(#live25) #scroll{display:none!important}
 #live25.play26 section[data-controls]>span{white-space:nowrap;font-size:clamp(10px,3vw,13px)}
 #live25.play26 .banner26{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
 body:has(#live25.play26) #next{display:none!important}
+
+#live25.play26 .foes26.boss36{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+#live25.play26 .boss36 .boss26{position:relative;inset:auto;grid-area:2/1/3/-1;min-width:0;min-height:0;object-fit:contain}
+#live25.play26 .boss36 .enemy26{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:13px 4px 12px 4px;align-items:center;gap:0;padding:0 2px;min-width:0;min-height:0;font-size:11px}
+#live25.play26 .boss36 .enemy26 em{grid-area:1/2;background:none!important;position:static!important;padding:0!important;width:auto!important;height:auto!important;font-size:10px}
+#live25.play26 .boss36 .enemy26 progress{grid-column:1/-1;height:3px!important;width:100%;margin:0}
+#live25.play26 .boss36 .enemy26 small{grid-column:1/-1;font-size:clamp(8px,2.4vw,11px);white-space:nowrap}
+#live25.play26 .boss36 .chief36{grid-template-columns:1fr auto 1fr;grid-template-rows:17px 5px 4px;font-size:14px}
+#live25.play26 .boss36 .chief36 small{grid-area:1/2;font-size:12px}
+#live25.play26 .boss36 .chief36 em{grid-area:1/3;font-size:12px}
 `
 function draw26(root,arena,v,api){
- const key=[v.code,v.wave,v.party.length,v.zone,JSON.stringify(v.party.map(p=>[p.identity,p.pets?.map(u=>[u.id,u.stage29])]))].join('/')
+ const key=[v.code,v.wave,v.fight.slot,v.fight.slot&&JSON.stringify(v.fight.enemies.map(e=>[e.cell,e.title])),v.party.length,v.zone,JSON.stringify(v.party.map(p=>[p.identity,p.pets?.map(u=>[u.id,u.stage29])]))].join('/')
  const fresh=arena.dataset.match!==key
  const title=v.fight.name+' ・ '+(v.cleared?'小關全破':v.fight.slot===6?'討伐領地王':v.fight.slot?'第 '+v.fight.slot+' 關':'巡邏')+'　已破 '+v.pass+'/5'
  const order=[...v.party].sort((a,b)=>Number(b.self)-Number(a.self))
@@ -91,6 +101,8 @@ function draw26(root,arena,v,api){
   if(!arena.children.length)arena.innerHTML='<div class="banner26"></div><div class="foes26"></div><div class="hero21"></div><div class="bank26"></div>'
   const field=arena.children[1]
   field.replaceChildren()
+  field.classList.toggle('boss36',!!v.fight.slot)
+  field.style.gridTemplateRows=v.fight.slot?'32px minmax(0,1fr)'+' 38px'.repeat(Math.ceil((v.fight.enemies.length-1)/4)):''
   for(const [i,e] of v.fight.enemies.entries()){
    const n=document.createElement('div')
    n.className='enemy26';n.dataset.cell=e.cell
@@ -101,7 +113,10 @@ function draw26(root,arena,v,api){
     const img=document.createElement('img');img.className='boss26'
     img.src=v.fight.slot===6?'./領地王立繪/'+e.title+'.webp':'./關卡王立繪/'+String(v.zone).padStart(3,'0')+'-0'+v.fight.slot+'-'+e.title+'.webp'
     img.onerror=()=>img.remove();field.append(img)
-    n.style.gridArea=v.fight.slot===6?'1 / 1 / 2 / 2':'1 / 1 / 2 / 3';n.style.alignSelf='start'
+    n.style.gridArea='1 / 1 / 2 / -1'
+    n.classList.add('chief36')
+   }else if(v.fight.slot){
+    n.style.gridArea=(3+Math.floor((i-1)/4))+' / '+(1+(i-1)%4)
    }
    field.append(n)
   }

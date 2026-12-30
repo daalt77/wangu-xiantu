@@ -50,7 +50,7 @@ export function nextWave(r) {
   for(const [k,e] of r.fight.enemies.entries()){
     if(slot&&k===0)e.chief=true
     const span=(1800+k*115)*1.15
-    e.period=e.wait=teamPeriod33(k===0&&slot?(slot===6?(r.fight.rite===10?1550:2250):1750):Math.round(span*(k>0&&slot===6&&r.zone===1?1.2:1)),r.players.length===2)
+    e.period=e.wait=teamPeriod33(k===0&&slot?(slot===6?(r.fight.rite===10?1550:2250):1750):Math.round(span*(k>0&&slot===6&&r.zone===1?1.2:1)),r.players.length===2,slot)
   }
   for(const p of r.players) {
     if(p.nextSequence){

@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.35</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.36</title><style>
 #foes.hasMiniD{position:relative}
 #foes.hasMiniD::before{content:"";position:absolute;inset:1% 16% 33.6%;background:var(--miniD) center bottom/contain no-repeat;pointer-events:none;z-index:1;filter:drop-shadow(0 4px 4px #080811cc) drop-shadow(0 0 6px #ffc46270);animation:miniBreathD 3.6s ease-in-out infinite;transform-origin:bottom center;transition:opacity .35s}
 #foes.hasMiniD.downMiniD::before{opacity:0}
@@ -1764,7 +1764,7 @@ const Party246=(()=>{
   if($('live25'))return
   loadingAdventure=true
   try{
-   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=35'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
+   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=36'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
    const info=await health.json()
    if(!health.ok||info.service!=='wangu-beta'||info.version!==25||info.adventure!==26)throw Error('server')
    if(uid!==who||atGate||rid||fieldActive())return
@@ -2890,7 +2890,7 @@ function eraseConfirmed(n){
 }
 
 // Keep this release identifier in sync with release.json when publishing.
-const gameRelease={build:175,version:'2.0.35',title:'雲端戰場'}
+const gameRelease={build:176,version:'2.0.36',title:'雲端戰場'}
 let latestRelease=null,checkingRelease=false,lastReleaseCheck=0
 function releaseNotes(){
  const next=latestRelease
@@ -6592,7 +6592,7 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  const targets=basic||wave?targets177(a,b||a,basic):null
  if(targets)count=targets.length
  if(boss)raw=Math.round(power177(raw,basic,wave,heavy,id,count,a,scale177)*difficulty187())
- if(battle<4&&pair109())raw=Math.round(raw*1.26)
+ if(battle<4&&pair109())raw=Math.round(raw*(battle||en[0]?.pass74?1.05:1.26))
  if(a.age){raw=Math.round(raw*.9);a.age=0}
  if(a.frail188>clock89.ms&&scale177===1&&!(id>=0&&a.frail55))raw=Math.round(raw*.7)
  if(a.confuse188>clock89.ms){
@@ -7178,7 +7178,7 @@ function difficulty187(z=data.zone){
  return Math.min(1,.42+.15*r+.09*(depth-r))*(rank()>=r+2?.6:1)
 }
 function health101(a,k){
- const multiplier=pair109()?(battle>=4?1.5:2.376):1
+ const multiplier=pair109()?(battle>=4?1.5:battle||en[0]?.pass74?1.65:2.376):1
  if(battle>=4)return Math.round(a.max*1.65*multiplier)
  const depth=combatDepth206()
  const regular=210+20*k,highest=210+20*(en.length-1)
@@ -15313,7 +15313,9 @@ function materialInfo(i){
 function describeGear(a){
  const b=baseOf(a),unit=gearUnit10(a.slot),fmt=n=>gearPoints10(a.slot,n)+unit
  const innate=(a.implicitRolls||[]).map((v,i)=>{
-  const {key,min,max}=b.implicitAffixes[i],d=trait30(key,a)
+  const def=b?.implicitAffixes?.[i]
+  if(!def||!trait30(def.key,a))return '舊版固定屬性・原值保留'
+  const {key,min,max}=def,d=trait30(key,a)
   return d[1]+' ＋'+statUnit10(key,v)+d[2]+'（'+statUnit10(key,min)+'～'+statUnit10(key,max)+'）'
  })
  if(a.native184){
@@ -15896,25 +15898,33 @@ function armor(){
  return Math.min(45,(hasP(119)?20:0)+(hasP(125)?8:0)+Math.floor(stat('根骨')/20))
 }
 let plan63=[],timer63
-let heroSlot=-1,heroIds=[]
+let heroSlot=-1,heroIds=[],inspectIds36=[]
 function slotTitle(i){return i===5?'法寶一':i===6?'法寶二':types[i]}
 function fitsSlot(a,i){return gearFits(a,i)&&fits49(a)}
 function gearTarget(a){return current===1&&heroSlot>=0&&fitsSlot(a,heroSlot)?heroSlot:a.slot}
 function findGear(i){
  if(current!==1||!types[i])return
  heroSlot=i;heroIds=data.items.map(x=>x.instanceId)
+ inspectIds36=data.items.map(x=>x.id)
  const a=worn(i),unit=[1,3,4,5,6].includes(i)?'%':'',label=gearLabels188[i]
  const options=data.items.map((x,k)=>({x,k})).filter(({x})=>fitsSlot(x,i)&&!equipped(x)).sort((a,b)=>compare63(a.x,b.x))
  const rows=options.map(({x,k})=>{
  const diff=+(value10(x)-value10(a)).toFixed(2)
- return '<div class="swapRow">'+btn('<b style="color:'+tint84(x)+'">'+x.q+'・'+x.name+weaponNote110(x)+'</b><br><small>'+gearName77(x)+' '+xpText94(x)+'・評分 '+score66(x)+'　'+label+' ＋'+value10(x)+unit+(a?'　差值 '+(diff>0?'+':'')+diff+unit:'')+'　詳情 ›</small>','heroInspect('+k+')')+(gearTier77(x)>rank()?'<button disabled>需達'+gearName77(x)+'</button>':btn(a?'換上':'穿戴','heroEquip('+k+')','gold'))+'</div>'
+ return '<div class="swapRow">'+btn('<b style="color:'+tint84(x)+'">'+x.q+'・'+x.name+weaponNote110(x)+'</b><br><small>'+gearName77(x)+' '+xpText94(x)+'・評分 '+score66(x)+'　'+label+' ＋'+value10(x)+unit+(a?'　差值 '+(diff>0?'+':'')+diff+unit:'')+'</small><br><b style="color:#ffda84;pointer-events:none">查看明細 ›</b>','heroInspect('+k+')')+(gearTier77(x)>rank()?'<button disabled>需達'+gearName77(x)+'</button>':btn(a?'換上':'穿戴','heroEquip('+k+')','gold'))+'</div>'
  }).join('')
- show('<h2>更換'+slotTitle(i)+'</h2>'+(a?'<div class="swapRow">'+btn('現裝・'+a.name+weaponNote110(a)+'<br><small>'+gearName77(a)+' '+xpText94(a)+'・評分 '+score66(a)+'　'+label+' ＋'+value10(a)+unit+'　詳情 ›</small>','heroInspect('+data.items.indexOf(a)+')')+btn('卸下','heroEquip(-1)')+'</div>':'<p>尚未穿戴</p>')+'<h3>背包可選・'+options.length+' 件</h3>'+(rows||'<p>背包暫無可替換的'+types[i]+'。</p>'))
+ show('<h2>更換'+slotTitle(i)+'</h2>'+(a?'<div class="swapRow">'+btn('現裝・'+a.name+weaponNote110(a)+'<br><small>'+gearName77(a)+' '+xpText94(a)+'・評分 '+score66(a)+'　'+label+' ＋'+value10(a)+unit+'</small><br><b style="color:#ffda84;pointer-events:none">查看明細 ›</b>','heroInspect('+data.items.indexOf(a)+')')+btn('卸下','heroEquip(-1)')+'</div>':'<p>尚未穿戴</p>')+'<h3>背包可選・'+options.length+' 件</h3>'+(rows||'<p>背包暫無可替換的'+types[i]+'。</p>'))
 }
 function heroInspect(k){
- const x=data.items.find(a=>a.instanceId===heroIds[k])
- if(!x||current!==1||!fitsSlot(x,heroSlot))return
- sel=x.id;inspectGear()
+ const uid=heroIds[k],id=inspectIds36[k]
+ const x=data.items.find(a=>uid?a.instanceId===uid:id!=null&&a.id===id)
+ if(current!==1)return
+ const back=btn('‹ 返回'+slotTitle(heroSlot)+'清單','findGear('+heroSlot+')','gearline')
+ if(!x||!gearFits(x,heroSlot))return show('<h2>裝備清單已變動</h2>請返回清單重新選擇。'+back)
+ sel=x.id
+ try{inspectGear()}catch(err){
+  console.error('裝備明細',err)
+  show('<h2>'+plain73(x.name)+'</h2><p>'+gearName77(x)+' ・ 評分 '+score66(x)+'</p><p>'+gearLabels188[heroSlot]+' ＋'+value10(x)+gearUnit10(heroSlot)+'</p><p>'+xpText94(x)+'</p><p>部分明細無法讀取，已暫停此頁操作。</p>'+back)
+ }
 }
 function heroEquip(k){
  if(current!==1||heroSlot<0||busy)return
