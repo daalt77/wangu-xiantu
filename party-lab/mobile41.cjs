@@ -111,6 +111,41 @@ data.created=true;current=0;document.querySelector('#gate')?.remove();M.hidden=f
  data.realmIndex=4;data.xp=450000
  upgradePet29(15)
  ensure(level29(data,15)===2&&data.shards29[15]===0,'stage three')
+ D.close();data.knownBooks=sample;data.bookRanks={[sample[0]]:5,[sample[1]]:9}
+ data.lord187={yellow:1};data.sutra221={pages:{[sample[0]]:48,[sample[1]]:29}}
+ data.g=29999;data.evo29={};data.shards29={15:99};data.wildShard41=0
+ refreshReady41()
+ ensure(!$('drops33').classList.contains('goldAlert41'),'no false glow')
+ data.sutra221.pages[sample[0]]=49;data.wildShard41=1;data.g=30000
+ toggleDrops33(true)
+ ensure($('drops33').classList.contains('goldAlert41')&&$('readyBox41').querySelectorAll('button').length===3,'all three upgrades')
+ const cur=()=>JSON.stringify([data.g,data.sutra221.pages,data.shards29,data.wildShard41,data.bookRanks,data.lord187.yellow])
+ const stock=cur()
+ for(const kind of ['pet','grade','rank']){
+  toggleDrops33(true);$('readyBox41').querySelector('[onclick*="'+kind+'"]').click()
+  if(kind==='rank')ensure($('rankRow41-'+sample[0])?.classList.contains('focusRank41'),'jump to rank')
+  else {ensure(D.open,'open '+kind);D.close()}
+  ensure(stock===cur(),'navigation should not spend materials')
+ }
+ data.sutra221.pages={};data.wildShard41=0;refreshReady41()
+ ensure($('readyBox41').hidden&&!$('drops33').classList.contains('goldAlert41'),'clear glow')
+ recent33('傳說・裂雲長弓');refreshReady41()
+ ensure($('drops33').classList.contains('goldAlert41'),'new legendary')
+ toggleDrops33(true)
+ ensure($('dropRows33').querySelector('.legendLine41')&&!$('drops33').classList.contains('goldAlert41'),'read legendary')
+ const legend=weapon(false,0,1);legend.feed77=100;legend.gearTier77=0
+ data.items=[legend];data.stash=[];data.worn={}
+ refreshReady41()
+ ensure(upgrades41().some(([k])=>k==='gear'),'gear ready')
+ const copy=JSON.parse(JSON.stringify(legend))
+ copy.id=copy.instanceId=crypto.randomUUID();copy.feed77=0;copy.lock=false
+ legend.id=legend.instanceId=crypto.randomUUID();legend.soul=copy.soul=0
+ data.items.push(copy);data.keep184=false
+ refreshReady41()
+ ensure(upgrades41().some(([k])=>k==='soul'),'spirit ready '+legend.name)
+ openReady41('soul',0);ensure(D.open&&D.textContent.includes('器靈吞噬')&&data.items.length===2,'manual soul');D.close()
+ toggleDrops33(true);openReady41('gear',0)
+ ensure(D.open&&D.textContent.includes('升至')&&legend.feed77===100,'manual gear')
 })
 console.log('OK 2.0.41 ranking, fire, thunder, school, sword exception, practice, evolution')
 }finally{await b.close()}})()
