@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.38</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.39</title><style>
 #foes.hasMiniD{position:relative}
 #foes.hasMiniD::before{content:"";position:absolute;inset:1% 16% 33.6%;background:var(--miniD) center bottom/contain no-repeat;pointer-events:none;z-index:1;filter:drop-shadow(0 4px 4px #080811cc) drop-shadow(0 0 6px #ffc46270);animation:miniBreathD 3.6s ease-in-out infinite;transform-origin:bottom center;transition:opacity .35s}
 #foes.hasMiniD.downMiniD::before{opacity:0}
@@ -1775,7 +1775,7 @@ const Party246=(()=>{
   if($('live25'))return
   loadingAdventure=true
   try{
-   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=38'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
+   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=39'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
    const info=await health.json()
    if(!health.ok||info.service!=='wangu-beta'||info.version!==25||info.adventure!==26)throw Error('server')
    if(uid!==who||atGate||rid||fieldActive())return
@@ -2901,14 +2901,14 @@ function eraseConfirmed(n){
 }
 
 // Keep this release identifier in sync with release.json when publishing.
-const gameRelease={build:178,version:'2.0.38',title:'雲端戰場'}
+const gameRelease={build:179,version:'2.0.39',title:'雲端戰場'}
 let latestRelease=null,checkingRelease=false,lastReleaseCheck=0
 function releaseNotes(){
  const next=latestRelease
  show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
- '<h3>2.0.38 ・ 冒險畫面</h3><p>查看其他分頁或明細時暫停戰場刷新，返回時重新取得戰況。減少血條與文字重繪。單人與雲端戰鬥速度調至原本的 85%，每場獎勵不變。</p><h3>2.0.37 ・ 裝備與戰鬥</h3><p>修復雲端結算後裝備明細無法開啟的問題。角色和背包使用相同的換裝比較。格擋反擊顯示金色護盾與傷害，嘲諷顯示倒數和效果。</p><h3>靈獸進化</h3><p>選定後天體即結契本命靈獸。26 種靈獸各有三階，重複取得獲得 10 碎片，集滿 100 片可在靈獸圖鑑中進化。</p><h3>雲端戰場</h3><p>點選戰場右上角的收益即可查看掛機報告。冒險 → 同行，即可進入雲端戰場。建房即開始掛機，分享新 W- 邀請碼給好友。每人獨立結算經驗、靈石與裝備。雙方皆能推圖，換裝和招式於同步後下一場生效。雙方離線時依時間補算，最多 24 小時。</p><h3>雲端優先</h3><p>雲端版次較新且核對通過時，自動備份手機未同步的存檔，再載入雲端。未同步物品不合併。帳號設定可下載最近一次衝突備份。</p><h3>背包整理</h3><p>一鍵出售可查看保留原因。核對通過的舊裝需手動納入，再確認件數與靈石。鎖定和自訂保護仍有效。</p><h3>同行與打寶</h3><p>雙方在線時加快隊友帶隊畫面更新。巡邏掉裝基礎 8%，菁英傳說基礎 0.05%，小關王傳說基礎 1%。領地王傳說 5%、史詩 25%，每勝獨立抽取，無裝備保底。天運石及功法機率維持原設定。</p><h3>背包出售明細</h3><p>自動出售頁列出各品質可售件數和保留原因。現有裝備仍須確認才出售。</p><h3>舊版隊伍</h3><p>若顯示「寫入暫停」，請保留本機資料，記下錯誤碼並使用「安全重連」。請勿清除網站資料或退出隊伍。</p><h3>啟動畫面與存檔讀取</h3><p>開啟遊戲時先顯示載入狀態。登入或讀取存檔失敗時，可重試登入或選擇本機單機試玩。本機角色與 Google 角色分開保存。</p><h3>Google 登入與重試</h3><p>Google 登入會保存登入狀態。等待超過 10 秒時，遊戲頁會顯示卡住的步驟和錯誤代碼。若登入視窗仍開著，請先關閉，再回遊戲按「重試登入」。</p><h3>破擋與總數值表</h3><p>角色頁可查看傷害、命中、八系增傷和防禦。武器、指環與拳掌型功法可破擋。攻擊與法術格擋上限改為 75%，煉體型功法與檮杌斬可提高上限。青石村小關不新增敵方格擋。</p><h3>掛機收益修正</h3><p>組隊掛機經驗與靈石改按右上角的每分鐘數值計算。戰鬥期間不再因同步延遲補發掛機收益。點選收益欄可查看規則。</p><h3>同行戰鬥修正</h3><p>一人倒地後，存活隊友可繼續戰鬥。降低雙人敵方氣血，青石村第一關雙人巡邏最多三敵。同行選單可直接退隊，線上退隊會解散房間。</p><h3>功法升品</h3><p>本次更新沿用 2.0 存檔。功法十重後可在功法詳情突破，升品保留修習進度。招式不再分品階。</p><h3>十二流派</h3><p>單欄招式詳情、屬性徽章與戰術提示。空手可用拳法。</p><h3>三擊蓄力</h3><p>普攻三下，第四下施放招式。蓄力減一效果仍可提前出招。</p><h3>三書鼎立</h3><p>點兩側典籍移到中央，點中央查看圓滿加成。裝備圖示依品階發光。</p><h3>方格背包</h3><p>每頁 20 件，點選比較與出售。底部可批次出售史詩及以下裝備。</p><h3>藏經秘攤</h3><p>仙途可切換已解鎖領地。每本功法 50 張殘頁合成，同品萬能殘頁可補足。重複取得功法會轉成一張殘頁。已達天品十層時，改送一張原始品階的萬用殘頁。</p><h3>七界推圖</h3><p>過五關，戰領地王，解鎖下一圖。小關首通自動發獎。隊友登入後同步同行進度，掉落分開結算。</p>'+btn('備份與角色管理','slotMenu()','action'))
+ '<h3>2.0.39 ・ 戰鬥節奏</h3><p>單人與雲端戰鬥速度為原速 75%，戰鬥勝利經驗與靈石加三分之一，零頭累計。離線收益不變。招式特效放慢，傷害數字延長顯示。</p><h3>2.0.38 ・ 冒險畫面</h3><p>查看其他分頁或明細時暫停戰場刷新，返回時重新取得戰況。減少血條與文字重繪。單人與雲端戰鬥速度調至原本的 85%，每場獎勵不變。</p><h3>2.0.37 ・ 裝備與戰鬥</h3><p>修復雲端結算後裝備明細無法開啟的問題。角色和背包使用相同的換裝比較。格擋反擊顯示金色護盾與傷害，嘲諷顯示倒數和效果。</p><h3>靈獸進化</h3><p>選定後天體即結契本命靈獸。26 種靈獸各有三階，重複取得獲得 10 碎片，集滿 100 片可在靈獸圖鑑中進化。</p><h3>雲端戰場</h3><p>點選戰場右上角的收益即可查看掛機報告。冒險 → 同行，即可進入雲端戰場。建房即開始掛機，分享新 W- 邀請碼給好友。每人獨立結算經驗、靈石與裝備。雙方皆能推圖，換裝和招式於同步後下一場生效。雙方離線時依時間補算，最多 24 小時。</p><h3>雲端優先</h3><p>雲端版次較新且核對通過時，自動備份手機未同步的存檔，再載入雲端。未同步物品不合併。帳號設定可下載最近一次衝突備份。</p><h3>背包整理</h3><p>一鍵出售可查看保留原因。核對通過的舊裝需手動納入，再確認件數與靈石。鎖定和自訂保護仍有效。</p><h3>同行與打寶</h3><p>雙方在線時加快隊友帶隊畫面更新。巡邏掉裝基礎 8%，菁英傳說基礎 0.05%，小關王傳說基礎 1%。領地王傳說 5%、史詩 25%，每勝獨立抽取，無裝備保底。天運石及功法機率維持原設定。</p><h3>背包出售明細</h3><p>自動出售頁列出各品質可售件數和保留原因。現有裝備仍須確認才出售。</p><h3>舊版隊伍</h3><p>若顯示「寫入暫停」，請保留本機資料，記下錯誤碼並使用「安全重連」。請勿清除網站資料或退出隊伍。</p><h3>啟動畫面與存檔讀取</h3><p>開啟遊戲時先顯示載入狀態。登入或讀取存檔失敗時，可重試登入或選擇本機單機試玩。本機角色與 Google 角色分開保存。</p><h3>Google 登入與重試</h3><p>Google 登入會保存登入狀態。等待超過 10 秒時，遊戲頁會顯示卡住的步驟和錯誤代碼。若登入視窗仍開著，請先關閉，再回遊戲按「重試登入」。</p><h3>破擋與總數值表</h3><p>角色頁可查看傷害、命中、八系增傷和防禦。武器、指環與拳掌型功法可破擋。攻擊與法術格擋上限改為 75%，煉體型功法與檮杌斬可提高上限。青石村小關不新增敵方格擋。</p><h3>掛機收益修正</h3><p>組隊掛機經驗與靈石改按右上角的每分鐘數值計算。戰鬥期間不再因同步延遲補發掛機收益。點選收益欄可查看規則。</p><h3>同行戰鬥修正</h3><p>一人倒地後，存活隊友可繼續戰鬥。降低雙人敵方氣血，青石村第一關雙人巡邏最多三敵。同行選單可直接退隊，線上退隊會解散房間。</p><h3>功法升品</h3><p>本次更新沿用 2.0 存檔。功法十重後可在功法詳情突破，升品保留修習進度。招式不再分品階。</p><h3>十二流派</h3><p>單欄招式詳情、屬性徽章與戰術提示。空手可用拳法。</p><h3>三擊蓄力</h3><p>普攻三下，第四下施放招式。蓄力減一效果仍可提前出招。</p><h3>三書鼎立</h3><p>點兩側典籍移到中央，點中央查看圓滿加成。裝備圖示依品階發光。</p><h3>方格背包</h3><p>每頁 20 件，點選比較與出售。底部可批次出售史詩及以下裝備。</p><h3>藏經秘攤</h3><p>仙途可切換已解鎖領地。每本功法 50 張殘頁合成，同品萬能殘頁可補足。重複取得功法會轉成一張殘頁。已達天品十層時，改送一張原始品階的萬用殘頁。</p><h3>七界推圖</h3><p>過五關，戰領地王，解鎖下一圖。小關首通自動發獎。隊友登入後同步同行進度，掉落分開結算。</p>'+btn('備份與角色管理','slotMenu()','action'))
 }
 function applyRelease(){
  if(!latestRelease||movingSlot)return
@@ -4064,7 +4064,7 @@ if(h&&battle===2&&!repeat187&&!shared186&&!lordReady75(data.zone)){end=true;$('m
 const carried=h&&battle!==7?capture73():null
 aura=0;end=true;m=mpMax()
 if(h){
-const beforeRank=rank(),count=units(),partyGain=battleXP(count,battle>=4?vaults[vaultId][1]:tier(data.zone)),xpGain=settleXP(partyGain,true);let dropped=!!battle||!!en[0]?.pass74||ordinaryDrop79()
+const beforeRank=rank(),count=units(),partyGain=battleXP(count,battle>=4?vaults[vaultId][1]:tier(data.zone)),xpGain=tempoReward39(data,settleXP(partyGain,true),'xpThird39');let dropped=!!battle||!!en[0]?.pass74||ordinaryDrop79()
 let item=battle>=4?vaultPrize():sealReward(weapon(false,data.zone,rate181(battle,en[0]?.pass74)),shared186);dropped=dropped&&!!item;if(dropped)inscribe(item);data.wins++;if(dropped)receive(item);const extra181=null;const insights=trainWin(battle);const payout=payout79(count);recordVictory(dropped?item:null,xpGain,payout);if(extra181)data.ledger[0].bonus181=extra181.name;if(carried)data.ledger[0].carry73=carried;creditLog28(xpGain,(en[0]?.pass74||battle===2)&&(Party246.hasPeer()||duo68||team[0]?.friend)?1:0);data.xp+=xpGain;const gains=('經驗 ＋'+xpGain)+'　靈石 ＋'+payout.coins+'　凝靈砂 ＋'+payout.sand
 $('msg').textContent=dropped?'勝利　拾得 '+item.name:gains
 if(dropped)$('msg').textContent=gearName77(item)+'・'+item.q+'・'+item.name+(item.sale?'　售得 '+item.sale+' 靈石':data.stash.includes(item)?'　已入暫存箱':'　已收入背包')
@@ -4517,8 +4517,8 @@ function number212(b,text,color,crit=false,host=document.body,pet=false){
   rows.push({left,right,top,bottom:top+h})
  }
  const lift=reduced.matches?'none':'translateY(-14px)'
- node.animate([{opacity:1,transform:'none'},{opacity:1,offset:.68},{opacity:0,transform:lift}],{duration:pet?800:1050,fill:'both'}).onfinish=()=>node.remove()
- setTimeout(()=>node.remove(),1150)
+ node.animate([{opacity:1,transform:'none'},{opacity:1,offset:.68},{opacity:0,transform:lift}],{duration:pet?1040:1365,fill:'both'}).onfinish=()=>node.remove()
+ setTimeout(()=>node.remove(),1465)
 }
 
 </script><script>
@@ -4694,8 +4694,8 @@ function pulse89(){
  c.wall=now
  if(end){if(now-last>1200&&performance.now()>=(c.finish99||0))afterBattle();return}
  if(queue84){queue84=false;challenge84();return}
- // 17 battle milliseconds per 20 real milliseconds, carrying fractions across frames.
- const units38=delta*17+(c.remainder38||0)
+ // 15 battle milliseconds per 20 real milliseconds, carrying fractions across frames.
+ const units38=delta*15+(c.remainder38||0)
  c.remainder38=units38%20
  if(units38>=20)tick89(Math.floor(units38/20))
 }
@@ -6078,7 +6078,7 @@ function cloudFx26(actor,target,p,event,damage,name,targets,spirit31){
   const k=Math.max(0,gearSchools.indexOf(event.school||p.weapon))
   if(event.id&&skills[event.id]){
    if(!event.flight28){
-    event.flight28=flight28(contact28.skill)
+    event.flight28=flight28(contact28.skill*1.25)
     cast226(event.id,actor,targets||[target],name||skills[event.id][0],k,document.body,'',event.flight28)
    }
    float(event.flight28,event.crit?'暴擊 ':'','#ffdb57',!!event.crit)
@@ -6320,7 +6320,7 @@ function showCast102([label,slot,cells,move,art,aim,style],peer){if(current||D.o
    return
   }
  }else if(move&&skills[move]){
-  const targets=cells.map(foe27).filter(Boolean),flight=flight28(contact28.skill)
+  const targets=cells.map(foe27).filter(Boolean),flight=flight28(contact28.skill*1.25)
   const loaded=cast226(move,src,targets,label,armed?style[0]:arm227(peer?team[0]?.state?.data||duo68?.build86:data),document.body,'',flight)
   for(const cell of cells)markFlight28(cell,peer,false,flight)
   if(loaded&&!fusion200((peer?team[0]?.state?.data:data)?.form49))return
@@ -6951,8 +6951,14 @@ function sand30(n,mode,pass){
  for(let j=0;j<n;j++)if(R()<.01)sand++
  return sand
 }
+// Carry thirds separately from idle rewards and pre-existing balances.
+function tempoReward39(owner,base,key){
+ const units=base*4+(owner[key]||0)
+ owner[key]=units%3
+ return Math.floor(units/3)
+}
 function payout79(n,pass=en[0]?.pass74){
- const coins=6*n+Math.round(mod('coin79')),sand=sand30(n,battle,pass)+Math.round(mod('sand79'))
+ const base=6*n+Math.round(mod('coin79')),coins=replay73?base:tempoReward39(data,base,'goldThird39'),sand=sand30(n,battle,pass)+Math.round(mod('sand79'))
  data.g+=coins;data.mat+=sand;recent33("凝靈砂",sand)
  return {coins,sand}
 }
@@ -7348,7 +7354,7 @@ function xpSplit(raw){
  return {gain:Math.floor(points/100),dust:points%100,bank:0}
 }
 function settleXP(raw){const out=xpSplit(raw);data.carryDust=out.dust;data.sealedXP=0;return out.gain}
-function xpGuide(){return '<div class="xpHint">前 14 個領地為練皮境，後續依推圖路線升境，每層所需經驗逐層增加，跨境後繼續提高。每勝基礎 ＋'+victory28(mapXP73(data.zone))+'，依領地、關卡與敵人數量計算。跨境不扣減，多餘經驗全額保留，經驗達標自動突破。</div>'}
+function xpGuide(){return '<div class="xpHint">前 14 個領地為練皮境，後續依推圖路線升境，每層所需經驗逐層增加，跨境後繼續提高。每勝基礎 ＋'+victory28(mapXP73(data.zone))+'，戰鬥經驗與靈石另加三分之一，餘數累計，依領地、關卡與敵人數量計算。跨境不扣減，多餘經驗全額保留，經驗達標自動突破。</div>'}
 
 </script><script>
 const forms=[["幻蝶體", "黃品", "空間", "神識", 4, "身法", 1, 64, ["A02", "D04", "G06"]], ["鏡鹿體", "黃品", "空間", "神識", 4, "悟性", 1, 64, ["A02", "D04", "G06"]], ["縮地鼠體", "黃品", "空間", "神識", 4, "根骨", 1, 65, ["A03", "D05", "G07"]], ["夜影豹體", "黃品", "空間", "神識", 4, "力量", 1, 65, ["A03", "D05", "G07"]], ["空鳴蟬體", "黃品", "空間", "神識", 4, "靈力", 1, 66, ["A04", "D06", "G08"]], ["幻紋貓體", "黃品", "空間", "神識", 4, "身法", 1, 66, ["A04", "D06", "G08"]], ["影貂體", "黃品", "空間", "神識", 4, "悟性", 1, 67, ["A05", "D07", "G09"]], ["隙兔體", "黃品", "空間", "神識", 4, "根骨", 1, 67, ["C05", "F07"]], ["疾風狼體", "黃品", "風", "身法", 4, "力量", 1, 68, ["A01", "D03", "G05"]], ["青羽鷹體", "黃品", "風", "身法", 4, "靈力", 1, 68, ["A05", "D07", "G09"]], ["逐風馬體", "黃品", "風", "身法", 4, "悟性", 1, 69, ["A06", "D08", "G10"]], ["旋羽燕體", "黃品", "風", "身法", 4, "根骨", 1, 69, ["A06", "D08", "G10"]], ["風紋狐體", "黃品", "風", "身法", 4, "力量", 1, 70, ["A07", "D09"]], ["乘風鶴體", "黃品", "風", "身法", 4, "神識", 1, 70, ["A07", "D09"]], ["蒼翼隼體", "黃品", "風", "身法", 4, "靈力", 1, 71, ["A08", "D10"]], ["鳴風猿體", "黃品", "風", "身法", 4, "悟性", 1, 71, ["A08", "D10"]], ["雷角鹿體", "黃品", "雷", "力量", 4, "悟性", 1, 72, ["A09", "E01"]], ["霆羽鴉體", "黃品", "雷", "力量", 4, "根骨", 1, 72, ["A09", "E01"]], ["電尾貂體", "黃品", "雷", "力量", 4, "神識", 1, 73, ["A10", "E02"]], ["驚雷虎體", "黃品", "雷", "力量", 4, "靈力", 1, 73, ["A10", "E02"]], ["紫電蛇體", "黃品", "雷", "力量", 4, "身法", 1, 74, ["B01", "E03"]], ["震山牛體", "黃品", "雷", "力量", 4, "悟性", 1, 74, ["B01", "E03"]], ["雷鳴蛙體", "黃品", "雷", "力量", 4, "根骨", 1, 75, ["B02", "E04"]], ["霹靂鷹體", "黃品", "雷", "力量", 4, "神識", 1, 75, ["B02", "E04"]], ["鐵背熊體", "黃品", "金", "力量", 4, "靈力", 1, 76, ["B03", "E05"]], ["金翎雕體", "黃品", "金", "力量", 4, "身法", 1, 76, ["B03", "E05"]], ["銀牙狼體", "黃品", "金", "力量", 4, "悟性", 1, 77, ["B04", "E06"]], ["銅甲犀體", "黃品", "金", "力量", 4, "根骨", 1, 77, ["B04", "E06"]], ["刃羽鶴體", "黃品", "金", "力量", 4, "神識", 1, 78, ["B05", "E07"]], ["金爪狸體", "黃品", "金", "力量", 4, "靈力", 1, 78, ["B05", "E07"]], ["鋼甲蠍體", "黃品", "金", "力量", 4, "身法", 1, 79, ["B06", "E08"]], ["劍齒虎體", "黃品", "金", "力量", 4, "悟性", 1, 79, ["B06", "E08"]], ["青角鹿體", "黃品", "木", "悟性", 4, "力量", 1, 80, ["B07", "E09"]], ["翠葉蝶體", "黃品", "木", "悟性", 4, "神識", 1, 80, ["B07", "E09"]], ["古藤猿體", "黃品", "木", "悟性", 4, "靈力", 1, 81, ["B08", "E10"]], ["藥香鼠體", "黃品", "木", "悟性", 4, "身法", 1, 81, ["B08", "E10"]], ["木紋蛇體", "黃品", "木", "悟性", 4, "根骨", 1, 82, ["B09", "F01"]], ["碧枝螳體", "黃品", "木", "悟性", 4, "力量", 1, 82, ["B09", "F01"]], ["春羽雀體", "黃品", "木", "悟性", 4, "神識", 1, 83, ["B10", "F02"]], ["花冠兔體", "黃品", "木", "悟性", 4, "靈力", 1, 83, ["B10", "F02"]], ["寒泉鯉體", "黃品", "水", "靈力", 4, "身法", 1, 84, ["C01", "F03"]], ["霧羽鷺體", "黃品", "水", "靈力", 4, "悟性", 1, 84, ["C01", "F03"]], ["雪爪豹體", "黃品", "水", "靈力", 4, "根骨", 1, 85, ["C02", "F04"]], ["水紋蟒體", "黃品", "水", "靈力", 4, "力量", 1, 85, ["C02", "F04"]], ["冰牙獺體", "黃品", "水", "靈力", 4, "神識", 1, 86, ["C03", "F05"]], ["湧潮龜體", "黃品", "水", "靈力", 4, "身法", 1, 86, ["C03", "F05"]], ["凝露蛙體", "黃品", "水", "靈力", 4, "悟性", 1, 87, ["C04", "F06"]], ["碧波鴨體", "黃品", "水", "靈力", 4, "根骨", 1, 87, ["C04", "F06"]], ["赤焰狐體", "黃品", "火", "靈力", 4, "神識", 1, 88, ["A01", "D03", "G05"]], ["炎爪虎體", "黃品", "火", "靈力", 4, "神識", 1, 88, ["C05", "F07"]], ["火羽雀體", "黃品", "火", "靈力", 4, "身法", 1, 89, ["C06", "F08"]], ["紅鬃馬體", "黃品", "火", "靈力", 4, "悟性", 1, 89, ["C06", "F08"]], ["陽紋鹿體", "黃品", "火", "靈力", 4, "根骨", 1, 90, ["C07", "F09"]], ["熔甲蜥體", "黃品", "火", "靈力", 4, "力量", 1, 90, ["C07", "F09"]], ["火鱗蛇體", "黃品", "火", "靈力", 4, "神識", 1, 91, ["C08", "F10"]], ["燼尾貓體", "黃品", "火", "靈力", 4, "身法", 1, 91, ["C08", "F10"]], ["石甲龜體", "黃品", "土", "根骨", 4, "悟性", 1, 92, ["C09", "G01"]], ["沙蹄牛體", "黃品", "土", "根骨", 4, "力量", 1, 92, ["C09", "G01"]], ["岩角羊體", "黃品", "土", "根骨", 4, "神識", 1, 93, ["C10", "G02"]], ["厚土熊體", "黃品", "土", "根骨", 4, "靈力", 1, 93, ["C10", "G02"]], ["黃沙蠍體", "黃品", "土", "根骨", 4, "身法", 1, 94, ["D01", "G03"]], ["地穴蛛體", "黃品", "土", "根骨", 4, "悟性", 1, 94, ["D01", "G03"]], ["玄岩豬體", "黃品", "土", "根骨", 4, "力量", 1, 95, ["D02", "G04"]], ["山脊蜥體", "黃品", "土", "根骨", 4, "神識", 1, 95, ["D02", "G04"]], ["太虛鯨體", "玄品", "空間", "神識", 8, "靈力", 2, 96, ["A11", "C15", "F13"]], ["裂影獙體", "玄品", "空間", "神識", 8, "身法", 2, 96, ["A11", "C15", "F13"]], ["夢澤蜃體", "玄品", "空間", "神識", 8, "悟性", 2, 97, ["A12", "C16", "F14"]], ["遁界貍體", "玄品", "空間", "神識", 8, "根骨", 2, 97, ["A12", "C16", "F14"]], ["九翎鵬體", "玄品", "風", "身法", 8, "神識", 2, 98, ["A13", "D11", "F15"]], ["鳴沙鴞體", "玄品", "風", "身法", 8, "靈力", 2, 98, ["A13", "D11", "F15"]], ["乘雲鸞體", "玄品", "風", "身法", 8, "悟性", 2, 99, ["A14", "D12", "F16"]], ["食風蝠體", "玄品", "風", "身法", 8, "根骨", 2, 99, ["A14", "D12", "F16"]], ["夔角牛體", "玄品", "雷", "力量", 8, "根骨", 2, 100, ["A15", "D13", "G11"]], ["紫煞貂體", "玄品", "雷", "力量", 8, "神識", 2, 100, ["A15", "D13", "G11"]], ["雷紋犼體", "玄品", "雷", "力量", 8, "靈力", 2, 101, ["A16", "D14", "G12"]], ["鬼電蛛體", "玄品", "雷", "力量", 8, "身法", 2, 101, ["A16", "D14", "G12"]], ["鎏骨象體", "玄品", "金", "力量", 8, "悟性", 2, 102, ["B11", "D15", "G13"]], ["噬鐵狼體", "玄品", "金", "力量", 8, "根骨", 2, 102, ["B11", "D15", "G13"]], ["金翎雕王體", "玄品", "金", "力量", 8, "神識", 2, 103, ["B12", "D16", "G14"]], ["血刃螳體", "玄品", "金", "力量", 8, "靈力", 2, 103, ["B12", "D16", "G14"]], ["千歲鹿體", "玄品", "木", "悟性", 8, "身法", 2, 104, ["B13", "E11", "G15"]], ["絞根蟒體", "玄品", "木", "悟性", 8, "根骨", 2, 104, ["B13", "E11", "G15"]], ["春華麟體", "玄品", "木", "悟性", 8, "力量", 2, 105, ["B14", "E12", "G16"]], ["腐花蛾體", "玄品", "木", "悟性", 8, "神識", 2, 105, ["B14", "E12", "G16"]], ["鎮海黿體", "玄品", "水", "靈力", 8, "神識", 2, 106, ["B15", "E13"]], ["寒潭魅體", "玄品", "水", "靈力", 8, "身法", 2, 106, ["B15", "E13"]], ["冰川鯤體", "玄品", "水", "靈力", 8, "悟性", 2, 107, ["B16", "E14"]], ["溺月蛟體", "玄品", "水", "靈力", 8, "根骨", 2, 107, ["B16", "E14"]], ["朱冠鳳體", "玄品", "火", "靈力", 8, "力量", 2, 108, ["C11", "E15"]], ["燼尾狐體", "玄品", "火", "靈力", 8, "神識", 2, 108, ["C11", "E15"]], ["赤脊龍體", "玄品", "火", "靈力", 8, "身法", 2, 109, ["C12", "E16"]], ["吐焰魈體", "玄品", "火", "靈力", 8, "悟性", 2, 109, ["C12", "E16"]], ["負山龜體", "玄品", "土", "根骨", 8, "力量", 2, 110, ["C13", "F11"]], ["蝕石蠍體", "玄品", "土", "根骨", 8, "神識", 2, 110, ["C13", "F11"]], ["地鳴獸體", "玄品", "土", "根骨", 8, "靈力", 2, 111, ["C14", "F12"]], ["黃泉蜥體", "玄品", "土", "根骨", 8, "身法", 2, 111, ["C14", "F12"]], ["虛空鯤鵬體", "地品", "空間", "神識", 16, "身法", 4, 112, []], ["太虛白澤體", "地品", "空間", "神識", 16, "根骨", 4, 112, []], ["裂雲鵬體", "地品", "風", "身法", 16, "神識", 4, 113, []], ["九天青鸞體", "地品", "風", "身法", 16, "靈力", 4, 113, []], ["震岳夔龍體", "地品", "雷", "力量", 16, "身法", 4, 114, []], ["紫霄雷麟體", "地品", "雷", "力量", 16, "悟性", 4, 114, []], ["鎮獄金象體", "地品", "金", "力量", 16, "根骨", 4, 115, []], ["庚金白虎體", "地品", "金", "力量", 16, "神識", 4, 115, []], ["建木神鹿體", "地品", "木", "悟性", 16, "靈力", 4, 116, []], ["長生青龍體", "地品", "木", "悟性", 16, "身法", 4, 116, []], ["玄海龍龜體", "地品", "水", "靈力", 16, "悟性", 4, 117, []], ["寒淵冰凰體", "地品", "水", "靈力", 16, "根骨", 4, 117, []], ["焚天朱雀體", "地品", "火", "靈力", 16, "力量", 4, 118, []], ["炎獄赤龍體", "地品", "火", "靈力", 16, "神識", 4, 118, []], ["撼世玄武體", "地品", "土", "根骨", 16, "身法", 4, 119, []], ["太古山犀體", "地品", "土", "根骨", 16, "悟性", 4, 119, []], ["無相虛空體", "天品", "空間", "神識", 32, "根骨", 8, -1, []], ["九天無蹤體", "天品", "風", "身法", 32, "神識", 8, -1, []], ["九霄雷尊體", "天品", "雷", "力量", 32, "靈力", 8, -1, []], ["萬刃不滅體", "天品", "金", "力量", 32, "身法", 8, -1, []], ["萬古長生體", "天品", "木", "悟性", 32, "根骨", 8, -1, []], ["滄海無量體", "天品", "水", "靈力", 32, "根骨", 8, -1, []], ["大日焚天體", "天品", "火", "靈力", 32, "力量", 8, -1, []], ["萬岳鎮世體", "天品", "土", "根骨", 32, "靈力", 8, -1, []]]
@@ -15070,6 +15076,7 @@ function point226(el){
  return [r.left+r.width/2,r.top+r.height/2]
 }
 function layer226(host,cls,x,y,color,frames,ms,delay=0,element=null){
+ if(!reduced.matches){ms*=1.25;delay*=1.25}
  const node=element||document.createElement('div')
  node.className='fx226 '+cls
  node.style.cssText+=';left:'+x+'px;top:'+y+'px;--glow:'+color+';'
