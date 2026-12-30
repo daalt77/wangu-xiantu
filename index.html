@@ -12943,7 +12943,7 @@ function abilityPage(){
  (k<0?'':head('對戰試算・'+plain73(en[k].n))+grid([['普攻傷害',preview(false)],['暴擊傷害',preview(true)],['敵方迴避',pct(100*evade44(en[k],defenseTarget44(k).dodge))],['實際命中',pct(100*aim44(hitRate188(),en[k],defenseTarget44(k).dodge))],['敵方格擋',pct(enemy)],['破擋後',pct(guardAfterBreak(enemy,cut))]])+note('依目前狀態試算單次普攻，未扣敵方減傷，不含追擊。')+(moves.length?head('出戰招式・單擊傷害')+moves.map(moveRow).join('')+note('以目前目標試算非暴擊單段範圍，未扣減傷，不含持續傷害與後續連擊。'):''))+
  head('破擋')+grid([['常駐破擋',pct(cut)],['常駐上限','50%'],['武器',pct(mod('weaponBreak'))],['指環',pct(mod('ringBreak'))],['功法',pct(breakFromBooks())],['上蒼之手',pD(2)?'20%':'未啟用']])+
  moves.filter(breakSkill).map(i=>pair([plain73(skills[i][0])+'・本招破擋',add(breakSkill(i))])).join('')+
- note('命中 93% 起，每點悟性 +0.2 個百分點，最多加 7。裝備與增益可超過 100% 抵銷迴避，實際命中最高 100%。命中後另判格擋，破擋最低減至 0%。上蒼之手觸發時可無視一次格擋。')+
+ note('命中 93% 起，每點額外靈巧 DEX +0.2 個百分點，最多加 7。裝備與增益可超過 100% 抵銷迴避，實際命中最高 100%。命中後另判格擋，破擋最低減至 0%。上蒼之手觸發時可無視一次格擋。')+
  head('防禦與回復')+grid([['通用招式治療',points10(mod('heal'))],['青木回春專屬',points10(mod('jadeHeal30'))],['氣血上限',points10(hpMax())],['靈力上限',mpMax()],['物理減傷',pct(reduction188(false))],['魔法減傷',pct(reduction188(true))],['攻擊格擋',pct(block188())],['法術格擋',pct(block188(true))],['格擋上限',cap],['閃避率',pct(dodgeChance()*100)],['格擋回血',points10(recovery.hp)],['格擋回靈',recovery.mp],['攻擊回血',points10(attackHeal())],['普攻回靈',basicMana()]])+
  note('減傷以普通攻擊計算，首領與重擊會削弱防禦效果。格擋成功抵擋普攻與招式直接傷害的 80%，剩餘 20% 先由既有護盾吸收，法術另計法術格擋。反擊取減傷前傷害 50%＋物防。九劫另加最大氣血 3%，再套用反擊增傷，兩本合計 +80%。')+
  head('六項屬性')+grid(old188.map((s,i)=>[fields188[i],[86,73,102,65,42,58][i]+stat(s)]))+

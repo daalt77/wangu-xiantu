@@ -11,6 +11,17 @@ data.created=true;current=0;document.querySelector('#gate')?.remove();M.hidden=f
 
  const ensure=(ok,label)=>{if(!ok)throw Error(label)}
  data.moves=[33,-1,-1,-1];data.slots=[-1,-1,-1];data.knownBooks=[6,119];data.practice=[];data.bookRanks=[];data.practice[119]=24;data.support=[];data.master=6;data.practice[6]=100
+ const priorDex=[data.form49,data.points188,data.xp,data.realmIndex]
+ try{
+  data.form49=-1;data.xp=0;data.realmIndex=0;data.points188=[0,0,0,0,0,0]
+  const baseHit=hitRate188(true),baseDex=stat('悟性')
+  data.points188[3]=5
+  ensure(hitRate188(true)===baseHit&&fields188[3]==='悟性 INT','INT does not grant accuracy')
+  data.points188[3]=0;data.points188[4]=5
+  const dexHit=hitRate188(true),delta=stat('悟性')-baseDex
+  ensure(fields188[4]==='靈巧 DEX'&&dexHit>baseHit&&Math.abs(dexHit-baseHit-.002*delta)<1e-8,'DEX accuracy')
+  ensure(window.test42().rates42[0].hit===dexHit,'cloud DEX accuracy')
+ }finally{[data.form49,data.points188,data.xp,data.realmIndex]=priorDex}
  const projection=window.test42()
  ensure(projection.rates42[0].hit===Math.min(1,hitRate188(true))&&projection.rates42[0].crit===critRate(true),'rates')
  const saved=[en,battle,data.zone,boost31]
