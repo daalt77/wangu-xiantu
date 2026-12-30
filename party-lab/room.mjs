@@ -168,7 +168,13 @@ function attack(r) {
 function advance(r, now) {
   const lastOnline=Math.max(...r.players.map(p=>p.until))
   const active=Math.max(0,Math.min(now,lastOnline)-r.at)
+  // Only live adventure sessions use scaled time. Presence and idle payouts use wall time.
   let remaining=active
+  if(r.players[0].session){
+    const units=active*17+(r.remainder38||0)
+    remaining=Math.floor(units/20)
+    r.remainder38=units%20
+  }
   while(remaining>0) {
     const actors=[...r.players,...r.players.flatMap(p=>p.pets.filter(u=>u.hp)),...r.fight.enemies.filter(e=>e.hp)]
     if(r.fight.boss?.lord)actors.push(r.fight.boss)

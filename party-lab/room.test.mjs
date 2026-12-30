@@ -140,3 +140,18 @@ test('settings keep charge; only the chosen member changes behavior',()=>{
   assert.equal(r.players[1].build.rotation[0],2)
   assert.throws(()=>step(r,'a',{...edit,seq:4,sequence:[1,1]},12000))
 })
+
+test('live combat runs at 85% with no rounding drift across devices or reconnects',()=>{
+ for(const init of [solo,pair]){
+  const r=init()
+  r.players[0].session='active'
+  const one=send(r,'a','sync',1000)
+  let split=r
+  for(const t of [1,179,251,753,1000]){
+   split=send(JSON.parse(JSON.stringify(split)),split.players.at(-1).uid,'sync',t)
+  }
+  assert.equal(one.battleMs,850)
+  assert.equal(split.battleMs,one.battleMs)
+  assert.equal(split.at,1000)
+ }
+})
