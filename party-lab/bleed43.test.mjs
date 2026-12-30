@@ -16,18 +16,18 @@ test('燎原血契 rolls per foe, ticks four times, then expires on boss and gua
  for(const e of foes){
   assert.equal(e.dots.bleed.values.length,1)
   assert.equal(e.dots.bleed.left,4)
-  const events=[],before=e.hp
+  const events=[],before=e.hp,first=e.dots.bleed.values[0]
   for(let i=0;i<5;i++)enemyTurn(e,p,()=>.8,x=>events.push(x))
   assert.equal(events.filter(x=>x.dot==='bleed').length,4)
-  assert.equal(before-e.hp,4*(e.chief?79:226))
+  assert.equal(before-e.hp,4*Math.round(first+e.max*(e.chief?.0008:.003)))
   assert.equal(e.dots.bleed,undefined)
  }
 })
 test('resist, stack refresh, linked 赤潮斬, 赤羽焚野 and shared room',()=>{
  const e=foe(4)
  cast(28,[e],.9);assert.equal(e.dots?.bleed,undefined)
- cast(9,[e]);assert.equal(e.dots.bleed.left,2)
- cast(9,[e],.2,true);assert.equal(e.dots.bleed.left,3)
+ cast(9,[e]);assert.equal(e.dots.bleed.left,4)
+ cast(9,[e],.2,true);assert.equal(e.dots.bleed.left,4)
  cast(28,[e]);cast(20,[e]);assert.equal(e.dots.bleed.left,4)
  assert.equal(e.dots.bleed.values.length,4)
  let r=step(null,'a',{seq:1,action:'create'},0,true)

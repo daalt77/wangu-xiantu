@@ -8,7 +8,7 @@ const foe=cell=>({cell,hp:50000,max:50000,basic:100})
 const c={rank:0,status42:.45,maxHP:1000}
 test('native statuses and shields across active catalog',()=>{
  for(const [i,a] of arts){
-  const type=effects[i][1],key=({麻痺:'paralysis',冰凍:'ice',衰弱:'frail',禁錮:'bind',失神:'daze'})[type]
+  const type=effects[i][1],key=({感電:'volt44',冰凍:'ice',衰弱:'frail',禁錮:'bind',失神:'daze'})[type]
   for(const roll of [.44,.46]){
    const e=foe(0),p={build:c,shield:0,pets:[]}
    onHit(c,a,e,100,()=>roll)
@@ -24,8 +24,8 @@ test('poison rolls once, bypasses mitigation and expires after reconnect',()=>{
  onHit(c,arts.get(132),e,100,()=>++calls===1?.2:.9)
  assert.equal(calls,1)
  const copy=JSON.parse(JSON.stringify(e))
- for(let i=0;i<4;i++)enemyTurn(copy,{},()=>0,()=>{},()=>{},false,{dot43:()=>0})
- assert.equal(copy.hp,50000-270);assert.deepEqual(copy.dots,{})
+ for(let i=0;i<6;i++)enemyTurn(copy,{},()=>0,()=>{},()=>{},false,{dot44:()=>({hp:copy.hp,max:copy.max,realm:10,shield:50000,shred:0})})
+ assert.equal(copy.hp,50000-600);assert.deepEqual(copy.dots,{})
 })
 test('interrupt consumes ice once without advancing dots',()=>{
  const e=foe(0),blocks=[]

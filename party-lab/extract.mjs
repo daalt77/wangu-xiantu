@@ -25,7 +25,7 @@ export function original(path){
  part('function schoolBase40(', 'function artAttack('),
  part('function powerForArt('),
  part('function order176(', 'function clearRelicSlots('),
- part('function rotation84()', 'function gauge84('),
+ part('const paths44=[','const cards49='),part('function rotation84()', 'function gauge84('),
  part('function ready(', 'function trainsMove('),part('function trainsMove('),
  part('function lifeCost('),part('function manaCost('),part('function basicMana('),
  part('function base122(', 'function storm('),part('function move242(', 'function factor221('),

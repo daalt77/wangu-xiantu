@@ -12,7 +12,7 @@ function code(a,b){
 }
 const clock=code('const petTuning21=', 'async function hero89()')
 test('24 distinct profiles match both slots on both devices',()=>{
- const c=vm.createContext({lord128:()=>null,firstWolf194:()=>false,speed84:()=>1,en:[{v:10}],battle:0,clock89:{ms:0}})
+ const c=vm.createContext({id49:()=>-1,lord128:()=>null,firstWolf194:()=>false,speed84:()=>1,en:[{v:10}],battle:0,clock89:{ms:0}})
  vm.runInContext(clock,c)
  const intervals=new Set(),powers=new Set()
  for(let i=0;i<24;i++){

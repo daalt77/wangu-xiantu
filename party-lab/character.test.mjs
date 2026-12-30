@@ -60,3 +60,27 @@ test('圓滿可傳承集中攻擊與九幽雙召，未圓滿不生效',()=>{
  assert.equal(character('a',doc).single30,true)
  assert.deepEqual(character('a',doc).companions,[9,10])
 })
+test('accuracy reserve retained in new snapshots, legacy snapshots still work',()=>{
+ const d=fixture(),v={hit:1,mult:1,crit:0,cut:0,status:.45}
+ d.calculated.rates42={0:v}
+ assert.equal(character('a',d).rates42[0].reserve44,0)
+ v.reserve44=.08
+ assert.equal(character('a',d).rates42[0].reserve44,.08)
+ v.reserve44=.09
+ assert.throws(()=>character('a',d))
+})
+test('a relic originally rolled for the second slot keeps its spirit in the first slot',()=>{
+ const item={id:'relic-six',slot:6,equipmentType:5,name:'天風鈴',q:'傳說',v:10,spirit31:true,soul:30000}
+ const k=character('a',fixture('a',{items:[item],worn:{5:item.id}}))
+ assert.equal(k.kit31.levels['天風鈴'],5)
+ assert.deepEqual(k.ids31,[item.id])
+})
+test('舊金身快照回落45%減傷，保留原始雙防',()=>{
+ const doc=fixture('a',{form49:4})
+ const g=doc.calculated.guard37={limit:85,base:60,spell:0,physical:55,mdef:229,magical:45,dodge:0,hp:0,mp:0}
+ assert.equal(character('a',doc).guard37.physical,45)
+ assert.equal(character('a',doc).guard37.mdef,229)
+ g.magical=46;assert.throws(()=>character('a',doc))
+ g.magical=45;g.physical=56;assert.throws(()=>character('a',doc))
+ const alt=fixture();alt.calculated.guard37={...g,physical:46};assert.throws(()=>character('a',alt))
+})

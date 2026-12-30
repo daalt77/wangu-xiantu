@@ -1,3 +1,5 @@
+import {divine44} from './divine44.mjs'
+import {defenses44,evade44} from './control44.mjs'
 import {css} from './online21.mjs?v=25'
 import {arts} from './hero.mjs?pets=1'
 const layout=`
@@ -94,7 +96,7 @@ body:has(#live25.play26) #next{display:none!important}
 #live25.play26 .foes26:not(.boss36):has(.effects43){min-height:204px}
 #live25.play26 .boss36 .enemy26{grid-auto-rows:17px}
 `
-const palette43={燃燒:'#ffaf60',中毒:'#a1ea8e',流血:'#ff8797',冰凍:'#9bdeff',麻痺:'#efbdff',失神:'#d2acff',嘲諷:'#ffc677'}
+const palette43={燃燒:'#ffaf60',中毒:'#a1ea8e',流血:'#ff8797',冰凍:'#9bdeff',感電:'#efbdff',麻痺:'#efbdff',失神:'#d2acff',嘲諷:'#ffc677'}
 export function statusList43(e,b,now,hero=false){
  if(!e?.hp)return []
  const list=[],seen=new Set()
@@ -119,11 +121,14 @@ export function statusList43(e,b,now,hero=false){
  for(const [k,name] of Object.entries({ice:'冰凍',daze:'失神',stun37:'暈眩',paralysis:'麻痺',locked:'封招',bind:'禁錮',frail:'衰弱',weak:'易傷',age:'衰老'}))
   if(e[k]>0)add(name,0,'剩餘 '+Number(e[k])+' 次')
  for(const [k,name] of Object.entries({ice29:'冰凍',shock29:'麻痺',daze29:'失神',bind29:'禁錮',blind29:'致盲',break29:'破甲',age29:'衰老',flame29:'助燃',frost29:'霜印',confuse188:'混亂',slow188:'緩速',frail188:'衰弱'}))time(name,e[k])
+ if(e.ctrlName177)time(e.ctrlName177,e.ctrlUntil177)
+ if(e.voltEnd44>now&&e.volt44)add("感電",e.volt44,"剩餘 "+Math.ceil((e.voltEnd44-now)/1000)+" 秒")
  if(e.coldEnd29>now&&e.cold29)add('寒氣',e.cold29,'剩餘 '+Math.ceil((e.coldEnd29-now)/1000)+' 秒')
  if(e.mark29)add('雷印',e.mark29)
  if(e.barrier)add('護盾')
  time('無敵',e.invUntil)
- for(const [k,name] of Object.entries({silence:'沉默',stop:'禁療',wound:'重傷',break:'破甲',counter:'反制'}))time(name,Math.max(e[k]||0,b?.[k]||0))
+ for(const [k,name] of Object.entries({silence:'沉默',stop:'禁療',wound:'重傷',break:'破甲',counter:'反制'}))if(k!=='break'||!((b||e).strong44>now))time(name,Math.max(e[k]||0,b?.[k]||0))
+ time('強力破甲',(b||e).strong44)
  time('嘲諷',Math.max(e.rage29||0,b?.taunt||0,e.taunt||0))
  if(b?.traits?.includes(25))add(Math.floor(now/8000)%2?'法抗':'物抗')
  return list
@@ -142,9 +147,11 @@ function badges43(node,list,title,wide=false){
    const dialog=document.createElement('dialog')
    dialog.style.cssText='background:#101927;color:#f6e6bf;border:1px solid #ccab66;border-radius:12px;padding:18px;max-height:75dvh;overflow:auto;font:16px/1.8 system-ui'
    const head=document.createElement('strong');head.textContent=title+' · 戰鬥狀態';dialog.append(head)
+   if(node.defense44){const line=document.createElement('p');line.textContent=node.defense44;dialog.append(line)}
    for(const s of node.states43){
     const line=document.createElement('div');line.style.color=palette43[s.name]||'#badeff'
-    line.textContent=s.name+(s.count?' ×'+s.count:'')+' '+s.detail;dialog.append(line)
+    const hint=({寒氣:'每層減速 5%，8 戰鬥秒內滿 5 層轉冰凍',霜印:'冰凍期間非真實傷害 +30%',冰凍:'延後下次行動，首領連續受控時效果遞減',失神:'命中 −40、迴避 −20 個百分點，命中懲罰與角色閃避合計最多 90%，禁暴擊，首次扣一格蓄力',感電:'每層承傷 +5%，最多五層，中毒除外',麻痺:'每回合 40% 機率停動',封招:'只能普攻，可蓄力',禁錮:'打斷並禁止蓄力',衰老:'攻速 −15%',衰弱:'傷害 −25%',易傷:'直接傷害及流血 +20%',破甲:'防禦 −40%',強力破甲:'防禦 −70%'})[s.name]
+    line.textContent=s.name+(s.count?' ×'+s.count:'')+' '+s.detail+(hint?' · '+hint:'');dialog.append(line)
    }
    const close=document.createElement('button');close.textContent='關閉';close.onclick=()=>dialog.close();dialog.append(close)
    document.body.append(dialog);dialog.onclose=()=>dialog.remove();dialog.showModal()
@@ -156,7 +163,7 @@ function badges43(node,list,title,wide=false){
  const limit=wide?Math.max(3,Math.floor(node.clientWidth/54)):3
  const shown=list.length>limit?limit-1:limit
  const compact=!wide&&list.length>1
- const short={燃燒:'燃',中毒:'毒',流血:'血',失神:'神',麻痺:'麻',封招:'封',禁錮:'鎖',暈眩:'暈',冰凍:'冰',衰老:'老',衰弱:'衰',易傷:'傷',重傷:'創',禁療:'禁',沉默:'默',破甲:'破',嘲諷:'怒'}
+ const short={強力破甲:'破',寒氣:'寒',霜印:'霜',燃燒:'燃',中毒:'毒',流血:'血',失神:'神',感電:'電',麻痺:'麻',封招:'封',禁錮:'鎖',暈眩:'暈',冰凍:'冰',衰老:'老',衰弱:'衰',易傷:'傷',重傷:'創',禁療:'禁',沉默:'默',破甲:'破',嘲諷:'怒'}
  bar.replaceChildren()
  for(const s of list.slice(0,shown)){
   const badge=document.createElement('b')
@@ -174,6 +181,9 @@ function taunt37(arena,v,api,now){
   const node=arena.children[1].querySelector('[data-cell="'+e.cell+'"]')
   if(!node)continue
   const list=statusList43(e,b,now)
+  const def=defenses44(v.zone,v.fight.slot,v.fight.special41,i,v.fight.enemies.length,e.title)
+  node.defense44='迴避 '+Math.round(100*evade44(e,def.dodge))+'%　格擋 '+def.guard+'%'
+  node.title=node.defense44
   const label=node.querySelector('em')
   const text=sec?'怒 '+sec:b?.cast!=null?'施法中':'普攻'
   update38(label,'textContent',text)
@@ -190,6 +200,14 @@ function taunt37(arena,v,api,now){
   for(let i=1;i<v.fight.enemies.length;i+=4)rows.push(v.fight.enemies.slice(i,i+4).some(e=>field.querySelector('[data-cell="'+e.cell+'"] .effects43'))?'55px':'38px')
   update38(field.style,'gridTemplateRows',rows.join(' '))
  }
+ order.forEach((p,j)=>{
+  const card=arena.children[2].children[j]
+  let bar=card.querySelector('.divineMeter44')
+  if(!divine44[p.physique]){bar?.remove();return}
+  if(!bar){bar=document.createElement('small');bar.className='divineMeter44';card.append(bar)}
+  const n=p.chargeDiv44||0,label=divine44[p.physique].name+' '+'◆'.repeat(n)+'◇'.repeat(4-n)
+  if(bar.textContent!==label)bar.textContent=label
+ })
  order.forEach((p,j)=>badges43(arena.children[2].children[j],statusList43(p,v.fight.boss,now,true),p.identity?.name||'角色'))
  order.forEach((p,j)=>api.tankMark37?.(arena.children[2].children[j],...(holders.get(p)||[0,0])))
 }
@@ -302,6 +320,7 @@ function draw26(root,arena,v,api){
   if(p&&card&&(e.reply==='嘲諷'||e.pet===5&&e.name!=='普攻'))api.pulse37?.(card)
   const name=e.name||arts.get(e.id)?.name
   if(p&&card&&e.pet!=null&&name&&name!=='普攻')api.petLabel29?.(card.querySelectorAll('.pet26')[e.slot],name,p.pets[e.slot]?.stage29)
+  if(p&&card&&e.divine44)api.cast?.(card,"本命・"+name)
   if(p&&card&&name&&e.id&&e.pet==null&&!e.hits?.some(h=>h.damage))api.cast?.(card,name)
   const hits=(e.hits||[]).filter(h=>h.damage&&dest(h.cell))
   const targets=[...new Set(hits.map(h=>dest(h.cell)))]
@@ -318,7 +337,7 @@ function draw26(root,arena,v,api){
    if(e.dot)api.fx(null,dest(hit.cell),null,view,hit.damage)
    else if(p&&card){
     const src=e.pet!=null?card.querySelectorAll('.pet26')[e.slot]||card:card
-    api.fx(src,dest(hit.cell),p,view,hit.damage,name,targets,hit.spirit31)
+    api.fx(src,dest(hit.cell),p,e.divine44?{...view,crit:hit.crit}:view,hit.damage,name,targets,hit.spirit31)
    }
   }
   for(const hit of e.incoming||[]){

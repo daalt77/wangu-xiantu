@@ -17,12 +17,22 @@ export function depth(n,slot){
 }
 const patrolCells=[[],[7],[6,8],[7,3,5],[6,8,3,5],[6,7,3,5,1],[6,3,5,1,7,8],[6,3,5,1,7,8,0]]
 // zone is always a 1-based route number. slot 0 = patrol, 1..5 = pass, 6 = lord.
+export function lordGear44(r){
+ const pct=[2,3,4,5,6,8,10,15,20,22,25][r]
+ return [{name:'玄武重鎧',stat:'雙防',pct},{name:'長生玉璽',stat:'氣血',pct}]
+}
+export function lordScale44(r){
+ // Only territory lords. Realm 8 is 合道. Do not stack another party multiplier.
+ const ramp=[0,0,0,0,0,.08,.25,.55,1,1,1][r]||0
+ const hp=r<8?(1+5.5*ramp)*(1+[.01,.02,.03,.05,.1,.2,.4,.8][r]):[37,52,80][r-8]
+ return [hp*(1+lordGear44(r)[1].pct/100),1+2*ramp]
+}
 export function encounter(zone,slot,rank,paired,pets,pass,size=6,special41=0){
   const r=realm(zone),[map,name,lord,minis,rite]=route[zone-1]
   if(![slot,rank,pets,pass,size].every(Number.isInteger)||slot<0||slot>6||
      rank<0||rank>10||pets<0||pets>2||pass<0||pass>5||size<1||size>7)throw RangeError('wave')
   const d=depth(zone,slot||Math.min(5,pass+1))
-  const difficulty=Math.min(1,.42+.15*r+.09*(d-r))*(rank>=r+2?.6:1)
+  const difficulty=Math.min(1,.42+.15*r+.09*(d-r))*(slot!==6&&rank>=r+2?.6:1)
   const growth=(1+.43*d+.018*d*d)*Math.sqrt(difficulty)
   const boss=slot===6
   const cells=special41?[4,7,6,8].slice(0,special41===1?3:4):boss?[4,7,6,8,1]:slot?(slot>=4?[7,6,8]:[7,6]):patrolCells[size]
@@ -46,10 +56,10 @@ export function encounter(zone,slot,rank,paired,pets,pass,size=6,special41=0){
     const early=Math.min(1,d)
     if(chief||elite){
       const pressure=elite?1.05+.10*early:boss?1.15+.30*early:1.10+.20*early
-      max=Math.round(max*pressure*(chief&&boss?1.25*1.033**(zone-1):1))
+      max=Math.round(max*pressure*(chief&&boss?lordScale44(r)[0]*1.25*1.033**(zone-1):1))
     }
     const scale=boss||special41?(k?.54:.94):slot?(k?.62:1.08):.51*6/Math.max(5,size)
-    const force=(chief?1:difficulty)*scale*(1+.27*d)*(elite?1.2:1)
+    const force=(chief&&boss?lordScale44(r)[1]:1)*(chief?1:difficulty)*scale*(1+.27*d)*(elite?1.2:1)
     const basic=2*Math.round((15+k*3+(boss?12+depth(zone,1)*1.5:0))*force)
     return {title,cell,max,hp:max,force,basic:teamAttack28(basic,paired,slot||special41)}
   })

@@ -49,3 +49,11 @@ test('引雷幡追擊合併原命中，群體保留雷光標記，完全抵銷�
   assert.deepEqual(ev.hits,i<5?[{cell:0,damage:10}]:[{cell:0,damage:100,spirit31:'雷'},{cell:1,damage:40,spirit31:'雷'}])
  }
 })
+test('器靈自身護盾共用三秒冷卻，群盾獨立',()=>{
+ const k=kit31([item('山岳甲'),item('玄山印')]),s={}
+ const pulse=(now,type='格')=>pulse31(k,s,{type,now},()=>0)
+ assert.equal(pulse(0).shield,8)
+ assert.equal(pulse(1,'act').groupShield,8)
+ assert.equal(pulse(2999).shield,0)
+ assert.equal(pulse(3000).shield,8)
+})

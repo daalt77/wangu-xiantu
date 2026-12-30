@@ -1,3 +1,4 @@
+import {weaponEl44} from './path44.mjs'
 import {kit31,cap31,book31} from './spirits31.mjs'
 // Only called on a private service response. Never accept an HTTP body as a save.
 import {arts,profile} from './hero.mjs'
@@ -37,7 +38,7 @@ export function character(uid,{owner,record,calculated:c}){
  const unlocked=[...moves,...slots].filter(i=>arts.has(i)&&c.unlocked.includes(i))
  const weapon=a.worn?.[0]==null?null:a.items.find(x=>x.id===a.worn[0])
  if(a.worn?.[0]!=null)check(weapon?.slot===0&&!weapon.repairPending&&(weapon.equipmentType??0)===0)
- const equippedSlots=Array.from({length:7},(_,i)=>a.items.find(x=>x.id&&x.id===a.worn?.[i]&&!x.repairPending&&x.q==='傳說'&&(x.slot===i||i===6&&x.slot===5))).filter(Boolean)
+ const equippedSlots=Array.from({length:7},(_,i)=>a.items.find(x=>x.id&&x.id===a.worn?.[i]&&!x.repairPending&&x.q==='傳說'&&(x.slot===i||i>=5&&[5,6].includes(x.slot)&&(x.equipmentType??5)===5))).filter(Boolean)
  const first=equippedSlots.find(x=>x.id===a.worn?.[5])
  const equipped=equippedSlots.filter(x=>!first||x.id!==a.worn?.[6]||x.name!==first.name)
  const kit=kit31(equipped)
@@ -66,22 +67,22 @@ export function character(uid,{owner,record,calculated:c}){
  // Static totals follow the revision-checked character snapshot. Never persist temporary buffs.
  const g=c.guard37
  const guard37=g?{
-  disabled:[5,6].includes(a.form49),limit:num(g.limit,75,90),base:num(g.base,-100,1000000),spell:num(g.spell,0,100000),
-  physical:num(g.physical,0,45),magical:num(g.magical,0,45),dodge:num(g.dodge,-1,.6),
+  disabled:[5,6,7].includes(a.form49),limit:num(g.limit,75,90),base:num(g.base,-100,1000000),spell:num(g.spell,0,100000),
+  physical:Math.min(45,num(g.physical,0,a.form49===4?55:45)),magical:num(g.magical,0,45),dodge:num(g.dodge,-1,.6),
   hp:num(g.hp,0,10000000),mp:num(g.mp,0,5),
-  def:integer(g.def??Math.round((102+stats.root)*(1+(kit.stats?.物防||0)/100)),0,10000000),strong:has(115),boost:has(102)
+  mdef:integer(g.mdef??Math.round((65+stats.magic+Math.floor(Math.max(0,102+stats.root)/10))*(1+(kit.stats?.魔防||0)/100)),0,10000000),def:integer(g.def??Math.round((102+stats.root)*(1+(kit.stats?.物防||0)/100)),0,10000000),strong:has(115),boost:has(102)
  }:null
  const rates42={}
  for(const i of [0,...unlocked]){
   const v=c.rates42?.[i]
-  if(v)rates42[i]={dart:num(v.dart??0),cutDot:num(v.cutDot??0),expose:num(v.expose??0),linked9:i===9&&v.linked9===true,hit:num(v.hit,0,1),cut:num(v.cut,0,80),bypass:v.bypass===true,crit:num(v.crit,0,80),mult:num(v.mult,1,1000),status:num(v.status,0,10)}
+  if(v)rates42[i]={rune44:num(v.rune44??1,1,50),finishRune44:num(v.finishRune44??0,0,1000),...(v.training44==null?{}:{training44:num(v.training44,1,50)}),...(v.attack44==null?{}:{attack44:integer(v.attack44,0,10000000)}),dart:num(v.dart??0),cutDot:num(v.cutDot??0),expose:num(v.expose??0),linked9:i===9&&v.linked9===true,hit:num(v.hit,0,1),reserve44:num(v.reserve44??0,0,.08),cut:num(v.cut,0,80),bypass:v.bypass===true,crit:num(v.crit,0,80),mult:num(v.mult,1,1000),status:num(v.status,0,10)}
  }
  const status43={}
  for(const key of ['fireRune','dazeRune','poisonGift','fireGift'])status43[key]=num(c.status43?.[key]??0,0,200)
- return profile({...stats,...status43,ignite43:has(112),sword43:has(96),long43:has(116),music43:has(117),age43:has(118),rates42,bleedStyle:integer(c.bleedStyle??0,0,9),dao42:[0,112,113,114,115,116,117,118,119,128,129,137,141,145,149,153,157,160].filter(i=>active.includes(i)&&stage(i)>0),...(weapon?{other40,kitOther,capOther40:{fire:cap31(kitOther,"fire")+ +has(83)+2*has(112),poison:cap31(kitOther,"poison")+ +has(82)+2*has(105),bleed:cap31(kitOther,"bleed")+ +has(84)+2*has(106)}}:{}),...(g?{guard37}:{}),...(Object.keys(kit.levels).length?{kit31:kit,ids31:equipped.filter(x=>book31.has(x.name)&&/^[a-z0-9-]{1,80}$/i.test(x.id)).map(x=>x.id)}:{}),revision,identity:{name:a.name,race:integer(a.race,0,15),gender:a.gender188==='女'?'女':'男'},
+ return profile({...stats,...status43,extraBook44:has(100),wood44:num(c.wood44??mods.e79木??0,0,100000),ignite43:has(112),sword43:has(96),long43:has(116),music43:has(117),age43:has(118),rates42,bleedStyle:integer(c.bleedStyle??0,0,9),dao42:[0,112,113,114,115,116,117,118,119,128,129,137,141,145,149,153,157,160].filter(i=>active.includes(i)&&stage(i)>0),...(weapon?{other40,kitOther,capOther40:{fire:cap31(kitOther,"fire")+ +has(83)+2*has(112),poison:cap31(kitOther,"poison")+ +has(82)+2*has(105),bleed:cap31(kitOther,"bleed")+ +has(84)+2*has(106)}}:{}),...(g?{guard37}:{}),...(Object.keys(kit.levels).length?{kit31:kit,ids31:equipped.filter(x=>book31.has(x.name)&&/^[a-z0-9-]{1,80}$/i.test(x.id)).map(x=>x.id)}:{}),revision,identity:{name:a.name,race:integer(a.race,0,15),gender:a.gender188==='女'?'女':'男'},
    rank:realm(a),physique:integer(a.form49??-1,-1,48),moves,slots,sequence,unlocked,levels,books,companions,study,evo29:Object.fromEntries(companions.map(i=>[i,level29(a,i)])),
    basicOnlyG:a.basicOnlyG===true,maxHP:integer(c.maxHP,1,100000000),maxMP:integer(c.maxMP,1,10000000),
-   attack:integer(c.attack,0,10000000),gear:{attack:Math.round(num(weapon?.v??0)*(1000+18*integer(a.slotForge30?.[0]??0,0,50))/1000),school:weapon?.weaponSchool,mods},
+   attack:integer(c.attack,0,10000000),gear:{element:weaponEl44(weapon),attack:Math.round(num(weapon?.v??0)*(1000+18*integer(a.slotForge30?.[0]??0,0,50))/1000),school:weapon?.weaponSchool,mods},
    bow184:mods.bow184,thrift79:(mods.thrift79||0)+(kit.stats.節靈||0),haste79:mods.haste79,
    fist37:has(98),finger37:has(99),hidden37:has(109),skill37:has(114),daze37:has(80),reflect37:has(130),
    single30:has(64),blood:has(106),petBoost:has(119),petPower:has(108),strongDot:has(105),focus:has(45),
