@@ -1,4 +1,4 @@
-import {divineScale44,path44,pathFactor44,pathBonus44,gust44,thunderWard44,frostHit44} from './path44.mjs'
+import {confuseTaiji44,divineScale44,path44,pathFactor44,pathBonus44,gust44,thunderWard44,frostHit44} from './path44.mjs'
 import {aim44,daze44,addVolt44,discharge44,voidDamage44} from './control44.mjs'
 // Form IDs are authoritative. Never persist or accept a selected power.
 export const divine44={}
@@ -72,6 +72,7 @@ export function divineTurn44(x,basic,io){
    if(fire.has(e))io.dot(e,'fire',1+j)
    if(cold.has(e)){e.cold29=Math.min(5,(e.coldEnd29>now?e.cold29:0)+1+j);e.coldEnd29=now+8000}
    if(e.coldEnd29>now&&e.cold29&&io.burning(e)){
+    confuseTaiji44(id,e,now,io.boss?.(e)??e.chief)
     extra(e,base*[.8,1.5,2.5][j])
     if(j!==2){e.cold29--;io.consume(e)}
     if(j){e.weakenDiv44=now+6000;e.weakenPct44=j===1?.15:.2}

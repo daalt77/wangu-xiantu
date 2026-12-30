@@ -200,7 +200,7 @@ export function defend37(e,p,d,rng,emit,name='',mitigate,single=true){
    p.mp=Math.min(p.build.maxMP,p.mp+g.mp)
   }
   const ev={counter:true,guard37:true,name:'格擋反擊',hits:[]}
-  const shock=shock37(p.build.physique,power,p.build.root||0)+thorns44(p.build.physique,p.build.maxHP,p.build.rank)
+  const shock=p.build.physique===4?thorns44(g?.def??102+(p.build.root||0),g?.mdef??65+(p.build.magic||0)):shock37(p.build.physique,power,p.build.root||0)
   if(shock)for(const foe of (p.build.physique===4&&mitigate?.foes||[e])){
    if(!foe.hp)continue
    const hit=absorb(foe,mitigate?mitigate(foe,shock,p,null,ev.hits):shock)
@@ -236,6 +236,13 @@ export function absorb(e,amount){
  if(lost)e.barrier-=lost
  return Math.min(e.hp,amount-lost)
 }
+export function confused44(e,power,emit,mitigate){
+ const hits=[],raw=Math.min(e.hp,Math.max(1,Math.round(power*.5)))
+ const loss=absorb(e,mitigate?mitigate(e,raw,null,null,hits):raw)
+ e.hp-=loss
+ hits.push({cell:e.cell,damage:loss})
+ emit({name:'混亂',counter:true,hits})
+}
 export function enemyTurn(e,p,rng,emit,chief=null,casting=false,mitigate){
  if(!casting){e.blast44=e.purple44=false;e.voidMask44=0;delete e.freshVoid44}
  if(!casting)
@@ -256,7 +263,8 @@ export function enemyTurn(e,p,rng,emit,chief=null,casting=false,mitigate){
  for(const k of casting?(blocked?['stun37','ice']:[]):['stun37','locked','ice','paralysis','bind','frail','weak'])if(e[k])e[k]--
  if(chief){chief(blocked,bound,scale,sealed);if(!casting)endDaze44(e);return}
  const d=Math.round(e.basic*scale)
- if(!blocked)defend37(e,p,d,rng,emit,"",mitigate)
+ if(!blocked&&e.confuse188>p.time29)confused44(e,d,emit,mitigate)
+ else if(!blocked)defend37(e,p,d,rng,emit,"",mitigate)
  endDaze44(e)
 }
 export function receive(e,p,d,emit){

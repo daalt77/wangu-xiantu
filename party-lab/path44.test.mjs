@@ -68,7 +68,7 @@ test('寒氣 does not stack the bonus or persist after expiry',()=>{
  assert.equal(frostHit44(25,e,999),1.25)
  assert.equal(frostHit44(25,e,1000),1)
  assert.equal(frostHit44(24,e,999),1)
- assert.equal(shock37(4,90,10),65)
+ assert.equal(shock37(4,90,10),0)
  assert.equal(pathBonus44(7,1000,100000),300000)
 })
 test('純陽每次攻擊命中回1%，多段、群攻不疊加，未命中不回',()=>{
@@ -80,12 +80,47 @@ test('純陽每次攻擊命中回1%，多段、群攻不疊加，未命中不回
  after(p,arts.get(0),foes,[{cell:0},{cell:0},{cell:1}],()=>0)
  assert.equal(p.hp,5100)
 })
-test('純陰主動溢療600%，零溢出無追傷',()=>{
+test('純陰主動溢療1000%，零溢出無追傷',()=>{
  const p={build:profile({...sample(0),physique:25,maxHP:10000,maxMP:1000,companions:[]})}
  reset(p)
  const e={cell:0,hp:10000,max:10000}
  after(p,arts.get(3),[e],[],()=>0,null,0,true)
  assert.equal(e.hp,10000)
  after(p,arts.get(3),[e],[],()=>0,null,100,true)
- assert.equal(e.hp,9400)
+ assert.equal(e.hp,9000)
+})
+import {thorns44,path44} from './path44.mjs'
+import {add44} from './dot44.mjs'
+import {enemyTurn} from './battle-effects.mjs'
+test('金身反震用雙防轉換顯示單位，低階反震維持',()=>{
+ assert.equal(thorns44(320,180),100)
+ assert.equal(thorns44(3672,229),780)
+ assert.equal(shock37(3,90,10),30)
+})
+test('道體毒傷和劍體穿透逐層保留',()=>{
+ const d={values:[]}
+ for(const id of [24,25,7])add44(d,'poison',10,1,100,id)
+ assert.deepEqual(d.values,[100,200,100])
+ const b={values:[]}
+ for(const id of [42,43])add44(b,'bleed',6,1,100,id)
+ assert.deepEqual(b.bypass,[.75,.8])
+ assert.equal(path44(43).crit,20)
+})
+test('太極爆裂施加混亂，王半時，同目標冷卻且不吃隊友刷新',()=>{
+ for(const chief of [false,true]){
+  const e={chief,hp:1000,cell:0,basic:100}
+  function blast(now){
+   e.blast44=false
+   bodyHit44(20,1,'火',e,now,()=>0,{layers:()=>1,consume(){},hit(){}})
+  }
+  blast(100)
+  const duration=chief?2000:4000
+  assert.equal(e.confuse188,100+duration)
+  blast(7900);assert.equal(e.confuse188,100+duration)
+  blast(8100);assert.equal(e.confuse188,8100+duration)
+  const target={time29:8200,hp:500}
+  enemyTurn(e,target,()=>1,()=>{})
+  assert.equal(target.hp,500)
+  assert.equal(e.hp,950)
+ }
 })

@@ -8,10 +8,11 @@ export function value44(key,base,rank,strong,fire,rune){
  return Math.max(1,Math.round(boost*(key==='poison'?base*.08+30+15*rank:base*.25*(1+fire/100)*(1+rune/100))))
 }
 export function add44(d,key,cap,n,value,body){
+ if(body===25&&key==='poison')value*=2
  const flags=d.bypass??=d.values.map(()=>false)
  d.cap=Math.min(rules44[key][1],Math.max(d.cap||0,cap))
  d.left=rules44[key][2]
- const bypass=key==='fire'?body===17:key==='bleed'?({32:.6,41:.5,42:.75,43:1}[body]||0):0
+ const bypass=key==='fire'?body===17:key==='bleed'?({32:.6,41:.5,42:.75,43:.8}[body]||0):0
  while(n-->0){
   let j=d.values.length
   if(j>=d.cap){

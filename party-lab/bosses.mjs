@@ -4,7 +4,7 @@ import {path44} from './path44.mjs'
 import {drain44,break44,shred44} from './control44.mjs'
 import {armor44,ward44} from './dot44.mjs'
 import {teamPeriod33} from './encounter.mjs'
-import {defend37} from './battle-effects.mjs'
+import {confused44,defend37} from './battle-effects.mjs'
 import rites from './rites.mjs'
 import {depth,teamAttack28} from './encounter.mjs'
 
@@ -121,6 +121,7 @@ function volley(r,name,raw,all,emit,id=-1,rng=()=>.5,mitigate){
  const hits=[],rage=now<180000?0:1+Math.floor((now-180000)/10000)
  const scale=Math.min(1,.42+.15*b.t+.09*(b.depth-b.t))*(r.players[0].build.rank>=b.t+2?.6:1)
  const base=teamAttack28(b.lord?Math.round(Math.round(raw*scale)*1.2):Math.round(raw*scale),r.players.length===2,r.fight.slot)
+ if(e.confuse188>now){confused44(e,base,ev=>emit(ev,null),mitigate);return}
  for(const {p,i,slot,max} of all?[...list.slice(1),list[0]]:[target]){
   if(!p.hp||!e.hp)continue
   let d=base
@@ -228,8 +229,8 @@ export function chiefTurn(r,rng,emit,blocked,bound,weak,sealed,mitigate){
    [['瀾甲迴潮',.64,true],['攝靈嘯',.86,false],['裂石重擊',1.22,false]]
   const [name,pow,wide]=pool[b.index++%3]
   b.charge=0;b.spirit-=50
-  if(name==='攝靈嘯')r.players[0].mp=Math.max(0,r.players[0].mp-5)
-  if(name==='瀾甲迴潮'&&!e.weak&&weak===1)heal(b,e,Math.ceil(e.max*.035),now)
+  if(!(e.confuse188>now)&&name==='攝靈嘯')r.players[0].mp=Math.max(0,r.players[0].mp-5)
+  if(!(e.confuse188>now)&&name==='瀾甲迴潮'&&!e.weak&&weak===1)heal(b,e,Math.ceil(e.max*.035),now)
   const raw=2*Math.round(Math.round((20+5*slot+depth(r.zone,1)*4)*pow)*weak*e.force)
   volley(r,name,wide?Math.max(raw,Math.round(220*scale)):Math.round((510+Math.min(50,raw*.25))*scale),wide,emit,-1,rng,mitigate)
   return
@@ -241,7 +242,7 @@ export function chiefTurn(r,rng,emit,blocked,bound,weak,sealed,mitigate){
   if(id===10||id===15){b.pulses=id===10?5:3;e.wait=1000;return}
  }
  const raw=2*Math.round((60+b.depth*4)*pow*e.force*(1+b.sword*.12)*(id===10&&b.phase?1.3:1)*weak)
- effect(r,id,raw,rng)
+ if(!(e.confuse188>now))effect(r,id,raw,rng)
  volley(r,name,r.zone===1&&id===0?raw:Math.max(raw,Math.round((id===10||id===15?105:270)*scale)),true,emit,id,rng,mitigate)
  if(b.pulses&&--b.pulses){e.wait=1000;return}
  if(b.traits.includes(2))b.sword=Math.min(5,b.sword+1)
