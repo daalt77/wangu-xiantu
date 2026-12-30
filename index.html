@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.40</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.41</title><style>
 #foes.hasMiniD{position:relative}
 #foes.hasMiniD::before{content:"";position:absolute;inset:1% 16% 33.6%;background:var(--miniD) center bottom/contain no-repeat;pointer-events:none;z-index:1;filter:drop-shadow(0 4px 4px #080811cc) drop-shadow(0 0 6px #ffc46270);animation:miniBreathD 3.6s ease-in-out infinite;transform-origin:bottom center;transition:opacity .35s}
 #foes.hasMiniD.downMiniD::before{opacity:0}
@@ -2902,14 +2902,14 @@ function eraseConfirmed(n){
 }
 
 // Keep this release identifier in sync with release.json when publishing.
-const gameRelease={build:180,version:'2.0.40',title:'雲端戰場'}
+const gameRelease={build:181,version:'2.0.41',title:'雲端戰場'}
 let latestRelease=null,checkingRelease=false,lastReleaseCheck=0
 function releaseNotes(){
  const next=latestRelease
  show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
- '<h3>2.0.40 ・ 功法與靈獸</h3><p>招式流派固定，劍一保留化劍。武器專屬詞綴只適用普攻與同流派招式，基礎攻擊及一般屬性保留。雲端每勝，出戰主修與輔修各增 1 點熟練度。靈獸每階消耗 100 碎片，二階需鍛骨、三階需金丹。既有進化保留。</p><h3>2.0.39 ・ 戰鬥節奏</h3><p>單人與雲端戰鬥速度為原速 75%，戰鬥勝利經驗與靈石加三分之一，零頭累計。離線收益不變。招式特效放慢，傷害數字延長顯示。</p><h3>2.0.38 ・ 冒險畫面</h3><p>查看其他分頁或明細時暫停戰場刷新，返回時重新取得戰況。減少血條與文字重繪。單人與雲端戰鬥速度調至原本的 85%，每場獎勵不變。</p><h3>2.0.37 ・ 裝備與戰鬥</h3><p>修復雲端結算後裝備明細無法開啟的問題。角色和背包使用相同的換裝比較。格擋反擊顯示金色護盾與傷害，嘲諷顯示倒數和效果。</p><h3>靈獸進化</h3><p>選定後天體即結契本命靈獸。26 種靈獸各有三階，重複取得獲得 10 碎片，集滿 100 片可在靈獸圖鑑中進化。</p><h3>雲端戰場</h3><p>點選戰場右上角的收益即可查看掛機報告。冒險 → 同行，即可進入雲端戰場。建房即開始掛機，分享新 W- 邀請碼給好友。每人獨立結算經驗、靈石與裝備。雙方皆能推圖，換裝和招式於同步後下一場生效。雙方離線時依時間補算，最多 24 小時。</p><h3>雲端優先</h3><p>雲端版次較新且核對通過時，自動備份手機未同步的存檔，再載入雲端。未同步物品不合併。帳號設定可下載最近一次衝突備份。</p><h3>背包整理</h3><p>一鍵出售可查看保留原因。核對通過的舊裝需手動納入，再確認件數與靈石。鎖定和自訂保護仍有效。</p><h3>同行與打寶</h3><p>雙方在線時加快隊友帶隊畫面更新。巡邏掉裝基礎 8%，菁英傳說基礎 0.05%，小關王傳說基礎 1%。領地王傳說 5%、史詩 25%，每勝獨立抽取，無裝備保底。天運石及功法機率維持原設定。</p><h3>背包出售明細</h3><p>自動出售頁列出各品質可售件數和保留原因。現有裝備仍須確認才出售。</p><h3>舊版隊伍</h3><p>若顯示「寫入暫停」，請保留本機資料，記下錯誤碼並使用「安全重連」。請勿清除網站資料或退出隊伍。</p><h3>啟動畫面與存檔讀取</h3><p>開啟遊戲時先顯示載入狀態。登入或讀取存檔失敗時，可重試登入或選擇本機單機試玩。本機角色與 Google 角色分開保存。</p><h3>Google 登入與重試</h3><p>Google 登入會保存登入狀態。等待超過 10 秒時，遊戲頁會顯示卡住的步驟和錯誤代碼。若登入視窗仍開著，請先關閉，再回遊戲按「重試登入」。</p><h3>破擋與總數值表</h3><p>角色頁可查看傷害、命中、八系增傷和防禦。武器、指環與拳掌型功法可破擋。攻擊與法術格擋上限改為 75%，煉體型功法與檮杌斬可提高上限。青石村小關不新增敵方格擋。</p><h3>掛機收益修正</h3><p>組隊掛機經驗與靈石改按右上角的每分鐘數值計算。戰鬥期間不再因同步延遲補發掛機收益。點選收益欄可查看規則。</p><h3>同行戰鬥修正</h3><p>一人倒地後，存活隊友可繼續戰鬥。降低雙人敵方氣血，青石村第一關雙人巡邏最多三敵。同行選單可直接退隊，線上退隊會解散房間。</p><h3>功法升品</h3><p>本次更新沿用 2.0 存檔。功法十重後可在功法詳情突破，升品保留修習進度。招式不再分品階。</p><h3>十二流派</h3><p>單欄招式詳情、屬性徽章與戰術提示。空手可用拳法。</p><h3>三擊蓄力</h3><p>普攻三下，第四下施放招式。蓄力減一效果仍可提前出招。</p><h3>三書鼎立</h3><p>點兩側典籍移到中央，點中央查看圓滿加成。裝備圖示依品階發光。</p><h3>方格背包</h3><p>每頁 20 件，點選比較與出售。底部可批次出售史詩及以下裝備。</p><h3>藏經秘攤</h3><p>仙途可切換已解鎖領地。每本功法 50 張殘頁合成，同品萬能殘頁可補足。重複取得功法會轉成一張殘頁。已達天品十層時，改送一張原始品階的萬用殘頁。</p><h3>七界推圖</h3><p>過五關，戰領地王，解鎖下一圖。小關首通自動發獎。隊友登入後同步同行進度，掉落分開結算。</p>'+btn('備份與角色管理','slotMenu()','action'))
+ '<h3>2.0.41 ・ 火雷招式與功法排序</h3><p>火雷術法依招式顯示流火或落雷，劍一保留化劍。功法圖鑑與藏經秘攤依重數、專屬殘頁降序排列。掉落率未調整。</p><h3>2.0.40 ・ 功法與靈獸</h3><p>招式流派固定，劍一保留化劍。武器專屬詞綴只適用普攻與同流派招式，基礎攻擊及一般屬性保留。雲端每勝，出戰主修與輔修各增 1 點熟練度。靈獸每階消耗 100 碎片，二階需鍛骨、三階需金丹。既有進化保留。</p><h3>2.0.39 ・ 戰鬥節奏</h3><p>單人與雲端戰鬥速度為原速 75%，戰鬥勝利經驗與靈石加三分之一，零頭累計。離線收益不變。招式特效放慢，傷害數字延長顯示。</p><h3>2.0.38 ・ 冒險畫面</h3><p>查看其他分頁或明細時暫停戰場刷新，返回時重新取得戰況。減少血條與文字重繪。單人與雲端戰鬥速度調至原本的 85%，每場獎勵不變。</p><h3>2.0.37 ・ 裝備與戰鬥</h3><p>修復雲端結算後裝備明細無法開啟的問題。角色和背包使用相同的換裝比較。格擋反擊顯示金色護盾與傷害，嘲諷顯示倒數和效果。</p><h3>靈獸進化</h3><p>選定後天體即結契本命靈獸。26 種靈獸各有三階，重複取得獲得 10 碎片，集滿 100 片可在靈獸圖鑑中進化。</p><h3>雲端戰場</h3><p>點選戰場右上角的收益即可查看掛機報告。冒險 → 同行，即可進入雲端戰場。建房即開始掛機，分享新 W- 邀請碼給好友。每人獨立結算經驗、靈石與裝備。雙方皆能推圖，換裝和招式於同步後下一場生效。雙方離線時依時間補算，最多 24 小時。</p><h3>雲端優先</h3><p>雲端版次較新且核對通過時，自動備份手機未同步的存檔，再載入雲端。未同步物品不合併。帳號設定可下載最近一次衝突備份。</p><h3>背包整理</h3><p>一鍵出售可查看保留原因。核對通過的舊裝需手動納入，再確認件數與靈石。鎖定和自訂保護仍有效。</p><h3>同行與打寶</h3><p>雙方在線時加快隊友帶隊畫面更新。巡邏掉裝基礎 8%，菁英傳說基礎 0.05%，小關王傳說基礎 1%。領地王傳說 5%、史詩 25%，每勝獨立抽取，無裝備保底。天運石及功法機率維持原設定。</p><h3>背包出售明細</h3><p>自動出售頁列出各品質可售件數和保留原因。現有裝備仍須確認才出售。</p><h3>舊版隊伍</h3><p>若顯示「寫入暫停」，請保留本機資料，記下錯誤碼並使用「安全重連」。請勿清除網站資料或退出隊伍。</p><h3>啟動畫面與存檔讀取</h3><p>開啟遊戲時先顯示載入狀態。登入或讀取存檔失敗時，可重試登入或選擇本機單機試玩。本機角色與 Google 角色分開保存。</p><h3>Google 登入與重試</h3><p>Google 登入會保存登入狀態。等待超過 10 秒時，遊戲頁會顯示卡住的步驟和錯誤代碼。若登入視窗仍開著，請先關閉，再回遊戲按「重試登入」。</p><h3>破擋與總數值表</h3><p>角色頁可查看傷害、命中、八系增傷和防禦。武器、指環與拳掌型功法可破擋。攻擊與法術格擋上限改為 75%，煉體型功法與檮杌斬可提高上限。青石村小關不新增敵方格擋。</p><h3>掛機收益修正</h3><p>組隊掛機經驗與靈石改按右上角的每分鐘數值計算。戰鬥期間不再因同步延遲補發掛機收益。點選收益欄可查看規則。</p><h3>同行戰鬥修正</h3><p>一人倒地後，存活隊友可繼續戰鬥。降低雙人敵方氣血，青石村第一關雙人巡邏最多三敵。同行選單可直接退隊，線上退隊會解散房間。</p><h3>功法升品</h3><p>本次更新沿用 2.0 存檔。功法十重後可在功法詳情突破，升品保留修習進度。招式不再分品階。</p><h3>十二流派</h3><p>單欄招式詳情、屬性徽章與戰術提示。空手可用拳法。</p><h3>三擊蓄力</h3><p>普攻三下，第四下施放招式。蓄力減一效果仍可提前出招。</p><h3>三書鼎立</h3><p>點兩側典籍移到中央，點中央查看圓滿加成。裝備圖示依品階發光。</p><h3>方格背包</h3><p>每頁 20 件，點選比較與出售。底部可批次出售史詩及以下裝備。</p><h3>藏經秘攤</h3><p>仙途可切換已解鎖領地。每本功法 50 張殘頁合成，同品萬能殘頁可補足。重複取得功法會轉成一張殘頁。已達天品十層時，改送一張原始品階的萬用殘頁。</p><h3>七界推圖</h3><p>過五關，戰領地王，解鎖下一圖。小關首通自動發獎。隊友登入後同步同行進度，掉落分開結算。</p>'+btn('備份與角色管理','slotMenu()','action'))
 }
 function applyRelease(){
  if(!latestRelease||movingSlot)return
@@ -6325,6 +6325,7 @@ function showCast102([label,slot,cells,move,art,aim,style],peer){if(current||D.o
   const targets=cells.map(foe27).filter(Boolean),flight=flight28(contact28.skill*1.25)
   const loaded=cast226(move,src,targets,label,armed?style[0]:arm227(peer?team[0]?.state?.data||duo68?.build86:data),document.body,'',flight,peer?gearSchools[armed?style[0]:gearSchools.indexOf(resolveAttackSchool(team[0]?.state?.data||duo68?.build86,i,!i))]:null)
   for(const cell of cells)markFlight28(cell,peer,false,flight)
+  if(element41(peer?resolveAttackSchool(team[0]?.state?.data||duo68?.build86,move,false):artSchool(move)))return
   if(loaded&&!fusion200((peer?team[0]?.state?.data:data)?.form49))return
  }else{
   banner226(src,label,[],color,document.body)
@@ -10346,11 +10347,11 @@ let shelfState=[0,0,0,0]
 function bookShelf(o=0,g=0,k=0,p=0){
  if(arguments.length<4)tileFilters.books={p,values:[o,g,k]}
  shelfState=[o,g,k,p]
- const list=library.map(b=>b.id).sort((a,b)=>grade2(b)-grade2(a)||bookPct(b)-bookPct(a)||data.practice[b]-data.practice[a])
+ const list=library.map(b=>b.id).sort((a,b)=>bookOrder41(a,b)||grade2(b)-grade2(a)||bookPct(b)-bookPct(a)||a-b)
  show('<h2>功法圖鑑</h2>'+lordInfo187()+tiles('books',list,[
  ['全部收藏',['已收藏','未取得'],i=>data.knownBooks.includes(i)?'已收藏':'未取得'],
  ['全品階',grades221,i=>grades221[grade2(i)]],
- ['武器流派',schools226,i=>school226(library[i].skill,arm227())],['修行流派',practices227(),i=>practice227(library[i].skill)],
+ ['招式類型',[...schools226,'火系','雷系'],i=>school226(library[i].skill,arm227())],['修行流派',practices227(),i=>practice227(library[i].skill)],
  ['全屬性',atlasElements,i=>atlasElements[library[i].element]]
  ],i=>'bookInfo('+i+')','bookShelf(...shelfState)','功法',i=>grade2(i),i=>books[i],i=>data.knownBooks.includes(i)?bookLine242(i):'未取得'))
 }
@@ -10358,7 +10359,7 @@ function moveType(i){return i>=280||i>=220&&i<226?'武器':bodies.includes(i)||i
 function moveElement(i){return atlasElements[isBoneSkill(i)?boneElement(boneIndex(i)):i>=30?combatArt(i).element:i>=14?i-14:skillElements[i]]}
 function moveTiles(key,ids,action,render,title){
  const filters=[['全屬性',atlasElements,moveElement]]
- filters.push(['武器流派',schools226,i=>[school226(i,arm227()),swordArt(i)&&'劍法']],['修行流派',practices227(),practice227])
+ filters.push(['招式類型',[...schools226,'火系','雷系'],i=>[school226(i,arm227()),swordArt(i)&&'劍法']],['修行流派',practices227(),practice227])
  const effects=[...Object.keys(replies128),'速攻','暈眩','流血','燃燒','失神','易傷','治療','護盾','中毒','衰弱','麻痺','冰凍','禁錮','減傷','反擊','閃避','增傷','三連擊','自身虛弱']
  filters.push(['全範圍',['單體','全體','橫排','直排','十字','周圍','隨機五連擊','2～3體','三體','全體轉單體','自身','常駐'],tagsFor],['全效果',effects,tagsFor])
  if(key==='moves')filters.unshift(['全類別',['一般','武器','招式'],moveType])
@@ -10413,6 +10414,8 @@ function passiveInfo(i){
 }
 
 function schoolBase40(i){
+ if([20, 28, 139, 201, 202, 203, 204, 205, 206, 207, 208, 209, 240, 272, 273, 288].includes(i))return '火系'
+ if([2, 11, 16, 24, 58, 59, 60, 61, 105, 106, 130, 165, 166, 167, 168, 169, 170, 171, 172, 173, 269, 276, 290, 306].includes(i))return '雷系'
  const raw=legacy227(i)
  if(gearSchools.includes(raw))return raw
  if(raw==='拳掌')return '拳法'
@@ -12909,7 +12912,7 @@ function chooseMove188(k,i){
 function allowed188(i){return i>0&&i!==5&&i!==7&&!isTreasure172(i)&&(i>=252&&i<280?false:i>=14&&i<=21?bloodStage(i-14)>=0:learned(i))}
 function movePicker188(k){
  const menu=(label,list)=>'<select aria-label="'+label+'" onchange="filter227(this.parentElement)"><option value="">'+label+'</option>'+list.map(x=>'<option>'+x+'</option>').join('')+'</select>'
- const tools='<div class="filters47">'+menu('武器流派',schools226)+menu('修行流派',practices227())+'</div>'
+ const tools='<div class="filters47">'+menu('招式類型',[...schools226,'火系','雷系'])+menu('修行流派',practices227())+'</div>'
 
  const ids=ids195(),order=order176(data.sequence)
  const linkedMove=!record31(worn(0))&&worn(0)?.skill
@@ -14602,20 +14605,20 @@ function arena199(){
   float(target,tag+' −'+fmt(value));dummy.hp=max
  }
  function fire(skill,rotate=false){
-  const arm=+q('arm').value,m=moves[+q('move').value],k=gearSchools.indexOf(resolveAttackSchool({weaponSchool:gearSchools[arm]},m.id,!skill)),route=cards49[profile.form49]?.route
+  const arm=+q('arm').value,m=moves[+q('move').value],school=resolveAttackSchool({...profile,weaponSchool:gearSchools[arm]},m.id,!skill),k=gearSchools.indexOf(school),elemental=!!element41(school),route=cards49[profile.form49]?.route
   const roots=[5,4,1,2,6,3,8,7],e=roots[Math.floor(route/2)]||0,r=route%2?roots[Math.ceil(route/2)]:e
-  const style=skill?[k,e,r]:null
+  const style=skill&&!elemental?[k,e,r]:null
   const base=(skill?m.base:basic)*affixFactor28(skill?m.id:0,{v:max,max,weak:has('易傷')})
   const a=hero.getBoundingClientRect(),b=target.getBoundingClientRect()
   let loaded=false
   if(skill){
-   const name=elements189.title(m.name,style).replace(/^[^・\n]+・/,(paths49[route]||'')+'・')
-   loaded=cast226(m.id,hero,[target],m.name,k,box,['','火','水','雷','木','土','風','空間','金'][e]);q('last').textContent=name
+   const name=elemental?school+'・'+m.name:elements189.title(m.name,style).replace(/^[^・\n]+・/,(paths49[route]||'')+'・')
+   loaded=cast226(m.id,hero,[target],m.name,k,box,'',null,school);q('last').textContent=name
    count=0;if(rotate)q('move').value=(+q('move').value+1)%moves.length
   }else count++
   if(skill&&k===7)hero.animate([{translate:'0 0'},{translate:'0 -32px'},{translate:'0 0'}],{duration:470})
-  if(!loaded||fusion200(profile.form49))shots.push({target,mix:fusion200(profile.form49),surface,stage:q('room'),actor:hero,a,b,k,time:now,primary:true,root:r,style,origin:{x:a.left+a.width*.78,y:a.top+20,size:42}})
-  const {first,n,delay}=skill?{first:1.1,n:combat98.timing(k).n,delay:.15}:combat98.visualTiming(k,style),amount=Math.round(points10(base))
+  if(!elemental&&(!loaded||fusion200(profile.form49)))shots.push({target,mix:fusion200(profile.form49),surface,stage:q('room'),actor:hero,a,b,k,time:now,primary:true,root:r,style,origin:{x:a.left+a.width*.78,y:a.top+20,size:42}})
+  const {first,n,delay}=skill?{first:reduced.matches?0:contact28.skill*1.25/1000,n:elemental?1:combat98.timing(k).n,delay:.15}:combat98.visualTiming(k,style),amount=Math.round(points10(base))
   const fx=skill?m.fx.filter(()=>Math.random()<chance):[],id=profile.form49
   if(skill&&m.id===132&&fx.includes('中毒'))fx.push('中毒','中毒')
   if(skill&&base){
@@ -15105,9 +15108,10 @@ function range226(i){
 function info226(i){return skillScope40(i,()=>infoDetail40(i))}
 function infoDetail40(i){
 
- const element=moveElement(i),school=school226(i,arm227()),scope=range226(i)
+ const school=school226(i,arm227()),element=element41(school)||moveElement(i),scope=range226(i)
  const list=[[moveType(i),'#edc483'],[element?element+'系':'物理',palette226[element]?.[0]||'#e0e7ec'],[school,'#84b9ec'],[practice227(i),'#d6a4ff'],[scope,'#64e5c3']]
 
+ if(element41(school))list.splice(2,1)
  if(branchChoice(i))list.push([['','凝鋒','行雲','守心'][branchChoice(i)],'#ff9875'])
  const seen=new Set([...list.map(a=>a[0]),artSchool(i),'轉單體','全體','單體','自身'])
  for(const tag of tagsFor(i))if(!seen.has(tag))list.push([tag,'#ff9875'])
@@ -15205,13 +15209,45 @@ function weapon226(host,school,src,target,c,hue,rain=false,lead=true){
  layer226(host,'ring226',X,Y,c,[pose226(0,0,.08,0,0),pose226(0,0,.45),pose226(0,0,1.35,0,0)],400,contact28.skill)
  return weapon.motion28
 }
+function element41(school){return school==='雷系'?'雷':school==='火系'?'火':''}
+function castElement41(host,el,src,target,c,seed){
+ const [x,y]=point226(target),[u,v]=point226(src),ms=contact28.skill
+ const fire=el==='火',node=document.createElement('div')
+ let frames
+ if(fire){
+  const dx=u-x,dy=v-y,angle=Math.atan2(dy,dx)*180/Math.PI
+  node.style.cssText='width:86px;height:38px;filter:drop-shadow(0 0 7px #ff4d00)'
+  node.innerHTML='<svg viewBox="0 0 86 38" width="86" height="38"><path fill="#ff4816" d="M85 3Q64 19 53 12L69 7Q40 9 30 4C-3 -7 -7 41 30 35L69 33L52 28Q76 25 85 3"/><path fill="#ffb419" d="M61 16Q37 23 25 9C-2 0 0 38 28 30L47 27L32 24Z"/><ellipse cx="16" cy="19" rx="11" ry="9" fill="#fffbd5"/></svg>'
+  const frame=(a,b,k,o,t)=>({...pose226(a+27*k*Math.cos(angle*Math.PI/180),b+27*k*Math.sin(angle*Math.PI/180),k,angle,o),offset:t})
+  frames=[frame(dx,dy,.05,0,0),frame(dx,dy,.42,1,.35),frame(dx*.53,dy*.53-32,.8,1,.7),frame(0,0,1,1,1)]
+ }else{
+  const height=Math.max(90,Math.min(280,y+10))
+  let path='M60 0'
+  for(let j=1;j<10;j++)path+=' L'+(60+(j%2?1:-1)*(6+(seed+j*13)%18))+' '+j*20
+  path+=' L60 200'
+  node.style.cssText='width:120px;height:'+height+'px;filter:drop-shadow(0 0 6px #a480ff)'
+  node.innerHTML='<svg width="120" height="100%" viewBox="0 0 120 200" preserveAspectRatio="none" fill="none" stroke-linejoin="bevel"><path d="'+path+'" stroke="#9f74ff" stroke-width="8"/><path d="'+path+'" stroke="#f7fbff" stroke-width="3"/><path d="M58 55L20 76L34 80L3 118M63 132L105 149L93 154L118 181" stroke="#d5cdff" stroke-width="2"/></svg>'
+  const frame=(k,o,t)=>({...pose226(0,-height*(1-k/2),k,0,o),offset:t})
+  frames=[frame(.05,0,0),frame(.05,0,.73),frame(.55,1,.87),frame(1,1,1)]
+ }
+ const shot=layer226(host,'element41',x,y,c,frames,ms,0,node)
+ shot.motion28?.effect?.updateTiming?.({easing:'linear'})
+ shot.motion28?.addEventListener('finish',()=>shot.remove(),{once:true})
+ layer226(host,'ring226',x,y,c,[pose226(0,0,.08,0,0),pose226(0,0,.65),pose226(0,0,1.7,0,0)],370,ms)
+ for(let j=0;j<5;j++){
+  const a=seed+j*1.257
+  layer226(host,'dot226',x,y,j%2?c:fire?'#ffda64':'#e6f6ff',[pose226(0,0,.3,0,0),pose226(6*Math.cos(a),6*Math.sin(a),1),pose226(38*Math.cos(a),36*Math.sin(a)-(fire?24:0),.3,0,0)],380+j*33,ms)
+ }
+ return shot.motion28
+}
 function cast226(i,src,targets,label,k,host=document.body,override='',flight=null,eventSchool=null){
- const school=eventSchool||school226(i,k),scope=range226(i),element=override||moveElement(i),[c,hue]=palette226[element]||['#ffe6a5',42]
+ const native=schoolBase40(i),school=eventSchool?(eventSchool==='劍法'?'劍法':native):school226(i,k)
+ const scope=range226(i),element=element41(school)||override||moveElement(i),[c,hue]=palette226[element]||['#ffe6a5',42]
  banner226(src,label,[element,school,scope],c,host)
  if(reduced.matches)return
  const hits=targets.length?targets:[src]
  hits.forEach((el,j)=>{
-  const motion=weapon226(host,school,src,el,c,hue,scope==='全體',j===0)
+  const motion=element41(school)?castElement41(host,element,src,el,c,i+j):weapon226(host,school,src,el,c,hue,scope==='全體',j===0)
   if(!j&&flight)flight.animation=motion
  })
  const [x,y]=point226(hits[0])
@@ -15224,7 +15260,7 @@ function cast226(i,src,targets,label,k,host=document.body,override='',flight=nul
   for(let j=0;j<24;j++)layer226(host,'dot226',x,y,c,[pose226(Math.cos(j*2.4)*180,Math.sin(j*2.4)*165,1),pose226(0,0,.4)],600,500)
   layer226(host,'ring226',x,y,c,[pose226(0,0,.2),pose226(0,0,2.3,0,0)],400,1100)
  }
- return !!pictures226.get(school)?.naturalWidth || schools226.includes(school)
+ return !!element41(school)||!!pictures226.get(school)?.naturalWidth || schools226.includes(school)
 }
 function signal226(key,el,host=document.body,ally){
  if(!key||!el?.offsetWidth||document.hidden||atGate)return
@@ -15786,6 +15822,11 @@ function fragments208(){
 }
 let filter221=3,open221=false
 function meter221(x,y){return '<progress value="'+Math.min(x,y)+'" max="'+y+'"></progress>'}
+function bookOrder41(a,b,g){
+ const level=i=>data.knownBooks.includes(i)?1+(data.bookRanks[i]||0):0
+ const count=i=>data.sutra221?.pages?.[pageKey2(i,g??grade2(i))]||0
+ return level(b)-level(a)||count(b)-count(a)
+}
 function shelf221(){
  const s=ledger221(),wild=data.lord187[key221(filter221)]
  const rows=pagePool2(filter221,true).map(({id:i,name})=>{
@@ -15793,7 +15834,7 @@ function shelf221(){
   const known=data.knownBooks.includes(i)
   const block=!known?'':maxBook33(i)?'天品十重':grade2(i)!==filter221?'已升品':data.bookRanks[i]>=9?'十重待升品':''
   return {i,name,x,need,known,block,ok:!block&&need<=wild}
- }).sort((a,b)=>Number(b.ok)-Number(a.ok)||b.x-a.x||a.i-b.i)
+ }).sort((a,b)=>bookOrder41(a.i,b.i,filter221)||a.i-b.i)
  return '<div class="pair221 four2">'+[3,2,1,0].map(g=>btn(grades221[g]+'品<br>萬能 '+data.lord187[key221(g)],'filter221='+g+';panel(5,true)',filter221===g?'litUI':'')).join('')+'</div><div class="list221">'+
  rows.map(({i,name,x,need,ok,known,block})=>{
  return `<div><button onclick="bookInfo(${i})">${manualCover(i)}</button><div><b>${name}</b><small>${data.knownBooks.includes(i)?bookLine242(i):'未收藏'}・殘頁 ${x}/50</small>${meter221(x,50)}</div><button onclick="forge221(${i})" ${ok?'class="ready221"':'disabled'}>${block||(!ok?'缺 '+(need-wild)+' 張':(need?'萬能補齊並':'')+(known?'升重':'合成'))}</button></div>`
@@ -15815,7 +15856,7 @@ function more(){
  <details><summary>尋道機率與升重規則</summary>完整功法　天 0.5%・地 3%・玄 10%・黃 16.5%<br>指定殘頁 ×1　天 5%・地 30%・玄 15%・黃 20%<br>完整天品重置雙保底，完整地品重置小保底。殘頁不重置。升重提高威力，實際倍率見功法詳情。重複功法轉為目前品階的專屬殘頁 ×1。集滿 50 張可手動升一重，不足可用同品萬能殘頁補齊。黃、玄、地品十重可用殘頁升品。天品十重後，同書重複掉落轉為原始品階的萬能殘頁 ×1。熟練度靠修習累積，與重數分開計算。完整書按原品階抽取，升品後也可抽到新品階的同書殘頁。</details>
  ${[['地品小保底','完整地品以上',s.minor,10],['天品大保底','完整天品',s.major,50]].map(([a,b,x,y])=>`<div class="bar221"><b>${a}</b>　${b}<strong>${x} / ${y}</strong>${meter221(x,y)}</div>`).join('')}
  <div class="pair221">${btn('尋道單抽<small>10,000 靈石</small>','seek221(1)')}${btn('十連尋道<small>100,000 靈石</small>','seek221(10)','ready221')}</div><small>十連必得完整地品</small>
- <details ontoggle="open221=this.open" ${open221?'open':''}><summary>殘頁合成與升重　◆　同書 50 張</summary>優先消耗指定殘頁，差額以同品萬能殘頁補足。${shelf221()}</details></div>
+ <details ontoggle="open221=this.open" ${open221?'open':''}><summary>殘頁合成與升重　◆　同書 50 張</summary>先按重數，再按專屬殘頁由多到少排列。合成優先使用專屬殘頁，差額由同品萬能殘頁補足。${shelf221()}</details></div>
  ${btn('演武場・萬年玄鐵木樁<small>試招專用</small>','arena199()','arenaBanner221')}</div>`
 }
 function grade2(i){return Math.max(library[i].grade,data.promoted2?.[i]||0)}

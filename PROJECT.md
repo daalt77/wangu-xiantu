@@ -1,5 +1,9 @@
 # 萬古仙途｜專案總表
 
+## 2.0.41 測試分支
+
+schoolBase40、arts 與 castElement41 管理招式分類和火雷軌跡。bookOrder41 供 shelf221 與 bookShelf 共用。
+
 ## 2.0.40 同步
 
 cloud-core 從正式存檔建立 practiceIds40。room 勝場寫入 practice40，receipt 回傳 study40。apply25 和 creditStudy40 將差額及游標與背包一起存。trainPoints40 共用升階提示。schoolBase40 與 arts 記錄流派，skillScope40 限同步計算，hero.forArt40 選取不含異流派武器的加成。

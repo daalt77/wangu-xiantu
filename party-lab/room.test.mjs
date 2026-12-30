@@ -123,7 +123,7 @@ test('qin normal hit then fist move, other actor retains own rotation across rec
   r=send(r,'a','sync',6000)
   assert.deepEqual(r.events.map(e=>e.school),['琴法','劍法','琴法','劍法','琴法','劍法'])
   const resumed=send(JSON.parse(JSON.stringify(r)),'b','resume',8000)
-  assert.deepEqual(resumed.events.slice(-2).map(e=>[e.actor,e.id,e.school]),[[0,38,'拳法'],[1,2,'杖法']])
+  assert.deepEqual(resumed.events.slice(-2).map(e=>[e.actor,e.id,e.school]),[[0,38,'拳法'],[1,2,'雷系']])
   assert.deepEqual(resumed.events,send(r,'b','sync',8000).events)
 })
 test('settings keep charge; only the chosen member changes behavior',()=>{
