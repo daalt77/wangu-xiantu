@@ -1,5 +1,13 @@
 # 萬古仙途｜01 主程式交接
 
+## 本次交接
+
+2.0.40 / Build 180 · 2026-12-30。靈獸二階需鍛骨、三階需金丹，每次扣 100 碎片。保留已進化階數。雲端每勝為當場主修與最多兩本輔修各加 1，依玩家、房間與功法累計差額。依玩家最新決定不補歷史勝場。招式流派固定，武器專屬詞綴限同流派與普攻，保留一般屬性和劍一化劍。
+
+Node 24 測試 136/136，隔離 SQLite 雙角色異書、退隊重連與重送通過。Chromium 390×844 的 mobile38、mobile40 通過。關卡 22,176 組、招式 17,424 組比對通過，8 個分段雜湊與解壓內容一致。尚未驗證兩個真人 Google 帳戶、實機長掛與特定 Wi-Fi。
+
+雲端 release 為 2.0.40-team1。既有房間更新客戶端後，角色同步並從下一波套用。部署時重新核對兩個入口、版本檔與 Worker。下一預計版本 2.0.41 Build 181。
+
 **2026-12-30（台灣）** · [回首頁](README.md) · [工作清單](TODO.md) · [問題追蹤](BUGS.md)
 
 ## 新聊天室從這裡開始
@@ -8,7 +16,7 @@
 
 換聊天室不用重建專案、重創角色或退出隊伍。這份文件只記交接時的狀態。若主分支有新提交，先比較 [最後一次遊戲合併至今](https://github.com/daalt77/wangu-xiantu/compare/e5199f938ddce395fa68d174fbffb814ffa25171...main)。文件更新本身不代表遊戲發版。
 
-## 最後確認的正式版
+## 2.0.39 歷史交接快照
 
 | 核對點 | 交接時結果 |
 |---|---|
@@ -39,7 +47,7 @@ node party-lab/compare.mjs index.html
 node party-lab/compare-heroes.mjs index.html
 ```
 
-手機模擬另需可載入的 Playwright 和 Chromium。設定 CHROMIUM 為瀏覽器執行檔絕對路徑，執行 `node party-lab/mobile38.cjs`。此腳本攔截網路並模擬慢回應，檢查彈窗、卡片、返回同步與推圖操作。真機驗收另見 [BUGS.md](BUGS.md)。
+手機模擬另需可載入的 Playwright 和 Chromium。設定 CHROMIUM 為瀏覽器執行檔絕對路徑，執行 `node party-lab/mobile38.cjs && node party-lab/mobile40.cjs`。此腳本攔截網路並模擬慢回應，檢查彈窗、卡片、返回同步與推圖操作。真機驗收另見 [BUGS.md](BUGS.md)。
 
 ## 發版與復原順序
 

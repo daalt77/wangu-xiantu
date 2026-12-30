@@ -30,7 +30,17 @@ export function reset(p){
   startPets(p)
   p.wait=interval(p.build)
 }
+function school40(c,a){
+ return a.id&&c.physique>=39&&c.physique<=43?'劍法':a.school
+}
+function forArt40(c,a){
+ if(!a.id||!c.other40||school40(c,a)===c.gear?.school)return c
+ const mods=c.other40,k=c.kitOther
+ return {...c,other40:null,extraCap:c.capOther40||c.extraCap,gear:{...c.gear,mods},haste79:mods.haste79,
+  thrift79:(mods.thrift79||0)+(k.stats.節靈||0),kit31:Object.keys(k.levels).length?k:null}
+}
 function cost(c,a) {
+  c=forArt40(c,a)
   const life=a.id===130?27:c.blood?a.cost:0
   const mana=life?0:2*Math.ceil(a.cost*(c.frugal?.8:1)*(1-Math.min(40,c.thrift79||0)/100))
   return {life,mana}
@@ -45,6 +55,7 @@ export function select(p){
   return arts.get(0)
 }
 export function stats(c,a){
+  c=forArt40(c,a)
   const {id,scope}=a
   const book=a.book===null?null:c.books[a.book]
   const bone=(id>=147&&id<219)||(id>=22&&id<30)
@@ -55,7 +66,7 @@ export function stats(c,a){
   const extra=id?(c.gear?.mods?.legacyArt30||0):0
   const base=!id?46+attack:scope==='單體'?power+attack+extra:
     (46+attack+power+extra)*(['全體','全體轉單體'].includes(scope)?.52:.72)
-  return {base,mult,school:id&&a.school?a.school:c.weapon,...cost(c,a)}
+  return {base,mult,school:id?school40(c,a):c.weapon,...cost(c,a)}
 }
 function targets(live,scope,rand) {
   const cell=live[0].cell
@@ -81,7 +92,15 @@ function targets(live,scope,rand) {
 export const basicMana=c=>20+(c.spirit||0)
 export function act(p,party,enemies,rand,mitigate){
   if(p.hp<=0||!enemies.some(e=>e.hp>0))return null
-  const c=p.build,a=select(p),{id,kind}=a
+  const owner=p.build,a=select(p)
+  try{
+    p.build=forArt40(owner,a)
+    return act40(p,party,enemies,rand,mitigate,a)
+  }finally{p.build=owner}
+}
+function act40(p,party,enemies,rand,mitigate,a){
+  const c=p.build,{id,kind}=a
+  if(id&&school40(c,a)!==a.school)a={...a,school:school40(c,a)}
   const kit=c.kit31,s=p.spirit31??={}
   const group37=id&&((c.fist37&&a.school==='拳法')||(c.hidden37&&a.school==='暗器'))
   const scope=!id&&kit?.levels.佛怒金蓮!=null?'全體':group37||a.scope==='全體'?(c.single30?'全體轉單體':'全體'):a.scope

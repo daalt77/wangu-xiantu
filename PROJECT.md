@@ -1,5 +1,9 @@
 # 萬古仙途｜專案總表
 
+## 2.0.40 同步
+
+cloud-core 從正式存檔建立 practiceIds40。room 勝場寫入 practice40，receipt 回傳 study40。apply25 和 creditStudy40 將差額及游標與背包一起存。trainPoints40 共用升階提示。schoolBase40 與 arts 記錄流派，skillScope40 限同步計算，hero.forArt40 選取不含異流派武器的加成。
+
 [交接](HANDOFF.md) · [數值](BALANCE.md) · [逐項清單](CATALOG.md) · [歷次合併](CHANGELOG.md)
 
 ## 目前可以玩的內容
