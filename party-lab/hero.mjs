@@ -1,3 +1,4 @@
+import {giftBuff44} from './divine44.mjs'
 import {path44,gust44} from './path44.mjs'
 import {hitBudget44,voidTurns44,aim44,discharge44,charged44} from './control44.mjs'
 import {bonus31,pulse31,effects31} from './spirits31.mjs'
@@ -46,6 +47,7 @@ export function speed(c) {
 export const interval=c=>Math.max(1,Math.round(2070/speed(c)))
 export function reset(p){
   p.hp=p.build.maxHP;p.mp=p.build.maxMP;p.pos=0;p.swings=0;p.fast=false;p.aura=0
+  p.chargeDiv44=0;p.gifts44={};p.evadeDiv44=p.forceDiv44=p.repeatDiv44=false
   p.saved44=false;p.gust44=p.gustEnd44=0;p.spirit31={}
   startPets(p)
   p.wait=interval(p.build)
@@ -129,9 +131,12 @@ function act40(p,party,enemies,rand,mitigate,a){
   const group37=id&&((c.fist37&&a.school==='拳法')||(c.hidden37&&a.school==='暗器'))
   const scope=!id&&kit?.levels.佛怒金蓮!=null?'全體':group37||a.scope==='全體'?(c.single30?'全體轉單體':'全體'):a.scope
   const card=path44(c.physique),gust=gust44(p,p.time29)
-  const powerStats=card.swift&&gust?{...c,attack:c.attack+Math.round(1.6*(Math.max(c.strength||0,c.agility*(1+.05*gust))-Math.max(c.strength||0,c.agility)))}:c
+  const agi44=Math.round(c.agility*(1+.05*gust)*(1+giftBuff44(p,'agi',p.time29)))
+  const powerStats=card.swift&&agi44!==c.agility?{...c,attack:c.attack+Math.round(1.6*(Math.max(c.strength||0,agi44)-Math.max(c.strength||0,c.agility)))}:c
   const {base,mult,life,mana,school}=stats(powerStats,group37?{...a,scope}:a)
   const event={id,school,hits:[]}
+  const repeatDiv=p.repeatDiv44&&c.moves.includes(id)&&id>0&&![3,8,133].includes(id)
+  if(repeatDiv)p.repeatDiv44=false
   const has42=i=>c.dao42?.includes(i),low42=p.mp<c.maxMP/2
   let over42=0
   const rates=c.rates42?.[id]
@@ -200,6 +205,10 @@ function act40(p,party,enemies,rand,mitigate,a){
         }
         onHit(c,a,foe,raw,rand,i===0,p.time29,enemies,!!burst44)
         event.hits.push({cell:foe.cell,damage})
+        if(repeatDiv&&foe.hp){
+         const v=Math.round(rawHit/2),extra=absorb(foe,mitigate?mitigate(foe,v,p,a,event.hits,crit):v)
+         foe.hp-=extra;event.hits.push({cell:foe.cell,damage:extra,spirit31:'神行百變'})
+        }
         if(id&&damage&&foe.hp&&school==='劍法'&&has42(114)&&rand()<.15){
           const extra=absorb(foe,Math.round(damage*.5))
           foe.hp-=extra;event.hits.push({cell:foe.cell,damage:extra,spirit31:'劍外飛仙'})

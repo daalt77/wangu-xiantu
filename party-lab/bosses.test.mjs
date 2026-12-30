@@ -10,7 +10,8 @@ function fight(zone=1,pass=5){
  let r=step(null,'a',{action:'create',seq:1},0,true)
  r=step(r,'b',{action:'join',seq:1},0,true)
  r.zone=zone;r.pass=pass
- for(const p of r.players){p.build.maxHP=10000000;p.build.basicOnlyG=true;p.build.companions=[]}
+ // Keep the boss timeline isolated from area powers that kill the guard fixtures.
+ for(const p of r.players){p.build.physique=0;p.build.maxHP=10000000;p.build.basicOnlyG=true;p.build.companions=[]}
  r=step(r,'a',{action:'push',zone,wave:r.wave,seq:2},0,true)
  const e=r.fight.enemies[0]
  e.max=e.hp=1e7

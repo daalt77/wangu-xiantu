@@ -7,7 +7,7 @@ export function resistance44(slot,special,index,elite){
 }
 export function shred44(e,b,now){
  const x=b||e
- return Math.max(x.break>now?.4:0,x.strong44>now?.7:0,e.break29>now?.4:0,e.rage29>now?e.shred29||0:0)
+ return Math.max(e.strongDiv44>now?.7:0,x.break>now?.4:0,x.strong44>now?.7:0,e.break29>now?.4:0,e.rage29>now?e.shred29||0:0)
 }
 export function break44(x,id,now){
  x.break=now+6000

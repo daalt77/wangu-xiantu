@@ -1,3 +1,4 @@
+import {giftBuff44} from './divine44.mjs'
 import {path44,pathFactor44,pathBonus44,bodyHit44,bodyDefense44,gust44} from './path44.mjs'
 import {discharge44,voidDodge44,voidDamage44,voidTurns44,voidHeal44,voidEvade44,endDaze44,addVolt44,charged44,electric44,daze44,miss44} from './control44.mjs'
 import {cap44,add44,value44,context44,tick44} from './dot44.mjs'
@@ -33,7 +34,7 @@ export function factor(p,a,e){
  if(e.hp>.8*e.max)keys.push('opening79')
  if(e.weak)keys.push('weak79')
  if(e.chief)keys.push('boss79')
- const body=pathFactor44(b,i,el,(i?a.school:c.weapon)==='劍法')
+ const body=(1+giftBuff44(p,el,p.time29))*pathFactor44(b,i,el,(i?a.school:c.weapon)==='劍法')
  const pet=active(p,({空間:12,雷:15,水:21})[el])?1.1:1
  return voidDamage44(b,e.daze)*(i&&c.skill37?1.05:1)*(c.daze37&&(e.daze||e.daze29>p.time29)?2:1)*body*pet*(active(p,8)&&a.school==='劍法'?1.1:1)*(1+keys.reduce((v,k)=>v+mod(c,k),0)/100)
 }
@@ -147,14 +148,20 @@ export function petAct(p,u,enemies,rng,mitigate,party=[p],now=0){
 export function boost29(p,k){const a=p.buff29?.[k];return a?.end>p.time29?a.v:0}
 export function defend37(e,p,d,rng,emit,name='',mitigate,single=true){
  const now=p.time29||0,g=p.build.guard37,stats=p.build.kit31?.stats||{}
- const power=Math.round(d*(e.rage29>now?1.1:1))
+ d=Math.round(d*(e.weakenDiv44>now?1-e.weakenPct44:1));const power=Math.round(d*(e.rage29>now?1.1:1))
  const magic=spellHits188.has(name)
  
- const dodge=Math.min(.6,(p.build.agility||0)*.05*gust44(p,now)/1000+voidDodge44(p.build.physique)+boost29(p,'dodge')+(g?.dodge??((stats.閃避||0)/100))+(active(p,11)?.05:0)+(p.eyesUntil37>now?.25:0)+(p.spirit31?.dodge?.15:0))
- const forced=p.ward||p.guardTurns37>0
+ const dodge=Math.min(.6,giftBuff44(p,"avoid",now)+(p.build.agility||0)*((1+.05*gust44(p,now))*(1+giftBuff44(p,'agi',now))-1)/1000+voidDodge44(p.build.physique)+boost29(p,'dodge')+(g?.dodge??((stats.閃避||0)/100))+(active(p,11)?.05:0)+(p.eyesUntil37>now?.25:0)+(p.spirit31?.dodge?.15:0))
+ const forced=p.forceDiv44||p.ward||p.guardTurns37>0
  let firstRoll44
- const roll=guardCheck37(g||{disabled:path44(p.build.physique).noGuard,limit:90,base:(stats.格擋||0)+(path44(p.build.physique).guard||0),spell:0},magic,(p.blockUntil37>now?20:0)+100*boost29(p,'block'),forced,miss44(e,now,dodge),()=>{const x=rng();firstRoll44??=x;return x})
+ const roll=guardCheck37(g||{disabled:path44(p.build.physique).noGuard,limit:90,base:(stats.格擋||0)+(path44(p.build.physique).guard||0),spell:0},magic,giftBuff44(p,'guard',now)+(p.blockUntil37>now?20:0)+100*boost29(p,'block'),forced,miss44(e,now,dodge),()=>{const x=rng();firstRoll44??=x;return x})
+ const counterDiv=(n,name)=>{
+  if(!n||!e.hp)return
+  const hits=[],damage=absorb(e,mitigate?mitigate(e,n,p,null,hits):n)
+  e.hp-=damage;hits.push({cell:e.cell,damage});emit({counter:true,name,hits})
+ }
  if(roll==='完全閃避'){
+  if(p.evadeDiv44){p.evadeDiv44=false;counterDiv(2*(p.build.attack+(p.build.gear?.attack||0)),'歸墟反擊')}
   p.guard31='閃'
   if(firstRoll44<dodge&&e.hp&&voidEvade44(e,p.build.physique,mitigate?.slot44?.(p)??0,rng)){
    const hits=[],raw=p.build.attack+(p.build.gear?.attack||0)
@@ -165,7 +172,7 @@ export function defend37(e,p,d,rng,emit,name='',mitigate,single=true){
   return
  }
  const blocked=roll==='格擋'
- if(blocked){p.guard31='格';p.ward=false}
+ if(blocked){p.forceDiv44=false;counterDiv(giftBuff44(p,'counter',now),'金剛反擊');p.guard31='格';p.ward=false}
  let incoming
  if(g){
   const reduced=Math.round(power*(1-(magic?g.magical:g.physical)/100))

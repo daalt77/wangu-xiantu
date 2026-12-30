@@ -1,3 +1,4 @@
+import {divine44} from './divine44.mjs'
 import {defenses44,evade44} from './control44.mjs'
 import {css} from './online21.mjs?v=25'
 import {arts} from './hero.mjs?pets=1'
@@ -199,6 +200,14 @@ function taunt37(arena,v,api,now){
   for(let i=1;i<v.fight.enemies.length;i+=4)rows.push(v.fight.enemies.slice(i,i+4).some(e=>field.querySelector('[data-cell="'+e.cell+'"] .effects43'))?'55px':'38px')
   update38(field.style,'gridTemplateRows',rows.join(' '))
  }
+ order.forEach((p,j)=>{
+  const card=arena.children[2].children[j]
+  let bar=card.querySelector('.divineMeter44')
+  if(!divine44[p.physique]){bar?.remove();return}
+  if(!bar){bar=document.createElement('small');bar.className='divineMeter44';card.append(bar)}
+  const n=p.chargeDiv44||0,label=divine44[p.physique].name+' '+'◆'.repeat(n)+'◇'.repeat(4-n)
+  if(bar.textContent!==label)bar.textContent=label
+ })
  order.forEach((p,j)=>badges43(arena.children[2].children[j],statusList43(p,v.fight.boss,now,true),p.identity?.name||'角色'))
  order.forEach((p,j)=>api.tankMark37?.(arena.children[2].children[j],...(holders.get(p)||[0,0])))
 }
@@ -311,6 +320,7 @@ function draw26(root,arena,v,api){
   if(p&&card&&(e.reply==='嘲諷'||e.pet===5&&e.name!=='普攻'))api.pulse37?.(card)
   const name=e.name||arts.get(e.id)?.name
   if(p&&card&&e.pet!=null&&name&&name!=='普攻')api.petLabel29?.(card.querySelectorAll('.pet26')[e.slot],name,p.pets[e.slot]?.stage29)
+  if(p&&card&&e.divine44)api.cast?.(card,"本命・"+name)
   if(p&&card&&name&&e.id&&e.pet==null&&!e.hits?.some(h=>h.damage))api.cast?.(card,name)
   const hits=(e.hits||[]).filter(h=>h.damage&&dest(h.cell))
   const targets=[...new Set(hits.map(h=>dest(h.cell)))]
@@ -327,7 +337,7 @@ function draw26(root,arena,v,api){
    if(e.dot)api.fx(null,dest(hit.cell),null,view,hit.damage)
    else if(p&&card){
     const src=e.pet!=null?card.querySelectorAll('.pet26')[e.slot]||card:card
-    api.fx(src,dest(hit.cell),p,view,hit.damage,name,targets,hit.spirit31)
+    api.fx(src,dest(hit.cell),p,e.divine44?{...view,crit:hit.crit}:view,hit.damage,name,targets,hit.spirit31)
    }
   }
   for(const hit of e.incoming||[]){

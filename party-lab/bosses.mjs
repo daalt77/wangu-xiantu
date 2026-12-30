@@ -254,7 +254,7 @@ export function incoming(r,e,d,actor,art,rng,hits,crit=false){
  const physical=!!art&&(!art.id||(!(art.id>=147&&art.id<=218||art.id>=22&&art.id<=29)&&/劍|刀|拳|掌|暗器|弓|鎚|槍/.test(art.school)))
  d*=armor44(b,physical,shred44(e,b,now),physical?(path44(actor?.build.physique).pierce||0)/100:0)
  if(e.invUntil>now||has(9)&&rng()<.2*guards.filter(x=>x.title==='幻影').length)return 0
- d*=ward44(b,physical,now,guards.length,art?.id&&effects[art.id][0])
+ d*=ward44(b,physical,now,guards.length,art?.divine44?art.element:art?.id&&effects[art.id][0])
  if(has(23)&&guards.length){
    const g=guards[0],damage=Math.min(g.hp,Math.round(d*.8))
    g.hp-=damage;d-=damage
