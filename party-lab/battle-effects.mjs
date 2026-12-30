@@ -7,14 +7,14 @@ export function petTempo21(id){return petTuning21[id]??(id===24?[2820,32]:[1760,
 const active=(p,id)=>p.pets?.find(u=>u.id===id&&u.hp>0)
 const clampHeal=(p,v)=>{if(p.hp)p.hp=Math.min(p.build.maxHP,p.hp+v)}
 const mana=(p,v)=>{p.mp=Math.min(p.build.maxMP,p.mp+v)}
-const proc=(c,rng,bonus=0)=>rng()<Math.min(.95,.45+bonus+.1*Number(!!c.focus)+(c.mind||0)/(300+(c.mind||0))*.35)
+const proc=(c,rng,bonus=0)=>rng()<Math.min(.95,bonus+(c.status42??(.45+(c.kit31?.stats.異常命中||0)/100+.1*Number(!!c.focus)+(c.mind||0)/(300+(c.mind||0))*.35)))
 export function startPets(p){
  const c=p.build,wis=42+(c.wisdom||0)
  const own=inherit29(c.maxHP||0,(c.attack||0)+(c.gear?.attack||0),c.maxMP||0)
  p.pets=(c.companions||[]).map((id,slot)=>{
    const scale=growth29(level29(c,id))*(1+(c.study?.[id]||0)*.05)*(c.petBoost?1.5:1)
    const max=Math.round((360+own.hp+Math.round(mod(c,'petLife79')+(102+(c.root||0))*.8+wis))*scale)
-   return {slot,id,name:routes29[id][level29(c,id)],stage29:level29(c,id),scale,max,hp:max,charge:0,goal42:c.dao42?.includes(119)?3:4,wait:petTempo21(id)[0],
+   return {slot,id,name:routes29[id][level29(c,id)],stage29:level29(c,id),scale,max,hp:max,charge:0,goal42:c.dao42?.includes(119)?2:3,wait:petTempo21(id)[0],
     atk:own.atk+Math.round(mod(c,'petAtk79')+(151+(c.strength||0)+(c.magic||0))*.06+wis*.18),
     heal:own.heal+Math.round(mod(c,'petHeal79')+(58+(c.mind||0))*.08+wis*.2)}
  })
@@ -84,7 +84,7 @@ export function after(p,a,foes,hits,rng){
 export function petAct(p,u,enemies,rng,mitigate,party=[p],now=0){
  const live=enemies.filter(e=>e.hp).sort((a,b)=>a.hp-b.hp)
  if(!u.hp||!live.length)return null
- const c=p.build,id=u.id,e=live[0],ready=u.charge>=(c.dao42?.includes(119)?3:4)
+ const c=p.build,id=u.id,e=live[0],ready=u.charge>=(c.dao42?.includes(119)?2:3)
  u.charge=ready?0:u.charge+1
  let v=ready?(pets[id]?.[2]||40):petTempo21(id)[1]
  const event={pet:id,slot:u.slot,name:ready?titles29[id][u.stage29||0]:'普攻',hits:[]}
@@ -121,18 +121,18 @@ export function defend37(e,p,d,rng,emit,name='',mitigate,single=true){
  const now=p.time29||0,g=p.build.guard37,stats=p.build.kit31?.stats||{}
  const power=Math.round(d*(e.rage29>now?1.1:1)*(e.age29>now?.85:1))
  const magic=spellHits188.has(name)
- const dodge=Math.min(.6,(g?.dodge??((stats.閃避||0)/100))+(p.eyesUntil37>now?.25:0)+(p.spirit31?.dodge?.15:0))
+ if(e.blind29>now&&rng()<.15)return
+ const dodge=Math.min(.6,boost29(p,'dodge')+(g?.dodge??((stats.閃避||0)/100))+(active(p,11)?.05:0)+(p.eyesUntil37>now?.25:0)+(p.spirit31?.dodge?.15:0))
  const forced=p.ward||p.guardTurns37>0
- const roll=guardCheck37(g||{limit:90,base:stats.格擋||0,spell:0},magic,p.blockUntil37>now?20:0,forced,single&&p.build.physique===46?1:dodge,rng)
+ const roll=guardCheck37(g||{limit:90,base:stats.格擋||0,spell:0},magic,(p.blockUntil37>now?20:0)+100*boost29(p,'block'),forced,single&&p.build.physique===46?1:dodge,rng)
  if(roll==='完全閃避'){p.guard31='閃';return}
  const blocked=roll==='格擋'
  if(blocked){p.guard31='格';p.ward=false}
  let incoming
  if(g){
-  const avoid=boost29(p,'dodge')+boost29(p,'block')+(e.blind29>now?.15:0)
   const reduced=Math.round(power*(1-(magic?g.magical:g.physical)/100))
   const loss=Math.round(reduced*(1-boost29(p,'armor')))
-  incoming=avoid&&rng()<avoid?0:Math.round(loss*Math.max(.1,1-(stats.減傷||0)/100-(p.spirit31?.guard?.1:0)))
+  incoming=Math.round(loss*Math.max(.1,1-(stats.減傷||0)/100-(p.spirit31?.guard?.1:0)))
  }else incoming=protect29(e,p,d,rng,true)
  const before=p.hp
  receive(e,p,blocked?guardedDamage42(incoming):incoming,emit)
@@ -171,7 +171,7 @@ export function protect29(e,p,d,rng,checked=false){
   if(!checked&&stats.格擋&&rng()*100<stats.格擋){p.guard31='格';d=guardedDamage42(d)}
   d*=Math.max(.1,1-((stats.減傷||0)+(stats.物防||0)/2+(stats.魔防||0)/2+(p.spirit31?.guard?10:0))/100)
  }
- const evade=boost29(p,'dodge')+boost29(p,'block')+(e.blind29>now?.15:0)
+ const evade=checked?0:boost29(p,'dodge')+(e.blind29>now?.15:0)
  if(evade&&rng()<evade)return 0
  return Math.round(d*(1-boost29(p,'armor'))*(e.rage29>now?1.1:1)*(e.age29>now?.85:1))
 }

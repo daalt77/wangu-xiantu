@@ -203,7 +203,7 @@ function draw26(root,arena,v,api){
   n.querySelectorAll('.pet26').forEach((pet,j)=>{
    const u=p.pets[j],hp=pet.querySelector('.hp35'),charge=pet.querySelector('.charge35')
    update38(hp,'max',u.max);update38(hp,'value',u.hp);update38(hp,'title','氣血 '+api.points10(u.hp)+' / '+api.points10(u.max))
-   update38(charge,'max',u.goal42||4);update38(charge,'value',u.charge);update38(charge,'title','蓄力 '+u.charge+' / '+(u.goal42||4))
+   update38(charge,'max',u.goal42||3);update38(charge,'value',u.charge);update38(charge,'title','蓄力 '+u.charge+' / '+(u.goal42||3))
    pet.style.opacity=u.hp?'1':'.45'
   })
  })
@@ -218,6 +218,14 @@ function draw26(root,arena,v,api){
   if(p&&card&&name&&e.id&&e.pet==null&&!e.hits?.some(h=>h.damage))api.cast?.(card,name)
   const hits=(e.hits||[]).filter(h=>h.damage&&dest(h.cell))
   const targets=[...new Set(hits.map(h=>dest(h.cell)))]
+  for(const miss of e.misses42||[]){
+   const target=dest(miss.cell)
+   if(!target)continue
+   const label=document.createElement('span')
+   label.textContent=miss.guard?'格擋':'MISS'
+   label.style.cssText='position:absolute;inset:25% 0 auto;text-align:center;font-weight:bold;color:#ffe29a;text-shadow:0 1px 3px black;pointer-events:none;z-index:8'
+   target.append(label);setTimeout(()=>label.remove(),650)
+  }
   const view={...e}
   for(const hit of hits){
    if(e.dot)api.fx(null,dest(hit.cell),null,view,hit.damage)

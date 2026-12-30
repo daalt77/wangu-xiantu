@@ -113,6 +113,8 @@ export function act(p,party,enemies,rand,mitigate){
   const owner=p.build,a=select(p)
   try{
     p.build=forArt40(owner,a)
+    const rates=owner.rates42?.[a.id]
+    if(rates)p.build={...p.build,status42:rates.status}
     return act40(p,party,enemies,rand,mitigate,a)
   }finally{p.build=owner}
 }
@@ -126,7 +128,11 @@ function act40(p,party,enemies,rand,mitigate,a){
   const event={id,school,hits:[]}
   const has42=i=>c.dao42?.includes(i),low42=p.mp<c.maxMP/2
   let over42=0
-  const crit=kit&&(s.crit||(!s.started&&kit.levels.裂雲長弓>=3)||rand()*100<(kit.stats.暴擊||0))
+  const rates=c.rates42?.[id]
+  const accuracy=Math.max(0,Math.min(1,(rates?.hit??(c.wisdom==null?1:.93+.002*c.wisdom+(kit?.stats.命中||0)/100))+boost29(p,'aim')))
+  let bypass=!!rates?.bypass&&rand()<.2
+  const critRate=Math.min(80,(rates?.crit??kit?.stats.暴擊??0)+(p.eyesUntil37>p.time29?25:0)+(p.pets?.some(u=>u.hp&&u.id===17)?5:0)+100*boost29(p,'crit'))+(c.physique===40&&id?20:0)
+  const crit=!!(s.crit||(!s.started&&kit?.levels.裂雲長弓>=3)||critRate>0&&rand()*100<critRate)
   const first=enemies.find(y=>y.hp)
   const ctx={type:'act',attack:![3,8,133].includes(id),basic:!id,el:effects[id]?.[0],group:scope==='全體',crit,mana}
   const target31=e=>({hp:e.hp/e.max,boss:e.chief,weak:e.weak,bleed:e.dots?.bleed?.values.length,poison:e.dots?.poison?.values.length,fire:e.dots?.fire?.values.length,stun:e.ice29>p.time29})
@@ -160,7 +166,13 @@ function act40(p,party,enemies,rand,mitigate,a){
       const live=enemies.filter(e=>e.hp>0)
       if(!live.length)break
       for(const foe of targets(live,scope,rand)){
-        const rawHit=Math.round(amount*(id?daoFactor42(has42,school,effects[id]?.[0],foe.hp/foe.max,foe.daze,foe.weak,foe.paralysis):1)*(kit?bonus31(kit,s,{...ctx,...target31(foe)})*(crit?1.5:1):1)*factor(p,a,foe)*(boost29(p,"crit")&&rand()<boost29(p,"crit")?1.5+boost29(p,"critical"):1))
+        if(accuracy<1&&rand()>=accuracy){(event.misses42??=[]).push({cell:foe.cell});continue}
+        const guard=mitigate?.guard42?.(foe)||0
+        if(guard){
+          const rate=bypass?0:Math.max(0,guard-(rates?.cut||0));bypass=false
+          if(rand()*100<rate){(event.misses42??=[]).push({cell:foe.cell,guard:true});continue}
+        }
+        const rawHit=Math.round(amount*(id?daoFactor42(has42,school,effects[id]?.[0],foe.hp/foe.max,foe.daze,foe.weak,foe.paralysis):1)*(kit?bonus31(kit,s,{...ctx,...target31(foe)}):1)*(crit?(rates?.mult??1.5)+boost29(p,'critical'):1)*factor(p,a,foe))
         const damage=absorb(foe,mitigate?mitigate(foe,rawHit,p,a,event.hits):rawHit)
         foe.hp-=damage
         onHit(c,a,foe,damage,rand)

@@ -25,16 +25,16 @@ test('server kit controls school, additive attack and conditional modifiers',()=
  assert.equal(r.players[0].build.gear.attack,12)
  assert.deepEqual(r.players[0].pets.map(x=>x.id),[2,3])
 })
-test('24 pets target lowest HP, four basics then a skill, no overkill',()=>{
+test('24 pets target lowest HP, three basics then a skill, no overkill',()=>{
  assert.equal(pets.length,24)
  for(const [id] of pets.entries()){
    const p=actor({companions:[id]}),u=p.pets[0],foes=[enemy(0),enemy(1),enemy(4)]
    foes[1].hp=1000
-   for(let j=0;j<5;j++){
+   for(let j=0;j<4;j++){
     const before=foes.map(e=>e.hp)
     const event=petAct(p,u,foes,rng)
-    assert.equal(event.name==='普攻',j<4)
-    if(j<4)assert.equal(event.hits[0].cell,1)
+    assert.equal(event.name==='普攻',j<3)
+    if(j<3)assert.equal(event.hits[0].cell,1)
     for(const h of event.hits){
      assert.ok(h.damage>0)
      const k=foes.findIndex(e=>e.cell===h.cell)
@@ -80,12 +80,14 @@ test('both phones see identical pet and status state across JSON restore and spl
  stack(r.players[0].build,r.fight.enemies[0],'fire',rng,120,2,10)
  const guard=r.players[1].pets[0];r.players[0].hp=1
  const batch=step(r,'a',{seq:2,action:'sync'},12500)
+ const observed=[]
  for(const [k,t] of [2300,5500,9200,11500,12500].entries()){
    r=step(JSON.parse(JSON.stringify(r)),'b',{seq:k+2,action:'resume'},t)
+   observed.push(...r.events)
  }
  assert.deepEqual(r.fight,batch.fight)
  assert.deepEqual(r.events,batch.events)
- assert.ok(r.events.some(x=>x.pet===3&&x.name==='紫電穿梭'))
+ assert.ok(observed.some(x=>x.pet===3&&x.name==='紫電穿梭'))
  assert.ok(r.events.some(x=>x.dot==='fire'))
  assert.ok(r.players[1].pets[0].hp<guard.max)
  for(const [i,p] of r.players.entries())assert.deepEqual(p.pets,batch.players[i].pets)
