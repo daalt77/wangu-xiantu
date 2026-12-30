@@ -194,7 +194,7 @@ function pulse31(k,s,x,rng){
  }
  return out
 }
-function effects31(out,foes,first,amount,damage,dot,clock){
+function effects31(out,foes,first,amount,damage,dot,clock,dazeTurns=3){
  const live=foes.filter(e=>(e.hp??e.v)>0)
  const main=live.includes(first)?first:live[0]
  if(!main)return
@@ -207,7 +207,7 @@ function effects31(out,foes,first,amount,damage,dot,clock){
    else if(['虛弱','冰緩','群緩'].includes(key))e.frail=e.frail55=2
    else if(key==='致盲')e.blind29=clock+3000
    else if(['強電','感電'].includes(key))addVolt44(e,clock,key==='強電'?2:1)
-   else if(key==='失神')daze44(e)
+   else if(key==='失神')daze44(e,dazeTurns)
    else e.ice29=clock+1200
   }
  }

@@ -147,7 +147,7 @@ function badges43(node,list,title,wide=false){
    const head=document.createElement('strong');head.textContent=title+' · 戰鬥狀態';dialog.append(head)
    for(const s of node.states43){
     const line=document.createElement('div');line.style.color=palette43[s.name]||'#badeff'
-    const hint=({寒氣:'每層減速 5%，8 戰鬥秒內滿 5 層轉冰凍',霜印:'冰凍期間非真實傷害 +30%',冰凍:'延後下次行動，首領連續受控時效果遞減',失神:'命中 −40 個百分點，禁暴擊，首次扣一格蓄力',感電:'每層承傷 +5%，最多五層，中毒除外',麻痺:'每回合 40% 機率停動',封招:'只能普攻，可蓄力',禁錮:'打斷並禁止蓄力',衰老:'攻速 −15%',衰弱:'傷害 −25%',易傷:'直接傷害及流血 +20%',破甲:'防禦 −40%',強力破甲:'防禦 −70%'})[s.name]
+    const hint=({寒氣:'每層減速 5%，8 戰鬥秒內滿 5 層轉冰凍',霜印:'冰凍期間非真實傷害 +30%',冰凍:'延後下次行動，首領連續受控時效果遞減',失神:'命中 −40、迴避 −20 個百分點，禁暴擊，首次扣一格蓄力',感電:'每層承傷 +5%，最多五層，中毒除外',麻痺:'每回合 40% 機率停動',封招:'只能普攻，可蓄力',禁錮:'打斷並禁止蓄力',衰老:'攻速 −15%',衰弱:'傷害 −25%',易傷:'直接傷害及流血 +20%',破甲:'防禦 −40%',強力破甲:'防禦 −70%'})[s.name]
     line.textContent=s.name+(s.count?' ×'+s.count:'')+' '+s.detail+(hint?' · '+hint:'');dialog.append(line)
    }
    const close=document.createElement('button');close.textContent='關閉';close.onclick=()=>dialog.close();dialog.append(close)

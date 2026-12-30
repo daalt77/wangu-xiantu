@@ -1,4 +1,4 @@
-import {break44,shred44} from './control44.mjs'
+import {drain44,break44,shred44} from './control44.mjs'
 import {armor44,ward44} from './dot44.mjs'
 import {teamPeriod33} from './encounter.mjs'
 import {defend37} from './battle-effects.mjs'
@@ -207,6 +207,7 @@ export function chiefTurn(r,rng,emit,blocked,bound,weak,sealed,mitigate){
   b.turn++
   b.spirit=Math.min(b.lord?180:100,b.spirit+(b.lord?25:12))
   b.charge=bound?0:Math.min(3,b.charge+1)
+  if(e.freshVoid44)drain44(e,b)
   if(b.lord&&b.traits.includes(18))b.rush=Math.min(10,b.rush+1)
   e.wait=intervalBoss44(b)
   if(!e.hp||sealed||bound||b.silence>now||b.charge<(b.lord&&b.phase&&(b.id===10||b.t<4)?2:3)||b.spirit<(b.lord?90:50))return

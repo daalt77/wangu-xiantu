@@ -69,3 +69,31 @@ export function drain44(e,boss){
 export function miss44(e,now,dodge=0){
  return Math.min(1,dodge+(e.daze?.4:0)+(e.blind29>now?.15:0))
 }
+
+// Accuracy and target evasion are fractions. No monster gets a default
+// evasion bonus. Evasion never consumes guard or changes the guard rate.
+export function aim44(chance,e){
+ const evade=Math.max(0,(e.dodge44||0)-(e.daze?.20:0))
+ return Math.max(0,Math.min(1,chance)-evade)
+}
+
+// Each tier row is the full effective bonus, not a delta.
+export function voidDodge44(id){return [0.10,0.10,0.15,0.20,0.25][id-44]||0}
+export function voidTurns44(id){return id>=45&&id<=48?4:3}
+export function voidDamage44(id,dazed){return dazed?(id===48?1.4:id===47?1.3:1):1}
+export function voidHeal44(max){return Math.ceil(max*.02)}
+// One bit per defender, cleared on the attacker's next normal turn.
+export function voidEvade44(e,id,slot,rng){
+ if(id<46||id>48||!Number.isInteger(id))return false
+ if(rng()<.3){
+  daze44(e,4)
+  e.freshVoid44=true
+ }
+ if(id!==48||((e.voidMask44||0)&(1<<slot)))return false
+ e.voidMask44=(e.voidMask44||0)|(1<<slot)
+ return true
+}
+export function endDaze44(e){
+ if(e.daze&&!e.freshVoid44)e.daze--
+ delete e.freshVoid44
+}

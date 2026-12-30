@@ -139,6 +139,7 @@ function attack(r) {
   mitigate.phase44=()=>checkPhase(r)
   mitigate.dot44=e=>context44(e,e===chief&&b?.lord?b:null,r.battleMs,r.fight.realm,!!(e.chief||e===chief&&r.fight.special41))
   mitigate.foes=enemies
+  mitigate.slot44=p=>r.players.indexOf(p)
   mitigate.guard42=e=>{
    if(r.zone===1)return 0
    const k=enemies.indexOf(e)

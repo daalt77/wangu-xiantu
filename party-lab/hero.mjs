@@ -1,4 +1,4 @@
-import {discharge44,charged44} from './control44.mjs'
+import {voidTurns44,aim44,discharge44,charged44} from './control44.mjs'
 import {bonus31,pulse31,effects31} from './spirits31.mjs'
 import {effects} from './catalog.mjs'
 import {stack} from './battle-effects.mjs?pets=1'
@@ -171,7 +171,8 @@ function act40(p,party,enemies,rand,mitigate,a){
       const live=enemies.filter(e=>e.hp>0)
       if(!live.length)break
       for(const foe of targets(live,scope,rand)){
-        if(accuracy<1&&rand()>=accuracy){(event.misses42??=[]).push({cell:foe.cell});continue}
+        const hitChance=aim44(accuracy,foe)
+        if(hitChance<1&&rand()>=hitChance){(event.misses42??=[]).push({cell:foe.cell});continue}
         const guard=mitigate?.guard42?.(foe)||0
         if(guard){
           const rate=bypass?0:Math.max(0,guard-(rates?.cut||0));bypass=false
@@ -254,5 +255,5 @@ export function trigger31(p,party,enemies,rng,mitigate,event,x){
   if(!d)return
   if(hit){hit.damage+=d;hit.spirit31=spirit31}
   else event.hits.push({cell:target.cell,damage:d,spirit31})
- },(target,key)=>stack(c,target,key,()=>0,amount),p.time29||0)
+ },(target,key)=>stack(c,target,key,()=>0,amount),p.time29||0,voidTurns44(c.physique))
 }
