@@ -21,6 +21,23 @@ data.created=true;current=0;document.querySelector('#gate')?.remove();M.hidden=f
   const dexHit=hitRate188(true),delta=stat('悟性')-baseDex
   ensure(fields188[4]==='靈巧 DEX'&&dexHit>baseHit&&Math.abs(dexHit-baseHit-.002*delta)<1e-8,'DEX accuracy')
   ensure(window.test42().rates42[0].hit===dexHit,'cloud DEX accuracy')
+  data.realmIndex=10;data.xp=threshold73(10,8);data.points188=[50,40,0,0,0,0]
+  ensure(grantPoints188()===308&&remain188()===28&&allocated188(0)===40,'legacy excess returned')
+  const before=stat('力量')
+  data.points188[0]=40
+  ensure(stat('力量')===before&&remain188()===28,'old overcap not applied')
+  ensure(row10(fields188[0],0,before,'').includes('disabled'),'full disabled')
+  const old=[panel,save,busy,syncVitals]
+  try{
+   panel=save=syncVitals=()=>{};busy=false
+   train188(0);train188(-2)
+   ensure(data.points188[0]===40&&data.points188[1]===40&&Math.max(...data.points188)===40&&remain188()<2,'auto cap')
+   train188(-1);ensure(remain188()===308,'reset')
+   data.points188[2]=20
+   ensure(vitMagic188()===Math.floor((102+stat('根骨'))/10)&&window.test42().guard37.mdef===defenseRating188(true),'VIT magic')
+   data.form49=30
+   ensure(swiftAttack188(0)===73+stat('身法')&&swiftAttack188(127)===swiftAttack188(0)&&swiftAttack188(146)===0,'physical agility')
+  }finally{[panel,save,busy,syncVitals]=old}
  }finally{[data.form49,data.points188,data.xp,data.realmIndex]=priorDex}
  const projection=window.test42()
  ensure(projection.rates42[0].hit===Math.min(1,hitRate188(true))&&projection.rates42[0].crit===critRate(true),'rates')

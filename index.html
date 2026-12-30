@@ -9886,9 +9886,10 @@ function nextStudy40(i){
 function studyCap(i){return 1800*2**grade2(i)}
 function hpMax(){return Math.round((1+boost31('氣血')/100)*(1+.12*pD(10)+.15*pD(23))*(1+(path44(id49()).hp||0)/100)*(420+Math.round(mod("life79")+stat('根骨')*6+stat('力量')*2)+rank()*165)*(1+.03*passive188(4)))}
 function mpMax(){return Math.round((1+boost31('靈力')/100)*(100+Math.round(mod("mana79")+stat('靈力')*2+stat('神識')*.5)+rank()*16))}
+function swiftAttack188(i){return path44(id49()).swift&&physical188(i)&&!(i>=252&&i<280)?Math.max(0,73+stat('身法')):0}
 function atk(i,wide=false){
  const main=offense188(i)
- return Math.round(main*1.6+gear188(0)+bonus(i)+damageBonus(i)+overflow188())
+ return Math.round(main*1.6+gear188(0)+bonus(i)+damageBonus(i)+overflow188()+swiftAttack188(i))
 }
 let shield45=0,revived45=false,half45=false,rows45=[],embers=[],lastHp45,lastMp45
 function syncVitals(){
@@ -12338,8 +12339,8 @@ function gearUnit10(slot){return slot===0||slot===2?'':'%'}
 function gearPoints10(slot,v){return gearUnit10(slot)?v:points10(v)}
 function value10(x,i=slot30(x)){return x?gearPoints10(x.slot,gearValue(x,i)):0}
 function row10(s,i,v,effect){
- const cost=cost188(data.points188?.[i]||0)
- return '<div class="attr10"><i>'+['力','風','盾','悟','準','識'][i]+'</i><div><b>'+s+'</b><small>'+effect+'</small></div><strong>'+([86,73,102,65,42,58][i]+v)+'</strong><button aria-label="增加'+s+'，消耗'+cost+'點" onclick="train188('+i+')" '+(remain188()<cost?'disabled':'')+'>＋<small>'+cost+'點</small></button></div>'
+ const used=allocated188(i),full=used>=pointCap188,cost=cost188(used)
+ return '<div class="attr10"><i>'+['力','風','盾','悟','準','識'][i]+'</i><div><b>'+s+' ・ '+used+'/'+pointCap188+'</b><small>'+effect+'</small></div><strong>'+([86,73,102,65,42,58][i]+v)+'</strong><button aria-label="'+(full?s+'已滿':'增加'+s+'，消耗'+cost+'點')+'" onclick="train188('+i+')" '+(full||remain188()<cost?'disabled':'')+'>'+(full?'滿':'＋<small>'+cost+'點</small>')+'</button></div>'
 }
 function statUnit10(k,n){return ['drain','cleave','hunt','heal','life79','recover79'].includes(k)?points10(n):n}
 const described10=new WeakMap()
@@ -12444,7 +12445,7 @@ function pathDescription44(id){
  if(a.mana)v.push('施招回靈 10')
  pct('agi','身法');pct('speed','攻速')
  if(a.gust)v.push('風招疾風 +5% 身法，10 秒至多 5 層')
- if(a.swift)v.push('物攻取力量、身法較高值')
+ if(a.swift)v.push('物理攻擊額外加上面板身法，疾風與神行百變生效')
  if(a.repeat)v.push('20% 追加下一招一次')
  if(a.cut)v.push('攻擊招式流血 +1')
  if(a.shatter)v.push('攻擊招式破甲 40% 六秒')
@@ -12465,6 +12466,10 @@ function pathBonus44(id,hp,mp,rank=0){
  if(id===12)return Math.round(hp*(.04+.58*late44(rank)))
  const a=path44(id)
  return Math.round(hp*(a.hpHit||0)/100+mp*(a.mpHit||0)/1000)
+}
+function swiftDelta44(id,agi,base){
+ if(!path44(id).swift)return 0
+ return agi-base+Math.round((Math.max(0,agi-382.5)-Math.max(0,base-382.5))*.25)
 }
 function gust44(x,now,add=false){
  const n=x.gustEnd44>now?x.gust44||0:0
@@ -13107,32 +13112,34 @@ const old188=['力量','身法','根骨','靈力','悟性','神識']
 const desc188=['均衡成長','物理與格擋','致命傷涅槃','敏捷與命中','普攻反擊','施招 25% 下次蓄力減一','流血與低血增傷','固定真傷中毒']
 function clan188(){return legacy188[data.race]??0}
 function stage188(){return 9*rank()+floor73(rank(),data.xp)}
+const pointCap188=40
+function allocated188(i){return Math.min(pointCap188,Math.max(0,Math.trunc(data.points188?.[i]||0)))}
 function cost188(n){return 2+Math.floor(n/10)}
 // Realm 0 is the first playable realm. Derive entitlements, never credit on login.
 function grantPoints188(){
  const r=rank()
  return 12+12*r+2*(8*r+floor73(r,data.xp))
 }
-function remain188(){return grantPoints188()-(data.points188||[]).reduce((s,n)=>s+Array.from({length:n},(_,j)=>cost188(j)).reduce((a,b)=>a+b,0),0)}
+function remain188(){return grantPoints188()-Array.from({length:6},(_,i)=>allocated188(i)).reduce((s,n)=>s+Array.from({length:n},(_,j)=>cost188(j)).reduce((a,b)=>a+b,0),0)}
 function train188(i){
  if(busy)return
- const x=data.points188??=Array(6).fill(0)
+ const x=data.points188=Array.from({length:6},(_,k)=>allocated188(k))
  if(i===-1)x.fill(0)
  else if(i===-2){
   const pref=growth188[clan188()]
   for(let n=Math.floor(remain188()/2);n>0;n--){
-   const j=[0,1,2,3,4,5].filter(k=>remain188()>=cost188(x[k])).sort((a,b)=>pref[b]/(1+x[b])-pref[a]/(1+x[a]))[0]
+   const j=[0,1,2,3,4,5].filter(k=>x[k]<pointCap188&&remain188()>=cost188(x[k])).sort((a,b)=>pref[b]/(1+x[b])-pref[a]/(1+x[a]))[0]
    if(j==null)break
    x[j]++
   }
- }else if(i>=0&&i<6&&remain188()>=cost188(x[i]))x[i]++
+ }else if(Number.isInteger(i)&&i>=0&&i<6&&x[i]<pointCap188&&remain188()>=cost188(x[i]))x[i]++
  syncVitals();save();panel(1,true)
 }
 function plus188(name){
  const i=old188.indexOf(name)
  if(i<0)return 0
  const g=growth188[clan188()][i]
- return Math.floor(stage188()*g/98)+Math.round((data.points188?.[i]||0)*(1+g/10))
+ return Math.floor(stage188()*g/98)+Math.round(allocated188(i)*(1+g/10))
 }
 function gear188(j){return gearValue(worn(j),j)}
 function guardBooks(){
@@ -13204,12 +13211,13 @@ function physical188(i){return !i||/劍|刀|拳|掌|暗器|弓|鎚|槍/.test(art
 function offense188(i){
  const s=stat('力量'),l=stat('靈力')
  if(i&&id49()===38&&moveElement(i)==='雷'&&!physical188(i))return Math.max(s,l)
- return (i>=252&&i<280?Math.max(s,l):physical188(i)?(path44(id49()).swift?Math.max(s,stat('身法')):s):l)
+ return (i>=252&&i<280?Math.max(s,l):physical188(i)?(s):l)
 }
 function passive188(j){return learnedBooks28().filter(i=>bookStage(i)>=j).reduce((sum,i)=>sum+1,0)}
 // VIT and INT use legacy keys 根骨 and 靈力, not the old 悟性 (now DEX).
+function vitMagic188(){return Math.floor(Math.max(0,102+stat('根骨'))/10)}
 function defenseRating188(magic,bonus=stat(magic?'靈力':'根骨')){
- return Math.round(Math.max(0,(magic?65:102)+bonus)*(1+(magic?0:path44(id49()).def||0)/100)*(1+boost31(magic?'魔防':'物防')/100))
+ return Math.round(Math.max(0,(magic?65+vitMagic188():102)+bonus)*(1+(magic?0:path44(id49()).def||0)/100)*(1+boost31(magic?'魔防':'物防')/100))
 }
 function reduction188(magic,rating=defenseRating188(magic)){
  return Math.min(45,(magic?0:8*pD(39))+rating/20+(hasP(119)?20:0)+(hasP(125)?8:0))
@@ -13221,7 +13229,7 @@ function defenseLine188(magic,bonus){
 let abilityBack=0
 function core30(){
  const common=gear188(0)+overflow188()
- return [['ATK 物攻',points10(Math.round(common+1.6*stat('力量')))],['MATK 魔攻',points10(Math.round(common+1.6*stat('靈力')))],['DEF 物防',defenseRating188(false)],['MDEF 魔防',defenseRating188(true)]]
+ return [['ATK 物攻',points10(Math.round(common+1.6*stat('力量')+swiftAttack188(0)))],['MATK 魔攻',points10(Math.round(common+1.6*stat('靈力')))],['DEF 物防',defenseRating188(false)],['MDEF 魔防',defenseRating188(true)]]
 }
 function elementSources30(e){
  return [['器靈',boost31(e)+boost31('屬性')],['詞綴',mod('e79'+e)],['體魄',path44(id49())[e]||0],['套裝',(elementSetBonus(e)-1)*100],['靈獸',(elementSpirit(e)-1)*100],['神骨',elementBone(e)*100],['功法',e==='雷'?rune(7):0]].filter(x=>x[1])
@@ -13285,10 +13293,10 @@ function abilityPage(){
  '<div class="aMain">'+grid(core30())+'</div>'+
  note('物攻與魔攻包含武器、器靈、溢出及力量或悟性加值。招式威力、附傷與目標減傷另計。')+
  grid([['普攻基礎',points10(base)],['命中 HIT',pct(hitRate188()*100)],['閃避 FLEE',pct(dodgeChance()*100)],['攻速 ASPD',num(speed84()/2.07)+' 次／秒'],['玉佩法術增傷',add(gear188(3)*2)],['法寶增傷',add(gear188(5)+gear188(6))]])+
- note('悟性 INT 提升魔攻、魔防及靈力上限。八系增傷另計，物理招式即使有屬性仍採物攻。')+
+ note('每 10 點防禦 VIT 增加 1 魔防，悟性 INT 提升魔攻、魔防及靈力上限。八系增傷另計，物理招式即使有屬性仍採物攻。')+
  head('八系增傷')+'<div class="aGrid">'+Object.keys(colors).map(element).join('')+'</div>'+
  note('點選屬性查看來源。僅試算各系專屬倍率，通用和條件增傷另計。')+
- head('攻擊與暴擊')+grid([['普攻間隔',(2.07/speed84()).toFixed(2)+' 秒'],['普攻暴擊率',pct(actualCrit(0))],['暴擊倍率',pct(critMultiplier(0)*100)],['招式威力下限',pct(stability188()*100)],['物攻加值',points10(Math.round(stat('力量')*1.6))],['魔攻加值',points10(Math.round(stat('靈力')*1.6))],['單體附傷',points10(mod('hunt'))],['範圍附傷',points10(mod('cleave'))],['武器攻擊',points10(gear188(0))],['境界穿透',pct(Math.min(100,mod('pierce')))],['普攻增傷',add(mod('basic79'))],['招式增傷',add(mod('art79'))],['屬性招式',add(mod('spell184'))],['魔法增傷',add(gear188(3)*2)],['全傷裝備',add(gear188(5)+gear188(6))],['首領增傷',add(mod('boss79'))],['高血增傷',add(mod('opening79'))],['半血增傷',add(mod('finish'))],['虛弱增傷',add(mod('weak79'))],['異常機率',pct(chance188()*100)]])+
+ head('攻擊與暴擊')+grid([['普攻間隔',(2.07/speed84()).toFixed(2)+' 秒'],['普攻暴擊率',pct(actualCrit(0))],['暴擊倍率',pct(critMultiplier(0)*100)],['招式威力下限',pct(stability188()*100)],['物攻加值',points10(Math.round(stat('力量')*1.6)+swiftAttack188(0))],['魔攻加值',points10(Math.round(stat('靈力')*1.6))],['單體附傷',points10(mod('hunt'))],['範圍附傷',points10(mod('cleave'))],['武器攻擊',points10(gear188(0))],['境界穿透',pct(Math.min(100,mod('pierce')))],['普攻增傷',add(mod('basic79'))],['招式增傷',add(mod('art79'))],['屬性招式',add(mod('spell184'))],['魔法增傷',add(gear188(3)*2)],['全傷裝備',add(gear188(5)+gear188(6))],['首領增傷',add(mod('boss79'))],['高血增傷',add(mod('opening79'))],['半血增傷',add(mod('finish'))],['虛弱增傷',add(mod('weak79'))],['異常機率',pct(chance188()*100)]])+
  (k<0?'':head('對戰試算・'+plain73(en[k].n))+grid([['普攻傷害',preview(false)],['暴擊傷害',preview(true)],['敵方迴避',pct(100*evade44(en[k],defenseTarget44(k).dodge))],['實際命中',pct(100*aim44(hitRate188(),en[k],defenseTarget44(k).dodge))],['敵方格擋',pct(enemy)],['破擋後',pct(guardAfterBreak(enemy,cut))]])+note('依目前狀態試算單次普攻，未扣敵方減傷，不含追擊。')+(moves.length?head('出戰招式・單擊傷害')+moves.map(moveRow).join('')+note('以目前目標試算非暴擊單段範圍，未扣減傷，不含持續傷害與後續連擊。'):''))+
  head('破擋')+grid([['常駐破擋',pct(cut)],['常駐上限','50%'],['武器',pct(mod('weaponBreak'))],['指環',pct(mod('ringBreak'))],['功法',pct(breakFromBooks())],['上蒼之手',pD(2)?'20%':'未啟用']])+
  moves.filter(breakSkill).map(i=>pair([plain73(skills[i][0])+'・本招破擋',add(breakSkill(i))])).join('')+
@@ -13327,7 +13335,7 @@ function page188(){
  if(tab188===1)return top+btn('傳說圖鑑・器靈六階 ›','codex31()','gearline')+Array.from({length:7},(_,i)=>equippedRow29(i)).join('')+btn('一鍵穿裝','open63(false)','gearline')
  if(tab188===2)return top+partyInfo()+btn('管理寵物','petBook()','action')
  const v=old188.map(stat)
- const effects=['物理攻擊 +'+points10(round188(v[0]*1.6)),'普攻 '+(2070/speed84()/1000).toFixed(2)+' 秒・閃避 +'+(v[1]/10).toFixed(1)+'%', defenseLine188(false,v[2])+'氣血 +'+points10(6*v[2])+'・格擋 '+block188().toFixed(1)+'%',defenseLine188(true,v[3])+'魔攻 +'+points10(round188(v[3]*1.6))+'・靈力 +'+2*v[3],'命中 '+(hitRate188()*100).toFixed(1)+'%・招式最低威力 '+(stability188()*100).toFixed(1)+'%','暴擊 '+critRate().toFixed(1)+'%・異常 '+(chance188()*100).toFixed(1)+'%']
+ const effects=['物理攻擊 +'+points10(round188(v[0]*1.6)+swiftAttack188(0)),'普攻 '+(2070/speed84()/1000).toFixed(2)+' 秒・閃避 +'+(v[1]/10).toFixed(1)+'%', defenseLine188(false,v[2])+'魔防 +'+vitMagic188()+'・氣血 +'+points10(6*v[2])+'・格擋 '+block188().toFixed(1)+'%',defenseLine188(true,v[3])+'魔攻 +'+points10(round188(v[3]*1.6))+'・靈力 +'+2*v[3],'命中 '+(hitRate188()*100).toFixed(1)+'%・招式最低威力 '+(stability188()*100).toFixed(1)+'%','暴擊 '+critRate().toFixed(1)+'%・異常 '+(chance188()*100).toFixed(1)+'%']
  const bone=titleD()
  return top+statsUI(v,effects)+btn('神骨・'+bone,'chooseGift188()','gold action')+'<details><summary>體魄與境界</summary>'+sheet49()+'<div class="box sheet"><h3>'+layer()+'</h3>'+layerLeft()+'<p>累積經驗 '+data.xp+'，經驗條計本層。練皮境起始 12 點，同境每升一層自由點 +2。每突破一境，全屬性 +4%，自由點 +12。</p>'+next188()+'<p>剩餘 '+remain188()+' 點・每提升 10 點增加 1 點消耗</p>'+'<p>普攻基準 '+points10(round188(base122(0,46)))+'</p><p>防禦影響物理減傷，悟性影響魔法減傷。每 20 點增加 1% 對應減傷，含功法加成各最高 45%。首領攻擊只套用 55% 的減傷，重擊套用 20%。</p>'+[data.master,...data.support].map((i,j)=>'<p>'+['主修','輔修一','輔修二'][j]+' '+(i==null?'無':books[i]+' '+bookPct(i)+'%')+'</p>').join('')+'每門分別累積，百分比為各自至臻進度。'+'</div>'+'</details>'
 }
@@ -13735,7 +13743,7 @@ function profileUI(){
 }
 function statsUI(v,effects){
  const total=grantPoints188(),left=remain188()
- return '<div class="budget188"><b>可配 '+left+' 點</b><span>已用 '+(total-left)+' / '+total+' 點</span><small>起始 12 點，同境每升一層 +2 點，突破一境 +12 點。</small></div><div class="statsUI">'+[0,2,1,3,5,4].map((i,j)=>row10(fields188[i],i,v[i],effects[i]).replace(/<i>.*?<\/i>/,'<i class="sealG">'+fields188[i][0]+'</i>')).join('')+'</div><div class="toolsUI">'+btn('✦ 一鍵推薦','train188(-2)','litUI')+btn('↺ 免費重置','train188(-1)')+'</div>'
+ return '<div class="budget188"><b>可配 '+left+' 點</b><span>已用 '+(total-left)+' / '+total+' 點</span><small>起始 12 點，同境每升一層 +2 點，突破一境 +12 點。每項自由配點上限 40，種族成長與裝備等加成另計。</small></div><div class="statsUI">'+[0,2,1,3,5,4].map((i,j)=>row10(fields188[i],i,v[i],effects[i]).replace(/<i>.*?<\/i>/,'<i class="sealG">'+fields188[i][0]+'</i>')).join('')+'</div><div class="toolsUI">'+btn('✦ 一鍵推薦','train188(-2)','litUI')+btn('↺ 免費重置','train188(-1)')+'</div>'
 }
 function studyUI(){
  const moves=[...(data.pendingMoves||data.moves),...(data.nextSlots||data.slots)]

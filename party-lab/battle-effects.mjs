@@ -1,5 +1,5 @@
 import {giftBuff44} from './divine44.mjs'
-import {petEl44,petScale44,thorns44,path44,pathFactor44,pathBonus44,bodyHit44,bodyDefense44,gust44,wardAbsorb44,frostHit44} from './path44.mjs'
+import {swiftDelta44,petEl44,petScale44,thorns44,path44,pathFactor44,pathBonus44,bodyHit44,bodyDefense44,gust44,wardAbsorb44,frostHit44} from './path44.mjs'
 import {discharge44,voidDodge44,voidDamage44,voidTurns44,voidHeal44,voidEvade44,endDaze44,addVolt44,charged44,electric44,daze44,miss44} from './control44.mjs'
 import {cap44,add44,value44,context44,tick44} from './dot44.mjs'
 import {guardedDamage42,shock37,guardCheck37,counter37,spellHits188} from './rules37.mjs'
@@ -120,7 +120,10 @@ export function petAct(p,u,enemies,rng,mitigate,party=[p],now=0){
  const event={pet:id,slot:u.slot,name:ready?titles29[id][u.stage29||0]:'普攻',hits:[]}
  const power=(x,d,primary=false)=>{
    const boost=id===1&&x.hp<=x.max/2?1.2:id===4&&x.dots?.fire?1.25:id===7&&x.weak?1.3:id===13&&primary?1.5:id===16&&charged44(x,now)?1.4:id===19&&x.dots?.poison?1.35:1
-   return Math.round(petScale44(id,c.rank)*(d+u.atk)*(1+(c.kit31?.stats.靈獸攻擊||0)/100)*boost*u.scale*(1+.08*(c.petStyle||0)+(c.rank>=5?.1:0))*(c.petPower?1.09:1)*(1+(c.petRune||0)/100))
+   const base=c.attack+(c.gear?.attack||0)
+   const agi=Math.round(c.agility*(1+.05*gust44(p,now))*(1+giftBuff44(p,'agi',now)))
+   const delta=path44(c.physique).swift?inherit29(0,base+swiftDelta44(c.physique,agi,c.agility),0).atk-inherit29(0,base,0).atk:0
+   return Math.round(petScale44(id,c.rank)*(d+u.atk+delta)*(1+(c.kit31?.stats.靈獸攻擊||0)/100)*boost*u.scale*(1+.08*(c.petStyle||0)+(c.rank>=5?.1:0))*(c.petPower?1.09:1)*(1+(c.petRune||0)/100))
  }
  const hit=(x,d,primary=false)=>{
    const raw=power(x,d,primary)
@@ -202,7 +205,7 @@ export function defend37(e,p,d,rng,emit,name='',mitigate,single=true){
    p.mp=Math.min(p.build.maxMP,p.mp+g.mp)
   }
   const ev={counter:true,guard37:true,name:'格擋反擊',hits:[]}
-  const shock=p.build.physique===4?thorns44(g?.def??102+(p.build.root||0),g?.mdef??65+(p.build.magic||0)):shock37(p.build.physique,power,p.build.root||0)
+  const shock=p.build.physique===4?thorns44(g?.def??102+(p.build.root||0),g?.mdef??65+(p.build.magic||0)+Math.floor(Math.max(0,102+(p.build.root||0))/10)):shock37(p.build.physique,power,p.build.root||0)
   if(shock)for(const foe of (p.build.physique===4&&mitigate?.foes||[e])){
    if(!foe.hp)continue
    const hit=absorb(foe,mitigate?mitigate(foe,shock,p,null,ev.hits):shock)

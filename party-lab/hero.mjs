@@ -1,5 +1,5 @@
 import {giftBuff44} from './divine44.mjs'
-import {path44,gust44,thunderWard44} from './path44.mjs'
+import {path44,gust44,swiftDelta44,thunderWard44} from './path44.mjs'
 import {hitBudget44,voidTurns44,aim44,discharge44,charged44} from './control44.mjs'
 import {bonus31,pulse31,effects31} from './spirits31.mjs'
 import {effects} from './catalog.mjs'
@@ -86,7 +86,7 @@ export function stats(c,a){
   const mult=id?(1+.05*c.rank)*(1+.05*(level-1))*(book?(1+.1*(book.grade-a.grade))*(1+.10*(book.level-1)+.02*book.stage):1):1
   const card=path44(c.physique),baseAtk=c.attack+(c.gear?.attack||0)
   const projected=id?c.rates42?.[id]?.attack44:null
-  const attack=projected??(card.convert&&id&&effects[id]?.[0]==='雷'&&(bone||!/劍|刀|拳|掌|暗器|弓|鎚|槍/.test(school40(c,a)))?
+  const attack=projected!=null?projected+(c.swiftDelta||0):(card.convert&&id&&effects[id]?.[0]==='雷'&&(bone||!/劍|刀|拳|掌|暗器|弓|鎚|槍/.test(school40(c,a)))?
    baseAtk+Math.max(0,Math.round(1.6*((c.magic||0)-(c.strength||0)))):baseAtk)
   const extra=id&&projected==null?(c.gear?.mods?.legacyArt30||0):0
   const base=!id?46+attack:scope==='單體'?power+attack+extra:
@@ -133,7 +133,8 @@ function act40(p,party,enemies,rand,mitigate,a){
   const scope=!id&&kit?.levels.佛怒金蓮!=null?'全體':group37||a.scope==='全體'?(c.single30?'全體轉單體':'全體'):a.scope
   const card=path44(c.physique),gust=gust44(p,p.time29)
   const agi44=Math.round(c.agility*(1+.05*gust)*(1+giftBuff44(p,'agi',p.time29)))
-  const powerStats=card.swift&&agi44!==c.agility?{...c,attack:c.attack+Math.round(1.6*(Math.max(c.strength||0,agi44)-Math.max(c.strength||0,c.agility)))}:c
+  const delta=card.swift&&(!id||(!(id>=147&&id<219||id>=22&&id<30||id>=252&&id<280)&&/劍|刀|拳|掌|暗器|弓|鎚|槍/.test(a.school)))?swiftDelta44(c.physique,agi44,c.agility):0
+  const powerStats=delta?{...c,attack:c.attack+delta,swiftDelta:delta}:c
   const {base,mult,life,mana,school}=stats(powerStats,group37?{...a,scope}:a)
   const event={id,school,hits:[]}
   const repeatDiv=p.repeatDiv44&&c.moves.includes(id)&&id>0&&![3,8,133].includes(id)

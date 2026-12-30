@@ -1,7 +1,7 @@
 import {bodyStrike44,grove44,wardLeft44} from './path44.mjs'
 import {divineTurn44,giftBuff44,giftSpeed44} from './divine44.mjs'
 import {stack,absorb} from './battle-effects.mjs?pets=1'
-import {path44,gust44,thunderWard44} from './path44.mjs'
+import {path44,gust44,swiftDelta44,thunderWard44} from './path44.mjs'
 import {defenses44,charged44,drain44,hard44,resistance44,speed44,shred44} from './control44.mjs'
 import {context44,tick44} from './dot44.mjs'
 import {foeDefense37} from './rules37.mjs'
@@ -157,7 +157,7 @@ function attack(r) {
     for(const [index,p] of r.players.entries()){
       if(!p.hp||p.build.physique!==4)continue
       const g=p.build.guard37
-      const raw=bodyStrike44(g?.def??102+(p.build.root||0),g?.mdef??65+(p.build.magic||0))
+      const raw=bodyStrike44(g?.def??102+(p.build.root||0),g?.mdef??65+(p.build.magic||0)+Math.floor(Math.max(0,102+(p.build.root||0))/10))
       const hits=[]
       for(const e of enemies)if(e.hp){
         const damage=absorb(e,mitigate(e,raw,p,{id:1,school:'體擊術',secondary44:true},hits))
@@ -459,7 +459,7 @@ function recordDrop(p,zone,slot,n){
 function castDiv44(r,p,event,rand,mitigate){
  const c=p.build,id=c.physique,now=r.battleMs,foes=r.fight.enemies,rate=c.rates42?.[0]||{}
  const agi=Math.round(c.agility*(1+.05*gust44(p,now))*(1+giftBuff44(p,'agi',now)))
- const extra=path44(id).swift?Math.round(1.6*(Math.max(c.strength||0,agi)-Math.max(c.strength||0,c.agility))):0
+ const extra=path44(id).swift?swiftDelta44(id,agi,c.agility):0
  const hits=[],misses42=[],atk=c.attack+(c.gear?.attack||0)+extra,max=c.maxHP,mp=c.maxMP
  const name=divineTurn44(p,event.id===0,{
   id,now,foes,rng:rand,rank:c.rank,currentMP:p.mp,hp:p.hp,max,mp,atk,magic:Math.max(1,atk+Math.round(1.6*((c.magic||0)-(c.strength||0)))),def:c.guard37?.def??102+(c.root||0),

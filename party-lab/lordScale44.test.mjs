@@ -62,3 +62,13 @@ test('體擊術每5000毫秒全體結算一次，重連保留剩餘時間，死�
  advance(r,15000)
  assert.equal(strikes().length,2)
 })
+import {swiftDelta44} from './path44.mjs'
+test('神行動態身法補入物理快照一次，保留攻速溢出',()=>{
+ assert.equal(swiftDelta44(30,200,100),100)
+ assert.equal(swiftDelta44(30,600,500),125)
+ assert.equal(swiftDelta44(30,500,500),0)
+ assert.equal(swiftDelta44(43,600,500),0)
+ const c=sample(0),a=arts.get(2)
+ const v={...c,rates42:{2:{attack44:500}}}
+ assert.equal(stats({...v,swiftDelta:100},a).base-stats(v,a).base,100)
+})

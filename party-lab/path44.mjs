@@ -90,7 +90,7 @@ export function pathDescription44(id){
  if(a.mana)v.push('施招回靈 10')
  pct('agi','身法');pct('speed','攻速')
  if(a.gust)v.push('風招疾風 +5% 身法，10 秒至多 5 層')
- if(a.swift)v.push('物攻取力量、身法較高值')
+ if(a.swift)v.push('物理攻擊額外加上面板身法，疾風與神行百變生效')
  if(a.repeat)v.push('20% 追加下一招一次')
  if(a.cut)v.push('攻擊招式流血 +1')
  if(a.shatter)v.push('攻擊招式破甲 40% 六秒')
@@ -111,6 +111,10 @@ export function pathBonus44(id,hp,mp,rank=0){
  if(id===12)return Math.round(hp*(.04+.58*late44(rank)))
  const a=path44(id)
  return Math.round(hp*(a.hpHit||0)/100+mp*(a.mpHit||0)/1000)
+}
+export function swiftDelta44(id,agi,base){
+ if(!path44(id).swift)return 0
+ return agi-base+Math.round((Math.max(0,agi-382.5)-Math.max(0,base-382.5))*.25)
 }
 export function gust44(x,now,add=false){
  const n=x.gustEnd44>now?x.gust44||0:0
