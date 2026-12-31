@@ -1,5 +1,9 @@
 # 萬古仙途｜01 主程式交接
 
+## 2.0.45 Build 185 招式與功法美術（測試）
+
+招式圖一律經 sprite(i)，功法封面經 manualCover。同步更新 index.html、wifi.html 和分段檔。新增 party-lab/art48.cjs，使用 CHROMIUM 指向可用瀏覽器。
+
 ## 2.0.45 Build 185 小地圖與黃玄功法（測試）
 
 只更新 test/2.0.45-manuals。共用規則在 path44.mjs 與 index.html。更新時一併部署雲端戰場與用戶端，並更新 Wi-Fi 分段包。保留舊通關紀錄與覺醒資格。 [黃玄功法表](BOOKS45.md)
