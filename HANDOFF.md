@@ -1,5 +1,9 @@
 # 萬古仙途｜01 主程式交接
 
+## 2.0.45 Build 185 發版紀錄（2026-12-31）
+
+[PR #40](https://github.com/daalt77/wangu-xiantu/pull/40) 已合併 429e3d7。以此取代下方測試分支說明。核對 release.json Build 185 及 Worker /health 2.0.45-team1。
+
 ## 2.0.45 Build 185 我方狀態與效果核對（測試）
 
 單人與雲端角色卡側欄，36 種狀態投影確認。測試分支，尚未合併。
