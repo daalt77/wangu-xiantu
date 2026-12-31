@@ -1,5 +1,9 @@
 # 萬古仙途｜01 主程式交接
 
+## 2.0.45 Build 185 狀態圖示與功法驗證（測試）
+
+僅測試分支。單人及雙人引擎以有無被動對照 115 本黃玄原書。手機三欄測試見 [狀態預覽](docs/status49.png)。
+
 ## 2.0.45 Build 185 招式與功法美術（測試）
 
 招式圖一律經 sprite(i)，功法封面經 manualCover。同步更新 index.html、wifi.html 和分段檔。新增 party-lab/art48.cjs，使用 CHROMIUM 指向可用瀏覽器。
