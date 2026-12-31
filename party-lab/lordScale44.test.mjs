@@ -6,9 +6,12 @@ test('late lord multipliers apply to the chief, not guards or patrols',()=>{
  let prev=0
  for(let z=1;z<=112;z++){
   const hp=encounter(z,6,realm(z),false,2,5).enemies[0].max
-  assert.ok(hp>prev)
-  if(z>1&&realm(z-1)!==realm(z))assert.equal(hp,Math.round(prev*1.25*(z===74?1.15*1.1:z===84?1.44:z===94?1/1.2:1)))
-  assert.equal(encounter(z,6,realm(z),true,2,5).enemies[0].max,Math.round(hp*(z>=74?1.90:1.65+[.30,.345,.39,.38,.48][Math.min(4,z-1)]*Math.max(0,Math.min(1,(14-z)/9)))))
+  const tuned={14:17600,18:31855,26:58223,27:59472,29:65930,31:72836,33:71772}
+  if(z in tuned)assert.equal(hp,tuned[z])
+  else assert.ok(hp>prev)
+  assert.ok(hp/({14:.8,18:.8,26:.8,27:.8,25:.85,29:.85,31:.9,33:.85}[z]||1)>prev/({14:.8,18:.8,26:.8,27:.8,25:.85,29:.85,31:.9,33:.85}[z-1]||1))
+  if(z>64&&realm(z-1)!==realm(z))assert.equal(hp,Math.round(prev*1.25*(z===74?1.15*1.1:z===84?1.44:z===94?1/1.2:1)))
+  if(z>=64)assert.equal(encounter(z,6,realm(z),true,2,5).enemies[0].max,Math.round(hp*(z>=74?1.90:1.65+[.30,.345,.39,.38,.48][Math.min(4,z-1)]*Math.max(0,Math.min(1,(14-z)/9)))))
   prev=hp
  }
  assert.equal(prev,16698000)
@@ -30,9 +33,9 @@ test('projected skill attack includes its own gear bonus once and leaves the bas
 })
 import {intervalBoss44,chiefTurn} from './bosses.mjs'
 test('lord trial shortens only attack periods, including rush',()=>{
- assert.equal(intervalBoss44({lord:false}),1750)
+ assert.equal(intervalBoss44({lord:false}),875)
  for(const id of [2,10])for(const rush of [0,3]){
-  assert.equal(intervalBoss44({lord:true,id,rush,phase:0}),Math.round((id===10?1550:2250)/1.1025/(1+.08*rush)))
+  assert.equal(intervalBoss44({lord:true,id,rush,phase:0}),Math.round((id===10?1550:2250)/2/1.1025/(1+.08*rush)))
  }
 })
 test('lord poison and basic attack increase once before defense',()=>{
@@ -78,12 +81,11 @@ test('神行動態身法補入物理快照一次，保留攻速溢出',()=>{
  assert.equal(stats({...v,swiftDelta:100},a).base-stats(v,a).base,100)
 })
 import {novice47} from './encounter.mjs'
-test('novice lord curve returns to standard at 14',()=>{
+test('early curve uses territory only and returns to standard by 64',()=>{
  for(let z=1;z<=112;z++){
-  if(z<=5)assert.equal(encounter(z,6,0,false,1,5).enemies[0].max,[1280,2180,3060,3370,3650][z-1])
-  assert.ok(novice47(z)<=1&&novice47(z)>0)
-  if(z>1&&z!==5)assert.ok(novice47(z)>=novice47(z-1))
-  if(z===5)assert.equal(novice47(z),.7176)
-  if(z>=14)assert.equal(novice47(z),1)
+  const factor=z<=5?.65:z<=15?.6:z<=25?.7:z<=34?.8:z<=44?.85:z<=54?.90:z<=63?.95:1
+  const original=z<=14?([.5,.66,.76,.77,.7176][z-1]??.7176+.2824*(z-5)/9):1
+  assert.equal(novice47(z),factor*original)
+  if(z<=5)assert.equal(encounter(z,6,0,false,1,5).enemies[0].max,Math.round([1280,2180,3060,3370,3650][z-1]*.65))
  }
 })

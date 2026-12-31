@@ -8,7 +8,7 @@ export const effects29=[
 '治療氣血比例最低者|治療全隊|全隊治療並持續回血',
 '兩敵30%感電|四擊40%感電|六擊50%感電，對感電增傷40%',
 '單體點燃2層|三敵點燃3層|全體點燃4層，燃燒增傷30%八秒',
-'主人嘲諷4秒，敵傷+10%、防禦−15%|主人嘲諷6秒，敵傷+10%、防禦−25%|主人嘲諷8秒，敵傷+10%、防禦−35%',
+'主人嘲諷8秒，敵傷+10%、防禦−15%|主人嘲諷12秒，敵傷+10%、防禦−25%|主人嘲諷16秒，敵傷+10%、防禦−35%',
 '主人淨化一項|全隊淨化一項|全隊淨化，免疫異常三秒',
 '單體易傷|三敵易傷|全體易傷','二連斬，主人暴擊+10%六秒|四連斬，主人暴擊+15%八秒|六連斬，暴擊+20%、暴傷+30%十秒',
 '主人15%護盾|全隊20%護盾|全隊25%護盾，反傷15%',
@@ -76,7 +76,7 @@ export function cast29(c){
    if(i===25&&l===2)status(x,'break',6000)
   }break
  case 4:each(x=>{attack(x);dot(x,'fire',n);if(l===2)x.flame29=now+8000});break
- case 5:f.forEach(x=>c.taunt(x,4000+2000*l,.15+.1*l));break
+ case 5:f.forEach(x=>c.taunt(x,8000+4000*l,.15+.1*l));break
  case 6:(l?party:[p]).forEach(x=>c.clean(x,l===2));if(l===2)group('immune',1,3000);break
  case 7:each(x=>{attack(x,60);status(x,'weak',5000)});break
  case 9:group('shield',.15+.05*l,10000,l?party:[p]);if(l===2)group('reflect',.15);break
@@ -103,6 +103,6 @@ export function cast29(c){
 }
 
 export function inherit29(hp,attack,mp){
- return {hp:Math.round(Math.max(0,hp)*.15),atk:Math.round(Math.max(0,attack)*.12),heal:Math.round(Math.max(0,mp)*.10)}
+ return {hp:Math.round(Math.max(0,hp)*.25),atk:Math.round(Math.max(0,attack)*.18),heal:Math.round(Math.max(0,mp)*.15)}
 }
-export function growth29(l){return [1,1.20,1.45][l]??1}
+export function growth29(l){return [1,1.35,1.70][l]??1}

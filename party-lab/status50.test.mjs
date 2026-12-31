@@ -23,8 +23,8 @@ test('王重傷、禁療、霸體實際改變治療與狀態',()=>{
  const r=fight(),b=r.fight.boss,e=r.fight.enemies[0]
  e.hp=e.max/2
  const hp=r.players.map(p=>p.hp);for(const p of r.players)p.hp=0
- const full=structuredClone(r),half=structuredClone(r);half.fight.boss.wound=1000;act50(full,4);act50(half,4);assert.equal(full.fight.enemies[0].hp-half.fight.enemies[0].hp,400000)
- b.stop=1000;act50(r,4);assert.equal(full.fight.enemies[0].hp-e.hp,800000)
+ const full=structuredClone(r),half=structuredClone(r);half.fight.boss.wound=1000;act50(full,4);act50(half,4);assert.equal(full.fight.enemies[0].hp-half.fight.enemies[0].hp,50000)
+ b.stop=1000;act50(r,4);assert.equal(full.fight.enemies[0].hp-e.hp,100000)
  r.players.forEach((p,i)=>p.hp=hp[i])
  b.protect=1000;act50(r,21);assert.deepEqual(b.bad,{})
  b.protect=0;act50(r,21);assert.ok(b.bad.poison&&b.bad.curse)

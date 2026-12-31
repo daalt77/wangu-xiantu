@@ -60,7 +60,7 @@ export function idle(r, ms) {
   // Carry fractional experience across offline periods.
   for(const p of r.players) {
     p.xpDust+=ms*(12+r.zone-1+r.pass)*(realm(r.zone)>=1?.9:1)
-    p.goldDust+=ms*6*(2+realm(r.zone))
+    p.goldDust+=ms*12*(2+realm(r.zone))
     p.lootDust+=ms
     p.xp+=Math.floor(p.xpDust/150000)
     p.stones+=Math.floor(p.goldDust/90000)
@@ -73,7 +73,7 @@ export function idle(r, ms) {
         books[key]=(books[key]||0)+n
         let sand=0,drops=0
         for(let i=0;i<n;i++){
-          for(let j=0;j<6;j++)if(Math.random()<.01)sand++
+          for(let j=0;j<6;j++)if(Math.random()<.01)sand+=3
           if(Math.random()<.08)drops++
         }
         p.sand30=(p.sand30||0)+sand
@@ -92,12 +92,12 @@ const drops41=[
  [.15,.01/.15/100,.10,.04],[1,.001,.10,.08],[1,.005,.15,.10],[.10,1,1,.05]
 ]
 function sandRoll41(type,n,rand){
- if(type===2||type===6)return rand()<.5?5+Math.floor(rand()*6):0
- if(type===1)return rand()<.15?2+Math.floor(rand()*3):0
- if(type===4)return rand()<.05?1+Math.floor(rand()*2):0
- if(type===5)return rand()<.1?2+Math.floor(rand()*2):0
+ if(type===2||type===6)return rand()<.5?3*(5+Math.floor(rand()*6)):0
+ if(type===1)return rand()<.15?3*(2+Math.floor(rand()*3)):0
+ if(type===4)return rand()<.05?3*(1+Math.floor(rand()*2)):0
+ if(type===5)return rand()<.1?3*(2+Math.floor(rand()*2)):0
  let total=0
- for(let i=0;i<n;i++)if(rand()<(type===3?.02:.01))total++
+ for(let i=0;i<n;i++)if(rand()<(type===3?.02:.01))total+=3
  return total
 }
 export function nextWave(r) {
@@ -116,7 +116,7 @@ export function nextWave(r) {
     if(slot&&k===0)e.chief=true
     if(mode&&k===0)e.special45=true
     const span=(1800+k*115)*1.15
-    e.period=e.wait=teamPeriod33(mode&&k===0?2150:k===0&&slot?(slot===6?Math.round((r.fight.rite===10?1550:2250)/1.1025):1750):Math.round(span*(k>0&&slot===6&&r.zone===1?1.2:1)),r.players.length===2,slot||mode)
+    e.period=e.wait=teamPeriod33(mode&&k===0?1075:k===0&&slot?(slot===6?Math.round((r.fight.rite===10?1550:2250)/2/1.1025):875):Math.round(span*(k>0&&slot===6&&r.zone===1?1.2:1)),r.players.length===2,slot||mode)
   }
   for(const p of r.players) {
     if(p.nextSequence){
@@ -155,6 +155,7 @@ function attack(r) {
     if(r.events.length>20)r.events.shift()
   }
   const b=r.fight.boss,chief=enemies[0]
+  if(b?.lord)b.zone48??=r.zone
   const mitigate=(e,d,p,a,hits,crit=false)=>{
 
    const now=r.battleMs
@@ -185,7 +186,7 @@ function attack(r) {
   }
   mitigate.slot44=p=>r.players.indexOf(p)
   const defense=e=>boardStats46(e,monster44(r.zone,r.fight.realm,slot,r.fight.special41,enemies.indexOf(e),enemies.length,e.title),r.battleMs)
-  mitigate.monster=defense;mitigate.novice=slot===6?novice47(r.zone):1
+  mitigate.monster=defense;mitigate.earlyBoss48=r.fight.realm<=3;mitigate.novice=slot===6?novice47(r.zone):1
   mitigate.petAgi44=p=>Math.round((p.build.agility||0)*(1+.05*gust44(p,r.battleMs))*(1+giftBuff44(p,'agi',r.battleMs)))
   for(const e of enemies){
    e.now47=r.battleMs

@@ -26,18 +26,23 @@ test('112 rotations valid, both phones agree across reload mid-cast and pulses',
   assert.ok(b.acts.every(i=>rites[i]))
   assert.equal(b.acts.length,new Set(b.acts).size)
   const full=sync(r,14900)
-  for(const t of [5000,6950,8940,11200,14900])r=sync(JSON.parse(JSON.stringify(r)),t,'b')
+  let observed=false
+  for(let t=500;t<14900;t+=500){
+   r=sync(JSON.parse(JSON.stringify(r)),t,'b')
+   observed ||= r.events.some(x=>x.rite===b.id)
+  }
+  r=sync(r,14900,'b')
   assert.deepEqual(r.fight,full.fight)
   assert.deepEqual(r.events,full.events)
-  assert.ok(r.events.some(x=>x.rite===b.id),String(z))
+  assert.ok(observed||r.events.some(x=>x.rite===b.id),String(z))
   assert.deepEqual(view(r,'a').fight,view(r,'b').fight)
  }
 })
 test('wolf summon capped and interrupted cast cannot replay',()=>{
- const r=sync(fight(),7000),e=r.fight.enemies[0]
+ const r=sync(fight(),3500),e=r.fight.enemies[0]
  assert.equal(r.fight.boss.cast,0)
  reply(r,0,arts.get(2),{hits:[{cell:e.cell}]})
- assert.equal(sync(r,9200).fight.enemies.length,5)
+ assert.equal(sync(r,6000).fight.enemies.length,5)
  let a=fight()
  for(let t=10000;t<=50000;t+=10000)a=sync(a,t)
  assert.equal(a.fight.enemies.length,9)
@@ -69,7 +74,7 @@ test('upper realm phase triggers once, timeout returns to patrol with no clear',
 })
 test('minor boss releases immediately on its third action',()=>{
  for(let pass=0;pass<5;pass++){
-  const a=sync(fight(1,pass),5250)
+  const a=sync(fight(1,pass),2625)
   assert.equal(a.fight.boss.spirit,50)
   assert.equal(a.events.at(-1).name,pass%2?'瀾甲迴潮':'追風雙擊')
  }

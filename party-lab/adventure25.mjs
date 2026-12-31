@@ -1,3 +1,4 @@
+const artZone48=[1,2,3,22,29,30,43,44,57,58,71,72,85,86,99,100,4,5,6,23,31,32,45,46,59,60,73,74,87,88,101,102,7,8,9,24,33,34,47,48,61,62,75,76,89,90,103,104,10,11,12,25,35,36,49,50,63,64,77,78,91,92,105,106,13,14,15,26,37,38,51,52,65,66,79,80,93,94,107,108,16,17,18,27,39,40,53,54,67,68,81,82,95,96,109,110,19,20,21,28,41,42,55,56,69,70,83,84,97,98,111,112]
 import {divine44} from './divine44.mjs'
 import {defenses44,evade44} from './control44.mjs'
 import {css} from './online21.mjs?v=25'
@@ -347,7 +348,7 @@ function draw26(root,arena,v,api){
    n.firstChild.textContent=e.title
    if(!i&&v.fight.slot){
     const img=document.createElement('img');img.className='boss26'
-    img.src=v.fight.slot===6?'./領地王立繪/'+e.title+'.webp':'./關卡王立繪/'+String(v.zone).padStart(3,'0')+'-0'+v.fight.slot+'-'+e.title+'.webp'
+    img.src=v.fight.slot===6?'./領地王立繪/'+e.title+'.webp':'./關卡王立繪/'+String(artZone48[v.zone-1]).padStart(3,'0')+'-0'+v.fight.slot+'-'+e.title+'.webp'
     img.onerror=()=>img.remove();field.append(img)
     n.style.gridArea='1 / 1 / 2 / -1'
     n.classList.add('chief36')

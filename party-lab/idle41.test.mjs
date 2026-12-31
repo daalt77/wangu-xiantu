@@ -23,7 +23,7 @@ test('ordinary patrol: identical offline pace, independent sand and coupled gear
   idle({players:[p],zone:1,pass:0},ms);ctx.idleLoot41(ms/1000)
  }
  assert.deepEqual(log,['normal',.25,'gear','normal'])
- assert.equal(p.books33['normal:0'],2);assert.equal(p.sand30,1);assert.equal(data.mat,1)
+ assert.equal(p.books33['normal:0'],2);assert.equal(p.sand30,3);assert.equal(data.mat,3)
  assert.equal(p.drops,1);assert.equal(p.loot['1-0'],1);assert.equal(a.length+b.length,0)
 })
 test('cold start and no wins',()=>{

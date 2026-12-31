@@ -12,7 +12,7 @@ test('release file matches page, build and Worker',()=>{
 })
 function setup(){
  const data={knownBooks:[],crowns:[],adventure25:{}},won=[]
- const ctx={data,trail:[0,1,18],library:Array.from({length:162},(_,id)=>({id,grade:id<64?0:id<96?1:id<112||id===133?2:3})),gainBook(id){won.push(id);data.knownBooks.push(id)},pages28(){},won}
+ const ctx={data,trail:Array.from({length:112},(_,i)=>i),recent33(){},library:Array.from({length:162},(_,id)=>({id,grade:id<64?0:id<96?1:id<112||id===133?2:3})),gainBook(id){won.push(id);data.knownBooks.push(id)},pages28(){},won}
  vm.runInNewContext(html.slice(html.indexOf('function pool187('),html.indexOf('function lordInfo187(')),ctx)
  return ctx
 }
@@ -33,7 +33,7 @@ test('no extra book on dry streak or legacy pity',()=>{
 test('cloud replays, fixed grant and independent rolls',()=>{
  function run(session){
   const x=setup(),v={session,books33:{'lord:18':1,'stage:1':150}}
-  x.cloudBooks33({},v);assert.equal(x.won[0],133)
+  x.cloudBooks33({},v);assert.equal(x.won[0],133);assert.equal(x.data.mat??0,0)
   const old=x.won.slice();x.cloudBooks33(x.data.adventure25,v);assert.deepEqual(x.won,old)
   return old
  }

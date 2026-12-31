@@ -1,5 +1,9 @@
 # 萬古仙途｜01 主程式交接
 
+## 2.0.48 Build 188（2027-01-01）
+
+以 2.0.47 e3ef9b7 為基底。index.html、wifi.html、分段包、release.json 和 Worker 2.0.48-team1 同步。七界順推按有效不重複首通數換算，保留已得獎勵、角色、好友與隊伍。維護時保留 route48 遷移及舊美術索引。詳見 BALANCE、BUGS 和 TODO。
+
 ## 2.0.47 Build 187（2026-12-31）
 
 部署入口 index.html、wifi.html 及分段檔，Worker 2.0.47-team1，協定不變。[PR #42](https://github.com/daalt77/wangu-xiantu/pull/42) 已合併 3d27454。正式入口與 Wi-Fi 入口均已載入 2.0.47 登入頁，release.json Build 187，Worker /health 2.0.47-team1。
