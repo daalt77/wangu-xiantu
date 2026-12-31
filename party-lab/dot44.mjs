@@ -104,10 +104,16 @@ export function pulsePoison47(d,now,x){
 export function bossRes47(b,phys,now,guards=0,el='',hit=true){
  if(!b?.traits)return 0
  const has=i=>b.traits.includes(i)
- let pts=b.pulses?(b.cast===10?65:80):0
+ if([27,32].includes(b.zone48)){
+  const armor=phys&&has(15)?10:0
+  const cycle=has(25)&&phys===(Math.floor(now/8000)%2===0)?10:0
+  return Math.min(20,armor+cycle+(b.pulses?10:0))
+ }
+ const early=b.zone48>=1&&b.zone48<=34
+ let pts=b.pulses?(early?25:b.cast===10?65:80):0
  if(phys)pts+=((has(10)||has(26))?30:0)+(has(15)?50:0)
- if(has(25)&&phys===(Math.floor(now/8000)%2===0))pts+=80
- if(has(22))pts+=20*Math.min(3,guards)
+ if(has(25)&&phys===(Math.floor(now/8000)%2===0))pts+=early?25:80
+ if(has(22))pts+=((b.t??b.r)<=2?5:20)*Math.min(3,guards)
  if(has(16)&&el){
   if(hit){b.same=b.last===el?Math.min(4,(b.same||0)+1):0;b.last=el}
   if(b.last===el)pts+=12*(b.same||0)

@@ -17,8 +17,17 @@ export function depth(n,slot){
 }
 const patrolCells=[[],[7],[6,8],[7,3,5],[6,8,3,5],[6,7,3,5,1],[6,3,5,1,7,8],[6,3,5,1,7,8,0]]
 // zone is always a 1-based route number. slot 0 = patrol, 1..5 = pass, 6 = lord.
-export function novice47(z){return z<=14?([.50,.66,.76,.77,.7176][z-1]??(.7176+.2824*(z-5)/9)):1}
-function hp47(z,m){
+export function novice47(z){return early48(z,false)*(z<=14?([.50,.66,.76,.77,.7176][z-1]??(.7176+.2824*(z-5)/9)):1)}
+function early48(z,isHP){
+ if(z<=5)return .65
+ if(z<=10)return isHP?.55:.60
+ if(z<=15)return isHP?.50:.60
+ if(z<=25)return isHP?.65:.70
+ if(z<=34)return isHP?.75:.80
+ return z<=44?.85:z<=54?.9:z<=63?.95:1
+}
+function hp47(z,m){return z===16?Math.round(32000*m):Math.round(early48(z,true)*baseHP48(z,m)*([14,18,26,27].includes(z)?.8:[25,29,33].includes(z)?.85:z===31?.9:1))}
+function baseHP48(z,m){
  if(z<=14){
   const single=[1280,2180,3060,3370,3650][z-1]??Math.round(3650*(44000/3650)**((z-5)/9))
   return Math.round(single*(m===1?1:m+[.30,.345,.39,.38,.48][Math.min(4,z-1)]*Math.min(1,(14-z)/9)))
@@ -73,5 +82,5 @@ export function encounter(zone,slot,rank,paired,pets,pass,size=6,special41=0){
     return {title,cell,max,hp:max,force,basic:teamAttack28(basic,paired,slot||special41)}
   })
   const units=(boss?17:cells.length)+(special41?5:0)+r
-  return {...(special41?{special41}:{}),map,name,slot,rite,enemies,realm:r,xp:7+zone+pass+Math.max(0,Math.min(6,units)-2),stones:6*units}
+  return {...(special41?{special41}:{}),map,name,slot,rite,enemies,realm:r,xp:7+zone+pass+Math.max(0,Math.min(6,units)-2),stones:12*units}
 }

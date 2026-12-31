@@ -57,4 +57,4 @@ test('paired patrols, minibosses and lords scale HP and attack without changing 
   }
  }
 })
-test('玉髓礦脈雙人領地王氣血',()=>assert.equal(encounter(24,6,1,true,2,5).enemies[0].max,125400))
+test('玉髓礦脈雙人領地王氣血',()=>assert.equal(encounter(24,6,1,true,2,5).enemies[0].max,Math.round(125400*.65)))

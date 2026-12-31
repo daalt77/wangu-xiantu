@@ -1,3 +1,27 @@
+const oldMaps48=[0,1,2,16,17,18,32,33,34,48,49,50,64,65,66,80,81,82,96,97,98,3,19,35,51,67,83,99,4,5,20,21,36,37,52,53,68,69,84,85,100,101,6,7,22,23,38,39,54,55,70,71,86,87,102,103,8,9,24,25,40,41,56,57,72,73,88,89,104,105,10,11,26,27,42,43,58,59,74,75,90,91,106,107,12,13,28,29,44,45,60,61,76,77,92,93,108,109,14,15,30,31,46,47,62,63,78,79,94,95,110,111]
+function progress48(o){
+ return Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[k.replace(/^(\d+)(?=-|$)/,(_,z)=>oldMaps48.includes(+z)?oldMaps48.indexOf(+z):z),v]))
+}
+function migrate48(d){
+ if(!d||d.route48)return
+ const n=new Set((d.crowns||[]).filter(z=>oldMaps48.includes(z))).size
+ d.crowns=Array.from({length:n},(_,i)=>i)
+ const old=oldMaps48[n],partial=Math.min(5,d.passes74?.[old]||0)
+ for(const k of ['passes74','bounties','plots'])if(d[k])d[k]=progress48(d[k])
+ d.passes74=Object.fromEntries(d.crowns.map(i=>[i,5]))
+ if(n<112)d.passes74[n]=partial
+ d.zone=Math.min(n,111)
+ if(d.path186)d.path186={...d.path186,z:d.zone,stage:partial}
+ if(d.adventure25?.progress)d.adventure25.progress=progress48(d.adventure25.progress)
+ d.route48=true
+}
+function resume48(room){
+ if(!room||room.route48)return room
+ for(const p of room.players||[room])if(p.progress)p.progress=progress48(p.progress)
+ if(room.fight)room.fight.map=room.zone-1
+ room.route48=true
+ return room
+}
 import {maxZone47,step,view,nextWave,idle} from './room.mjs'
 import {character} from './character.mjs'
 import route from './route.mjs'
@@ -6,6 +30,7 @@ export function buildFromRecord(uid,record,projection){
  const a=JSON.parse(record.state),c=projection
  requireOK(record.schema===248&&a.base248===record.revision&&c?.revision===record.revision,'changed')
  requireOK(c.unlocked?.length<=7&&Object.keys(c.stages||{}).length<=48&&Object.keys(c.mods||{}).length<=40)
+ migrate48(a)
  const build=character(uid,{owner:uid,record,calculated:c})
  // Save XP already includes the acknowledged portion of this session.
  const credited=a.adventure25?.xp??0
@@ -33,7 +58,7 @@ export function command(sql,uid,input,kit,time,random){
  if(member&&action!=='open')requireOK(code===member&&!starting,'reopen')
  if(!member)requireOK(starting,'reopen')
  const row=sql.exec('SELECT state,updated FROM battles WHERE code=?',id).toArray()[0]
- let r=row&&JSON.parse(row.state)
+ let r=row&&resume48(JSON.parse(row.state))
  const now=Math.max(time,r?.at||0)
  if(action==='open')return {...view(r,uid),code:id}
  if(starting){
@@ -93,13 +118,13 @@ export function command(sql,uid,input,kit,time,random){
   sql.exec('DELETE FROM battles WHERE code=?',id)
  }else{
   if(starting)sql.exec('INSERT INTO active(uid,code) VALUES(?,?)',uid,id)
-  sql.exec('INSERT INTO battles VALUES(?,?,?) ON CONFLICT(code) DO UPDATE SET state=excluded.state,updated=excluded.updated',id,JSON.stringify(next),now)
+  sql.exec('INSERT INTO battles VALUES(?,?,?) ON CONFLICT(code) DO UPDATE SET state=excluded.state,updated=excluded.updated',id,JSON.stringify({...next,route48:true}),now)
  }
  return {...view(next,uid),code:id}
 }
 
 function receipt(r,p){
- return {session:p.session,online41:p.online41||{},idleForge41:p.idleForge41||0,study40:p.practice40||{},books33:p.books33||{},training31:p.training31||{},sand30:p.sand30||0,teamClears28:p.teamClears28||0,zone:r.zone,progress:p.progress,loot:p.loot||{},xp:p.xp,stones:p.stones,drops:p.drops,closed:r.closed}
+ return {route48:true,session:p.session,online41:p.online41||{},idleForge41:p.idleForge41||0,study40:p.practice40||{},books33:p.books33||{},training31:p.training31||{},sand30:p.sand30||0,teamClears28:p.teamClears28||0,zone:r.zone,progress:p.progress,loot:p.loot||{},xp:p.xp,stones:p.stones,drops:p.drops,closed:r.closed}
 }
 // Separate Durable Object from the sandbox. A terminal receipt survives disband
 // even when the other member is offline or the response is lost.
@@ -108,7 +133,7 @@ export function official(sql,uid,input,kit,time,random){
  requireOK(typeof session==='string'&&/^[a-f0-9-]{36}$/.test(session))
  const done=sql.exec('SELECT receipt FROM settlements WHERE uid=? AND session=?',uid,session).toArray()[0]
  if(done){
-  const final=JSON.parse(done.receipt)
+  const final=resume48(JSON.parse(done.receipt))
   // Freeze catch-up once, so a retry can't credit a second interval.
   if(final.closedAt!=null&&!final.empty&&final.resumedAt==null){
    const elapsed=Math.max(0,Math.min(86400000,time-final.closedAt))
@@ -129,7 +154,7 @@ export function official(sql,uid,input,kit,time,random){
   requireOK(kit?.allowed&&kit.session===session&&['create','join'].includes(action),'changed')
   kit={...kit,formal:true}
  }else{
-  const stored=JSON.parse(row.state),me=stored.players.find(p=>p.uid===uid)
+  const stored=resume48(JSON.parse(row.state)),me=stored.players.find(p=>p.uid===uid)
   requireOK(me?.session===session,'changed')
   if(['create','join','cancel'].includes(action))throw Error('reopen')
   // An acknowledged sync may be retried after its response was lost. Read only.

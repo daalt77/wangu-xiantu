@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.47</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.48</title><style>
 #foes.hasMiniD{position:relative}
 #foes.hasMiniD::before{content:"";position:absolute;inset:1% 16% 33.6%;background:var(--miniD) center bottom/contain no-repeat;pointer-events:none;z-index:1;filter:drop-shadow(0 4px 4px #080811cc) drop-shadow(0 0 6px #ffc46270);animation:miniBreathD 3.6s ease-in-out infinite;transform-origin:bottom center;transition:opacity .35s}
 #foes.hasMiniD.downMiniD::before{opacity:0}
@@ -1955,7 +1955,7 @@ const Party246=(()=>{
   if(state?.passes){
    try{cleared=num(JSON.parse(state.passes)?.[z])}catch{}
   }
-  return {xp:(tier(z)>=1?.9:1)*(12+routeIndex101(z)+Math.min(5,cleared))/150,g:(2+tier(z))/15,d:1/900}
+  return {xp:(tier(z)>=1?.9:1)*(12+routeIndex101(z)+Math.min(5,cleared))/150,g:2*(2+tier(z))/15,d:1/900}
  }
  // Only count real breaks in combat. A slow transaction is not a break.
  let breaks=[]
@@ -2910,13 +2910,14 @@ function eraseConfirmed(n){
 }
 
 // Keep this release identifier in sync with release.json when publishing.
-const gameRelease={build:187,version:'2.0.47',title:'雲端戰場'}
+const gameRelease={build:188,version:'2.0.48',title:'雲端戰場'}
 let latestRelease=null,checkingRelease=false,lastReleaseCheck=0
 function releaseNotes(){
  const next=latestRelease
  show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
+ '<h3>2.0.48 ・ 七界順行</h3><p>依七界順序推進，原通關數與獎勵保留。調整前期領地王、靈獸、靈石及凝靈砂收益，修正背包顯示。</p>'+
  '<h3>2.0.47 ・ 體魄與抗性</h3><p>劍體直擊吸血5%，劍系道體暴擊額外吸血15%。混元體偷取靈力，生命長河改消耗40%氣血。新增無量靈海經，調整領地王、穿透與獨立毒抗。</p>'+
  '<h3>2.0.46 ・ 戰場同步與裝備比較</h3><p>點冒險上方領地名稱開啟七界山河圖。重連保留戰場畫面，裝備推薦核對實際面板增減。</p>'+
  '<h3>2.0.45 ・ 功法調整</h3><p>金身護道滿盾爆裂。虛天星杖經更名為長河經，千蠱毒經升為天品。雲霄天音經、太清御風經與離火千羽錄更新被動。</p>'+
@@ -3845,12 +3846,29 @@ function save(){syncVitals();notifyLoot();return storeSlot()}
 let phoenixUsed=false
 function stageCount76(z=data.zone){return 5}
 function cleared74(z=data.zone){return data.passes74?.[z]||0}
-const miniNamesD=["裂牙山豬", "赤瞳妖猴", "青鱗巨蟒", "鐵背熊妖", "噬月狼將", "銜燈雀", "酒甕狸", "瓦脊獒", "煙火傀儡", "燼尾舞姬", "掃階鶴", "偷丹猿", "松針鹿", "殘劍弟子", "白眉執劍使", "引燈蛾", "紙傘魅", "巷尾黑貓", "剪影刀客", "掌燈判官", "霜枝兔", "月斑豹", "泣露花妖", "啼月鴞", "銀角林守", "啃橋獺", "渡口水鬼", "背槳龜", "斷索鉤客", "沉舟渡使", "盜參鼠", "蘿葉螳", "何首烏精", "藥藤蟒", "瘴毒藥師", "響石蟹", "擊磬猿", "回聲蝠", "晶簇石人", "震谷錘將", "飛崖蜥", "腐草蠍", "吐瘴蟾", "百足藥傀", "毒羽崖主", "桅頂鷗", "船蛀蟲", "寄錨蟹", "破帆海盜", "幻市港督", "枝角蝦", "海葵精", "珠甲蚌", "叉浪鮫兵", "礁冠潮姬", "食骨鰻", "油燈魚", "肋甲鯊", "吹骨鮫人", "聽鯨祭司", "銅舌蟲", "鐘耳猿", "守臺石獅", "撞鐘力士", "鳴鐸監使", "火星鼠", "鐵鉗蟹", "爐心火靈", "焦甲鐵匠", "拔爐牛將", "吞砂蜥", "磁刺蝟", "鐵羽隼", "滾砂穿山甲", "引磁刀衛", "銀蹄羊", "鈴尾獒", "星鬃馬", "套索騎手", "逐月牧首", "井底蠍", "泉眼龜", "蜃影駝", "斷水劍客", "瀚海驛使", "循鈴狐", "負箱駝", "劫道沙匪", "鎖鏈禿鷲", "駝隊旗主", "食髓犬", "骨翼鴉", "拼骨犀", "牽魂巫師", "荒原骨將", "殘角羊", "撞營豬", "獸皮鼓手", "角盾蠻兵", "獨角督軍", "石陣蜥", "磁雷鷹", "抱塔猿", "六稜陣傀", "鎮塔魔衛", "銜箭雁", "烽燧獒", "斷戟騎兵", "風弩校尉", "守關狼帥", "銜錢鼠", "面攤鬼", "寄傘狐", "鬼秤商人", "收魂市令", "啃玉鼠", "髓晶螳", "掘脈甲獸", "負礦石傀", "碧甲礦監", "逆游鯉", "飛潮鰩", "懸瀑蛟", "倒流術士", "逆浪島主", "蓮瓣甲蟲", "金箔猴", "捧珠石僧", "六臂銅傀", "護殿明王", "赤蹄麂", "涉水犀", "狩灘鱷", "投矛獵手", "烈蹄渡將", "食灰鴉", "烽火犬", "焚旗騎士", "焦土旗妖", "斷隘凰衛", "探哨猴", "鐵索山獒", "滾木力士", "雙斧寨匪", "黑風寨主", "攀桅猿", "破網鯊", "鉤索水寇", "千帆舵手", "龍首盟督", "齧骨鼠", "骨門獅", "盾肋骷兵", "白骨工匠", "城闕骨侯", "銜珠墓貂", "墓繭蛛", "守陵石俑", "抬棺鬼卒", "玄棺侍郎", "霞紋蛇", "岩晶雀", "丹火蝠", "七彩晶傀", "赤壁凰使", "偷糧鼠", "水輪獺", "碾石驢", "旋刃磨工", "千鈞坊主", "探雨蛙", "雷翅鷗", "擊礁蟹", "喚雨鼓師", "雷潮祭使", "旋角螺", "彩鰭魚", "響貝蝦", "吹螺樂師", "珠宮城主", "噬鎖獸", "盤鏈蛇", "鐵閘巨人", "雙鉤刑官", "鎖龍都尉", "煤甲蜥", "澆金蟒", "廢刃傀", "儲火鑄師", "熔金監造使", "奔日鹿", "炙草獅", "追光鷹", "日輪弓手", "暮陽騎將", "鹽殼蟹", "鏡湖鶴", "鹵晶龜", "析鹽巫女", "晶甲營主", "鑽砂蠍", "血晶蝠", "飲砂蛛", "倒漏術士", "赤窟祭官", "鐵環犬", "斷銬猿", "枷鎖獄卒", "折骨刑吏", "巨枷關將", "竹節螳", "飛葉貂", "折竹劍侍", "雙簫劍客", "紫篁莊主", "偷墨狐", "星頁鴞", "書卷靈", "觀星學士", "星算院正", "燈芯蛾", "蠟殼蛛", "淚燭人偶", "持燈祠祝", "長明燭姬", "摺翼鶴", "剪紙虎", "紙縛傀", "裁魂匠", "白幡坊主", "竊藥狸", "背簍猴", "百味藥靈", "銅秤郎中", "千方掌櫃", "啃香蟲", "脂甲熊", "香煙鹿", "木心傀", "沉香谷守", "雲帆燕", "掠貨鷹", "風袋商人", "飛舟護衛", "天市行首", "叩門鯊", "翻浪獺", "浪刃弟子", "分潮槍衛", "海門掌旗使", "銜炭犬", "淬火牛", "百鍊鐵偶", "引雷錘師", "天工院首", "攀崖猿", "石蓮獅", "殘臂羅漢", "鑿壁石匠", "千龕禪師", "窺峽狼", "銳牙豺", "裂谷鷲", "牙弓獵手", "峽口狼騎", "砂穴蜥", "空岩蜂", "鏤城石傀", "御砂巫師", "風穴城監", "吞炭狐", "熔幣蟾", "燼燈魔商", "斷秤屠夫", "灰市行主", "夜烽鴉", "焰鬃獅", "藍焰燈靈", "守臺戟士", "九烽司火使", "銜劍鶴", "斷鋒猿", "三闕劍奴", "六闕劍師", "九闕劍尊", "日珥雀", "陽炎豹", "朝陽甲士", "赤輪祭師", "古國陽侯", "牽輿狼", "夜駕馬", "垂簾魅", "影輪車夫", "行宮侍長", "寒泉蛟", "泉眼鬼", "拘魂牢卒", "沉獄判官", "九泉獄主", "礬花蟲", "晶牆蜥", "白礬石獅", "折光術士", "雪晶城尉", "花毒蜂", "食露鹿", "千香藤妖", "採毒藥師", "百花谷監", "鏡湖狐", "雙影鶴", "倒映水靈", "折鏡劍姬", "仙洲鏡主", "凝星魚", "霜鬚龜", "池底星靈", "引星術士", "懸天星官", "刃翅隼", "鋸背狼", "碎刀傀", "負刃刀客", "萬鋒峰主", "叩金猿", "銅耳獒", "鳴鉦兵", "共振樂師", "金聲城將", "斥候鷹", "雪原獒", "霜弓騎士", "持旗勇士", "北原牙將", "吞沙蛇", "陷砂蛛", "埋金石俑", "黃沙陵衛", "金面陵侯", "食骨獅", "肋甲猿", "折骨侍衛", "獸牙祭司", "骨殿王臣", "暮霞鷲", "墜日火靈", "浮岩巨人", "逆光弓手", "落日炎君", "夢蝶精", "蓮臺狐", "織霧侍女", "夢境琴師", "雲夢府君", "兩儀鶴", "陰陽魚", "玄環傀儡", "逆轉道者", "太玄聖使", "冥渡龜", "銜燈鷺", "忘憂茶婆", "撐篙船夫", "引渡驛使", "逐影貓", "碎鏡狐", "月相侍女", "照魂舞姬", "千面樓主", "芝蓋龜", "孢粉蝶", "抱芝藥童", "紫蓋力士", "靈芝臺守", "晶足蛛", "折光蝶", "透玉地傀", "裂晶宮衛", "八稜宮主", "海門蛟", "踏潮鯊", "蒼浪戟衛", "定海術士", "潮殿神將", "沉海龜", "渦心鰻", "海眼吞靈", "逆流祭師", "歸墟守門人", "鋼脊犬", "鐵肋牛", "鉚釘傀", "換骨魔匠", "藍爐鎮將", "窺塔鴞", "戒鈴獅", "瞋目金剛", "雷眼武僧", "八角塔尊", "銜星鷹", "追星狼", "隕箭獵手", "銀弦射師", "星臺神射將", "暮野牛", "牧道豺", "草繩騎手", "燃草巫師", "長牧將軍", "破誓蛟", "契印鬼", "雙環劍士", "裂玉刑使", "斷盟執法者", "赤瞳蝠", "蝕月狐", "血月刀姬", "紅影祭司", "赤城夜侯", "劍羽鷹", "龍鱗劍傀", "御前劍侍", "千劍統領", "神朝劍相", "鎮陵龜", "長明燈靈", "玉甲陵兵", "守夜帝師", "不朽侯", "星斑蛛", "暗幕影靈", "無月宮女", "吞光術士", "夜宮大監", "噬面狐", "青火鬼卒", "纏魂戲子", "百面判官", "王庭鬼相", "負樹玄龜", "長生藤精", "白根道童", "枯榮劍使", "古木長老", "藥火凰", "返魂丹靈", "掌爐童子", "逆命丹師", "回生真人", "探雲凰", "天梯守靈", "引路仙童", "雲瀑劍使", "開天門將", "橋下霜蛟", "冰脊鯨", "斷橋槍衛", "霜浪術士", "白鯨橋使", "鐵背猿", "鐵蓮傀", "黑鐵武僧", "持珠禪師", "鐵寺護法", "盤山蛟", "龍脊石獸", "古國龍騎", "山河國師", "磐龍將軍", "拾星狼", "銀牙侍衛", "星狼騎手", "蒼穹薩滿", "狼庭大將", "沙翼牛", "旋砂神像", "風眼祭女", "飛沙神使", "神廟大祭司", "撼塔猿", "雷芯魔偶", "鐵塔禁衛", "黑雷魔師", "魔殿鎮使", "倒焰凰", "熔冠炎靈", "逆火刀衛", "焚天祭師", "王庭火相", "玉角神牛", "皇印神傀", "金殿禁軍", "九柱帝師", "人皇殿丞", "斷命蛛", "停時靈偶", "斬緣刺客", "織命天女", "截運天官", "聽風狼", "無光魅", "盲刃守衛", "熄燈祭司", "古都夜巡使", "渡河龜", "漂魂燈靈", "攝魄船夫", "冥水巫師", "冥河擺渡使", "母蠱蛛", "繭中藥靈", "萬毒童子", "養蠱巫女", "天窟藥尊", "開山牛", "活土巨靈", "育山道童", "金脈力士", "祖山地君", "潛音蛟", "空鳴海靈", "靜波琴姬", "止水劍士", "無聲海君", "墜星凰", "流光晶靈", "星坑甲士", "碎星占師", "隕島天將", "拔碑猿", "斷碑石傀", "銘石刀衛", "裂天碑師", "鎮碑神將", "天壇玄龜", "不滅金身", "玉階武僧", "金環尊者", "護壇天王", "破曉神凰", "霜日雪靈", "白晝弓手", "追陽祭司", "日冕神君", "太古巨狼", "踏原骨獸", "巨足獵手", "荒靈巫師", "天原獸尊", "侍座妖狐", "九面魔傀", "赤冠魔將", "噬魂魔相", "群魔攝政王", "撕空幼蛟", "兩界裂靈", "斷空劍使", "天淵魔將", "終界守門人"]
+const miniNamesD=["裂牙山豬","赤瞳妖猴","青鱗巨蟒","鐵背熊妖","噬月狼將","銜燈雀","酒甕狸","瓦脊獒","煙火傀儡","燼尾舞姬","掃階鶴","偷丹猿","松針鹿","殘劍弟子","白眉執劍使","銜箭雁","烽燧獒","斷戟騎兵","風弩校尉","守關狼帥","探哨猴","鐵索山獒","滾木力士","雙斧寨匪","黑風寨主","攀桅猿","破網鯊","鉤索水寇","千帆舵手","龍首盟督","竹節螳","飛葉貂","折竹劍侍","雙簫劍客","紫篁莊主","偷墨狐","星頁鴞","書卷靈","觀星學士","星算院正","銜劍鶴","斷鋒猿","三闕劍奴","六闕劍師","九闕劍尊","日珥雀","陽炎豹","朝陽甲士","赤輪祭師","古國陽侯","夢蝶精","蓮臺狐","織霧侍女","夢境琴師","雲夢府君","兩儀鶴","陰陽魚","玄環傀儡","逆轉道者","太玄聖使","劍羽鷹","龍鱗劍傀","御前劍侍","千劍統領","神朝劍相","鎮陵龜","長明燈靈","玉甲陵兵","守夜帝師","不朽侯","玉角神牛","皇印神傀","金殿禁軍","九柱帝師","人皇殿丞","斷命蛛","停時靈偶","斬緣刺客","織命天女","截運天官","引燈蛾","紙傘魅","巷尾黑貓","剪影刀客","掌燈判官","霜枝兔","月斑豹","泣露花妖","啼月鴞","銀角林守","啃橋獺","渡口水鬼","背槳龜","斷索鉤客","沉舟渡使","銜錢鼠","面攤鬼","寄傘狐","鬼秤商人","收魂市令","齧骨鼠","骨門獅","盾肋骷兵","白骨工匠","城闕骨侯","銜珠墓貂","墓繭蛛","守陵石俑","抬棺鬼卒","玄棺侍郎","燈芯蛾","蠟殼蛛","淚燭人偶","持燈祠祝","長明燭姬","摺翼鶴","剪紙虎","紙縛傀","裁魂匠","白幡坊主","牽輿狼","夜駕馬","垂簾魅","影輪車夫","行宮侍長","寒泉蛟","泉眼鬼","拘魂牢卒","沉獄判官","九泉獄主","冥渡龜","銜燈鷺","忘憂茶婆","撐篙船夫","引渡驛使","逐影貓","碎鏡狐","月相侍女","照魂舞姬","千面樓主","星斑蛛","暗幕影靈","無月宮女","吞光術士","夜宮大監","噬面狐","青火鬼卒","纏魂戲子","百面判官","王庭鬼相","聽風狼","無光魅","盲刃守衛","熄燈祭司","古都夜巡使","渡河龜","漂魂燈靈","攝魄船夫","冥水巫師","冥河擺渡使","盜參鼠","蘿葉螳","何首烏精","藥藤蟒","瘴毒藥師","響石蟹","擊磬猿","回聲蝠","晶簇石人","震谷錘將","飛崖蜥","腐草蠍","吐瘴蟾","百足藥傀","毒羽崖主","啃玉鼠","髓晶螳","掘脈甲獸","負礦石傀","碧甲礦監","霞紋蛇","岩晶雀","丹火蝠","七彩晶傀","赤壁凰使","偷糧鼠","水輪獺","碾石驢","旋刃磨工","千鈞坊主","竊藥狸","背簍猴","百味藥靈","銅秤郎中","千方掌櫃","啃香蟲","脂甲熊","香煙鹿","木心傀","沉香谷守","礬花蟲","晶牆蜥","白礬石獅","折光術士","雪晶城尉","花毒蜂","食露鹿","千香藤妖","採毒藥師","百花谷監","芝蓋龜","孢粉蝶","抱芝藥童","紫蓋力士","靈芝臺守","晶足蛛","折光蝶","透玉地傀","裂晶宮衛","八稜宮主","負樹玄龜","長生藤精","白根道童","枯榮劍使","古木長老","藥火凰","返魂丹靈","掌爐童子","逆命丹師","回生真人","母蠱蛛","繭中藥靈","萬毒童子","養蠱巫女","天窟藥尊","開山牛","活土巨靈","育山道童","金脈力士","祖山地君","桅頂鷗","船蛀蟲","寄錨蟹","破帆海盜","幻市港督","枝角蝦","海葵精","珠甲蚌","叉浪鮫兵","礁冠潮姬","食骨鰻","油燈魚","肋甲鯊","吹骨鮫人","聽鯨祭司","逆游鯉","飛潮鰩","懸瀑蛟","倒流術士","逆浪島主","探雨蛙","雷翅鷗","擊礁蟹","喚雨鼓師","雷潮祭使","旋角螺","彩鰭魚","響貝蝦","吹螺樂師","珠宮城主","雲帆燕","掠貨鷹","風袋商人","飛舟護衛","天市行首","叩門鯊","翻浪獺","浪刃弟子","分潮槍衛","海門掌旗使","鏡湖狐","雙影鶴","倒映水靈","折鏡劍姬","仙洲鏡主","凝星魚","霜鬚龜","池底星靈","引星術士","懸天星官","海門蛟","踏潮鯊","蒼浪戟衛","定海術士","潮殿神將","沉海龜","渦心鰻","海眼吞靈","逆流祭師","歸墟守門人","探雲凰","天梯守靈","引路仙童","雲瀑劍使","開天門將","橋下霜蛟","冰脊鯨","斷橋槍衛","霜浪術士","白鯨橋使","潛音蛟","空鳴海靈","靜波琴姬","止水劍士","無聲海君","墜星凰","流光晶靈","星坑甲士","碎星占師","隕島天將","銅舌蟲","鐘耳猿","守臺石獅","撞鐘力士","鳴鐸監使","火星鼠","鐵鉗蟹","爐心火靈","焦甲鐵匠","拔爐牛將","吞砂蜥","磁刺蝟","鐵羽隼","滾砂穿山甲","引磁刀衛","蓮瓣甲蟲","金箔猴","捧珠石僧","六臂銅傀","護殿明王","噬鎖獸","盤鏈蛇","鐵閘巨人","雙鉤刑官","鎖龍都尉","煤甲蜥","澆金蟒","廢刃傀","儲火鑄師","熔金監造使","銜炭犬","淬火牛","百鍊鐵偶","引雷錘師","天工院首","攀崖猿","石蓮獅","殘臂羅漢","鑿壁石匠","千龕禪師","刃翅隼","鋸背狼","碎刀傀","負刃刀客","萬鋒峰主","叩金猿","銅耳獒","鳴鉦兵","共振樂師","金聲城將","鋼脊犬","鐵肋牛","鉚釘傀","換骨魔匠","藍爐鎮將","窺塔鴞","戒鈴獅","瞋目金剛","雷眼武僧","八角塔尊","鐵背猿","鐵蓮傀","黑鐵武僧","持珠禪師","鐵寺護法","盤山蛟","龍脊石獸","古國龍騎","山河國師","磐龍將軍","拔碑猿","斷碑石傀","銘石刀衛","裂天碑師","鎮碑神將","天壇玄龜","不滅金身","玉階武僧","金環尊者","護壇天王","銀蹄羊","鈴尾獒","星鬃馬","套索騎手","逐月牧首","井底蠍","泉眼龜","蜃影駝","斷水劍客","瀚海驛使","循鈴狐","負箱駝","劫道沙匪","鎖鏈禿鷲","駝隊旗主","赤蹄麂","涉水犀","狩灘鱷","投矛獵手","烈蹄渡將","奔日鹿","炙草獅","追光鷹","日輪弓手","暮陽騎將","鹽殼蟹","鏡湖鶴","鹵晶龜","析鹽巫女","晶甲營主","窺峽狼","銳牙豺","裂谷鷲","牙弓獵手","峽口狼騎","砂穴蜥","空岩蜂","鏤城石傀","御砂巫師","風穴城監","斥候鷹","雪原獒","霜弓騎士","持旗勇士","北原牙將","吞沙蛇","陷砂蛛","埋金石俑","黃沙陵衛","金面陵侯","銜星鷹","追星狼","隕箭獵手","銀弦射師","星臺神射將","暮野牛","牧道豺","草繩騎手","燃草巫師","長牧將軍","拾星狼","銀牙侍衛","星狼騎手","蒼穹薩滿","狼庭大將","沙翼牛","旋砂神像","風眼祭女","飛沙神使","神廟大祭司","破曉神凰","霜日雪靈","白晝弓手","追陽祭司","日冕神君","太古巨狼","踏原骨獸","巨足獵手","荒靈巫師","天原獸尊","食髓犬","骨翼鴉","拼骨犀","牽魂巫師","荒原骨將","殘角羊","撞營豬","獸皮鼓手","角盾蠻兵","獨角督軍","石陣蜥","磁雷鷹","抱塔猿","六稜陣傀","鎮塔魔衛","食灰鴉","烽火犬","焚旗騎士","焦土旗妖","斷隘凰衛","鑽砂蠍","血晶蝠","飲砂蛛","倒漏術士","赤窟祭官","鐵環犬","斷銬猿","枷鎖獄卒","折骨刑吏","巨枷關將","吞炭狐","熔幣蟾","燼燈魔商","斷秤屠夫","灰市行主","夜烽鴉","焰鬃獅","藍焰燈靈","守臺戟士","九烽司火使","食骨獅","肋甲猿","折骨侍衛","獸牙祭司","骨殿王臣","暮霞鷲","墜日火靈","浮岩巨人","逆光弓手","落日炎君","破誓蛟","契印鬼","雙環劍士","裂玉刑使","斷盟執法者","赤瞳蝠","蝕月狐","血月刀姬","紅影祭司","赤城夜侯","撼塔猿","雷芯魔偶","鐵塔禁衛","黑雷魔師","魔殿鎮使","倒焰凰","熔冠炎靈","逆火刀衛","焚天祭師","王庭火相","侍座妖狐","九面魔傀","赤冠魔將","噬魂魔相","群魔攝政王","撕空幼蛟","兩界裂靈","斷空劍使","天淵魔將","終界守門人"]
+const oldMaps48=[0,1,2,16,17,18,32,33,34,48,49,50,64,65,66,80,81,82,96,97,98,3,19,35,51,67,83,99,4,5,20,21,36,37,52,53,68,69,84,85,100,101,6,7,22,23,38,39,54,55,70,71,86,87,102,103,8,9,24,25,40,41,56,57,72,73,88,89,104,105,10,11,26,27,42,43,58,59,74,75,90,91,106,107,12,13,28,29,44,45,60,61,76,77,92,93,108,109,14,15,30,31,46,47,62,63,78,79,94,95,110,111]
+function progress48(o){
+ return Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[k.replace(/^(\d+)(?=-|$)/,(_,z)=>oldMaps48.includes(+z)?oldMaps48.indexOf(+z):z),v]))
+}
+function migrate48(d){
+ if(!d||d.route48)return
+ const n=new Set((d.crowns||[]).filter(z=>oldMaps48.includes(z))).size
+ d.crowns=Array.from({length:n},(_,i)=>i)
+ const old=oldMaps48[n],partial=Math.min(5,d.passes74?.[old]||0)
+ for(const k of ['passes74','bounties','plots'])if(d[k])d[k]=progress48(d[k])
+ d.passes74=Object.fromEntries(d.crowns.map(i=>[i,5]))
+ if(n<112)d.passes74[n]=partial
+ d.zone=Math.min(n,111)
+ if(d.path186)d.path186={...d.path186,z:d.zone,stage:partial}
+ if(d.adventure25?.progress)d.adventure25.progress=progress48(d.adventure25.progress)
+ d.route48=true
+}
 function miniBossD(z,p){
  const j=trail.indexOf(z)
  if(j<0||!Number.isInteger(p)||p<1||p>5)return null
  const name=miniNamesD[j*5+p-1]
- return {name,url:'./關卡王立繪/'+String(j+1).padStart(3,'0')+'-0'+p+'-'+name+'.webp'}
+ return {name,url:'./關卡王立繪/'+String(oldMaps48.indexOf(z)+1).padStart(3,'0')+'-0'+p+'-'+name+'.webp'}
 }
 function paintMiniD(board){
  const a=en[0],info=a?.pass74?miniBossD(data.zone,a.pass74):null
@@ -4689,8 +4707,9 @@ function actors89(guest){
  }
  en.forEach((x,k)=>{if(x.v)a['e'+k]=interval110*(battle&&k===0?2500:1800+k*115)})
  if(firstWolf194())for(let k=1;k<en.length;k++)if(en[k].v)a["e"+k]*=1.2
- if(en[0]?.pass74)a.e0=1750
- if(battle===1||battle===3)a.e0=2150
+ if(battle>=4&&battle<=6&&a.e0)a.e0/=2
+ if(en[0]?.pass74)a.e0=875
+ if(battle===1||battle===3)a.e0=1075
  for(const [i,x] of en.entries())if(x.slow188>clock89.ms)a['e'+i]/=.7
  if(b){a.e0=interval128(b);a.zonePulse=1000;if(a.u0&&b.bad.緩>clock89.ms)a.u0/=.65}
  for(const [i,x] of en.entries())if((x.age||x.coldEnd29>clock89.ms)&&a['e'+i])a['e'+i]/=speed44(x,clock89.ms)
@@ -4934,7 +4953,11 @@ function count84(i){
 function gauge84(n,max,color){
  return '<span class="meter84" style="--fill:'+Math.min(100,100*n/Math.max(1,max))+'%;--tone:'+color+'"></span>'
 }
+function youngWolf48(a){
+ return a?.shade128&&a.n==='山狼'&&[21,25,31].includes(clock89.lord128?.zone48)
+}
 function plan(k){
+ if(youngWolf48(en[k]))return ['',30+depth101(data.zone)*1.5,1]
  const a=en[k]
  if(k===0&&lord128())return ['',27+depth101(data.zone)*1.5,1]
  if(!a||pool49(a,k)<cost49(k)||!(a.charge84>=3))return ['',15+k*3+(battle?12+(battle>=4?tier(data.zone)*3:depth101(data.zone)*1.5):0),1]
@@ -4984,7 +5007,7 @@ function idleRate(){
  if(Party246.bound())return Party246.baseRate()
  return {
   xp:(tier(data.zone)>=1?.9:1)*(mapXP73(data.zone)+4)*(100+mod('xp79'))/15000,
-  g:(6*(2+tier(data.zone))+Math.round(mod('coin79')))/90
+  g:(12*(2+tier(data.zone))+Math.round(mod('coin79')))/90
  }
 }
 function yields84(){
@@ -6890,7 +6913,7 @@ async function enemy89(k,i){
   if(isBoss102(a,k)&&a.charge84>=2){a.charge84=0;report.push(a.n+'・施招遭打斷')}continue}
  if(state.bind||state.scale<1)damage120(a.cell,0,false,false,state.bind?'禁錮':'衰弱')
  const sealed196=a.locked||a.silence>clock89.ms
- let [name,power,count]=state.bind||sealed196?['',15+k*3,1]:plan(k)
+ let [name,power,count]=(!youngWolf48(a)&&(state.bind||sealed196))?['',15+k*3,1]:plan(k)
  if(name&&counter196(a,k))continue
  pay49(a,k,!!name)
  if(name){release188('e'+k);if(!(a.confuse188>clock89.ms))bossEffect94(a,name)}
@@ -6960,7 +6983,11 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  if(targets)count=targets.length
  if(boss)raw=Math.round(power177(raw,basic,wave,heavy,id,count,a,scale177)*difficulty187())
  if(b)raw=Math.round(raw*1.386)
+ if(youngWolf48(a))raw=Math.round(raw*.5)
  if(battle===2)raw=Math.round(raw*novice47(routeIndex101(data.zone)+1))
+ if(boss&&(battle>=4?vaults[vaultId][1]:tier(data.zone))<=3)raw=Math.round(raw*.5)
+ if(boss&&battle===2&&routeIndex101(data.zone)===13)raw=Math.round(raw*.7)
+ if(boss&&battle===2&&k===0){const z=routeIndex101(data.zone)+1;if([21,23,25,29,31,33,34].includes(z))raw=Math.round(raw*(z===25?.56:z===34?.7:z===31?(basic?.60:.75):.85))}
  if(battle<4)raw=foePower44(raw,defenseTarget44(k),spellHits188.has(name))
  if(battle<4&&pair109())raw=teamPower37(raw,true,battle||en[0]?.pass74)
 
@@ -6975,7 +7002,7 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  let j=(k+(a.acts89||0))%4
  if(targets){
   j=targets[n]
-  if(j>=4){if(a.daze&&R()<.4)continue;hitPet177(j,k,raw,name);continue}
+  if(j>=4){if(a.daze&&R()<.4)continue;hitPet177(j,k,wave?raw*.75:raw,name);continue}
   if(j!==3&&!team[j]?.hp)continue
  }else if(name==='瀾甲迴潮'||id===30||id>=0&&rites128[id][3]===0){j=n;if(j!==3&&!team[j]?.hp)continue}
  else if(name==='獵魂三噬')j=team[1]?.hp?1:team[2]?.hp?2:3
@@ -7011,7 +7038,7 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  }
  const stance47=bookKind(i)===4?25:i===29?35:i===21&&j===3?40:i===5?70:(i===4||i===13)?25:0
  const timing47=(guardSign==='減半'?50:0)+stance47
- let d=evade?0:Math.round(power*(1-Math.min(75,timing47+(j!==3&&team[j]?.pet===23?30:0))/100))
+ let d=evade?0:Math.round(power*(wave&&(j===1||j===2)?.75:1)*(1-Math.min(75,Math.max(-100,timing47+(j!==3&&team[j]?.pet===23?30:0)+((j===1||j===2)?.5*(spellHits188.has(name)?resPlayer47(spellElement47(name)):reduction188(false)):0)))/100))
  if(j===3||j===0){
  const x=j===3?clock89:team[0]
  const raw47=j===3?(spellHits188.has(name)?resPlayer47(spellElement47(name)):reduction188(false)):100*(1-defenseFactor188(j,name,1))
@@ -7047,6 +7074,7 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  else if(j===3&&evade&&!blindMiss42&&data.slots.includes(7))exhibit(7,'幻蝶迷蹤')
  if(j===3){if(guardSign!=='格擋'){h-=d;lost56(d)}if(d||evade&&!blindMiss42||guardSign==='格擋')combat31(guardSign==='格擋'?'格':evade?'閃':'hurt',i,a,d);if(d&&hasP(130))strike(k,Math.ceil(d*.05),'移花接木')}else if(j!==0||!team[0].friend)team[j].hp-=d
  if(j!==3&&team[j].pet===22&&!team[j].hp&&!team[j].reborn){team[j].reborn=true;team[j].hp=Math.ceil(team[j].max*.3);label='浴火 ＋'+points10(team[j].hp)}
+ if(j===3&&d&&!evade)suanni48(k,d)
  if(j===3&&!h&&path44(id49()).save&&!clock89.saved49){clock89.saved49=true;h=Math.ceil(hpMax()*path44(id49()).save/100);damage120(a.cell,0,false,false,'免死')}
  if(j===3&&!h&&hasP(115)&&!revived45){revived45=true;h=Math.ceil(hpMax()*.2);skyNotice(115,"復活 ＋"+points10(h))}
  if(j===3&&!h&&data.race===9&&!phoenixUsed){phoenixUsed=true;h=80;label="涅槃 ＋800"}
@@ -7266,12 +7294,12 @@ const drops41=[
  [.15,.01/.15/100,.10,.04],[1,.001,.10,.08],[1,.005,.15,.10],[.10,1,1,.05]
 ]
 function sandRoll41(type,n,rand){
- if(type===2||type===6)return rand()<.5?5+Math.floor(rand()*6):0
- if(type===1)return rand()<.15?2+Math.floor(rand()*3):0
- if(type===4)return rand()<.05?1+Math.floor(rand()*2):0
- if(type===5)return rand()<.1?2+Math.floor(rand()*2):0
+ if(type===2||type===6)return rand()<.5?3*(5+Math.floor(rand()*6)):0
+ if(type===1)return rand()<.15?3*(2+Math.floor(rand()*3)):0
+ if(type===4)return rand()<.05?3*(1+Math.floor(rand()*2)):0
+ if(type===5)return rand()<.1?3*(2+Math.floor(rand()*2)):0
  let total=0
- for(let i=0;i<n;i++)if(rand()<(type===3?.02:.01))total++
+ for(let i=0;i<n;i++)if(rand()<(type===3?.02:.01))total+=3
  return total
 }
 function type41(mode,stage,elite){
@@ -7293,7 +7321,7 @@ function onlineRewards41(a,v){
 }
 function ordinaryDrop79(){return R()<drops41[patrol104()?3:0][0]+mod('drop79')/100}
 function sand30(n,mode,pass){
- if(mode>=4&&mode!==6){let sand=0;for(let i=0;i<n;i++)if(R()<.01)sand++;return sand}
+ if(mode>=4&&mode!==6){let sand=0;for(let i=0;i<n;i++)if(R()<.01)sand+=3;return sand}
  return sandRoll41(type41(mode,pass,!mode&&en.length>=5),en.length,R)
 }
 // Carry thirds separately from idle rewards and pre-existing balances.
@@ -7303,7 +7331,7 @@ function tempoReward39(owner,base,key){
  return Math.floor(units/3)
 }
 function payout79(n,pass=en[0]?.pass74){
- const base=6*n+Math.round(mod('coin79')),coins=replay73?base:tempoReward39(data,base,'goldThird39'),sand=sand30(n,battle,pass)+Math.round(mod('sand79'))
+ const base=12*n+Math.round(mod('coin79')),coins=replay73?base:tempoReward39(data,base,'goldThird39'),sand=sand30(n,battle,pass)+Math.round(mod('sand79'))
  creditLog28(0,0,coins);data.g+=coins;data.mat+=sand;recent33("凝靈砂",sand)
  return {coins,sand}
 }
@@ -7625,8 +7653,17 @@ function difficulty187(z=data.zone){
  const r=tier(z),depth=combatDepth206(z)
  return Math.min(1,.42+.15*r+.09*(depth-r))*(battle!==2&&rank()>=r+2?.6:1)
 }
-function novice47(z){return z<=14?([.50,.66,.76,.77,.7176][z-1]??(.7176+.2824*(z-5)/9)):1}
-function hp47(z,m){
+function novice47(z){return early48(z,false)*(z<=14?([.50,.66,.76,.77,.7176][z-1]??(.7176+.2824*(z-5)/9)):1)}
+function early48(z,isHP){
+ if(z<=5)return .65
+ if(z<=10)return isHP?.55:.60
+ if(z<=15)return isHP?.50:.60
+ if(z<=25)return isHP?.65:.70
+ if(z<=34)return isHP?.75:.80
+ return z<=44?.85:z<=54?.9:z<=63?.95:1
+}
+function hp47(z,m){return z===16?Math.round(32000*m):Math.round(early48(z,true)*baseHP48(z,m)*([14,18,26,27].includes(z)?.8:[25,29,33].includes(z)?.85:z===31?.9:1))}
+function baseHP48(z,m){
  if(z<=14){
   const single=[1280,2180,3060,3370,3650][z-1]??Math.round(3650*(44000/3650)**((z-5)/9))
   return Math.round(single*(m===1?1:m+[.30,.345,.39,.38,.48][Math.min(4,z-1)]*Math.min(1,(14-z)/9)))
@@ -7862,7 +7899,7 @@ function idleLoot41(seconds){
  let sand=0
  for(let i=0;i<count;i++){
   manualRoll33('normal',notes)
-  for(let j=0;j<6;j++)if(R()<.01)sand++
+  for(let j=0;j<6;j++)if(R()<.01)sand+=3
   if(R()<.08){rollPet29(.25);receive(weapon(false,data.zone,rareRate))}
  }
  if(sand){data.mat=(data.mat||0)+sand;recent33('凝靈砂',sand)}
@@ -8013,7 +8050,7 @@ function petBook(){
 const huePet29=['#71efda','#a7ccff','#ffce70']
 function beastSummary29(i){
  const l=level29(data,i)
- return '<p>氣血 '+points10(summonHP(i))+'　普攻基礎 '+points10(Math.round((petTempo21(i)[1]+petStats57().atk)*scale57(i)))+'　治療加值 +'+points10(petHeal57(0,i))+'</p><small>繼承主人氣血 15%、攻擊 12%、靈力上限 10%（加治療）。進化加成 '+['0%','20%','45%'][l]+'，下場生效。</small>'
+ return '<p>氣血 '+points10(summonHP(i))+'　普攻基礎 '+points10(Math.round((petTempo21(i)[1]+petStats57().atk)*scale57(i)))+'　治療加值 +'+points10(petHeal57(0,i))+'</p><small>繼承主人氣血 25%、攻擊 18%、物理與元素抗性 50%、靈力上限 15%（加治療）。進化加成 '+['0%','35%','70%'][l]+'，下場生效。</small>'
 }
 function petDetail(id){
  const l=level29(data,id),r=routes29[id],own=data.pets[id],n=data.shards29[id]||0
@@ -9164,10 +9201,20 @@ function cloudBooks33(a,v){
 }
 const lordEarth207={page:.15}
 function fixedBook219(z){return z===18?133:[4,20,36].includes(z)?130+(z-4)/16:null}
+function firstSand48(z){
+ const n=trail.indexOf(z)+1
+ return n<1||n>16?0:n<=5?60:n<=10?120:200
+}
 function reward187(first,z=data.zone,roll=R,cloud=false){
  const s=data.lord187??={pity:0,earth:0,sky:0}
  const notes=[],sharedBooks=[];let sharedEarth=0,sharedSky=0
  if(first){
+  const sand=firstSand48(z)
+  if(sand){
+   data.mat=(data.mat||0)+sand
+   recent33("凝靈砂",sand)
+   notes.push('首通凝靈砂 +'+sand)
+  }
   const fixed=fixedBook219(z)
   if(fixed!=null){
    sharedBooks.push(fixed);gainBook(fixed,notes)
@@ -9189,7 +9236,7 @@ function reward187(first,z=data.zone,roll=R,cloud=false){
 }
 function lordInfo187(){
  const s=data.lord187||{}
- return '<p>傳說 5%、史詩 45%，每勝獨立抽取，無裝備保底。每勝必得一本功法，黃品 45%、玄品 35%、地品 19%、天品 1%。每場 15% 掉地品殘頁（'+(s.earth||0)+' 張）。<br>首勝與重刷皆有 10% 掉天品殘頁（'+(s.sky||0)+' 張）。可在仙途補齊同品階指定殘頁至 50 張。'+(s.last?'<br>上次討伐・'+plain73(s.last):'')+'</p>'
+ return '<p>人皇界首通每領地另得凝靈砂，第 1～5 領地 60、第 6～10 領地 120、第 11～16 領地 200。<br>傳說 5%、史詩 45%，每勝獨立抽取，無裝備保底。每勝必得一本功法，黃品 45%、玄品 35%、地品 19%、天品 1%。每場 15% 掉地品殘頁（'+(s.earth||0)+' 張）。<br>首勝與重刷皆有 10% 掉天品殘頁（'+(s.sky||0)+' 張）。可在仙途補齊同品階指定殘頁至 50 張。'+(s.last?'<br>上次討伐・'+plain73(s.last):'')+'</p>'
 }
 
 </script><script>
@@ -9811,8 +9858,8 @@ const pagesOfLife=[
 ].flatMap(s=>s.split('|')).concat('天裂深處，黑潮化成你一百零七世的模樣。它們問：「這一回，誰留下？」你抬手解開第一把小鎖。身後，千家萬戶同時響起開鎖聲。')
 function station(){return trail.find(z=>!data.crowns.includes(z))??-1}
 function routeOpen(z){
- if(!areas[z])return false
  if(tier(z)>rank()+1)return false
+ if(!areas[z])return false
  if(Party246.canTravel(z))return true
  if(data.allRoutes221||data.crowns.includes(z))return true
  if(data.path186!=null&&trail.indexOf(z)>=0&&trail.indexOf(z)<=trail.indexOf(data.path186.z))return true
@@ -9822,14 +9869,14 @@ function routeOpen(z){
 function routeNeed(z){
  if(routeOpen(z))return ''
  const i=trail.indexOf(z),prev=i<0?z-1:trail[i-1],a=[]
- if(!data.allRoutes221&&!data.crowns.includes(z)&&prev!==z&&prev>=0&&!data.crowns.includes(prev))a.push('先完成'+areas[prev][2]+'・'+areas[prev][1])
  if(tier(z)>rank()+1)a.push('達到'+levels[tier(z)-1]+('，尚需 '+(gates[tier(z)-1]-data.xp)+' 經驗'))
+ if(!data.allRoutes221&&!data.crowns.includes(z)&&prev!==z&&prev>=0&&!data.crowns.includes(prev))a.push('先完成'+areas[prev][2]+'・'+areas[prev][1])
  return a.length?red66(a.join('，')):''
 }
 function routeTitle(z){
  const i=trail.indexOf(z)
  if(crossings[z])return crossings[z][0]+'・'+(i+1)+'/112'
- return '卷'+('一二三四五六七八'[Math.floor(routeIndex101(z)/14)])+'・'+volumes[Math.floor(routeIndex101(z)/14)]+'　'+(i+1)+'/112'
+ return '卷'+('一二三四五六七八'[Math.floor(routeIndex101(z)/16)])+'・'+boss201(z).world+'　'+(i+1)+'/112'
 }
 function lastPage(){
  const mercy=trail.filter(z=>forkOf(z)&&mission(z).choice===0).length
@@ -10301,7 +10348,7 @@ function deal45(k,d,skill,who=data.name,meta){
  if(meta?.show&&d&&(!meta.basic201||!combat98.enabled()||reduced.matches))damage120(a.cell,old-a.v,meta.crit)
  if(b){
   if(!a.v&&!b.reborn&&b.traits.includes(13)){
-   a.v=Math.ceil(a.max*.4);b.reborn=true;cancel128(b);tell128(b,'涅槃重生')
+   a.v=Math.ceil(a.max*(routeIndex101(data.zone)<34?.2:.4));b.reborn=true;cancel128(b);tell128(b,'涅槃重生')
   }
   if(a.v)phase128(b,a)
   else for(const x of en)if(x.shade128)x.v=0
@@ -11399,10 +11446,16 @@ function pulsePoison47(d,now,x){
 function bossRes47(b,phys,now,guards=0,el='',hit=true){
  if(!b?.traits)return 0
  const has=i=>b.traits.includes(i)
- let pts=b.pulses?(b.cast===10?65:80):0
+ if([27,32].includes(b.zone48)){
+  const armor=phys&&has(15)?10:0
+  const cycle=has(25)&&phys===(Math.floor(now/8000)%2===0)?10:0
+  return Math.min(20,armor+cycle+(b.pulses?10:0))
+ }
+ const early=b.zone48>=1&&b.zone48<=34
+ let pts=b.pulses?(early?25:b.cast===10?65:80):0
  if(phys)pts+=((has(10)||has(26))?30:0)+(has(15)?50:0)
- if(has(25)&&phys===(Math.floor(now/8000)%2===0))pts+=80
- if(has(22))pts+=20*Math.min(3,guards)
+ if(has(25)&&phys===(Math.floor(now/8000)%2===0))pts+=early?25:80
+ if(has(22))pts+=((b.t??b.r)<=2?5:20)*Math.min(3,guards)
  if(has(16)&&el){
   if(hit){b.same=b.last===el?Math.min(4,(b.same||0)+1):0;b.last=el}
   if(b.last===el)pts+=12*(b.same||0)
@@ -11491,7 +11544,7 @@ const effects29=[
 '治療氣血比例最低者|治療全隊|全隊治療並持續回血',
 '兩敵30%感電|四擊40%感電|六擊50%感電，對感電增傷40%',
 '單體點燃2層|三敵點燃3層|全體點燃4層，燃燒增傷30%八秒',
-'主人嘲諷4秒，敵傷+10%、防禦−15%|主人嘲諷6秒，敵傷+10%、防禦−25%|主人嘲諷8秒，敵傷+10%、防禦−35%',
+'主人嘲諷8秒，敵傷+10%、防禦−15%|主人嘲諷12秒，敵傷+10%、防禦−25%|主人嘲諷16秒，敵傷+10%、防禦−35%',
 '主人淨化一項|全隊淨化一項|全隊淨化，免疫異常三秒',
 '單體易傷|三敵易傷|全體易傷','二連斬，主人暴擊+10%六秒|四連斬，主人暴擊+15%八秒|六連斬，暴擊+20%、暴傷+30%十秒',
 '主人15%護盾|全隊20%護盾|全隊25%護盾，反傷15%',
@@ -11559,7 +11612,7 @@ function cast29(c){
    if(i===25&&l===2)status(x,'break',6000)
   }break
  case 4:each(x=>{attack(x);dot(x,'fire',n);if(l===2)x.flame29=now+8000});break
- case 5:f.forEach(x=>c.taunt(x,4000+2000*l,.15+.1*l));break
+ case 5:f.forEach(x=>c.taunt(x,8000+4000*l,.15+.1*l));break
  case 6:(l?party:[p]).forEach(x=>c.clean(x,l===2));if(l===2)group('immune',1,3000);break
  case 7:each(x=>{attack(x,60);status(x,'weak',5000)});break
  case 9:group('shield',.15+.05*l,10000,l?party:[p]);if(l===2)group('reflect',.15);break
@@ -11586,9 +11639,9 @@ function cast29(c){
 }
 
 function inherit29(hp,attack,mp){
- return {hp:Math.round(Math.max(0,hp)*.15),atk:Math.round(Math.max(0,attack)*.12),heal:Math.round(Math.max(0,mp)*.10)}
+ return {hp:Math.round(Math.max(0,hp)*.25),atk:Math.round(Math.max(0,attack)*.18),heal:Math.round(Math.max(0,mp)*.15)}
 }
-function growth29(l){return [1,1.20,1.45][l]??1}
+function growth29(l){return [1,1.35,1.70][l]??1}
 
 const summoningBooks=routes29.map((_,i)=>contracts29[i]??null)
 const beasts57=[
@@ -11632,7 +11685,7 @@ function petStats57(){
 }
 function petDmg57(id,k,v,skill=false){
  const a=en[k],bonus=id===1&&a.v<=a.max/2?1.2:id===4&&a.fire?1.25:id===7&&a.weak?1.3:id===13&&skill==="primary"?1.5:id===16&&charged44(a,clock89.ms)?1.4:id===19&&a.poison55?1.35:1
- return Math.round(petScale44(id,rank())*(v+petStats57().atk)*(1+boost31('靈獸攻擊')/100)*bonus*scale57(id)*(1+.08*style188(3)+(rank()>=5?.1:0))*(hasP(108)?1.09:1)*(1+rune(12)/100))
+ return Math.round(1.5*petScale44(id,rank())*(v+petStats57().atk)*(1+boost31('靈獸攻擊')/100)*bonus*scale57(id)*(1+.08*style188(3)+(rank()>=5?.1:0))*(hasP(108)?1.09:1)*(1+rune(12)/100))
 }
 function petHeal57(v,id){return Math.round((v+petStats57().heal)*scale57(id))}
 function restore57(v,all=false){
@@ -12425,25 +12478,25 @@ const rites128=[
  ['狐火燎原',2400,.75,0,'全隊著火，接下來三次王行動受灼傷。','餘燼｜帶火再中狐火時，火勢疊加。','青木回春能淨化火種。',209],
  ['萬劍歸宗',2700,.55,3,'三劍輪攻，半血後多一劍。','養劍｜每次成功出招，後續招式增傷 12%，最多五層。','打斷或驅散劍勢。',1],
  ['影襲三連',2300,.61,3,'鎖定氣血比例最低者連擊。','獵心｜對氣血低於三成者傷害翻倍。','嘲諷轉移攻擊，分傷保護殘血。',181],
- ['月華回天',2800,.66,0,'全體攻擊，恢復自身 8% 氣血。','月衣｜成功回復時獲得 6% 護盾。','禁療可同時阻止回復與生成護盾。',236],
+ ['月華回天',2800,.66,0,'全體攻擊，恢復自身 8% 氣血（望舒玉鹿 1%）。','月衣｜成功回復時獲得 6% 護盾（望舒玉鹿 0.5%）。','禁療可同時阻止回復與生成護盾。',236],
  ['萬毒噬心',2500,.6,0,'全隊中毒三次王行動，可疊三層。','蝕心｜隊伍中毒時承受直接傷害提高 35%。','淨化或提前施放霸體。',132],
  ['血月撕裂',2200,.65,2,'撕裂兩次，使全隊持續流血。','吮血｜敵隊流血時吸取直擊傷害的 40%。','以淨化解除流血，禁療截斷吸血。',28],
  ['震地崩山',3200,1.42,0,'重擊全隊。','荊棘反震｜反彈物理直擊的 35%，單次最多反彈攻擊者最大氣血的 3～8%。','改用術法、中毒或護盾。',224],
  ['蛇蛻重生',2600,1.16,1,'噬咬，回復 4% 氣血。','蛻皮｜首次低於半血時清除毒、火、流血並回復 12%。','在半血前下禁療，蛻皮後再疊傷。',155],
  ['幻影狼群',2400,.56,0,'召喚兩隻繼承本體 30% 氣血的分身，最多兩隻。','幻步｜每個分身使直擊落空率提高 20%。','用群攻先清分身，持續傷害必中。',200],
- ['玄海迴旋',2000,.60,0,'旋轉五秒，每秒攻擊全隊並回復 2%，旋轉中減傷 65%。','萬年玄甲｜物理減傷 30%，領地王硬控時間 50%。','失神、冰凍或封招可打斷詠唱和旋轉。中毒無視龜甲。',236],
- ['深海吞噬',2600,.85,0,'吸收隊長目前靈力的 20%。','鯨飲｜每吸取一點靈力回復最大氣血 0.12%，最多 8%。','低耗速攻搭配禁療。',146],
- ['震魂鐘鳴',4200,.91,0,'鐘聲震盪，使角色封招四秒。','銅鐘｜主角每五次直接出手命中獲得 7% 護盾。','破盾或驅散，減少多段直擊。',130],
- ['天火滅世',4000,4,0,'長詠唱後重創全隊。','涅槃｜首次致死後復活 40%，攻擊提高 50%。','把控制排在第三次普攻附近，復活後再打斷。',237],
+ ['玄海迴旋',2000,.60,0,'旋轉五秒，每秒攻擊全隊並回復 2%，旋轉中抗性 +65 點。截命毒蛛王每段回復 0.25%，旋轉中抗性 +25 點。','萬年玄甲｜物理減傷 30%，領地王硬控時間 50%。','失神、冰凍或封招可打斷詠唱和旋轉。中毒無視龜甲。',236],
+ ['深海吞噬',2600,.85,0,'吸收隊長目前靈力的 20%（萬劍龍蛟王 10%）。','鯨飲｜每吸取一點靈力回復最大氣血 0.12%，最多 8%。','低耗速攻搭配禁療。',146],
+ ['震魂鐘鳴',4200,.91,0,'鐘聲震盪，使角色封招四秒。','銅鐘｜每五次直擊獲盾 7%，鍛骨及以前改為 0.5%，冷卻 12 秒。','破盾或驅散，減少多段直擊。',130],
+ ['天火滅世',4000,4,0,'長詠唱後重創全隊。','涅槃｜首次致死後復活 40%（赤陽、太玄神凰王 20%），攻擊提高 50%。','把控制排在第三次普攻附近，復活後再打斷。',237],
  ['金剛法印',2600,1.2,1,'重擊並獲得 10% 護盾。','金剛不壞｜主角每五次直接出手命中免疫直擊三秒。','以中毒、流血或燃燒穿過無敵期。',129],
- ['龜息回天',2600,.4,0,'入定三秒，減傷 80%，每秒回復 3%。','玄武甲｜未破甲時物理減傷 50%。','破甲、禁療，或打斷入定。',154],
+ ['龜息回天',2600,.4,0,'入定三秒，減傷 80%，每秒回復 3%（守帝玄龜王 1%）。','玄武甲｜未破甲時物理減傷 50%。','破甲、禁療，或打斷入定。',154],
  ['五行逆轉',2300,.83,0,'清除自身易傷。','元素適應｜連續受到同屬招式時每次減傷 12%，最多四層。','輪流配置兩種屬性。',200],
  ['破軍連斬',3000,.51,5,'朝同一目標連斬五次。','破軍｜護衛在場時增傷 20%。','清護衛、嘲諷、分傷。',247],
  ['狂風疾襲',2100,.6,2,'風刃連擊兩次。','疾風｜每次普攻加速 8%，最多十層。','驅散攻速增益，冰凍延緩疊層。',181],
  ['奪命斬',2500,1.36,1,'追擊氣血比例最低者。','斬殺｜對氣血低於三成者造成三倍傷害。','以嘲諷保護瀕死隊友。',221],
  ['極寒領域',2700,.8,0,'遲緩六秒，角色攻速降低 35%。','寒侵｜遲緩期間王增傷 25%。','霸體或淨化，搭配速攻。',198],
  ['腐朽詛咒',2300,.7,0,'六秒內角色施招自療降低 70%。','腐毒｜施咒同時施加一層毒。','淨化並攜帶減傷。',135],
- ['血祭',2600,.95,0,'吞噬在場護衛，每名回復 10% 氣血。','護法陣｜每名存活護衛提供 20% 減傷，最多 60%。','先擊殺護衛或在獻祭前禁療。',28],
+ ['血祭',2600,.95,0,'吞噬在場護衛，每名回復 10% 氣血。','護法陣｜每名護衛增加 20 點抗性，鍛骨及以前改為 5 點，最多三名。','先擊殺護衛或在獻祭前禁療。',28],
  ['招魂幡',2900,.7,0,'復活一名倒下的護衛，恢復其半數氣血。','共生契約｜護衛分攤 80% 直接傷害。','先清護衛，沉默阻止復活。',233],
  ['時光倒流',3200,.68,0,'回到八秒前的氣血，最多回復 18%。','時痕｜成功回復後加速 24%。','禁療或打斷，驅散加速。',200],
  ['陰陽輪轉',2400,.88,0,'突襲全隊。','兩儀｜每八秒交替減免物理或法術直擊 80%。','混搭刀劍與術法，或用持續傷害。',146],
@@ -12466,6 +12519,27 @@ function codex128(z){
  const pick=(start,len,step)=>Array.from({length:len},(_,k)=>(start+k*step)%30)
  return {z,r,id,acts:pick(id,[1,2,2,3,3,3,4,5][n],r===6?13:r+4),traits:pick(id,[1,1,2,2,2,3,3,4][n],r===7?13:r+8),threshold:id===10?.4:.5}
 }
+function guideRule48(z,id,field){
+ const zone=routeIndex101(z)+1
+ if((zone===21||zone===25||zone===31)&&id===0&&field===4)return '召喚一隻山狼，繼承本體 2% 氣血，僅普攻，威力為首位護衛的一半。最多一隻，間隔至少 20 戰鬥秒。'
+ if(zone===23&&id===13&&field===5)return '涅槃｜復活一次，恢復 20% 氣血，復活後傷害提高 15%。'
+ if([29,33].includes(zone)&&id===5&&field===5)return '獵毒｜中毒期間直擊傷害提高 15%。'
+ if([29,33].includes(zone)&&id===5&&field===4)return '有機會使全隊中毒，最多 3 層。'
+ if([29,33].includes(zone)&&id===11&&field===4)return '抽取目前靈力的 10%。'
+ if((zone===25||zone===31)&&id===0&&field===5)return '每損失 10% 氣血，傷害提高 6%。'
+ if(zone===34&&id===7&&field===5)return '荊棘反震｜反彈物理直擊的 15%，單次最多反彈攻擊者最大氣血的 3～8%。'
+ if(zone===34&&id===17&&field===5)return '護衛存活時，傷害提高 10%。'
+ if(zone===27||zone===32){
+  if(id===15&&field===4)return '入定三秒，每秒回復 0.25%，抗性加 10 點。'
+  if(id===15&&field===5)return '玄武甲｜物抗加 10 點。龜甲、兩儀與入定合計最多加 20 點。'
+  if(id===25&&field===5)return '兩儀｜每八秒交替提高物理或法術抗性 10 點。'
+ }
+ const text=rites128[id][field]
+ if(routeIndex101(z)>=34)return text
+ const skills={4:'全隊攻擊，回復 1% 氣血。',8:'噬咬，回復 1% 氣血。',9:'召喚一隻繼承本體 5% 氣血的幻影，最多一隻，召喚間隔至少 20 戰鬥秒。',10:'旋轉五秒，每秒攻擊全隊並回復 0.25%，旋轉時抗性 +25 點。',14:'重擊並獲得 0.5% 護盾。',15:'入定三秒，抗性 +25 點，每秒回復 1%。'}
+ const traits={4:'月衣｜成功回復時獲得 0.5% 護盾。',8:'蛻皮｜半血清除毒、火、流血並回復 1%。',9:'幻步｜有幻影時直擊額外落空率 5%。',11:'鯨飲｜每吸取一點靈力回復最大氣血 0.12%，最多 1%。',13:'涅槃｜首次致死後復活 20%，攻擊提高 50%。',25:'兩儀｜每八秒交替提高物理或法術抗性 25 點。'}
+ return (field===4?skills:traits)[id]||text
+}
 function guide128(z,launch=false){
  const b=codex128(z),a=areas[z],ids=rotation84()
  const extra=b.acts.length>1?'<p>依序循環，打斷後輪到下一招。</p>':''
@@ -12476,9 +12550,9 @@ function guide128(z,launch=false){
  const phase=(b.id===10?'怒海・四成氣血後攻速提高 25%，兩次普攻即可詠唱，迴旋增傷 30%。':'半血後攻擊提高 15%。'+(b.r<4?'每兩次普攻施招。':''))+(b.r>=4?'法相展開，取得 10% 護盾。':'')
  const card=(name,body)=>'<div style="border-left:3px solid #ad793e;padding:5px 10px;margin:8px 0;background:#fff8e590"><b>'+name+'</b><br>'+body+'</div>'
  show('<small>第 '+(routeIndex101(z)+1)+' 領地　'+a[2]+'・'+levels[b.r]+'・'+a[1]+'</small><h2>'+a[4]+'</h2><p>◆ '+boss201(z).location+' ◆<br>'+boss201(z).feature+'</p><p>弱點・'+boss201(z).weakness+'　傷害 +30%<br>全體絕招・'+boss201(z).skillName+'</p><h2>戰鬥機制'+'</h2>'+
- '<p>180 秒狂暴，立即增攻 20%，之後每 10 秒再加 20%，240 秒超時。反震每 2 秒至多一次，召喚與持續傷害不觸發。盾上限為氣血的 '+cap187(b.r)+'%。</p><p>普攻三次後依序詠唱，控制可中斷。'+(b.id===10?'普攻間隔 1.8 秒。':'')+'</p>'+
- zoneSeal188(z)+lordInfo187()+extra+b.acts.map((id,i)=>{const [name,ms,pow,hits,desc]=rites128[id];return card((i+1)+'．'+name+'　'+ms/1000+' 秒',desc+'<br><small>每擊 '+Math.round(pow*100)+'%・'+(hits?hits+' 擊':'全體')+'　'+rites128[id][6]+'</small>')}).join('')+
- '<h3>被動與抗性</h3>'+b.traits.map(id=>card(...rites128[id][5].split('｜'))).join('')+
+ '<p>180 秒狂暴，立即增攻 '+(routeIndex101(z)<34?'15%，之後每 10 秒再加 10%':'20%，之後每 10 秒再加 20%')+'，240 秒超時。靈獸承受全體招式直擊的 75%。反震每 2 秒至多一次，召喚與持續傷害不觸發。盾上限為氣血的 '+cap187(b.r)+'%。</p><p>普攻三次後依序詠唱，控制可中斷。'+(b.id===10?'普攻間隔 1.8 秒。':'')+'</p>'+
+ zoneSeal188(z)+lordInfo187()+extra+b.acts.map((id,i)=>{const [name,ms,pow,hits,desc]=rites128[id];return card((i+1)+'．'+name+'　'+ms/1000+' 秒',guideRule48(z,id,4)+'<br><small>每擊 '+Math.round(pow*100)+'%・'+(hits?hits+' 擊':'全體')+'　'+rites128[id][6]+'</small>')}).join('')+
+ '<h3>被動與抗性</h3>'+b.traits.map(id=>card(...guideRule48(z,id,5).split('｜'))).join('')+
  card('轉階',phase+(b.r>=3?' 領域每 15 秒造成一次群體傷害。':'')+(b.r>=5?' 元嬰出戰。':'')+(b.r>=6?' 兩成氣血後再加速 20%。':'')+(b.r===7?' 天道每次領域發動時恢復 5% 護盾。':''))+
  '<details><summary>查看十二種反制與已學招式</summary>'+tips+'</details><h3>目前招式</h3>'+ids.map(i=>skills[i][0]+'・'+reply128(i)).join('／')+
  '<p>控制排在王詠唱期間最有效。可在招式頁查看通用反制效果。</p>'+btn('調整招式','sequenceMenu()')+
@@ -12486,7 +12560,7 @@ function guide128(z,launch=false){
 }
 function initLord128(){
  if(battle!==2)return
- const b=clock89.lord128={...codex128(data.zone),index:0,phase:0,shield:0,hits:0,rush:0,sword:0,history:[],bad:{},thorns:0,guards:en.length}
+ const b=clock89.lord128={...codex128(data.zone),zone48:routeIndex101(data.zone)+1,index:0,phase:0,shield:0,hits:0,rush:0,sword:0,history:[],bad:{},thorns:0,guards:en.length}
  for(const id of b.acts)foes108[rites128[id][0]]=rites128[id][7]
  b.history.push(en[0].v)
 }
@@ -12507,14 +12581,14 @@ function banner128(){
  if(!b||end)return
  const ms=clock89.ms,a=en[0],id=b.acts[b.index%b.acts.length]
  const rage=rage187(ms),casting=b.cast!=null&&!b.pulses
- const time=rage?'狂暴 +'+rage*20+'%・剩'+Math.ceil((240000-ms)/1000)+'秒':(ms>=150000?'即將狂暴 ':'狂暴 ')+Math.ceil((180000-ms)/1000)+'秒'
+ const time=rage?'狂暴 +'+ragePct48(b,rage)+'%・剩'+Math.ceil((240000-ms)/1000)+'秒':(ms>=150000?'即將狂暴 ':'狂暴 ')+Math.ceil((180000-ms)/1000)+'秒'
  const fraction=casting?Math.min(1,Math.max(0,(clock89.due.e0-ms)/rites128[b.cast][1])):0
  node.style.whiteSpace='nowrap';node.style.overflow='hidden';node.style.textOverflow='ellipsis'
  node.style.backgroundImage=casting?'linear-gradient(to right,#a46420 '+fraction*100+'%,transparent '+fraction*100+'%)':''
  node.textContent=time+' ｜ '+(casting?'可打斷・':'')+(b.phase?'第'+(b.phase+1)+'階・':'')+(b.cast!=null?(b.pulses?'施放':'詠唱')+' '+rites128[b.cast][0]+' '+Math.max(0,((clock89.due.e0-ms)/1000)+(b.pulses||1)-1).toFixed(1)+'秒':b.until>ms?b.note:'將施 '+rites128[id][0]+' '+(a.charge84||0)+'/'+needLord128(b))
 }
 function needLord128(b){return b.phase&&(b.id===10||b.r<4)?2:3}
-function interval128(b){return (en[0]?.slow188>clock89.ms?1/.7:1)*(b.id===10?1550:2250)/1.1025/(1+b.rush*.08+(b.id===10&&b.phase?.25:0)+(b.phase===2?.2:0))}
+function interval128(b){return (en[0]?.slow188>clock89.ms?1/.7:1)*(b.id===10?1550:2250)/2/1.1025/(1+b.rush*.08+(b.id===10&&b.phase?.25:0)+(b.phase===2?.2:0))}
 function cancel128(b){
  if(b.cast==null)return
  tell128(b,'打斷・'+rites128[b.cast][0])
@@ -12563,6 +12637,7 @@ function answer128(i,actor=echo86?0:3,targets=[t]){
 function restoreLord128(b,n){
  const a=en[0],ms=clock89.ms
  if(!a.v||b.stop>ms)return
+ if(b.zone48<=34)n=Math.min(n,a.max*.01)
  const heal=Math.min(a.max-a.v,Math.round(n*(b.wound>ms?.5:1)))
  if(heal<=0)return
  a.v+=heal
@@ -12570,9 +12645,17 @@ function restoreLord128(b,n){
  if(b.traits.includes(24))b.rush=3
  tell128(b,'回復 ＋'+heal)
 }
-function shield128(b,p){b.shield=Math.min(Math.ceil(en[0].max*cap187(b.r)/100),b.shield+Math.ceil(en[0].max*p))}
+function shield128(b,p){if(b.zone48<=34)p=Math.min(p,.005);b.shield=Math.min(Math.ceil(en[0].max*cap187(b.r)/100),b.shield+Math.ceil(en[0].max*p))}
 function minions128(){return en.slice(1).filter(x=>x.v)}
 function spawn128(b,name,ratio,num){
+ if(name==='山狼'&&(b.zone48===21||b.zone48===25||b.zone48===31)){
+  if(clock89.ms<(b.wolfDue48||0)||en.some(x=>x.n===name&&x.v))return
+  ratio=.02;num=1;b.wolfDue48=clock89.ms+20000
+ }
+ if(name==='幻影'&&b.zone48<=34){
+  if(clock89.ms<(b.cloneDue48||0)||en.some(x=>x.n===name&&x.v))return
+  ratio=.05;num=1;b.cloneDue48=clock89.ms+20000
+ }
  let left=Math.min(num,(name==='山狼'?4:2)-en.filter(x=>x.n===name&&x.v).length)
  while(left-->0){
   let k=en.findIndex((a,j)=>j>=b.guards&&!a.v)
@@ -12607,15 +12690,15 @@ function hitLord128(b,a,d,skill,who,meta){
  if(skill==='中毒')return d
  const physical=skill==='流血'||(!dot&&(meta?.physical??!meta?.petFX))
  if(!dot){
-  if(b.inv>now||has(9)&&R()<.2*minions128().filter(x=>x.n==='幻影').length)return 0
+  if(b.inv>now||has(9)&&R()<(b.zone48<=34?.05:.2)*minions128().filter(x=>x.n==='幻影').length)return 0
   if(has(23)){
    const guard=en.findIndex((x,j)=>j&&x.v)
    if(guard>0){const part=Math.min(en[guard].v,Math.round(d*.8));d-=part;deal45(guard,part,'共生分傷',who)}
   }
   const direct=meta?.direct187&&who===data.name&&!echo86&&b.lastDirect187!==now
   if(direct){b.lastDirect187=now;b.hits++
-  if(b.hits%5===0){if(has(12))shield128(b,.07);if(has(14))b.inv=now+3000}}
-  const reflect=has(27)&&meta?.crit?.4:has(7)&&physical?.35:0
+  if(b.hits%5===0){if(has(12)&&now>=(b.bellDue47||0)){shield128(b,b.r<=2?.005:.07);if(b.r<=2)b.bellDue47=now+12000};if(has(14))b.inv=now+3000}}
+  const reflect=has(27)&&meta?.crit?.4:has(7)&&physical?(b.zone48===34?.15:.35):0
   if(reflect&&direct&&now>=(b.reflectDue187||0)){
    b.reflectDue187=now+2000
    const peer=meta?.peer,unit=peer?team[0]:null
@@ -12630,13 +12713,13 @@ function hitLord128(b,a,d,skill,who,meta){
 }
 function boost128(b,j){
  const has=id=>b.traits.includes(id),a=en[0],now=clock89.ms
- let v=(b.phase&&b.id!==10?1.15:1)*(b.reborn?1.5:1)
- if(has(0))v*=1+Math.floor((1-a.v/a.max)*10)*.12
- if(has(5)&&b.bad.毒>now)v*=1.35
+ let v=(b.phase&&b.id!==10?1.15:1)*(b.reborn?(b.zone48===23?1.15:1.5):1)
+ if(has(0))v*=1+Math.floor((1-a.v/a.max)*10)*([25,31].includes(b.zone48)?.06:.12)
+ if(has(5)&&b.bad.毒>now)v*=[29,33].includes(b.zone48)?1.15:1.35
  if(has(20)&&b.bad.緩>now)v*=1.25
- if(has(17)&&minions128().length)v*=1.2
+ if(has(17)&&minions128().length)v*=b.zone48===34?1.10:1.2
  if((j===3?h/hpMax():team[j].hp/team[j].max)<.3)v*=has(19)?3:has(3)?2:1
- return v*(1+.2*rage187(now))*(1+.08*combatDepth206(b.z))
+ return v*(1+ragePct48(b,rage187(now))/100)*(1+.08*combatDepth206(b.z))
 }
 function victim128(b,j,id){
  if(b.taunt>clock89.ms&&(b.tank===3||team[0]?.hp))return b.tank
@@ -12670,18 +12753,18 @@ function castEffect128(b,id,power){
  switch(id){
  case 0:spawn128(b,'山狼',.055,2);break
  case 1:if(stack('火','burn',4,12000)){b.fireBase197=power;b.fireN=3}break
- case 4:restoreLord128(b,.08*a.max);break
+ case 4:restoreLord128(b,(b.zone48===18?.01:.08)*a.max);break
  case 5:case 21:
- if(stack('毒','poison',5,12000))b.toxinN=3
+ if(stack('毒','poison',[29,33].includes(b.zone48)?3:5,12000))b.toxinN=3
  if(id===21)bane('咒',6000);break
  case 6:stack('血','cuts197',8,10000);break
  case 8:restoreLord128(b,.04*a.max);break
  case 9:spawn128(b,'幻影',.3,2);break
- case 10:restoreLord128(b,.02*a.max);break
- case 11:{const n=Math.ceil(m*.2);m-=n;if(b.traits.includes(11))restoreLord128(b,a.max*Math.min(.08,n*.0012));break}
+ case 10:restoreLord128(b,(b.zone48<=34?.0025:.02)*a.max);break
+ case 11:{const n=Math.ceil(m*(routeIndex101(data.zone)===12||[29,33].includes(b.zone48)?.1:.2));m-=n;if(b.traits.includes(11))restoreLord128(b,a.max*Math.min(.08,n*.0012));break}
  case 12:case 28:bane('封',id===12?4000:5000);break
  case 14:shield128(b,.1);break
- case 15:restoreLord128(b,.03*a.max);break
+ case 15:restoreLord128(b,([27,32].includes(b.zone48)?.0025:routeIndex101(data.zone)===13?.01:.03)*a.max);break
  case 16:a.weak=0;break
  case 20:bane('緩',6000);break
  case 22:for(const x of minions128()){x.v=0;restoreLord128(b,a.max*.1)}break
@@ -12697,7 +12780,7 @@ function badTick128(b){
  const extra=stance+100*value29(clock89,'armor')+(echoTimers.s31?.guard?10:0)+boost31('減傷')
  const factor=x=>1-resist47(x+extra)/100
  const fixed=(b.bad.毒>now?b.poison*(30+15*b.r)*factor(mod('toxinRes47')):0)+(b.bad.火>now?b.burn*Math.max(1,Math.round(b.fireBase197*.2))*factor(resPlayer47('火')):0)
- const damage=max=>Math.round(1.386*(fixed+(b.bad.血>now?b.cuts197*Math.max(1,Math.round(max*.01))*factor(reduction188(false)):0)))
+ const damage=max=>Math.round((b.r<=3?.5:1)*1.386*(fixed+(b.bad.血>now?b.cuts197*Math.max(1,Math.round(max*.01))*factor(reduction188(false)):0)))
  const d=damage(hpMax())
  if(!d)return
  h=Math.max(0,h-d);check46()
@@ -12784,6 +12867,7 @@ function hitMeta128(i,crit,show){
  return {basic201:!i,direct187:true,physical:physical188(i),element:i?moveElement(i):weaponEl44(worn(0)),sword44:(i?artSchool(i):worn(0)?.weaponSchool)==='劍法',crit,show}
 }
 
+function ragePct48(b,n){return n&&b.zone48>=1&&b.zone48<=34?15+10*(n-1):20*n}
 function rage187(ms){return ms<180000?0:1+Math.floor((ms-180000)/10000)}
 function cap187(r){return 10+2*r}
 function defeat187(){
@@ -14009,7 +14093,7 @@ function values30(){
  return [...core30(),['氣血上限',points10(hpMax())],['靈力上限',mpMax()],['武器攻擊',points10(gear188(0))],
  ['普攻基礎',points10(base122(0,46,0))],['普攻間隔',2.07/speed84(),'秒',true],
  ['命中',100*hitRate188(),'%'],['閃避',100*dodgeChance(),'%'],['暴擊',actualCrit(0),'%'],['暴擊倍率',100*critMultiplier(0)+boost31('暴傷'),'%'],
- ['物理抗性',resist47(reduction188(false)+(path44(id49()).dr||0)),'%'],...atlasElements.map(el=>[el+'抗性',resPlayer47(el),'%']),['毒素抗性',Math.min(75,mod('toxinRes47')),'%'],['毒抗消減',mod('toxinCut47'),'%'],['毒素基礎',mod('toxinFlat47')],['裝備中毒增傷',mod('dotAmp47')+'%'],['命中施毒',Math.min(100,mod('dotChance47'))+'%'],['中毒秒數',mod('dotLife47')?4:3],['裝備吸血',mod('leech47'),'%'],['物理格擋',block188(),'%'],['法術格擋',block188(true),'%'],['破擋',breakPassive(),'%'],
+ ['物理抗性',resist47(reduction188(false)+(path44(id49()).dr||0)),'%'],...atlasElements.map(el=>[el+'抗性',resPlayer47(el),'%']),['毒素抗性',Math.min(75,mod('toxinRes47')),'%'],['毒抗消減',mod('toxinCut47'),'%'],['毒素基礎',mod('toxinFlat47')],['裝備中毒增傷',mod('dotAmp47'),'%'],['命中施毒',Math.min(100,mod('dotChance47')),'%'],['中毒秒數',mod('dotLife47')?4:3],['裝備吸血',mod('leech47'),'%'],['物理格擋',block188(),'%'],['法術格擋',block188(true),'%'],['破擋',breakPassive(),'%'],
  ['法寶增傷',gear188(5)+gear188(6),'%'],['玉佩法術增傷',gear188(3)*2,'%'],['攻擊回血',points10(attackHeal())],
  ['通用招式治療',points10(mod('heal'))],['青木回春專屬',points10(mod('jadeHeal30'))],...old188.map((key,i)=>[fields188[i],[86,73,102,65,42,58][i]+stat(key)]),
  ...atlasElements.map(e=>[e+'系增傷',elementTotal30(elementSources30(e)),'%'])]
@@ -14021,6 +14105,7 @@ function swapSheet30(a,i=gearTarget(a)){
  try{data.worn={...saved,[i]:a.id};after=values30()}finally{data.worn=saved}
  const fmt=n=>Number(n.toFixed(2)),rows=[]
  before.forEach(([key,v,unit='',lower],k)=>{
+  if(after[k]?.[0]!==key||!Number.isFinite(v)||!Number.isFinite(after[k][1]))return
   const x=fmt(v),y=fmt(after[k][1]),d=fmt(y-x)
   if(!d)return
   const color=(lower?d<0:d>0)?'#8af4c2':'#ffa29c'
@@ -14139,7 +14224,7 @@ const gifts188=[
  ['天威','10 秒異常機率 +30%',0],['涅槃','10 秒每秒回復 4%，結束 60% 淨化',0],['重瞳開天','10 秒迴避與暴擊 +25%',0],['燦爛一擊','武器威力三倍附加真傷',150],['踏天步','身法加倍 10 秒',0],['小輪迴','全體衰弱兩次行動',90],['天命暴擊','下一招必暴，暴傷加倍',0],['噬血狂潮','追加已損氣血 35%，回血 20%',100],['鎮魂鐘鳴','全體失神一次',105],['鬼話連篇','混亂 5 秒',95],['赤子之心','免疫異常 10 秒',0],['九竅玲瓏心','免疫暴擊 15 秒',0],
  ['饕餮吞天','普通怪血量低於 20% 斬殺回血',170],['檮杌斬','格擋 +20% 10 秒',160],['窮奇凶威','虛弱 5 秒',175],['混沌噬界','全體隨機異常',115],['九黎咒','混亂 5 秒',180],['夔牛雷震','全體雷擊感電',120],['猼訑寶光','免疫異常 10 秒，立即恢復最大氣血 12%',0],
  ['鯤鵬天禽變','身法 +50% 10 秒',170],['三昧真火金烏','單體火傷',260],['畢方火羽','全體點燃，點燃目標增傷 5%。狀如鶴，一足，青羽赤紋，白喙，所到之處有火光。',125],['不死鳥印','每秒回復 5% 共 10 秒',0],
- ['燭龍照','全體空間攻擊，下次蓄力減一',120],['狻猊雷擊','暴擊 +20% 10 秒',175],['應龍招風','全體風傷，隊伍身法提高 5 秒',110],['相柳毒沼','全體中毒兩次、減速 5 秒',105],['上蒼之手','破盾並嘗試暈眩',250]]
+ ['燭龍照','全體空間攻擊，下次蓄力減一',120],['狻猊雷擊','受擊扣血且存活時，20%機率對攻擊者施放70%雷擊',70],['應龍招風','全體風傷，隊伍身法提高 5 秒',110],['相柳毒沼','全體中毒兩次、減速 5 秒',105],['上蒼之手','破盾並嘗試暈眩',250]]
 const giftArts188=gifts188.map(([name,effect,power],j)=>({name,move:name,effect,power,kind:0,element:({17:2,20:6,21:6,24:2,25:1,26:4})[j]??0,branch:'傳承',grade:0,area:[5,8,15,17,21,23,25,26].includes(j),fx:2,style:'傳承',cost:20}))
 function setup188(){initD(data);
  for(const [j,x] of giftArts188.entries()){
@@ -14166,7 +14251,7 @@ const giftsD=`重瞳開天 暴擊率提高8個百分點
 萬法歸宗 招式每裝備一系增傷3%，最多5系
 人皇戰意 每施放一次攻擊招式增傷2%，最多5層
 燭龍照 攻擊招式有15%機率使下次蓄力減一
-狻猊雷擊 暴擊有20%機率追加70%雷擊
+狻猊雷擊 受直接攻擊扣血且存活時，有20%機率對攻擊者施放攻擊力70%的雷擊
 應龍招風 每第4次普攻追加全體22%風傷
 相柳毒沼 攻擊招式有25%機率向主目標施加兩層中毒
 真龍寶血 最大氣血提高12%
@@ -14252,6 +14337,12 @@ function startD(i){
  u.hand=u.bypass=!!(i&&pD(2)&&R()<.2)
  if(i&&pD(3)&&u.s%5===0)flashD(3)
 }
+function suanni48(k,d){
+ const scale=pD(7)
+ if(!scale||d<=0||h<=0||!en[k]?.v||R()>=.2)return
+ deal45(k,Math.max(1,Math.round(atk(0)*.7*scale)),giftsD[7][0],data.name,{show:true,physical:false,element:'雷'})
+ flashD(7)
+}
 function flashD(n){
  if(current||document.hidden||!document.body.append)return
  const offset=Array.from(document.querySelectorAll(".giftFlashD"+Number(echo86))).length*24;const el=document.createElement('div');el.className='giftFlashD'+Number(echo86);el.style.marginTop=-offset+'px';el.textContent=giftsD[n][0]
@@ -14284,7 +14375,6 @@ function endD(i){
  }
  function heal(n){if(pD(n)&&h>0&&h<hpMax()){heal46(Math.ceil(hpMax()*.04*pD(n)));flashD(n)}}
  if(u.kill)heal(18)
- if(u.crit&&chance(7,.2))extra(7,base*.7)
  if(!i){
  if(u.b%4===0){extra(8,base*.22,1);extra(36,gear188(0)*2);extra(43,base*.55)}
  if(u.b%6===0){heal(15);extra(38,base*.4,2)}
@@ -16168,118 +16258,118 @@ function arena199(){
 </script><script>style221("body main.raid201:not(.reading) footer,body main.raid201 #stage :is(#tempo,#hint66,#lordBanner128,#fightRows,#msg,#friend84){display:none!important}\nbody main.raid201:not(.reading) #battleB #stage{position:relative!important;isolation:isolate;flex:1 0 45dvh!important;min-height:278px!important;padding:0!important;margin:0!important;overflow:hidden;background:#101e21}\n#hud201{position:absolute;inset:0;overflow:hidden;color:#ffedbd;background:#132023;text-align:center;font:700 13px/1.2 serif;pointer-events:none}\n#hud201 .land201{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.88}\n#hud201 .top201{position:absolute;inset:5px 0 auto;z-index:5;padding:0 9px 6px;border:0;box-shadow:none;background:linear-gradient(to bottom,rgba(15,12,8,0.42) 0%,rgba(15,12,8,0.15) 75%,transparent 100%);text-shadow:0 2px 4px rgba(0,0,0,0.9)}\n#hud201 .top201 button{display:block;margin:auto;background:none;border:none;box-shadow:none;pointer-events:auto;color:#ffe6ac;font:900 22px/23px serif;letter-spacing:1px;height:23px;padding:0;min-height:0;text-shadow:inherit}\n#hud201 small{display:block;font:700 11px/12px Georgia,serif;letter-spacing:1px;color:#e1bc81}\n#hud201 .blood201{height:17px;background:#2f0a0b;position:relative;border:2px ridge #e5c17b;border-radius:4px;overflow:hidden;box-shadow:0 2px 6px #080908}\n#red201{height:100%;background:repeating-linear-gradient(90deg,transparent 0 calc(10vw - 1px),#45151699 calc(10vw - 1px) 10vw),linear-gradient(#fc8052,#b22e21 40%,#670d17);transition:width .14s}\n#pct201{position:absolute;right:6px;top:0;font:900 12px/13px Georgia;color:white}\n#hud201 .row201{display:flex;align-items:center;gap:6px;height:20px}\n#hud201 .row201>span,#bad201 span{border:1px solid #cb9959;padding:2px 4px;border-radius:4px;white-space:nowrap;background:#392519;font:700 11px/14px serif}\n#bad201{display:flex;gap:3px;flex:1;overflow-x:auto;pointer-events:auto;scrollbar-width:none;color:white}\n#hud201 .focus201{display:flex;gap:6px;align-items:center;flex:1;font:700 11px/13px serif;color:#ffde8a}\n#hud201 .focus201>div{flex:1;height:6px;background:#271c13;border:1px solid #a17d51}\n#gold201{height:100%;background:linear-gradient(90deg,#e4711a,#fff599);box-shadow:0 0 6px #ff9425;transition:width .1s}\n#hud201 .meta201{font:700 clamp(9px,2.8vw,11px)/13px serif;color:#ffe4b6;white-space:nowrap}\n#hud201 .bossArt201{position:absolute;inset:105px 20% 30px;animation:breathe201 3.6s ease-in-out infinite;transform-origin:50% 80%}\n#beast201,#beast201 img,#beast201 .shade201,#beast201 svg{width:100%;height:100%;object-fit:contain}\n#beast201 img{object-position:bottom center;filter:drop-shadow(1px 6px 6px #020d12a6)}\n#beast201 .shade201 span{position:absolute;left:0;right:0;top:58%;font-size:20px;letter-spacing:4px;text-shadow:1px 2px 3px black}\n#hud201.down201 .bossArt201{opacity:.2}\n@keyframes breathe201{50%{transform:translateY(-2%) scale(1.015)}}\n#hud201 .strip216{position:absolute;inset:auto 0 0;box-sizing:border-box;height:30px;background:linear-gradient(#352717e8,#140f0ce8);border-block:1px solid #bd9659;display:flex;align-items:center;gap:7px;padding:0 7px;color:#f1cf88;font:700 11px/14px serif}\n.strip216>b{border-right:1px solid #ac844c;padding-right:7px}\n#bad201{min-width:0;align-items:center;flex-wrap:nowrap;touch-action:pan-x;height:100%}\n#bad201:empty:before{content:'無異常狀態';color:#cfb993a6}\n#bad201 span{flex:none;text-shadow:0 1px 2px #150b05}\nbody main.raid201:not(.reading) #battleB #stage #foes{\n display:grid!important;position:absolute!important;inset:105px 0 30px!important;height:auto!important;width:100%!important;min-height:0!important;max-height:none!important;\n grid-template-columns:20% 60% 20%!important;grid-template-rows:1fr 1fr!important;gap:0!important;margin:0!important;padding:0!important;z-index:2;overflow:visible!important}\nbody main.raid201 #stage #foes .vacant{display:none!important}\nbody main.raid201 #battleB #stage #foes button:is([data-id=\"0\"],[data-fall=\"4\"]){\n grid-area:1/2/3/3!important;position:relative!important;inset:auto!important;place-self:stretch!important;width:100%!important;height:100%!important;max-height:none!important;max-width:none!important;background:none!important;border:none!important;box-shadow:none!important;outline:none!important;overflow:visible!important;min-height:0!important}\nbody main.raid201 #stage #foes :is([data-id=\"0\"],[data-fall=\"4\"])>*{display:none!important}\nbody main.raid201 #battleB #stage #foes button:not([data-id=\"0\"]):not([data-fall=\"4\"]){\n display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px!important;position:relative!important;inset:auto!important;place-self:center!important;width:94%!important;min-width:0!important;max-width:none;height:45px!important;min-height:0!important;padding:2px!important;overflow:hidden;background:linear-gradient(#35261ee8,#100f13ed)!important;color:#ffe4aa!important;border:1px solid #b38c57!important;border-radius:7px;font-size:11px!important}\nbody main.raid201 #battleB #stage #foes button:is([data-id=\"4\"],[data-fall=\"1\"]){grid-area:1/1!important}\nbody main.raid201 #battleB #stage #foes button:is([data-id=\"1\"],[data-fall=\"7\"]){grid-area:2/1!important}\nbody main.raid201 #battleB #stage #foes button:is([data-id=\"2\"],[data-fall=\"6\"]){grid-area:1/3!important}\nbody main.raid201 #battleB #stage #foes button:is([data-id=\"3\"],[data-fall=\"8\"]){grid-area:2/3!important}\nbody main.raid201 #battleB #stage #foes button:not([data-id=\"0\"]) :is(.foe188,small,.tell,.meter84){display:none!important}\nbody main.raid201 #battleB #stage #foes button .foeName{position:static!important;font:700 12px/14px serif!important;color:#fff0cd!important;text-shadow:none!important}\nbody main.raid201 #battleB #stage #foes button>i{position:relative!important;inset:auto!important;width:88%!important;height:5px!important;margin:0!important}\n#hud201 .num201,#hud201 .nova201{position:absolute;left:0;right:0;z-index:6;font:bold 23px Georgia,serif;color:#fff5cd;text-shadow:1px 2px 3px #340200,0 0 6px #8d2003}\n#hud201 .crit201{font-size:clamp(24px,7vw,36px);color:#ffd36b}\n#hud201 .nova201{position:fixed;inset:0;display:grid;place-content:center;font:900 32px serif;letter-spacing:4px;background:radial-gradient(ellipse,#ffffb272,transparent 42%,#a4331288);color:#fff5b8}\n@media(prefers-reduced-motion:reduce){#hud201 .bossArt201{animation:none}}\nbody main.raid201 #battleB #stage #foes button:is([data-id=\"0\"],[data-fall=\"4\"]){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}\nbody main.raid201 #battleB #stage #foes button[data-id=\"0\"]::before,body main.raid201 #battleB #stage #foes button[data-id=\"0\"]::after{display:none!important}\nbody main.raid201 #battleB #stage #foes button.sel:not([data-id=\"0\"]){outline:2px solid #ffe494!important}\nbody main.raid201 #battleB #stage #foes button:not([data-id=\"0\"]) .foeName{padding:0!important;max-width:100%!important}\nbody main.raid201:not(.reading) #battleB #stage #foes button[data-id=\"0\"]>*{display:none!important}\n")</script><script>
 // Map storage ID, realm, territory, portrait ID or clan name, scene palette.
 const route206=[
- [0,"人皇界","青石村",1,1],
- [1,"人皇界","落霞鎮",2,0],
- [2,"人皇界","青禾宗",3,1],
- [16,"幽聖界","燈影巷",4,0],
- [17,"幽聖界","啼月林",5,1],
- [18,"幽聖界","斷橋渡",10,4],
- [32,"石藥界","煙蘿藥圃",6,1],
- [33,"石藥界","鳴石溝",8,2],
- [34,"石藥界","百草崖",7,1],
- [48,"天靈界","海市殘港",17,4],
- [49,"天靈界","珊瑚渡",11,4],
- [50,"天靈界","鯨落灣",12,4],
- [64,"金剛界","銅鐘臺",13,0],
- [65,"金剛界","熔爐街",14,3],
- [66,"金剛界","鐵砂坡",15,2],
- [80,"西牛界","牧月草場",20,1],
- [81,"西牛界","沙泉驛",16,2],
- [82,"西牛界","駝鈴古道",18,2],
- [96,"巨魔界","荒骨原",19,5],
- [97,"巨魔界","斷角營",9,2],
- [98,"巨魔界","黑塔石陣","鎮塔魔猿",5],
- [3,"人皇界","雁回關","雁門天狼",2],
- [19,"幽聖界","鬼市南街","提燈妖狐",5],
- [35,"石藥界","玉髓礦脈","翠髓玄龜",2],
- [51,"天靈界","逆潮島","逆浪龍蛟",4],
- [67,"金剛界","金身殿","佛光夔牛",0],
- [83,"西牛界","赤蹄灘","赤蹄夔牛",3],
- [99,"巨魔界","焚旗隘","烽煙神凰",3],
- [4,"人皇界","黑風寨","劫寨魔猿",1],
- [5,"人皇界","千帆盟","破帆龍蛟",4],
- [20,"幽聖界","白骨城","骸骨天狼",5],
- [21,"幽聖界","幽王墓","守陵毒蛛",5],
- [36,"石藥界","丹霞洞","丹霞神凰",3],
- [37,"石藥界","磨石坊","磐磨玄龜",2],
- [52,"天靈界","雨師礁","喚雨龍蛟",4],
- [53,"天靈界","海螺城","螺音妖狐",4],
- [68,"金剛界","鎖龍關","鎖關龍蛟",4],
- [69,"金剛界","古鑄場","熔金夔牛",3],
- [84,"西牛界","逐日坡","追日天狼",2],
- [85,"西牛界","鹽湖營","晶鹽玄龜",2],
- [100,"巨魔界","血砂窟","飲血毒蛛",5],
- [101,"巨魔界","鐵枷關","斷枷魔猿",3],
- [6,"人皇界","紫竹劍莊","竹影魔猿",1],
- [7,"人皇界","天星書院","星卷妖狐",0],
- [22,"幽聖界","燭淚祠","燭淚神凰",5],
- [23,"幽聖界","冥紙坊","折魂毒蛛",5],
- [38,"石藥界","藥王街","百味妖狐",0],
- [39,"石藥界","沉香峽","沉香玄龜",1],
- [54,"天靈界","千帆天市","乘風神凰",4],
- [55,"天靈界","逐浪門","逐浪龍蛟",4],
- [70,"金剛界","百鍊院","百鍊夔牛",3],
- [71,"金剛界","石佛崖","坐禪魔猿",1],
- [86,"西牛界","狼牙峽","裂牙天狼",2],
- [87,"西牛界","風蝕城","蝕城毒蛛",2],
- [102,"巨魔界","魔燼市","焚市妖狐",3],
- [103,"巨魔界","夜火臺","夜燼神凰",3],
- [8,"人皇界","九闕劍宗","九霄魔猿",1],
- [9,"人皇界","赤陽古國","赤陽神凰",3],
- [24,"幽聖界","夜行宮","夜巡天狼",5],
- [25,"幽聖界","九泉獄","冥泉龍蛟",5],
- [40,"石藥界","白礬城","礬晶玄龜",2],
- [41,"石藥界","千藥谷","藥瘴毒蛛",1],
- [56,"天靈界","水鏡仙洲","鏡花妖狐",4],
- [57,"天靈界","懸星天池","寒星玄龜",4],
- [72,"金剛界","萬刃峰","刃脊天狼",2],
- [73,"金剛界","鳴金城","金鳴夔牛",0],
- [88,"西牛界","北原王帳","朔風天狼",4],
- [89,"西牛界","流沙王陵","黃沙毒蛛",2],
- [104,"巨魔界","獸骨宮","骨冠魔猿",5],
- [105,"巨魔界","落日深淵","落日神凰",3],
- [10,"人皇界","雲夢仙府","夢澤妖狐",1],
- [11,"人皇界","太玄聖地","太玄神凰",1],
- [26,"幽聖界","忘川驛","渡魂玄龜",5],
- [27,"幽聖界","照影樓","映魂妖狐",5],
- [42,"石藥界","靈芝臺","紫芝魔猿",1],
- [43,"石藥界","碧晶地宮","碧晶毒蛛",2],
- [58,"天靈界","蒼潮殿","蒼潮龍蛟",4],
- [59,"天靈界","歸墟海眼","歸墟玄龜",4],
- [74,"金剛界","鋼骨窟","鋼骨夔牛",3],
- [75,"金剛界","怒目塔","怒目魔猿",0],
- [90,"西牛界","獵星臺","獵星天狼",4],
- [91,"西牛界","日落牧道","暮野夔牛",2],
- [106,"巨魔界","斷契崖","裂誓龍蛟",5],
- [107,"巨魔界","赤月城","血月妖狐",5],
- [12,"人皇界","萬劍神朝","萬劍龍蛟",1],
- [13,"人皇界","不朽皇陵","守帝玄龜",5],
- [28,"幽聖界","永夜宮","長夜毒蛛",5],
- [29,"幽聖界","百鬼王庭","百鬼妖狐",5],
- [44,"石藥界","長生宗","長生玄龜",1],
- [45,"石藥界","返魂丹室","返魂神凰",3],
- [60,"天靈界","雲海仙門","雲門神凰",4],
- [61,"天靈界","白鯨天橋","霜橋龍蛟",4],
- [76,"金剛界","鐵佛寺","鐵禪魔猿",0],
- [77,"金剛界","磐龍古國","盤天龍蛟",3],
- [92,"西牛界","天狼王帳","吞星天狼",4],
- [93,"西牛界","飛沙神廟","飛沙夔牛",2],
- [108,"巨魔界","黑塔魔殿","黑塔魔猿",5],
- [109,"巨魔界","逆焰王庭","逆火神凰",3],
- [14,"人皇界","人皇古殿","皇極夔牛",0],
- [15,"人皇界","天命禁區","截命毒蛛",5],
- [30,"幽聖界","無燈古都","盲城天狼",5],
- [31,"幽聖界","冥河盡頭","冥河玄龜",5],
- [46,"石藥界","萬藥天窟","萬蠱毒蛛",1],
- [47,"石藥界","息壤祖山","息壤夔牛",2],
- [62,"天靈界","無聲天海","寂海龍蛟",4],
- [63,"天靈界","星沉島","墜星神凰",4],
- [78,"金剛界","裂天碑林","碑林魔猿",2],
- [79,"金剛界","不壞天壇","不滅玄龜",0],
- [94,"西牛界","白日神山","白日神凰",4],
- [95,"西牛界","古獸天原","太荒天狼",2],
- [110,"巨魔界","群魔王座","萬魔妖狐",5],
- [111,"巨魔界","天裂魔淵","裂界龍蛟",5]
+[0,"人皇界","青石村",1,1],
+[1,"人皇界","落霞鎮",2,0],
+[2,"人皇界","青禾宗",3,1],
+[3,"人皇界","雁回關","雁門天狼",2],
+[4,"人皇界","黑風寨","劫寨魔猿",1],
+[5,"人皇界","千帆盟","破帆龍蛟",4],
+[6,"人皇界","紫竹劍莊","竹影魔猿",1],
+[7,"人皇界","天星書院","星卷妖狐",0],
+[8,"人皇界","九闕劍宗","九霄魔猿",1],
+[9,"人皇界","赤陽古國","赤陽神凰",3],
+[10,"人皇界","雲夢仙府","夢澤妖狐",1],
+[11,"人皇界","太玄聖地","太玄神凰",1],
+[12,"人皇界","萬劍神朝","萬劍龍蛟",1],
+[13,"人皇界","不朽皇陵","守帝玄龜",5],
+[14,"人皇界","人皇古殿","皇極夔牛",0],
+[15,"人皇界","天命禁區","截命毒蛛",5],
+[16,"幽聖界","燈影巷",4,0],
+[17,"幽聖界","啼月林",5,1],
+[18,"幽聖界","斷橋渡",10,4],
+[19,"幽聖界","鬼市南街","提燈妖狐",5],
+[20,"幽聖界","白骨城","骸骨天狼",5],
+[21,"幽聖界","幽王墓","守陵毒蛛",5],
+[22,"幽聖界","燭淚祠","燭淚神凰",5],
+[23,"幽聖界","冥紙坊","折魂毒蛛",5],
+[24,"幽聖界","夜行宮","夜巡天狼",5],
+[25,"幽聖界","九泉獄","冥泉龍蛟",5],
+[26,"幽聖界","忘川驛","渡魂玄龜",5],
+[27,"幽聖界","照影樓","映魂妖狐",5],
+[28,"幽聖界","永夜宮","長夜毒蛛",5],
+[29,"幽聖界","百鬼王庭","百鬼妖狐",5],
+[30,"幽聖界","無燈古都","盲城天狼",5],
+[31,"幽聖界","冥河盡頭","冥河玄龜",5],
+[32,"石藥界","煙蘿藥圃",6,1],
+[33,"石藥界","鳴石溝",8,2],
+[34,"石藥界","百草崖",7,1],
+[35,"石藥界","玉髓礦脈","翠髓玄龜",2],
+[36,"石藥界","丹霞洞","丹霞神凰",3],
+[37,"石藥界","磨石坊","磐磨玄龜",2],
+[38,"石藥界","藥王街","百味妖狐",0],
+[39,"石藥界","沉香峽","沉香玄龜",1],
+[40,"石藥界","白礬城","礬晶玄龜",2],
+[41,"石藥界","千藥谷","藥瘴毒蛛",1],
+[42,"石藥界","靈芝臺","紫芝魔猿",1],
+[43,"石藥界","碧晶地宮","碧晶毒蛛",2],
+[44,"石藥界","長生宗","長生玄龜",1],
+[45,"石藥界","返魂丹室","返魂神凰",3],
+[46,"石藥界","萬藥天窟","萬蠱毒蛛",1],
+[47,"石藥界","息壤祖山","息壤夔牛",2],
+[48,"天靈界","海市殘港",17,4],
+[49,"天靈界","珊瑚渡",11,4],
+[50,"天靈界","鯨落灣",12,4],
+[51,"天靈界","逆潮島","逆浪龍蛟",4],
+[52,"天靈界","雨師礁","喚雨龍蛟",4],
+[53,"天靈界","海螺城","螺音妖狐",4],
+[54,"天靈界","千帆天市","乘風神凰",4],
+[55,"天靈界","逐浪門","逐浪龍蛟",4],
+[56,"天靈界","水鏡仙洲","鏡花妖狐",4],
+[57,"天靈界","懸星天池","寒星玄龜",4],
+[58,"天靈界","蒼潮殿","蒼潮龍蛟",4],
+[59,"天靈界","歸墟海眼","歸墟玄龜",4],
+[60,"天靈界","雲海仙門","雲門神凰",4],
+[61,"天靈界","白鯨天橋","霜橋龍蛟",4],
+[62,"天靈界","無聲天海","寂海龍蛟",4],
+[63,"天靈界","星沉島","墜星神凰",4],
+[64,"金剛界","銅鐘臺",13,0],
+[65,"金剛界","熔爐街",14,3],
+[66,"金剛界","鐵砂坡",15,2],
+[67,"金剛界","金身殿","佛光夔牛",0],
+[68,"金剛界","鎖龍關","鎖關龍蛟",4],
+[69,"金剛界","古鑄場","熔金夔牛",3],
+[70,"金剛界","百鍊院","百鍊夔牛",3],
+[71,"金剛界","石佛崖","坐禪魔猿",1],
+[72,"金剛界","萬刃峰","刃脊天狼",2],
+[73,"金剛界","鳴金城","金鳴夔牛",0],
+[74,"金剛界","鋼骨窟","鋼骨夔牛",3],
+[75,"金剛界","怒目塔","怒目魔猿",0],
+[76,"金剛界","鐵佛寺","鐵禪魔猿",0],
+[77,"金剛界","磐龍古國","盤天龍蛟",3],
+[78,"金剛界","裂天碑林","碑林魔猿",2],
+[79,"金剛界","不壞天壇","不滅玄龜",0],
+[80,"西牛界","牧月草場",20,1],
+[81,"西牛界","沙泉驛",16,2],
+[82,"西牛界","駝鈴古道",18,2],
+[83,"西牛界","赤蹄灘","赤蹄夔牛",3],
+[84,"西牛界","逐日坡","追日天狼",2],
+[85,"西牛界","鹽湖營","晶鹽玄龜",2],
+[86,"西牛界","狼牙峽","裂牙天狼",2],
+[87,"西牛界","風蝕城","蝕城毒蛛",2],
+[88,"西牛界","北原王帳","朔風天狼",4],
+[89,"西牛界","流沙王陵","黃沙毒蛛",2],
+[90,"西牛界","獵星臺","獵星天狼",4],
+[91,"西牛界","日落牧道","暮野夔牛",2],
+[92,"西牛界","天狼王帳","吞星天狼",4],
+[93,"西牛界","飛沙神廟","飛沙夔牛",2],
+[94,"西牛界","白日神山","白日神凰",4],
+[95,"西牛界","古獸天原","太荒天狼",2],
+[96,"巨魔界","荒骨原",19,5],
+[97,"巨魔界","斷角營",9,2],
+[98,"巨魔界","黑塔石陣","鎮塔魔猿",5],
+[99,"巨魔界","焚旗隘","烽煙神凰",3],
+[100,"巨魔界","血砂窟","飲血毒蛛",5],
+[101,"巨魔界","鐵枷關","斷枷魔猿",3],
+[102,"巨魔界","魔燼市","焚市妖狐",3],
+[103,"巨魔界","夜火臺","夜燼神凰",3],
+[104,"巨魔界","獸骨宮","骨冠魔猿",5],
+[105,"巨魔界","落日深淵","落日神凰",3],
+[106,"巨魔界","斷契崖","裂誓龍蛟",5],
+[107,"巨魔界","赤月城","血月妖狐",5],
+[108,"巨魔界","黑塔魔殿","黑塔魔猿",5],
+[109,"巨魔界","逆焰王庭","逆火神凰",3],
+[110,"巨魔界","群魔王座","萬魔妖狐",5],
+[111,"巨魔界","天裂魔淵","裂界龍蛟",5]
 ]
 // IDs follow the playable route, independent of the map storage index.
 // baseHp is in internal combat units, before territory and party scaling.
@@ -16365,7 +16455,7 @@ function panel201(){
  $('gold201').style.width=100*Math.min(1,((cast?need:Math.min(need,a.charge84||0))+Math.max(0,progress))/(need+1))+'%'
  $('cast201').textContent=r.skillName+(cast&&!b.pulses?' '+(left/1000).toFixed(1)+'s':'')
  $('phase201').dataset.raging=String(ms>=180000)
- $('phase201').textContent=(cast?'詠唱・'+rites128[b.cast][0]:b.until>ms?b.note:'第 '+(b.phase+1)+' 階')+'　'+(ms<180000?'狂暴 '+Math.ceil((180000-ms)/1000)+'s':'狂暴 +'+rage187(ms)*20+'% · '+Math.ceil((240000-ms)/1000)+'s')+(b.shield?'　盾 '+points10(b.shield):'')
+ $('phase201').textContent=(cast?'詠唱・'+rites128[b.cast][0]:b.until>ms?b.note:'第 '+(b.phase+1)+' 階')+'　'+(ms<180000?'狂暴 '+Math.ceil((180000-ms)/1000)+'s':'狂暴 +'+ragePct48(b,rage187(ms))+'% · '+Math.ceil((240000-ms)/1000)+'s')+(b.shield?'　盾 '+points10(b.shield):'')
  const statuses=states196(a,0);endFlash50(hud,statuses,a.v)
  const badges=statuses.map(([n,num])=>chip49(n,n==='失神'?0:num,'',false,true)).join('')
  const bar=$('bad201')
@@ -16403,7 +16493,7 @@ const STAGE_BACKGROUNDS=[
  {name:'寒冰絕域',match:/冰|寒|霜|雪|凍|北|海|潮|鯨|泉|水|渡|灣|池|浮嶼|島|礁|港/,shade:'#286391',light:'#cefaff',filter:'grayscale(.55) brightness(1.12)'},
  {name:'九幽冥淵',match:/九幽|幽|冥|鬼|魔|獄|深淵|幻|墓|黑塔|骨|影|魂|夜|血|禁區/,shade:'#360456',light:'#b896ff',filter:'hue-rotate(230deg) brightness(.62) saturate(1.55)'}
 ]
-const fullScenes211=new Set([...route206.slice(20).map(row=>row[2]),...STAGE_BACKGROUNDS.map(s=>s.name),'啼月林','斷橋渡','青石村','落霞鎮','青禾宗','煙蘿藥圃','鳴石溝','百草毒澤','海市殘港','珊瑚渡','鯨落灣','銅鐘臺','熔爐街','鐵砂坡','牧月草場','沙泉驛','駝鈴古道','荒骨原','斷角營'])
+const fullScenes211=new Set([...route206.filter(row=>oldMaps48.indexOf(row[0])>=20).map(row=>row[2]),...STAGE_BACKGROUNDS.map(s=>s.name),'啼月林','斷橋渡','青石村','落霞鎮','青禾宗','煙蘿藥圃','鳴石溝','百草毒澤','海市殘港','珊瑚渡','鯨落灣','銅鐘臺','熔爐街','鐵砂坡','牧月草場','沙泉驛','駝鈴古道','荒骨原','斷角營'])
 function battleArt211(entry,boss){
  const names=[boss?entry.location:null,entry.art214,entry.normal.name,'青禾宗','竹海鐘台']
  return [...new Set(names.filter(n=>fullScenes211.has(n)))].map(n=>'./領地場景/'+n+'.webp').concat('./bellCourt.png')
@@ -16904,7 +16994,14 @@ function tint223(a){
  return ({普通:'#9ba8b7',精良:'#59ce99',稀有:'#57b7fe',史詩:'#c087ff',傳說:'#ffd15a',地品:'#ffd15a',神話:'#ff6950',天品:'#ff6950',套裝:'#ffad52'})[a.q]||'#ffd59a'
 }
 function tile223(a,i){
- const score=score66(a),active=worn(gearTarget(a)),up=active&&improves46(a,gearTarget(a),active),name=plain73(a.name)
+ const slot=gearTarget(a),active=worn(slot),name=plain73(a.name)
+ let score='—',up=false
+ try{
+  score=score66(a)
+  if(active)up=improves46(a,slot,active)
+ }catch(error){
+  console.warn('背包略過單件裝備評分或推薦',error)
+ }
  return `<button class="tile223" style="--rarity:${tint223(a)}" onclick="pick223(${i})" aria-label="${a.q} ${name} 評分 ${score}${a.lock?' 已鎖定':''}">
  ${up?'<em class="up223">▲</em>':a.fresh?'<em>新</em>':''}${a.lock?'<i class="locked223" aria-label="鎖定"></i>':''}
  ${symbol223(a)}<span>${name}</span><b>${score}</b></button>`
@@ -17333,7 +17430,7 @@ function position47(){
  const at=trail[(live?.zone??a?.zone)-1]??data.zone
  const cloud=!!a?.session
  const n=cloud?live?live.cleared?6:live.pass:null:data.crowns.includes(at)?6:teamStage80()
- const limit=live?.maxZone47??trail.filter(z=>tier(z)<=rank()+1).length
+ const limit=cloud?Math.min(live?.maxZone47??trail.length,trail.indexOf(at)+1+(n===6?1:0)):Math.max(1,trail.findLastIndex(routeOpen)+1)
  return {at,n,limit,cloud,label:n==null?'待同步':n===6?'已通關':n===5?'領地王':'第 '+(n+1)+' 關'}
 }
 function mapButton47(){
@@ -17426,14 +17523,14 @@ function map47(z){
  .atlas47 .stop47{padding:7px 8px}.atlas47 .stop47.now47{background:linear-gradient(100deg,#75512488,#231e18)}
  </style><div class="atlas47" data-zone="${z}"><div class="nav46">${btn('‹ '+b.world,'chart46('+(z>>4)+')')}${btn('七界總覽','chart46()')}</div><div class="view46" style="background-image:linear-gradient(90deg,#061320ed,#0e17255c),url('./領地場景/${scenes202.get(z)?.art214||b.territory}.webp'),url('towns/${z}.webp')"><strong>仙途・小地圖</strong>
  ${cloud?'雲端戰場':'目前所在'}　${boss201(at).territory} · ${label}<br>
- <small>${cloud?'隊伍':'領地'}上限　${cloud&&n==null?'待同步':levels[tier(trail[limit-1])]+' · 第 '+limit+' 領地'}</small>
+ <small>${cloud?'隊伍':'領地'}進度　${cloud&&n==null?'待同步':levels[tier(trail[limit-1])]+' · 第 '+limit+' 領地'}</small>
  <div class="trail46" aria-hidden="true">${[1,2,3,4,5,6].map(k=>(k>1?'<i class="'+(done>=k-1?'past46':'')+'"></i>':'')+'<b class="'+(done>=k?'done46':done===k-1&&(here||open)?'focus46':'')+'">'+(done>=k?'✓':k===6?'王':k)+'</b>').join('')}</div></div>
  <select aria-label="瀏覽全部領地"  onchange="map47(+this.value)">${options}</select>
  <div>${b.world}・${b.territory}　${here&&cloud?'隊伍':'個人'}小關 ${done==null?'—':Math.min(done,5)} / 5</div>
  ${[1,2,3,4,5].map(k=>row(k,miniBossD(z,k).name)).join('')}
  ${row(6,'領地王・'+b.name)}
  <div class="arrows47">${i?btn('‹ 上一處','map47('+trail[i-1]+')'):''}${btn('回目前','map47()')}${i+1<trail.length?btn('下一處 ›','map47('+trail[i+1]+')'):''}</div>
- <small>${i>=limit?'超過境界上限，至少需達'+levels[tier(z)-1]+'。':!open&&!here?routeNeed(z):'打完五個小關，再擊敗領地王即可前進。'}${here&&cloud?'　個人紀錄 '+(personal(z)===6?'已通關':personal(z)+'/5'):''}</small>
+ <small>${i>=limit?'請依序通過前一領地王。':!open&&!here?routeNeed(z):'打完五個小關，再擊敗領地王即可前進。'}${here&&cloud?'　個人紀錄 '+(personal(z)===6?'已通關':personal(z)+'/5'):''}</small>
  ${cloud?diagnostics46():''}
  </div>`)
 }
@@ -17516,7 +17613,7 @@ const areas=[["A01", "青石村", "人皇界", "練皮境", "青山狼王"], ["A
 const scroll=$('scroll'),species='人族 妖族 羽族 靈族 魔族 石族 海族 幽族 真龍族 天鳳族 麒麟族 神族 古魔族 虛空族 太古仙族 混沌族'.split(' '),books=['九霄雷經','春雨篇','追風步譜'],gearNames=['青鋒劍','破軍戰甲','流霞靴','天下佩','狼王之牙','青蓮燈','萬劍匣','特殊至寶']
 let current=0,sel=0,tab=0,part=0,choice=data.race??0,zone=data.zone||0,world=Math.floor(zone/16)
 const fresh=!data.name&&!data.xp&&!data.items.length
-weave();map202();trail.forEach((z,i)=>{areas[z][3]=levels[tier(z)];areas[z][4]=TERRITORY_BOSSES[i].name});seedExpansion();data.floorRank??=fresh?0:2;data.crowns??=[];data.realmIndex=savedRealm(data)
+weave();migrate48(data);map202();trail.forEach((z,i)=>{areas[z][3]=levels[tier(z)];areas[z][4]=TERRITORY_BOSSES[i].name});seedExpansion();data.floorRank??=fresh?0:2;data.crowns??=[];data.realmIndex=savedRealm(data)
 data.name??='雲無涯';data.race??=0;data.zone??=0;if(!data.fromZero)data.master??=0;data.wins??=0;data.worn??={};data.mat??=0
 const types=['武器','戰甲','靴履','玉佩','指環','法寶','法寶','至寶']
 function initItems(){
@@ -17959,7 +18056,7 @@ function improves46(a,i,old=worn(i)){
   const after=values30()
   let gain=false
   for(const [k,[key,n,unit,lower]] of base.entries()){
-   if(after[k]?.[0]!==key)return false
+   if(after[k]?.[0]!==key||!Number.isFinite(n)||!Number.isFinite(after[k][1]))return false
    const delta=(Number(after[k][1].toFixed(2))-Number(n.toFixed(2)))*(lower?-1:1)
    if(!Number.isFinite(delta)||delta<0)return false
    if(delta>0)gain=true

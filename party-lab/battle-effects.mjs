@@ -140,7 +140,7 @@ export function petAct(p,u,enemies,rng,mitigate,party=[p],now=0){
    const base=c.attack+(c.gear?.attack||0)
    const agi=Math.round(c.agility*(1+.05*gust44(p,now))*(1+giftBuff44(p,'agi',now)))
    const delta=path44(c.physique).swift?inherit29(0,base+swiftDelta44(c.physique,agi,c.agility),0).atk-inherit29(0,base,0).atk:0
-   return Math.round(petScale44(id,c.rank)*(d+u.atk+delta)*(1+(c.kit31?.stats.靈獸攻擊||0)/100)*boost*u.scale*(1+.08*(c.petStyle||0)+(c.rank>=5?.1:0))*(c.petPower?1.09:1)*(1+(c.petRune||0)/100))
+   return Math.round(1.5*petScale44(id,c.rank)*(d+u.atk+delta)*(1+(c.kit31?.stats.靈獸攻擊||0)/100)*boost*u.scale*(1+.08*(c.petStyle||0)+(c.rank>=5?.1:0))*(c.petPower?1.09:1)*(1+(c.petRune||0)/100))
  }
  const hit=(x,d,primary=false)=>{
    const raw=power(x,d,primary)
@@ -252,6 +252,13 @@ export function defend37(e,p,d,rng,emit,name='',mitigate,single=true){
   const damage=absorb(e,mitigate?mitigate(e,raw,p,null,hits):raw)
   e.hp-=damage;hits.push({cell:e.cell,damage});emit({counter:true,name:'移花接木',hits})
  }
+ if(taken>0&&p.hp>0&&e.hp>0&&p.build.suanni48&&rng()<.2){
+  const hits=[],raw=Math.max(1,Math.round(atk*.7*p.build.suanni48))
+  const art={id:1,school:'雷系',element:'雷',secondary44:true}
+  const damage=absorb(e,mitigate?mitigate(e,raw,p,art,hits):raw)
+  e.hp-=damage;hits.push({cell:e.cell,damage})
+  emit({counter:true,name:'狻猊雷擊',hits})
+ }
  if(!p.hp&&g?.strong&&!p.revived37){p.revived37=true;p.hp=Math.ceil(p.build.maxHP*.2)}
 }
 export function protect29(e,p,d,rng,checked=false){
@@ -299,7 +306,7 @@ export function enemyTurn(e,p,rng,emit,chief=null,casting=false,mitigate){
  const bound=!!e.bind||e.bind29>p.time29,scale=e.frail?.75:1,sealed=!!e.locked
  for(const k of casting?(blocked?['stun37','ice']:[]):['stun37','locked','ice','paralysis','bind','frail','weak'])if(e[k])e[k]--
  if(chief){chief(blocked,bound,scale,sealed);if(!casting)endDaze44(e);return}
- const d=foePower44(Math.round(e.basic*scale*(mitigate?.novice??1)),mitigate?.monster?.(e),false)
+ const d=foePower44(Math.round(e.basic*scale*(mitigate?.novice??1)*(mitigate?.earlyBoss48&&(e.special45||e.chief)?.5:1)),mitigate?.monster?.(e),false)
  if(!blocked&&e.confuse188>p.time29)confused44(e,d,emit,mitigate)
  else if(!blocked)defend37(e,p,d,rng,emit,"",mitigate)
  endDaze44(e)

@@ -41,7 +41,7 @@ test('idle cap and no offline advancement regardless of login order',()=>{
     r=send(r,first==='a'?'b':'a','resume',day*3)
     assert.equal(r.pass,0)
     assert.equal(r.wave,3)
-    for(const p of r.players) assert.deepEqual([p.xp,p.stones,p.drops],[6912,11520,96])
+    for(const p of r.players) assert.deepEqual([p.xp,p.stones,p.drops],[6912,23040,96])
   }
 })
 test('late join and duplicate or reordered command',()=>{
@@ -92,7 +92,7 @@ test('per-user receipt rejects stale and duplicate totals after purchases',()=>{
   let save=post({uid:'a',xp:0,stones:0,drops:0},first)
   save.stones-=100
   save=post(save,second)
-  assert.equal(save.stones,38)
+  assert.equal(save.stones,176)
   assert.equal(post(save,first),save)
   assert.equal(post(save,second),save)
   assert.throws(()=>post({...save,uid:'b'},second))
