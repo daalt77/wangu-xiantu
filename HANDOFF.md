@@ -1,5 +1,9 @@
 # 萬古仙途｜01 主程式交接
 
+## 2.0.49 Build 189（2027-01-01）
+
+修復七界換序後登入出現 progress-regression。跨版時以舊檔的領地資料副本執行 migrate48 再核對，不改原始物件。同版及經驗、境界、領取游標保護不變。Worker 僅同步版本號。
+
 ## 2.0.48 Build 188（2027-01-01）
 
 以 2.0.47 e3ef9b7 為基底。index.html、wifi.html、分段包、release.json 和 Worker 2.0.48-team1 同步。七界順推按有效不重複首通數換算，保留已得獎勵、角色、好友與隊伍。維護時保留 route48 遷移及舊美術索引。詳見 BALANCE、BUGS 和 TODO。
