@@ -129,9 +129,12 @@ export function official(sql,uid,input,kit,time,random){
   requireOK(kit?.allowed&&kit.session===session&&['create','join'].includes(action),'changed')
   kit={...kit,formal:true}
  }else{
-  const me=JSON.parse(row.state).players.find(p=>p.uid===uid)
+  const stored=JSON.parse(row.state),me=stored.players.find(p=>p.uid===uid)
   requireOK(me?.session===session,'changed')
   if(['create','join','cancel'].includes(action))throw Error('reopen')
+  // An acknowledged sync may be retried after its response was lost. Read only.
+  if(action==='sync'&&input.snapshot46===true&&input.code===row.code&&Number.isSafeInteger(input.seq)&&input.seq>0&&input.seq<=me.lastSeq)
+   return {...view(stored,uid),code:row.code,...receipt(stored,me),resynced46:true}
   if(action==='open')input={...input,action:'sync',code:row.code,seq:me.lastSeq+1}
   if(input.refresh){
    requireOK(kit?.allowed&&kit.session===session,'changed')

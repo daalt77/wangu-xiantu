@@ -22,7 +22,7 @@ async function run(uid,action,prev){
  const session=uid.repeat(36)
  const state=JSON.stringify({...a,knownBooks:[0,1,2,3],master:uid==='a'?0:1,support:uid==='a'?[2,3]:[2,null],name:uid==='a'?'甲仙':'乙仙',adventure25:{session},evo29:{2:uid==='a'?2:1}})
  const kit=prev&&action!=='join'?null:buildFromRecord(uid,{...record,state},c)
- const input={action,session,wave:prev?.wave,pass:prev?.pass,zone:prev?.zone,code:prev?.code,seq:(prev?.seq||0)+1}
+ const input={action,snapshot46:action==='sync',session,wave:prev?.wave,pass:prev?.pass,zone:prev?.zone,code:prev?.code,seq:(prev?.seq||0)+1}
  const v=JSON.parse(JSON.stringify(official(sql,uid,input,kit,now,()=> '0123456789ab0123456789ab')))
  assert.ok(!v.error,action+' '+v.error)
  return v
@@ -51,6 +51,11 @@ try{
  let next=await run('b','sync',challenge)
  assert.equal(next.push,false)
  assert.ok(next.seq>v.seq)
+ const replay46=await run('b','sync',challenge)
+ assert.equal(replay46.resynced46,true)
+ delete replay46.resynced46
+ assert.deepEqual(replay46,next)
+ await assert.rejects(run('b','push',challenge),/reopen/)
  for(let i=0;i<5&&!next.training31["bell-1"];i++){now+=12000;next=await run("b","sync",next)}
  assert.ok(next.training31['bell-1']>0)
  assert.ok(Object.values(next.books33).reduce((x,y)=>x+y,0)>0)

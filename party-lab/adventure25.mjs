@@ -520,9 +520,30 @@ export function connect(api){
   })
   button('返回個人冒險',api.back)
  }
+ let failures46=0,recovering46=false
+ function record46(reason,action){
+  try{
+   const key='battleSync46',rows=JSON.parse(sessionStorage.getItem(key)||'[]')
+   sessionStorage.setItem(key,JSON.stringify([...rows.slice(-19),{at:Date.now(),reason,action,attempt:failures46,zone:room?.zone,wave:room?.wave}]))
+  }catch{}
+ }
+ function recover46(reason,action){
+  failures46++;record46(reason,action)
+  recovering46=true
+  const push=actions.querySelector('.push34')
+  if(push)push.disabled=true
+  if(failures46>=5){
+   note.hidden=false;note.textContent='同步暫停，戰場進度保留。'
+   const again=document.createElement('button');again.textContent='重新連線'
+   again.onclick=()=>{if(!busy){failures46=0;note.textContent='連線中…';send('open')}}
+   note.append(again);return
+  }
+  if(failures46>1||!room){note.hidden=false;note.textContent='戰場同步中 · '+failures46+'/5'}
+  retry(400*2**(failures46-1))
+ }
  let clock35,anchor35,elapsed35
  function tick35(){
-  if(stopped||!room||document.hidden||!actions.dataset.controls||!actions.firstChild)return
+  if(stopped||recovering46||!room||document.hidden||!actions.dataset.controls||!actions.firstChild)return
   const ms=elapsed35+.75*Math.min(1800,performance.now()-anchor35)
   if(arena.children.length&&arena.second37!==Math.floor(ms/100)){
    arena.second37=Math.floor(ms/100)
@@ -557,7 +578,7 @@ export function connect(api){
   update38(actions.lastChild,'textContent','經驗 +'+v.xp+'\n靈石 +'+v.stones)
 
  }
- function retry(ms=5000){clearTimeout(timer);if(!paused35&&!stopped)timer=setTimeout(()=>{if(!away35())send(room?'sync':'open')},ms)}
+ function retry(ms=5000){clearTimeout(timer);if(!paused35&&!stopped)timer=setTimeout(()=>{if(!away35())send(room&&!recovering46?'sync':'open')},ms)}
  async function send(action,invite){
   if(stopped)return
   if(busy){
@@ -578,7 +599,7 @@ export function connect(api){
    if(!a)return lobby()
    const token=await credentials()
    if(stopped||load()?.session!==a.session||stale())return
-   const body={action,session:a.session,code:invite||room?.code,seq:start?1:(room?.seq||0)+1,zone:room?.zone,wave:room?.wave,pass:room?.pass}
+   const body={action,snapshot46:action==='sync',session:a.session,code:invite||room?.code,seq:start?1:(room?.seq||0)+1,zone:room?.zone,wave:room?.wave,pass:room?.pass}
    if(action==="join"&&!invite&&api.friendAction?.op==="join")body.friendTag=api.friendAction.tag
    let signature
    if(start||action==='sync'){
@@ -594,15 +615,20 @@ export function connect(api){
    const v=await res.json()
    if(stopped||load()?.session!==a.session)return
    if(!v.closed&&stale())return
-   if(v.error==='reopen'||v.empty)note.hidden=false
-   if(v.error==='reopen'){room=null;actions.replaceChildren();delete actions.dataset.controls;note.textContent='正在重新取得戰場…';retry(350);return}
+   if(v.empty)note.hidden=false
+   if(passive&&room&&(res.status>=500||v.error==='unavailable'))return recover46('unavailable',action)
+   if(v.error==='reopen')return recover46('reopen',action)
    if(!res.ok||v.error)throw Error(v.error)
-   if(v.empty&&!v.closed){pending=null;
+   if(v.empty&&!v.closed){recovering46=false;room=null;pending=null;
     note.textContent='尚未入隊，請取消後再建立或加入。'
     delete actions.dataset.controls;actions.replaceChildren();button('取消入隊',()=>send('cancel'));return
    }
-   if(body.calculated)lastBuild=signature
+   if(v.resynced46)record46('snapshot',action)
+   else if(body.calculated)lastBuild=signature
    await apply(v,delta)
+   if(recovering46)record46('restored',action)
+   recovering46=false
+   if(action!=='open'||!room)failures46=0
    api.map47?.(v)
    if(stopped)return
    if(v.closed){pending=null;stop();api.back();return}
@@ -618,6 +644,8 @@ export function connect(api){
    }
   }catch(e){
    if(stopped||stale()&&e.message!=='save')return
+   if(passive&&room&&['TypeError','TimeoutError','AbortError','SyntaxError'].includes(e.name))return recover46(e.name,action)
+   record46('error',action)
    note.hidden=false;room=null;delete actions.dataset.controls
    note.textContent=({invite:'邀請碼無效、過期或隊伍已滿。',changed:'角色版次變動，請重新確認。',auth:'請重新登入 Google。',save:'儲存暫停，請重新登入核對。'})[e.message]||'連線暫停，尚未確認的收益保留在戰場。'
    actions.replaceChildren()
@@ -627,7 +655,7 @@ export function connect(api){
    if(!load())button('返回個人冒險',api.back)
    if(!start&&load()&&action!=='cancel'&&e.message!=='save')retry(10000)
   }finally{busy=false
-   if(pending&&room&&!stopped){
+   if(pending&&room&&!recovering46&&!stopped){
     const job=pending;pending=null
     if(job.action==='leave'||(room.zone===job.zone&&room.pass===job.pass&&(job.action==='retreat'?room.push&&room.wave===job.wave:!room.push)))return send(job.action)
    }

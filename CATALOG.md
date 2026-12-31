@@ -1,5 +1,17 @@
 # 萬古仙途｜2.0.42 資料索引
 
+## 2.0.46 Build 186 地圖美術（測試）
+
+[七界山河圖](docs/world46.png) · [領地導覽](docs/region46.png)
+
+## 2.0.46 Build 186 七界山河圖（測試）
+
+[七界](docs/world46.png) · [區域](docs/region46.png) · [小關](docs/atlas46.png)
+
+## 2.0.46 Build 186（測試）
+
+[小地圖測試畫面](docs/atlas46.png)。五關後標示領地王。雲端進度依隊伍，其他領地依個人紀錄。
+
 ## 2.0.45 Build 185 發版紀錄（2026-12-31）
 
 本版功法見 BOOKS45.md、MANUAL45.md。36 種狀態，封靈統一顯示封招。
