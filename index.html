@@ -1779,7 +1779,7 @@ const Party246=(()=>{
   if($('live25'))return
   loadingAdventure=true
   try{
-   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=45hidden'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
+   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=45map'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
    const info=await health.json()
    if(!health.ok||info.service!=='wangu-beta'||info.version!==25||info.adventure!==26)throw Error('server')
    if(uid!==who||atGate||rid||fieldActive())return
@@ -1790,7 +1790,7 @@ const Party246=(()=>{
    stop25=client.connect({root,pulse37,tankMark37,friendAction,oldReceipt:!!data.pendingSettlement?.length,xpStats:(xp,r)=>{r=savedRealm({xp,realmIndex:r});return {...progress63(r,xp),realm:levels[r]+'・第'+(floor73(r,xp)+1)+'層'}},invite33:tag=>callFriends33("invite",tag),petSrc,petLabel29,points10,xpLine32:(xp,realmIndex)=>{
      const r=savedRealm({xp,realmIndex})
      return levels[r]+'・第'+(floor73(r,xp)+1)+'層　'+progress63(r,xp).label
-    },progress:()=>progress63(rank(),data.xp).label,fx:cloudFx26,report:idleReport28,cast:(card,name)=>banner226(card,name,[],'#ffe292',document.body),
+    },map47:remember47,progress:()=>progress63(rank(),data.xp).label,fx:cloudFx26,report:idleReport28,cast:(card,name)=>banner226(card,name,[],'#ffe292',document.body),
     signature:()=>JSON.stringify([data.name,data.race,data.gender188,data.form49,rank(),data.moves,data.slots,data.sequence,data.master,data.support,data.inherit30,data.pet,data.pet2,data.evo29,data.slotForge30,data.basicOnlyG,data.worn,data.items.filter(equipped),data.points188,data.moveRanks,data.bookRanks,[data.master,...(data.support||[])].map(i=>library[i]?bookStage(i):0),projectedGuard37()]),
     refresh:async()=>{
      authOK()
@@ -2140,7 +2140,7 @@ const Party246=(()=>{
   return bound()&&room?.live&&trail.includes(z)&&
    (room.live.p.currentStage===routeIndex101(z)+1||
     (trail.indexOf(z)===trail.indexOf(data.zone)+1&&data.crowns.includes(data.zone)&&
-     localPartner?.code==='party'&&savedRealm(localPartner.build)>=tier(z)))
+     localPartner?.code==='party'&&savedRealm(localPartner.build)+1>=tier(z)))
  }
  async function requestNext(){
   if(!bound()||fault||!liveReady||!connected)return show('等待隊伍同步完成。')
@@ -9621,8 +9621,8 @@ const pagesOfLife=[
 function station(){return trail.find(z=>!data.crowns.includes(z))??-1}
 function routeOpen(z){
  if(!areas[z])return false
+ if(tier(z)>rank()+1)return false
  if(Party246.canTravel(z))return true
- if(tier(z)>rank())return false
  if(data.allRoutes221||data.crowns.includes(z))return true
  if(data.path186!=null&&trail.indexOf(z)>=0&&trail.indexOf(z)<=trail.indexOf(data.path186.z))return true
  const i=trail.indexOf(z)
@@ -9632,7 +9632,7 @@ function routeNeed(z){
  if(routeOpen(z))return ''
  const i=trail.indexOf(z),prev=i<0?z-1:trail[i-1],a=[]
  if(!data.allRoutes221&&!data.crowns.includes(z)&&prev!==z&&prev>=0&&!data.crowns.includes(prev))a.push('先完成'+areas[prev][2]+'・'+areas[prev][1])
- if(tier(z)>rank())a.push('達到'+levels[tier(z)]+('，尚需 '+(gates[tier(z)]-data.xp)+' 經驗'))
+ if(tier(z)>rank()+1)a.push('達到'+levels[tier(z)-1]+('，尚需 '+(gates[tier(z)-1]-data.xp)+' 經驗'))
  return a.length?red66(a.join('，')):''
 }
 function routeTitle(z){
@@ -10016,8 +10016,8 @@ function base122(i,power,extra=0,type=spread122(i)){
 }
 function storm(i){return moveElement(i)==='雷'}
 function sigText46(b){
- const s=signature46(atlasElements[b.element],b.grade)
- return s.life?'回血 '+s.life+'%':s.mana?'回靈 '+s.mana:s.shield?'補盾 '+s.shield+'%（補至 20%）':s.pierce?'穿透 +'+s.pierce+'%':s.control?'控制命中 +'+s.control+' 個百分點':s.wind?'直擊 +'+s.wind+'%':s.burn?'命中 '+s.burn+'% 追加燃燒':s.shock?'命中 '+s.shock+'% 追加感電':''
+ const s=signature46(b.id,b.grade)
+ return '【'+s.name+'】'+conditions47[s.when]+'，'+[s.life&&'回復氣血 '+s.life+'%',s.mana&&'回靈 '+s.mana,s.shield&&'補盾 '+s.shield+'%（至 20%）',s.pierce&&'穿透 +'+s.pierce+'%',s.control&&'控制命中 +'+s.control+' 個百分點',s.wind&&'直擊 +'+s.wind+'%',s.burn&&'命中 '+s.burn+'% 追加燃燒',s.shock&&'命中 '+s.shock+'% 追加感電'].filter(Boolean).join('、')
 }
 function describe46(){
  for(const b of library.filter(b=>b.grade<2)){
@@ -10034,7 +10034,7 @@ function ready46(i){return !!data?.knownBooks?.includes(i)&&book46([i],bookStage
 function awake46(i){return (data.master===i||data.support?.includes(i))&&ready46(i)}
 function sig46(i){
  const b=library.find(x=>x.skill===i)
- return b&&b.grade<2&&hasP(b.id)?signature46(atlasElements[b.element],b.grade):{}
+ return b&&b.grade<2&&hasP(b.id)?trigger47(signature46(b.id,b.grade),clock89,h,hpMax(),m,mpMax(),shield45,team.slice(1,3).some(u=>u?.hp>0),en.filter(a=>a.v>0).length,en[0]?.v>0&&king177(0)):{}
 }
 function heal46(n){
  if(!h||!n)return
@@ -10056,7 +10056,7 @@ function awakened89(){
  return !!data?.knownBooks?.includes(120)&&data.promoted2?.[120]===3&&data.bookRanks?.[120]===9&&bookStage(120)>=6
 }
 function active89(){return awake46(120)}
-function control46(i,mental=true){return (hasP(60)?[.04,.06,.08,.10][grade2(60)]:0)+(mental&&awake46(60)?.2:0)+(sig46(i).control||0)/100}
+function control46(i,mental=true){return (hasP(60)?[.04,.06,.08,.10][grade2(60)]:0)+(mental&&awake46(60)?.2:0)+(clock89.sig46?.control||0)/100}
 function controlProc46(i){
  const extra=control46(i,false)
  return extra?R()<Math.min(.95,chance188()+extra):proc188()
@@ -10376,7 +10376,7 @@ function weave(){
  if(crossings[z])pagesOfLife[i]=crossings[z][2][0]
  })
 }
-function levelOk(z){return rank()>=tier(z)||Party246.canTravel(z)}
+function levelOk(z){return rank()+1>=tier(z)}
 function arcText(z,n){
  const i=trail.indexOf(z),[first,second]=thread116[i],a=areas[z],w=z>>4
  const old=crossings[z]?.[2]||opening45[z]
@@ -11647,7 +11647,7 @@ async function accept68(){
  }catch{notice68('連線失敗，請更新名單。')}finally{accept68.pending=false}
 }
 async function attach68(r){
- if(!atGate&&!busy&&(r.body?.shared186||r.phase==='turn'&&!r.host&&!routeOpen(r.zone))&&trail.includes(r.zone)&&rank()>=tier(r.zone)){
+ if(!atGate&&!busy&&(r.body?.shared186||r.phase==='turn'&&!r.host&&!routeOpen(r.zone))&&trail.includes(r.zone)&&rank()+1>=tier(r.zone)){
   const stage=num68(r.body.stage,0,5)
   ;(data.passes74??={})[r.zone]=Math.max(cleared74(r.zone),stage)
   stageLoot186(r.zone,stage);if(!data.path186||trail.indexOf(r.zone)>=trail.indexOf(data.path186.z))data.path186={z:r.zone,stage,party:r.id}
@@ -12804,19 +12804,143 @@ function rescue46(x,hp,max,clean){
  x.saved46=true;clean()
  return Math.min(max,hp+Math.round(max*.4))
 }
-function signature46(el,g){
- const t=g===0?1:2
- switch(el){
- case '木':return {life:t*2}
- case '水':return {mana:t*4}
- case '土':return {shield:t*2}
- case '金':return {pierce:t*6}
- case '空間':return {control:t*5}
- case '風':return {wind:t*2}
- case '火':return {burn:t*10}
- case '雷':return {shock:t*10}
- default:return {}
+// Original low-grade manuals. The condition is evaluated once per cast per actor.
+const rules47=Object.fromEntries(`1 春霖 傷 生靈
+2 迎風 初 攻
+3 試鋒 初 穿
+4 飛瀑 盈 攻靈
+5 劍引 雙 穿
+6 寒枝 健 盾
+7 掃葉 群 攻
+8 閉戶 裸 盾
+9 餘暉 傷 攻
+10 狼噬 獨 穿生
+11 沉勁 常 盾
+12 破岩 王 穿
+13 魚躍 裸 生
+14 八面 群 盾
+15 分筋 健 穿
+16 星閃 初 雷
+17 透葉 盈 穿
+18 回脈 傷 生
+19 凌簷 裸 攻
+20 柳蔭 雙 盾
+21 鶴唳 獨 攻
+22 沙障 初 盾
+23 歸元 缺 靈
+24 萌芽 常 生
+25 湧泉 雙 靈
+26 飲露 初 生靈
+27 骨鎧 傷 盾
+28 鐘鳴 盾 盾
+29 淬皮 三 盾
+30 牛角 盾 穿
+31 奔霆 常 雷
+32 符引 雙 雷
+33 護篆 盈 盾
+34 電掣 健 雷
+35 心燈 缺 火
+36 漲潮 三 靈
+37 夜行 獨 靈
+38 靜默 常 靈
+39 藥引 雙 生
+40 蛇吻 傷 穿生
+41 花雨 群 生
+42 蝕髓 缺 穿
+43 噬元 獨 生靈
+44 血祭 健 攻
+45 赤視 獨 火
+46 落日 傷 火生
+47 松息 健 靈
+48 濟渡 群 生靈
+49 蓮座 三 生盾
+50 洗心 缺 生
+51 鷹眼 伴 穿
+52 護主 伴 盾
+53 風哨 伴 靈
+54 鳥鳴 伴 攻
+55 袖影 初 攻穿
+56 雙燕 雙 攻
+57 散金 群 靈
+58 玉裂 三 穿
+59 開門 初 靈
+60 先手 常 控
+61 燈花 雙 火
+62 替身 裸 盾靈
+63 結印 三 盾靈
+64 絕頂 獨 攻穿
+65 雪映 盾 攻
+66 斬秋 群 穿
+67 月飲 雙 攻生
+68 山崩 王 穿盾
+69 浪疊 三 攻
+70 封脈 初 穿靈
+71 寒髓 缺 盾
+72 流影 雙 攻穿
+73 雲托 裸 攻盾
+74 澄心 健 生靈
+75 玉液 三 生靈
+76 萬象 常 生盾
+77 甲固 盾 生盾
+78 八荒 群 盾靈
+79 天罰 三 雷攻
+80 夢醒 缺 生靈
+81 鏡照 盾 靈
+83 瘴焰 群 火
+84 血湧 傷 攻生
+85 奪魄 獨 攻生
+86 淨土 傷 生盾
+87 月輪 雙 生盾
+88 靈契 伴 生靈
+89 鵬翔 伴 攻穿
+90 星隕 群 攻穿
+91 透骨 三 穿靈
+92 偷天 王 靈
+93 移星 雙 盾靈
+94 潮頭 三 攻靈
+95 灼砂 初 火
+120 奠基 常 攻
+121 雁返 三 生
+122 引魂 傷 靈
+123 採藥 伴 生
+124 海納 缺 盾靈
+125 熔鐵 常 火穿
+126 月逐 盈 攻
+127 攻城 王 攻穿
+134 槍尖 常 穿
+135 川流 雙 攻靈
+138 柳舞 裸 靈
+139 雪返 盾 攻靈
+142 火種 常 火
+143 泉眼 獨 盾靈
+146 岩甲 健 盾穿
+147 鼓爐 三 火攻
+150 風弦 盈 穿靈
+151 霜貫 王 穿靈
+154 松韻 常 生靈
+155 月華 盈 生盾
+158 匯流 群 攻靈`.split('\n').map(row=>{
+ const [id,name,when,keys]=row.split(' ')
+ return [id,{id,name,when,keys}]
+}))
+function signature46(id,grade){
+ const r=rules47[id]
+ if(!r)return {}
+ const t=(grade===1?1.5:1)*(r.when==='常'?1:'初三'.includes(r.when)?2:1.5)
+ const entries={生:['life',2],靈:['mana',6],盾:['shield',2],攻:['wind',2],穿:['pierce',4],火:['burn',12],雷:['shock',12],控:['control',5]}
+ const effects={}
+ for(const k of r.keys){const [key,v]=entries[k];effects[key]=Math.round(v*t)}
+ return {...r,...effects}
+}
+const conditions47={常:'每次施展',初:'每戰首次施展',雙:'每施展兩次',三:'每施展三次',傷:'自身半血以下（含）',健:'自身高於半血',缺:'靈力剩一半以下（含）',盈:'靈力高於一半',盾:'持有一般護盾',裸:'無一般護盾',群:'至少兩名敵人存活',獨:'僅一名敵人存活',王:'敵方有首領',伴:'自身靈獸存活'}
+function trigger47(s,x,h,max,m,cap,shield,pet,count,boss){
+ if(!s?.id)return s||{}
+ let n=0
+ if('初雙三'.includes(s.when)){
+  const uses=x.uses47??={}
+  n=uses[s.id]=(uses[s.id]||0)+1
  }
+ return ({常:true,初:n===1,雙:n%2===0,三:n%3===0,傷:h*2<=max,健:h*2>max,缺:m*2<=cap,盈:m*2>cap,盾:shield>0,裸:!shield,群:count>=2,獨:count===1,王:boss,伴:pet})[s.when]?s:{}
 }
 
 const cards49=[
@@ -16853,6 +16977,65 @@ function shelf221(){
  return `<div id="rankRow41-${i}"><button onclick="bookInfo(${i})">${manualCover(i)}</button><div><b>${name}</b><small>${shelfProgress41(i,known,x,block)}</small>${meter221(x,50)}</div><button onclick="forge221(${i})" ${ok?'class="ready221"':'disabled'}>${block||(!ok?'缺 '+(need-wild)+' 張':(need?'萬能補齊並':'')+(known?'升重':'合成'))}</button></div>`
  }).join('')+'</div>'
 }
+var mapLive47
+function remember47(v){
+ const {session,zone,pass,cleared,push,maxZone47}=v
+ const old=mapLive47
+ mapLive47={session,zone,pass,cleared,push,maxZone47}
+ if(session!==data.adventure25?.session||old&&Object.keys(mapLive47).every(k=>old[k]===mapLive47[k]))return
+ const button=document.querySelector('#path221 .mapBtn47')
+ if(button)button.outerHTML=mapButton47()
+ const popup=D.open&&D.querySelector('.atlas47')
+ if(popup&&popup.querySelector('select')!==document.activeElement){
+  const key=+popup.dataset.zone
+  map47(key===trail[old?.zone-1]?undefined:key)
+ }
+}
+function position47(){
+ const a=data.adventure25
+ const live=a?.session&&a.session===mapLive47?.session?mapLive47:null
+ const at=trail[(live?.zone??a?.zone)-1]??data.zone
+ const cloud=!!a?.session
+ const n=cloud?live?live.cleared?6:live.pass:null:data.crowns.includes(at)?6:teamStage80()
+ const limit=live?.maxZone47??trail.filter(z=>tier(z)<=rank()+1).length
+ return {at,n,limit,cloud,label:n==null?'待同步':n===6?'已通關':n===5?'領地王':'第 '+(n+1)+' 關'}
+}
+function mapButton47(){
+ const p=position47()
+ return btn('◇ 小地圖　'+boss201(p.at).territory+' · '+p.label,'map47()','mapBtn47')
+}
+function map47(z){
+ const {at,n,limit,cloud,label}=position47()
+ if(!trail.includes(z))z=at
+ const b=boss201(z),i=trail.indexOf(z),here=z===at
+ const personal=k=>data.crowns.includes(k)?6:cleared74(k)
+ const done=here?n:personal(z),open=i<limit&&routeOpen(z)
+ const options=trail.map((k,j)=>'<option value="'+k+'" '+(z===k?'selected':'')+'>'+(k===at?'◆ ':'')+(j+1)+' · '+boss201(k).territory+'　'+levels[tier(k)]+'　'+(k===at?label:personal(k)===6?'已通關':j>=limit||!routeOpen(k)?'未解鎖':personal(k)+'/5')+'</option>').join('')
+ const row=(k,name)=>{
+  const clear=done!=null&&done>=k,next=done!=null&&done===k-1&&(here||open)
+  const status=clear?'已通關':next?here?'目前進度':'可挑戰':done==null?'待同步':'未解鎖'
+  return '<div class="stop47 '+(next?'now47':clear?'won47':'')+'"><b>'+(clear?'✓':k===6?'王':'0'+k)+'</b><span>'+name+'</span><small>'+status+'</small></div>'
+ }
+ show(`<style>
+ .atlas47{color:#eee6cf;text-align:left;line-height:1.45;font-size:15px;padding:0 3px}
+ .atlas47 strong{display:block;color:#f6d892;font-size:20px;letter-spacing:3px;margin-bottom:8px}
+ .atlas47 select{width:100%;background:#142437;border:1px solid #907544;color:#ffe5a6;border-radius:7px;padding:10px 5px;margin:12px 0;font-size:15px}
+ .atlas47 .arrows47{display:flex;gap:5px;margin:10px 0}.atlas47 .arrows47 button{flex:1;min-width:0;padding:8px 0;margin:0;font-size:14px}
+ .stop47{display:flex;align-items:center;gap:10px;padding:9px 6px;color:#a6afbb;border-bottom:1px solid #bc99572e}
+ .stop47 b{display:grid;place-items:center;border:1px solid;border-radius:50%;width:28px;height:28px;font-size:13px;flex:none}
+ .stop47 small{margin-left:auto;white-space:nowrap}.won47{color:#91cbbc}.now47{color:#ffde8b;background:linear-gradient(90deg,#6a492770,#59432333);outline:1px solid #c09754;border-radius:6px}
+ </style><div class="atlas47" data-zone="${z}"><strong>仙途・小地圖</strong>
+ ${cloud?'雲端戰場':'目前所在'}　${boss201(at).territory} · ${label}<br>
+ <small>${cloud?'隊伍':'領地'}上限　${cloud&&n==null?'待同步':levels[tier(trail[limit-1])]+' · 第 '+limit+' 領地'}</small>
+ <select aria-label="瀏覽全部領地" onchange="map47(+this.value)">${options}</select>
+ <div>${b.world}・${b.territory}　${here&&cloud?'隊伍':'個人'}小關 ${done==null?'—':Math.min(done,5)} / 5</div>
+ ${[1,2,3,4,5].map(k=>row(k,miniBossD(z,k).name)).join('')}
+ ${row(6,'領地王・'+b.name)}
+ <div class="arrows47">${i?btn('‹ 上一處','map47('+trail[i-1]+')'):''}${btn('回目前','map47()')}${i+1<trail.length?btn('下一處 ›','map47('+trail[i+1]+')'):''}</div>
+ <small>${i>=limit?'超過境界上限，至少需達'+levels[tier(z)-1]+'。':!open&&!here?routeNeed(z):'打完五個小關，再擊敗領地王即可前進。'}${here&&cloud?'　個人紀錄 '+(personal(z)===6?'已通關':personal(z)+'/5'):''}</small>
+ </div>`)
+}
+
 function more(){
  const s=ledger221(),z=data.zone,r=boss201(z),scene=scenes202.get(z),sky=scene.art214||r.territory
  zone=z;world=z>>4
@@ -16865,6 +17048,7 @@ function more(){
  <select aria-label="選擇已解鎖領地" onchange="travel221(+this.value)">${trail.filter(a=>routeOpen(a)||a===z).map(a=>{const t=boss201(a);return '<option value="'+a+'" '+(a===z?'selected':'')+'>'+t.world+'・'+t.territory+'・'+levels[tier(a)]+'</option>'}).join('')}</select>
  ${btn('查看／征討領地王 ›','panel(4)')}
  <div class="pair221">${arrow(-1)}${arrow(1)}</div></div>
+ <style>#path221 .mapBtn47{width:100%;margin:8px 0 0;border:1px solid #d0a358;color:#ffde96;background:linear-gradient(105deg,#292516,#172535);padding:11px 4px;letter-spacing:1px}</style>${mapButton47()}
  <div class="stall221">${stage224()}
  <details><summary>尋道機率與升重規則</summary>完整功法　天 0.5%・地 3%・玄 10%・黃 16.5%<br>指定殘頁 ×1　天 5%・地 30%・玄 15%・黃 20%<br>完整天品重置雙保底，完整地品重置小保底。殘頁不重置。升重提高威力，實際倍率見功法詳情。重複功法轉為目前品階的專屬殘頁 ×1。集滿 50 張可手動升一重，不足可用同品萬能殘頁補齊。黃、玄、地品十重可用殘頁升品。天品十重後，同書重複掉落轉為原始品階的萬能殘頁 ×1。熟練度靠修習累積，與重數分開計算。完整書按原品階抽取，升品後也可抽到新品階的同書殘頁。</details>
  ${[['地品小保底','完整地品以上',s.minor,10],['天品大保底','完整天品',s.major,50]].map(([a,b,x,y])=>`<div class="bar221"><b>${a}</b>　${b}<strong>${x} / ${y}</strong>${meter221(x,y)}</div>`).join('')}
@@ -16876,6 +17060,10 @@ function grade2(i){return Math.max(library[i].grade,data.promoted2?.[i]||0)}
 function pageKey2(i,g){return g===library[i].grade?String(i):i+'-'+g}
 function pagePool2(g,listing=false){return library.filter(b=>grade2(b.id)===g||listing&&ledger221().pages[pageKey2(b.id,g)]>0)}
 function passive2(i){
+ const b=library[i]
+ return (b?.grade<2?'施展「'+b.move+'」'+sigText46(b)+'。':'')+basePassive47(i)
+}
+function basePassive47(i){
  if([24,39,60].includes(i)){
   const g=grade2(i),base=i===24?'每次行動後恢復氣血、靈力上限各 '+[1,1.5,2,3][g]+'%':i===39?'攻擊招式命中 '+(25+5*g)+'% 追加中毒判定，中毒傷害 +'+(5+5*g)+'%':'群攻傷害 +'+(5+5*g)+'%，控制命中 +'+[4,6,8,10][g]+' 個百分點'
   const extra=i===24?'治療 +30%，最大氣血 +15%，溢療一半轉盾至 25%。開場 15% 毒盾，受擊使敵中毒，破盾 15 秒後再生。首次低於 20% 氣血回復 40% 並淨化':i===39?'中毒傷害 +30%，上限 +5，每招每目標追加一層。滿層毒爆造成單跳三倍傷害，冷卻 5 秒':'失神、混亂命中 +20 個百分點，受控增傷 25%。每三次攻擊招式布棋局 6 秒（王 3 秒），雙防 −20%、迴避 −10 個百分點，結束造成 300% 魔攻空間傷害'
@@ -16885,7 +17073,7 @@ function passive2(i){
  const text=passiveText[i]||'',b=library[i]
  if([40,41,42,142,143].includes(i))return text.replace(/\+\d+/, '+'+(3+3*grade2(i)))
  const base=text.startsWith(modes[b.kind])?text.replace(/\+\d+/,'+'+(3+3*grade2(i))):text
- return (b.grade<2?b.branch+'・'+b.move+'｜':'')+base+(b.kind===2?'・破擋率 +'+breakBook(i)+'%':b.kind===6?'・格擋上限 +5%，格擋回復 2% 氣血、5 靈力（回復不疊加）':'')
+ return base+(b.kind===2?'・破擋率 +'+breakBook(i)+'%':b.kind===6?'・格擋上限 +5%，格擋回復 2% 氣血、5 靈力（回復不疊加）':'')
 }
 function rank2(i){return '第 '+move242(i).level+' 重'}
 function quote2(i){
@@ -17317,7 +17505,7 @@ areas.forEach((a,z)=>{
 seedBody()
 seedSign217()
 if(data.returnZone80!=null&&!data.care73){data.zone=zone=resumeZone81();world=zone>>4;delete data.returnZone80}
-if(!routeOpen(data.zone)){data.zone=zone=0;world=0}
+if(!routeOpen(data.zone)){data.zone=zone=trail.slice(0,trail.indexOf(data.zone)+1).reverse().find(routeOpen)??0;world=zone>>4}
 initBones()
 prepareVolumes();initLibrary()
 initExtraBones()

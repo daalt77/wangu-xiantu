@@ -90,6 +90,18 @@ data.created=true;current=0;document.querySelector('#gate')?.remove();M.hidden=f
  h=1;check46();ensure(h===1,'once')
  ensure(effect55(66)==='中毒'&&moveElement(51)==='木'&&effect55(110)==='燃燒','types')
  ensure(hit(false)===1&&hit(true)===1.4,'shock')
+ ensure(new Set(low.map(b=>sigText46(b))).size===115&&low.every(b=>passive2(b.id).includes(sigText46(b))),'unique47')
+ data.adventure25=null;data.zone=trail[0];data.crowns=[];data.passes74={0:2};data.allRoutes221=true;data.xp=0;data.realmIndex=0;data.realmSchema=11
+ ensure(routeOpen(trail[23])&&!routeOpen(trail[24]),'cap47')
+ ensure(more().includes('小地圖'),'button47')
+ map47()
+ ensure(D.querySelectorAll('.stop47').length===6&&D.querySelectorAll('.won47').length===2&&D.querySelectorAll('.atlas47 option').length===112,'map47')
+ ensure(D.querySelector('.atlas47').scrollWidth<=D.clientWidth,'width47')
+ for(const k of trail)for(let j=1;j<=5;j++)ensure(miniBossD(k,j).name&&boss201(k).name,'names47')
+ map47(trail[24]);ensure(data.zone===trail[0]&&D.textContent.includes('超過境界'),'browse47')
+ data.crowns=[0];data.adventure25={session:'duo'}
+ remember47({session:'duo',zone:1,pass:5,cleared:false,maxZone47:24});map47()
+ ensure(D.querySelector('.now47').textContent.includes('領地王')&&D.querySelectorAll('.won47').length===5,'team47')
 })
 console.log('OK dao42')
 }finally{await b.close()}})()

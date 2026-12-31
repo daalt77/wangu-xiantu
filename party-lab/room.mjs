@@ -122,7 +122,7 @@ export function nextWave(r) {
     }
     p.build={...p.build,owner44:r.players.indexOf(p)}
     p.sealed=false
-    p.buff29={};p.revive29=p.rescued29=false;p.time29=0;reset(p)
+    p.buff29={};p.revive29=p.rescued29=false;p.time29=0;p.uses47={};reset(p)
   }
 }
 
@@ -391,6 +391,11 @@ export function advance(r, now) {
   r.at=now
 }
 // Commands are serialized per room. seq is per member, including retries.
+export function maxZone47(players){
+ const cap=Math.min(10,1+Math.min(...players.map(p=>(p.nextBuild||p.build).rank??0)))
+ for(let z=112;z>1;z--)if(realm(z)<=cap)return z
+ return 1
+}
 export function step(previous, uid, command, now,lab=false) {
   valid(typeof uid==='string' && uid.length>0 && Number.isSafeInteger(now) && now>=0)
   let {action,seq}=command
@@ -414,7 +419,7 @@ export function step(previous, uid, command, now,lab=false) {
     if(me?.session&&(action==='push'||action==='next')){
       if(command.zone!==r.zone||command.pass!==target.pass||target.push||r.push||
          target.pass!==r.pass||target.cleared!==r.cleared||r.cleared!==(action==='next')||
-         (action==='next'&&r.zone>=112))action='sync'
+         (action==='next'&&r.zone>=maxZone47(r.players)))action='sync'
     }
     if(!me) {
       // Do not let a late joiner inherit fractional rewards earned before joining.
@@ -443,7 +448,7 @@ export function step(previous, uid, command, now,lab=false) {
           r.push=true
           nextWave(r)
         } else {
-          valid(r.cleared && r.zone<112)
+          valid(r.cleared && r.zone<maxZone47(r.players))
           r.zone++; r.pass=0; r.cleared=false; r.push=false
           nextWave(r)
         }
@@ -469,7 +474,7 @@ export function view(r,uid) {
   valid(me)
   const hp=r.fight.enemies.reduce((n,e)=>n+e.hp,0)
   const {zone,pass,wave,revision,at,closed,push,cleared}=r
-  return {battleMs:r.battleMs,fight:structuredClone(r.fight),zone,pass,hp,wave,revision,at,closed,push,cleared,
+  return {maxZone47:maxZone47(r.players),battleMs:r.battleMs,fight:structuredClone(r.fight),zone,pass,hp,wave,revision,at,closed,push,cleared,
     events:structuredClone(r.events),nextSequence:me.nextSequence?.slice(),
     party:r.players.map(p=>({self:p===me,earned32:p.xp,
       xp32:Number.isSafeInteger(p.build.baseXP32)?p.build.baseXP32+p.xp:null,weapon:p.build.weapon,identity:structuredClone(p.build.identity),rank:p.build.rank,physique:p.build.physique,maxHP:p.build.maxHP,maxMP:p.build.maxMP,pets:structuredClone(p.pets),toxic46:p.toxic46||0,shield:(p.shield||0)+(p.toxic46||0)+wardLeft44(p,r.battleMs),ward:p.ward,hp:p.hp,mp:p.mp,pos:p.pos,basicOnlyG:p.build.basicOnlyG,online:!closed&&p.until>at,chargeDiv44:p.chargeDiv44,swings:p.swings})),

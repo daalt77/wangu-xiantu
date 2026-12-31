@@ -436,17 +436,17 @@ export function connect(api){
   draw26(root,arena,v,api)
   update38(arena.lastChild,'textContent',api.progress()+' ｜ 本人同行經驗 '+v.xp+' ・ 靈石 '+v.stones+' ・ 掉落 '+v.drops)
   note.hidden=true
-  const controls=[v.code,v.party.length,v.push,v.cleared,v.zone,v.pass].join('/')
+  const controls=[v.code,v.party.length,v.push,v.cleared,v.zone,v.pass,v.maxZone47].join('/')
   if(actions.dataset.controls!==controls){
    actions.dataset.controls=controls
    actions.replaceChildren(document.createElement('span'))
-   button(v.push?'撤退':v.cleared?(v.zone<112?'下一領地':'已通關'):'推圖',()=>send(v.push?'retreat':v.cleared?'next':'push'))
+   button(v.push?'撤退':v.cleared?(v.zone>=(v.maxZone47??112)&&v.zone<112?'隊伍境界上限':v.zone<112?'下一領地':'已通關'):'推圖',()=>send(v.push?'retreat':v.cleared?'next':'push'))
    actions.lastChild.className='push34'
-   actions.lastChild.disabled=v.cleared&&v.zone>=112
+   actions.lastChild.disabled=v.cleared&&v.zone>=(v.maxZone47??112)
    button('報告',()=>api.report?.())
    actions.lastChild.className='report34'
   }
-  actions.querySelector(".push34").disabled=!!(v.cleared&&v.zone>=112)
+  actions.querySelector(".push34").disabled=!!(v.cleared&&v.zone>=(v.maxZone47??112))
   tick35()
   update38(actions.lastChild,'textContent','經驗 +'+v.xp+'\n靈石 +'+v.stones)
 
@@ -497,6 +497,7 @@ export function connect(api){
    }
    if(body.calculated)lastBuild=signature
    await apply(v,delta)
+   api.map47?.(v)
    if(stopped)return
    if(v.closed){pending=null;stop();api.back();return}
    if(action==='open')delete arena.serial26

@@ -1,4 +1,3 @@
-import {effects} from './catalog.mjs'
 import {book46,signature46} from './path44.mjs'
 import {weaponEl44} from './path44.mjs'
 import {kit31,cap31,book31} from './spirits31.mjs'
@@ -79,7 +78,7 @@ export function character(uid,{owner,record,calculated:c}){
  const rates42={},signatures46={}
  for(const i of [0,...unlocked]){
   const art=arts.get(i)
-  if(![3,4,9,10].includes(i)&&art&&art.book!=null&&art.grade<2&&has(art.book))signatures46[i]=signature46(effects[i]?.[0],art.grade)
+  if(![3,4,9,10].includes(i)&&art&&art.book!=null&&art.grade<2&&has(art.book))signatures46[i]=signature46(art.book,art.grade)
   const v=c.rates42?.[i]
   if(v)rates42[i]={rune44:num(v.rune44??1,1,50),finishRune44:num(v.finishRune44??0,0,1000),...(v.training44==null?{}:{training44:num(v.training44,1,50)}),...(v.attack44==null?{}:{attack44:integer(v.attack44,0,10000000)}),dart:num(v.dart??0),cutDot:num(v.cutDot??0),expose:num(v.expose??0),linked9:i===9&&v.linked9===true,hit:num(v.hit,0,1),reserve44:num(v.reserve44??0,0,.08),cut:num(v.cut,0,80),bypass:v.bypass===true,crit:num(v.crit,0,80),mult:num(v.mult,1,1000),status:num(v.status,0,10)}
  }

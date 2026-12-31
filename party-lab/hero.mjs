@@ -1,4 +1,4 @@
-import {ward46,board46,controlled46,venomBurst46} from './path44.mjs'
+import {trigger47,ward46,board46,controlled46,venomBurst46} from './path44.mjs'
 import {clampHeal,low46} from './battle-effects.mjs?pets=1'
 import {addVolt44} from './control44.mjs'
 import {giftBuff44} from './divine44.mjs'
@@ -153,7 +153,7 @@ function act40(p,party,enemies,rand,mitigate,a){
   const critRate=Math.min(80,(id?card.crit||0:0)+(rates?.crit??kit?.stats.暴擊??0)+(p.eyesUntil37>p.time29?25:0)+(p.pets?.some(u=>u.hp&&u.id===17)?5:0)+100*boost29(p,'crit'))
   const crit=!!(s.crit||(!s.started&&kit?.levels.裂雲長弓>=3)||critRate>0&&rand()*100<critRate)
   if(c.fan45&&id&&effects[id]?.[0]==='風')p.fan45=Math.min(5,(p.fan45||0)+1)
-  const guTargets45=new Set(),sig=c.signatures46?.[id]||{},proc46=new Set()
+  const guTargets45=new Set(),sig=trigger47(c.signatures46?.[id],p,p.hp,c.maxHP,p.mp,c.maxMP,p.shield,p.pets?.some(u=>u.hp>0),enemies.filter(e=>e.hp>0).length,enemies.some(e=>e.hp>0&&(e.chief||e.special45))),proc46=new Set()
   if(c.chess46&&id&&![3,5,7,8,133].includes(id))board46(p,enemies,p.time29||0,Math.max(1,c.attack+(c.gear?.attack||0)+Math.round(1.6*((c.magic||0)-(c.strength||0)))),party.indexOf(p),e=>e.chief||e.special45)
   const first=enemies.find(y=>y.hp)
   const ctx={type:'act',attack:![3,8,133].includes(id),basic:!id,el:effects[id]?.[0],group:scope==='全體',crit,mana}

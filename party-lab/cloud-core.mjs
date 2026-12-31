@@ -1,4 +1,4 @@
-import {step,view,nextWave,idle} from './room.mjs'
+import {maxZone47,step,view,nextWave,idle} from './room.mjs'
 import {character} from './character.mjs'
 import route from './route.mjs'
 const requireOK=(v,msg='invalid')=>{if(!v)throw Error(msg)}
@@ -13,8 +13,10 @@ export function buildFromRecord(uid,record,projection){
  build.practiceIds40=[...new Set([a.master,...(a.support||[]).slice(0,2)].filter(i=>Number.isSafeInteger(i)&&i>=0&&a.knownBooks.includes(i)))]
  build.identity.gender188=build.identity.gender
  build.identity.form49=build.physique
+ const zone=Math.min(maxZone47([{build}]),Math.max(1,route.findIndex(row=>row[0]===a.zone)+1))
+ const key=route[zone-1][0]
  return {build,session:a.adventure25?.session,allowed:!record.roomId&&(!a.pendingSettlement?.length||a.pendingSettlement.every(x=>x?.confirmed===true&&x.key&&x.claim248?.key===x.key&&['xp','g','n','sand','seq'].every(k=>Number.isSafeInteger(x.claim248[k])&&x.claim248[k]>=0)))&&!a.field25?.id,
-  pass:Math.min(5,Math.max(0,Math.floor(a.passes74?.[a.zone]||0))),cleared:!!a.crowns?.includes(a.zone),zone:Math.max(1,route.findIndex(row=>row[0]===a.zone)+1)}
+  pass:Math.min(5,Math.max(0,Math.floor(a.passes74?.[key]||0))),cleared:!!a.crowns?.includes(key),zone}
 }
 export function tables(sql){
  sql.exec('CREATE TABLE IF NOT EXISTS settlements (uid TEXT, session TEXT, receipt TEXT NOT NULL, PRIMARY KEY(uid,session))')
@@ -46,6 +48,12 @@ export function command(sql,uid,input,kit,time,random){
  if(kit?.formal&&!starting){
   const p=r.players.find(p=>p.uid===uid)
   if(kit.build.revision>=(p.nextBuild||p.build).revision)p.nextBuild=kit.build
+ }
+ if(r&&!r.closed&&r.players[0].session&&r.zone>maxZone47(r.players)){
+  r.zone=maxZone47(r.players)
+  const progress=Math.min(...r.players.map(p=>p.progress?.[route[r.zone-1][0]]||0))
+  r.pass=Math.min(5,progress);r.cleared=progress>=6;r.push=false
+  nextWave(r)
  }
  const cmd={action,seq,zone:input.zone,wave:input.wave,pass:input.pass??(input.wave===r?.wave?r?.pass:-1)}
  let next=step(r,uid,cmd,now,kit?.build)
