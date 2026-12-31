@@ -92,11 +92,108 @@ body:has(#live25.play26) #next{display:none!important}
 #live25.play26 .effects43{display:flex!important;align-items:center;justify-content:center;gap:3px;border:none!important;background:#101423ee!important;white-space:nowrap;grid-column:1/-1;min-width:0!important;min-height:0!important;width:100%!important;height:17px!important;line-height:16px!important;font:700 11px system-ui;color:#ffdfab;margin:0!important;padding:0!important;cursor:pointer;overflow:hidden;z-index:4}
 #live25.play26 .effects43 b{font:inherit}
 #live25.play26 .chief36 .effects43{font-size:12px;gap:6px}
-#live25.play26 .hero21 article>.effects43{position:absolute;bottom:27%;left:0}
+body main #battleB #live25.play26 .hero21 article:has(>.effects43)>.paintingB{margin-left:23px!important;max-width:calc(100% - 23px)!important}
+#live25.play26 .hero21 article>.effects43{position:absolute!important;left:2px!important;bottom:auto!important;z-index:20;flex-direction:column!important;width:21px!important;height:max-content!important;padding:0!important;background:transparent!important}
 #live25.play26 .foes26:not(.boss36):has(.effects43){min-height:204px}
 #live25.play26 .boss36 .enemy26{grid-auto-rows:17px}
+:is(.effects43,.flags196,#bad201,dialog) .chip49{display:inline-flex!important;flex:none;align-items:center;justify-content:center;gap:1px;white-space:nowrap;font:700 11px/16px system-ui!important;letter-spacing:0;color:var(--ink49)!important;background:#101726!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink49) 50%,transparent);border-radius:4px;padding:0 2px!important;height:17px!important}
+.chip49.icon49{position:relative!important;width:17px!important;height:17px!important;padding:0!important;box-sizing:border-box!important;overflow:visible!important;background:linear-gradient(150deg,color-mix(in srgb,var(--ink49) 28%,#101521),#0c1020 75%)!important}
+.chip49.icon49:after{content:attr(data-stack);position:absolute;bottom:0;right:-1px;color:white;font:900 10px/10px Arial;text-shadow:0 1px 1px black,0 -1px 1px black,-1px 0 1px black,1px 0 1px black}
+.chip49.icon49 svg{width:14px!important;height:14px!important}
+.chip49.icon49[data-stack] svg{margin:-3px 3px 0 0;width:12px!important;height:12px!important}
+.chip49 svg{position:static!important;width:13px!important;height:13px!important;flex:none}
+.more49{font:700 9px/17px Arial!important;background:#202b40;color:#ffe6ab;border-radius:4px;padding:0 2px}
+@media(prefers-reduced-motion:no-preference){
+ .chip49.enter49{animation:statusIn49 .55s ease-out}
+ .chip49.enter49 svg{animation:spark49 .52s ease-out}
+}
+@keyframes statusIn49{0%{box-shadow:inset 0 0 15px var(--ink49);filter:brightness(1.65)}100%{filter:none}}
+@keyframes spark49{from{transform:rotate(-25deg) scale(.55)}55%{transform:scale(1.2)}}
+#live25.play26 .enemy26[data-status49]{border-color:var(--edge49)!important}
+#live25.play26 .effects43{gap:1px!important;box-sizing:border-box}
+#live25.play26 .foes26:not(.boss36) .enemy26 em{background:#162233!important;color:#cbdaf0!important}
 `
-const palette43={燃燒:'#ffaf60',中毒:'#a1ea8e',流血:'#ff8797',冰凍:'#9bdeff',感電:'#efbdff',麻痺:'#efbdff',失神:'#d2acff',嘲諷:'#ffc677'}
+const glyph49={
+ 燃燒:'M10 1Q21 11 16 16Q10 22 4 16Q1 12 5 7L7 11Q11 6 10 1ZM10 12L8 16L11 18L13 15Z',
+ 流血:'M10 1C8 6 3 10 4 13A6 6 0 0 0 16 13C17 10 12 6 10 1ZM7 12Q6 15 10 16',
+ 中毒:'M6 2H14M8 2V8L3 16Q3 18 5 18H15Q17 18 17 16L12 8V2M6 12H14M9 15H10',
+ 嘲諷:'M2 6L10 10L18 6M2 12L10 16L18 12M10 1V5',
+ 重傷:'M10 17L3 10C-1 4 6 1 10 6C14 1 21 4 17 10ZM12 5L8 10H12L9 15',
+ 感電:'M12 1L3 12H9L8 19L17 8H11Z',寒氣:'M10 1V19M2 5L18 15M2 15L18 5M7 3L10 6L13 3M7 17L10 14L13 17',
+ 破甲:'M8 2L2 5L5 13L8 16L6 10L10 8ZM13 3L18 5L16 13L11 18L14 10L11 9Z',
+ 失神:'M2 10Q10 1 18 10Q10 19 2 10ZM3 18L17 2',
+ 混亂:'M2 5H5L15 15H18L15 12M2 15H5L15 5H18L15 8',
+ 護盾:'M10 2L18 5Q17 14 10 18Q3 14 2 5ZM10 6V14M6 10H14',
+ 禁療:'M10 3V17M3 10H17M3 3L17 17',易傷:'M10 2L18 10L10 18L2 10ZM10 6V11M10 14V14.3',
+ 禁錮:'M4 9H16V18H4ZM6 9V6A4 4 0 0 1 14 6V9M10 12V15',
+ 棋局:'M3 3H17V17H3ZM3 10H17M10 3V17M5 6H7M13 14H15',
+ 緩速:'M3 3H17M3 17H17M5 3Q5 8 10 10Q15 8 15 3M5 17Q5 12 10 10Q15 12 15 17',
+ 暈眩:'M10 1L12 7L19 8L14 12L16 18L10 14L4 18L6 12L1 8L8 7Z'}
+function tone49(n){
+ return n==='強力破甲'?'#ff545e':n==='麻痺'?'#ffe171':n==='嘲諷'?'#ffe069':n==='燃燒'?'#ff913d':n==='流血'?'#ff526a':/燃燒|助燃|嘲諷|破甲/.test(n)?'#ffb658':/重傷|流血|禁療|易傷/.test(n)?'#ff8999':/中毒|毒盾|衰弱/.test(n)?'#99e489':/冰|寒|霜|盾|分傷|緩速|霸體/.test(n)?'#8ddfff':'#dfbaff'
+}
+Object.assign(glyph49,{
+ 嘲諷:'M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M1 10H5M15 10H19M10 1V5M10 15V19M9 10H11',
+ 重傷:'M9 6C3 -1 -2 7 5 13L9 17L7 11L10 9ZM12 5C18 0 22 8 15 14L12 17L14 10L11 9Z',
+ 無敵:'M10 1L12 8L19 10L12 12L10 19L8 12L1 10L8 8Z',
+ 毒盾:'M10 2L18 5Q17 14 10 18Q3 14 2 5ZM7 7L13 12M13 7L7 12',
+ 致盲:'M2 7Q10 16 18 7M5 10L3 13M10 12V16M15 10L17 13',
+ 雷印:'M5 3H15L18 10L15 17H5L2 10ZM12 6L8 10H12L8 14',
+ 助燃:'M8 3Q19 16 9 18Q0 18 4 9L6 11ZM15 2V8M12 5H18',
+ 霜印:'M10 1L17 10L10 19L3 10ZM10 7V13M7 10H13',
+ 冰凍:'M10 1L15 7L12 17L8 19L5 7ZM5 16L1 8L4 10M15 16L19 8L16 10',
+ 麻痺:'M7 2L3 10H7L4 17M16 3L12 11H16L13 18',
+ 封招:'M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10M4 16L16 4',
+ 衰弱:'M3 4L10 10L17 4M3 11L10 17L17 11',
+ 衰老:'M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M10 6V10L6 12',
+ 霸體:'M3 4L7 2L10 6L13 2L17 4L15 17H5ZM6 9H14M7 13H13',
+ 分傷:'M2 3L10 7L18 3V12L13 17L10 14L7 17L2 12ZM10 7V14',
+ 反制:'M8 2L2 8L8 14V10Q14 10 18 17Q18 5 8 6Z',
+ 沉默:'M2 8H5L10 3V17L5 12H2ZM14 7L19 13M19 7L14 13',
+ 詛咒:'M5 14C-7 -1 27 -1 15 14V18H5ZM6 9L8 10M14 9L12 10M10 15V18',
+ 物抗:'M3 3L8 4L16 14L14 16L4 8ZM10 17L17 10M15 15L18 18',
+ 法抗:'M10 2L18 16H2ZM10 18L18 5H2Z'
+})
+glyph49.強力破甲=glyph49.破甲
+function chip49(name,count,time='',fresh=false,compact=false){
+ if(name==='封靈')name='封招'
+ const fill=['重傷','感電','燃燒','流血','無敵','反制','暈眩','破甲'].includes(name)
+ const svg='<svg aria-hidden="true" viewBox="0 0 20 20" fill="'+(fill?'currentColor':'none')+'" fill-rule="evenodd" stroke="currentColor" stroke-width="'+(fill?1:2.1)+'" stroke-linejoin="round" stroke-linecap="round"><path d="'+glyph49[name]+'"/></svg>'
+ return '<b class="chip49'+(fresh?' enter49':'')+(compact?' icon49':'')+'" data-state="'+name+'" aria-label="'+name+(count?' '+count+' 層':'')+'"'+(compact&&count>1?' data-stack="'+count+'"':'')+' style="--ink49:'+tone49(name)+'">'+svg+(compact?'':name+(count?'×'+count:time?' '+time:''))+'</b>'
+}
+function endFlash50(node,list,alive){
+ const dazed=list.some(x=>(x.name||x[0])==='失神')
+ if(node.dazed50&&alive&&!dazed){
+  const note=document.createElement('span')
+  note.textContent='失神解除'
+  note.style.cssText='position:absolute!important;top:0!important;left:50%!important;transform:translateX(-50%);white-space:nowrap;z-index:35;pointer-events:none;color:#ead8ff;background:#251a37;padding:2px 5px;font:700 12px/15px system-ui;border-radius:5px'
+  node.append(note)
+  if(node.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)note.animate([{opacity:1},{opacity:0,top:'-5px'}],{duration:900})
+  setTimeout(()=>note.remove(),900)
+ }
+ node.dazed50=dazed
+}
+function strip49(bar,items,width){
+ const before=bar.names49||[]
+ const list=items.slice().sort((a,b)=>Number(b.name==='嘲諷')-Number(a.name==='嘲諷'))
+ const slots=Math.max(1,Math.floor(width/20))
+ const n=list.length>slots?slots-1:list.length
+ const key=JSON.stringify([n,list.map(x=>[x.name,x.count])])
+ if(bar.render49===key)return
+ bar.innerHTML=list.slice(0,n).map(x=>chip49(x.name,x.count,'',!before.includes(x.name),true)).join('')+(n<list.length?'<b class="more49">+'+(list.length-n)+'</b>':'')
+ bar.render49=key;bar.names49=list.map(x=>x.name)
+}
+const legend196={
+ 無敵:['免','#276179','免疫直接攻擊，持續傷害仍會生效。'],
+ 毒盾:['毒','#24704c','受擊時使攻擊者中毒，破盾後 15 秒重生。'],棋局:['棋','#684388','雙防降低 20%，迴避降低 10 個百分點，結束時受空間傷害。'],
+ 致盲:['盲','#696380','攻擊有 15% 機率落空。'],寒氣:['寒','#206985','每層減速 5%，維持 8 戰鬥秒。五層清空並冰凍 2 秒，受控制抗性影響。'],雷印:['印','#765093','供靈獸引爆。'],助燃:['焰','#b84811','燃燒傷害增加 30%。'],霜印:['霜','#3388ad','持續 6 戰鬥秒，冰凍期間受到的非真實傷害提高 30%。'],
+ 失神:['◎','#763ca2','命中 −40、迴避 −20 個百分點，命中懲罰與角色閃避合計最多 90%，無法暴擊，首次扣一格蓄力，持續 3 回合，重複刷新。'],
+ 冰凍:['❄','#176596','暫停行動。'],暈眩:['✦','#98560c','暫停行動。'],感電:['電','#773599','每層承傷 +5%，最多 5 層，8 戰鬥秒，與易傷相加，中毒除外。'],麻痺:['ϟ','#773599','每次判定有 40% 機率無法行動。'],封招:['⊘','#834027','僅能普攻，可蓄力。'],禁錮:['鎖','#32586b','打斷蓄力且期間無法蓄力。'],
+ 混亂:['亂','#684388','轉為攻擊自身。'],緩速:['緩','#215a85','敵方行動速度降低 30%，我方受極寒領域影響時降低 35%。'],衰弱:['衰','#606336','攻擊威力降低 25%。'],衰老:['老','#735936','攻速降低 15%，持續 3 回合。'],易傷:['傷','#aa4026','直接傷害與流血提高 20%，重複施加刷新。'],
+ 中毒:['毒','#477032','每層基礎傷害 8%＋境界真傷，5 回合，基礎 10 層，上限 25 層。'],流血:['滴','#aa1f36','每層基礎傷害 10%＋最大氣血 0.3%（王 0.08%），4 回合，基礎 6 層，上限 20 層。'],燃燒:['焰','#bb4516','每層造成點燃招式基礎傷害的 25%，3 回合，基礎 4 層，上限 15 層。'],
+ 霸體:['霸','#397065','免疫新異常。'],分傷:['援','#247273','施招者分擔隊友的直擊傷害。'],反制:['反','#77471e','抵銷下一次敵方招式並反擊。'],
+ 沉默:['默','#653d7e','打斷施招並沉默 2 秒。'],禁療:['禁','#8d3742','6 秒內無法回復氣血。'],重傷:['重','#953231','8 秒內治療效果減半。'],強力破甲:['破','#e9954f','防禦降低 70%，同類取最高值。'],破甲:['破','#86532d','防禦降低 40%，強力破甲降低 70%，取最高值。'],嘲諷:['嘲','#a14320','單體攻擊優先攻擊嘲諷者。'],護盾:['盾','#28638c','優先抵消傷害。'],詛咒:['咒','#5d3967','招式回血效果降低 70%。'],物抗:['物','#585436','物理直擊減傷 80%，每 8 秒切換。'],法抗:['法','#53529b','法術直擊減傷 80%，每 8 秒切換。']
+}
 export function statusList43(e,b,now,hero=false){
  if(!e?.hp)return []
  const list=[],seen=new Set()
@@ -106,12 +203,15 @@ export function statusList43(e,b,now,hero=false){
  }
  const time=(name,end)=>{if(end>now)add(name,0,'剩餘 '+Math.ceil((end-now)/1000)+' 秒')}
  if(hero){
-  for(const [k,name] of Object.entries({burn:'燃燒',poison:'中毒',cuts:'流血',seal:'封靈',curse:'詛咒',slow:'緩速'})){
-   const d=b?.bad?.[k]
+  for(const [k,name] of Object.entries({burn:'燃燒',poison:'中毒',cuts:'流血',seal:'封招',curse:'詛咒',slow:'緩速'})){
+   let d=b?.bad?.[k]
+   if(k==='seal'&&e.clean29>now)continue
+   if((k==='seal'||k==='slow')&&e.short50&&d?.start44!=null)d={...d,until:(d.start44+d.until)/2}
    if(d?.until>now)add(name,['burn','poison','cuts'].includes(k)?d.count:0,'剩餘 '+Math.ceil((d.until-now)/1000)+' 秒'+(['burn','poison'].includes(k)?'，最多 '+d.left+' 次':''))
   }
-  time('霸體',b?.protect);time('分傷',b?.share)
-  if(e.shield)add('護盾')
+  time('霸體',Math.max(b?.protect||0,e.immune50||0));time('分傷',b?.share)
+  if(e.toxic46)add('毒盾')
+  if(e.shield> (e.toxic46||0))add('護盾')
   return list
  }
  for(const [k,name] of Object.entries({fire:'燃燒',poison:'中毒',bleed:'流血'})){
@@ -121,56 +221,63 @@ export function statusList43(e,b,now,hero=false){
  for(const [k,name] of Object.entries({ice:'冰凍',daze:'失神',stun37:'暈眩',paralysis:'麻痺',locked:'封招',bind:'禁錮',frail:'衰弱',weak:'易傷',age:'衰老'}))
   if(e[k]>0)add(name,0,'剩餘 '+Number(e[k])+' 次')
  for(const [k,name] of Object.entries({ice29:'冰凍',shock29:'麻痺',daze29:'失神',bind29:'禁錮',blind29:'致盲',break29:'破甲',age29:'衰老',flame29:'助燃',frost29:'霜印',confuse188:'混亂',slow188:'緩速',frail188:'衰弱'}))time(name,e[k])
- if(e.ctrlName177)time(e.ctrlName177,e.ctrlUntil177)
+ if(Object.hasOwn(legend196,e.ctrlName177))time(e.ctrlName177,e.ctrlUntil177)
  if(e.voltEnd44>now&&e.volt44)add("感電",e.volt44,"剩餘 "+Math.ceil((e.voltEnd44-now)/1000)+" 秒")
  if(e.coldEnd29>now&&e.cold29)add('寒氣',e.cold29,'剩餘 '+Math.ceil((e.coldEnd29-now)/1000)+' 秒')
  if(e.mark29)add('雷印',e.mark29)
  if(e.barrier)add('護盾')
  time('無敵',e.invUntil)
  for(const [k,name] of Object.entries({silence:'沉默',stop:'禁療',wound:'重傷',break:'破甲',counter:'反制'}))if(k!=='break'||!((b||e).strong44>now))time(name,Math.max(e[k]||0,b?.[k]||0))
- time('強力破甲',(b||e).strong44)
+ if(e.board46?.length)time('棋局',Math.max(...e.board46.map(x=>x.end)))
+ const strong=Math.max((b||e).strong44||0,e.strongDiv44||0)
+ if(strong>now){
+  const i=list.findIndex(x=>x.name==='破甲')
+  if(i>=0)list.splice(i,1)
+  time('強力破甲',strong)
+ }
  time('嘲諷',Math.max(e.rage29||0,b?.taunt||0,e.taunt||0))
  if(b?.traits?.includes(25))add(Math.floor(now/8000)%2?'法抗':'物抗')
  return list
 }
 function badges43(node,list,title,wide=false){
  if(!node)return
- const key=JSON.stringify(list)
+ const art=node.matches('article')&&node.querySelector('.paintingB')
+ const width=art?Math.max(20,art.offsetHeight-4):node.clientWidth-5,key=JSON.stringify([width,list,title,art?.offsetTop])
  if(node.key43===key)return
  node.key43=key
  let bar=node.querySelector('.effects43')
- if(!list.length){bar?.remove();return}
+ if(!list.length){bar?.remove();delete node.dataset.status49;return}
+ const accent=list.find(s=>s.name==='嘲諷')||list[0]
+ if(node.dataset.status49!==accent.name){
+  node.dataset.status49=accent.name
+  node.style.setProperty('--edge49',tone49(accent.name))
+  if(node.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+   node.animate([{boxShadow:'inset 0 0 14px '+tone49(accent.name)},{boxShadow:'inset 0 0 0 transparent'}],{duration:520})
+ }
  if(!bar){
   bar=document.createElement('button');bar.className='effects43';bar.type='button';node.append(bar)
   bar.onclick=event=>{
    event.stopPropagation()
    const dialog=document.createElement('dialog')
    dialog.style.cssText='background:#101927;color:#f6e6bf;border:1px solid #ccab66;border-radius:12px;padding:18px;max-height:75dvh;overflow:auto;font:16px/1.8 system-ui'
-   const head=document.createElement('strong');head.textContent=title+' · 戰鬥狀態';dialog.append(head)
+   const head=document.createElement('strong');head.textContent=node.title49+' · 戰鬥狀態';dialog.append(head)
    if(node.defense44){const line=document.createElement('p');line.textContent=node.defense44;dialog.append(line)}
    for(const s of node.states43){
-    const line=document.createElement('div');line.style.color=palette43[s.name]||'#badeff'
-    const hint=({寒氣:'每層減速 5%，8 戰鬥秒內滿 5 層轉冰凍',霜印:'冰凍期間非真實傷害 +30%',冰凍:'延後下次行動，首領連續受控時效果遞減',失神:'命中 −40、迴避 −20 個百分點，命中懲罰與角色閃避合計最多 90%，禁暴擊，首次扣一格蓄力',感電:'每層承傷 +5%，最多五層，中毒除外',麻痺:'每回合 40% 機率停動',封招:'只能普攻，可蓄力',禁錮:'打斷並禁止蓄力',衰老:'攻速 −15%',衰弱:'傷害 −25%',易傷:'直接傷害及流血 +20%',破甲:'防禦 −40%',強力破甲:'防禦 −70%'})[s.name]
-    line.textContent=s.name+(s.count?' ×'+s.count:'')+' '+s.detail+(hint?' · '+hint:'');dialog.append(line)
+    const line=document.createElement('div');line.style.cssText='margin:10px 0;color:#f4ecd9;font-size:14px'
+    const hint=node.closest('.hero21')&&['燃燒','中毒','流血'].includes(s.name)?'持續扣除氣血':legend196[s.name]?.[2]||''
+    line.innerHTML=chip49(s.name,s.count)
+    line.append(' '+s.detail,document.createElement('br'),hint)
+    dialog.append(line)
    }
    const close=document.createElement('button');close.textContent='關閉';close.onclick=()=>dialog.close();dialog.append(close)
    document.body.append(dialog);dialog.onclose=()=>dialog.remove();dialog.showModal()
   }
  }
- node.states43=list
+ if(art)bar.style.setProperty('top',(art.offsetTop+2)+'px','important')
+ node.title49=title;node.states43=list
  bar.title=list.map(s=>s.name+(s.count?' '+s.count+' 層':'')+' '+s.detail).join('、')
  bar.setAttribute('aria-label',bar.title)
- const limit=wide?Math.max(3,Math.floor(node.clientWidth/54)):3
- const shown=list.length>limit?limit-1:limit
- const compact=!wide&&list.length>1
- const short={強力破甲:'破',寒氣:'寒',霜印:'霜',燃燒:'燃',中毒:'毒',流血:'血',失神:'神',感電:'電',麻痺:'麻',封招:'封',禁錮:'鎖',暈眩:'暈',冰凍:'冰',衰老:'老',衰弱:'衰',易傷:'傷',重傷:'創',禁療:'禁',沉默:'默',破甲:'破',嘲諷:'怒'}
- bar.replaceChildren()
- for(const s of list.slice(0,shown)){
-  const badge=document.createElement('b')
-  badge.textContent=(compact?short[s.name]||s.name:s.name)+(s.count?(compact?'':'×')+s.count:'')
-  badge.style.color=palette43[s.name]||'#badeff';bar.append(badge)
- }
- if(list.length>limit)bar.append('+'+(list.length-shown))
+ strip49(bar,list.map(s=>({...s,time:s.name==='嘲諷'?s.detail.replace(/剩餘 | /g,''):''})),width)
 }
 function taunt37(arena,v,api,now){
  const order=[...v.party].sort((a,b)=>Number(b.self)-Number(a.self)),holders=new Map()
@@ -181,13 +288,14 @@ function taunt37(arena,v,api,now){
   const node=arena.children[1].querySelector('[data-cell="'+e.cell+'"]')
   if(!node)continue
   const list=statusList43(e,b,now)
+  endFlash50(node,list,e.hp)
   const def=defenses44(v.zone,v.fight.slot,v.fight.special41,i,v.fight.enemies.length,e.title)
   node.defense44='迴避 '+Math.round(100*evade44(e,def.dodge))+'%　格擋 '+def.guard+'%'
   node.title=node.defense44
   const label=node.querySelector('em')
-  const text=sec?'怒 '+sec:b?.cast!=null?'施法中':'普攻'
+  const text=b?.cast!=null?'施法中':'普攻'
   update38(label,'textContent',text)
-  label.style.color=sec?'#ff9166':''
+
   badges43(node,list,e.title,i===0&&!!v.fight.slot)
   if(sec){
    const actor=v.party[pet?e.tank29:(b||e).tank]
@@ -337,7 +445,7 @@ function draw26(root,arena,v,api){
    if(e.dot)api.fx(null,dest(hit.cell),null,view,hit.damage)
    else if(p&&card){
     const src=e.pet!=null?card.querySelectorAll('.pet26')[e.slot]||card:card
-    api.fx(src,dest(hit.cell),p,e.divine44?{...view,crit:hit.crit}:view,hit.damage,name,targets,hit.spirit31)
+    api.fx(src,dest(hit.cell),p,e.divine44||e.guard37?{...view,crit:hit.crit,shock37:hit.shock37}:view,hit.damage,name,targets,hit.spirit31)
    }
   }
   for(const hit of e.incoming||[]){
@@ -434,17 +542,17 @@ export function connect(api){
   draw26(root,arena,v,api)
   update38(arena.lastChild,'textContent',api.progress()+' ｜ 本人同行經驗 '+v.xp+' ・ 靈石 '+v.stones+' ・ 掉落 '+v.drops)
   note.hidden=true
-  const controls=[v.code,v.party.length,v.push,v.cleared,v.zone,v.pass].join('/')
+  const controls=[v.code,v.party.length,v.push,v.cleared,v.zone,v.pass,v.maxZone47].join('/')
   if(actions.dataset.controls!==controls){
    actions.dataset.controls=controls
    actions.replaceChildren(document.createElement('span'))
-   button(v.push?'撤退':v.cleared?(v.zone<112?'下一領地':'已通關'):'推圖',()=>send(v.push?'retreat':v.cleared?'next':'push'))
+   button(v.push?'撤退':v.cleared?(v.zone>=(v.maxZone47??112)&&v.zone<112?'隊伍境界上限':v.zone<112?'下一領地':'已通關'):'推圖',()=>send(v.push?'retreat':v.cleared?'next':'push'))
    actions.lastChild.className='push34'
-   actions.lastChild.disabled=v.cleared&&v.zone>=112
+   actions.lastChild.disabled=v.cleared&&v.zone>=(v.maxZone47??112)
    button('報告',()=>api.report?.())
    actions.lastChild.className='report34'
   }
-  actions.querySelector(".push34").disabled=!!(v.cleared&&v.zone>=112)
+  actions.querySelector(".push34").disabled=!!(v.cleared&&v.zone>=(v.maxZone47??112))
   tick35()
   update38(actions.lastChild,'textContent','經驗 +'+v.xp+'\n靈石 +'+v.stones)
 
@@ -495,6 +603,7 @@ export function connect(api){
    }
    if(body.calculated)lastBuild=signature
    await apply(v,delta)
+   api.map47?.(v)
    if(stopped)return
    if(v.closed){pending=null;stop();api.back();return}
    if(action==='open')delete arena.serial26

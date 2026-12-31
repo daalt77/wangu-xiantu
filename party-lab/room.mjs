@@ -1,6 +1,7 @@
-import {bodyStrike44,grove44,wardLeft44,fireHeal44} from './path44.mjs'
+import {venomBurst46,boardStats46,resolve46,ward46} from './path44.mjs'
+import {divineShield45,bodyStrike44,grove44,wardLeft44,fireHeal44} from './path44.mjs'
 import {divineTurn44,giftBuff44,giftSpeed44} from './divine44.mjs'
-import {stack,absorb} from './battle-effects.mjs?pets=1'
+import {clampHeal,low46,stack,absorb} from './battle-effects.mjs?pets=1'
 import {path44,gust44,swiftDelta44,thunderWard44} from './path44.mjs'
 import {monster44,foeRating44,foePierce44,charged44,drain44,hard44,resistance44,speed44,shred44} from './control44.mjs'
 import {context44,tick44} from './dot44.mjs'
@@ -110,6 +111,7 @@ export function nextWave(r) {
   r.grove44=r.players.some(p=>p.build.physique===12)?{wait:1000}:null
   for(const [k,e] of r.fight.enemies.entries()){
     if(slot&&k===0)e.chief=true
+    if(mode&&k===0)e.special45=true
     const span=(1800+k*115)*1.15
     e.period=e.wait=teamPeriod33(mode&&k===0?2150:k===0&&slot?(slot===6?Math.round((r.fight.rite===10?1550:2250)/1.1025):1750):Math.round(span*(k>0&&slot===6&&r.zone===1?1.2:1)),r.players.length===2,slot||mode)
   }
@@ -120,7 +122,7 @@ export function nextWave(r) {
     }
     p.build={...p.build,owner44:r.players.indexOf(p)}
     p.sealed=false
-    p.buff29={};p.revive29=p.rescued29=false;p.time29=0;reset(p)
+    p.buff29={};p.revive29=p.rescued29=false;p.time29=0;p.uses47={};reset(p)
   }
 }
 
@@ -130,7 +132,21 @@ function attack(r) {
     r.seed=(Math.imul(1664525,r.seed)+1013904223)>>>0
     return r.seed/4294967296
   }
+  function burst46(){
+    for(const e of enemies)if(e.full46!=null){
+      const owner=e.full46
+      delete e.full46
+      const damage=Math.min(e.hp,venomBurst46(e,e.dots?.poison,r.battleMs))
+      if(damage>0){
+        e.hp-=damage
+        r.events.push({actor:owner,serial:++r.serial,wave:r.wave,name:'毒爆',counter:true,hits:[{cell:e.cell,damage,spirit31:'毒爆'}]})
+        if(r.events.length>20)r.events.shift()
+        checkPhase(r)
+      }
+    }
+  }
   function emit(event,actor){
+    burst46()
     if(!event)return
     r.events.push({...event,actor,serial:++r.serial,wave:r.wave})
     if(r.events.length>20)r.events.shift()
@@ -143,7 +159,7 @@ function attack(r) {
    const physical=a&&(!a.id||(!(a.id>=147&&a.id<=218||a.id>=22&&a.id<=29)&&/劍|刀|拳|掌|暗器|弓|鎚|槍/.test(a.school)))
    const cut=physical?path44(p?.build.physique).pierce||0:0
    const gear=a&&!a.secondary44&&!a.pet44?(a.divine44?p?.build.other40:p?.build.gear?.mods):null
-   const pen=foePierce44(physical,gear?.pierce,gear?.[physical?'physPen':'magicPen'],cut)
+   const pen=Math.min(100,(a?.pen45?.[physical?"phys":"magic"]||0)+foePierce44(physical,gear?.pierce,gear?.[physical?'physPen':'magicPen'],cut))
    const adjusted=foeDefense37(raw,foeRating44(defense(e),physical),shred,pen)
    return incoming(r,e,adjusted,p,a,rand,hits,crit)
   }
@@ -161,12 +177,21 @@ function attack(r) {
     })
   }
   mitigate.slot44=p=>r.players.indexOf(p)
-  const defense=e=>monster44(r.zone,r.fight.realm,slot,r.fight.special41,enemies.indexOf(e),enemies.length,e.title)
+  const defense=e=>boardStats46(e,monster44(r.zone,r.fight.realm,slot,r.fight.special41,enemies.indexOf(e),enemies.length,e.title),r.battleMs)
   mitigate.monster=defense
   mitigate.petAgi44=p=>Math.round((p.build.agility||0)*(1+.05*gust44(p,r.battleMs))*(1+giftBuff44(p,'agi',r.battleMs)))
   mitigate.guard42=e=>defense(e).guard
   mitigate.evasion44=e=>defense(e).dodge
-  for(const p of r.players)p.time29=r.battleMs
+  for(const p of r.players){
+    p.time29=r.battleMs
+    if(p.build.spring46)ward46(p,p.build.maxHP,p.time29)
+    low46(p);if(p.purge46){if(b)b.bad={};p.purge46=false}
+  }
+  for(const e of enemies)resolve46(e,r.battleMs,x=>{
+   const hits=[],caster=r.players[x.owner]
+   const damage=absorb(e,mitigate(e,x.raw,caster,{id:1,school:'棋局',element:'空間',secondary44:true},hits))
+   e.hp-=damage;hits.push({cell:e.cell,damage});emit({name:'棋局',hits,counter:true},x.owner);mitigate.phase44()
+  })
   if(r.bodyStrike44?.wait===0){
     r.bodyStrike44.wait=5000
     for(const [index,p] of r.players.entries()){
@@ -217,7 +242,7 @@ function attack(r) {
   }
   for(const [index,p] of r.players.entries()){
     if(!p.wait){
-      if(p.hp)p.hp=Math.min(p.build.maxHP,p.hp+Math.round(p.build.maxHP*boost29(p,"regen")))
+      if(p.hp)clampHeal(p,Math.round(p.build.maxHP*boost29(p,"regen")))
       const affected=key=>{
        const x=b?.bad[key];if(!x)return false
        const end=path44(p.build.physique).short&&x.start44!=null?(x.start44+x.until)/2:x.until
@@ -243,7 +268,7 @@ function attack(r) {
        if(div){emit(div,index);controls44();checkPhase(r)}
       }
       const winds=gust44(p,r.battleMs),wind=1+boost29(p,'wind')
-      p.wait=Math.round(1/giftSpeed44(p,p.build.agility*(1+.05*winds)*wind,r.battleMs)*interval({...p.build,agility:Math.round(p.build.agility*(1+.05*winds)*wind)})/(p.spirit31?.fast?1.15:1)*(affected('slow')?1/.7:1))
+      p.wait=Math.round(1/giftSpeed44(p,p.build.agility*(1+.05*winds)*wind,r.battleMs)*interval({...p.build,agility:Math.round(p.build.agility*(1+.05*winds)*wind)})/(p.spirit31?.fast?1.15:1)*(affected('slow')?1/.65:1))
     }
     for(const u of p.pets)if(u.hp&&!u.wait){
       u.goal42=p.build.dao42?.includes(119)?2:3
@@ -277,6 +302,7 @@ function attack(r) {
       e.wait=Math.max(1,Math.round(e.wait/speed44(e,r.battleMs)))
       if(!cast44&&e.age>0)e.age--
     }
+    burst46()
     for(const [idx,actor31] of r.players.entries()){
     const loss=prior[idx]-actor31.hp
     if(actor31.build.kit31&&(actor31.guard31||loss>0)){
@@ -290,6 +316,10 @@ function attack(r) {
     if(!handler&&r.players[0].session&&previousHP>r.players[target].hp)
      emit({enemy:e.cell,incoming:[{i:target,slot:-1,damage:previousHP-r.players[target].hp}]},null)
     checkPhase(r)
+  }
+  for(const p of r.players){
+    low46(p)
+    if(p.purge46){if(b)b.bad={};p.purge46=false}
   }
   if(enemies.some(e=>e.hp)){
     if(!r.players.some(p=>p.hp)){if(!slot&&!r.fight.special41)for(const p of r.players)observePatrol41(p,r.zone,r.battleMs,false);r.push=false;nextWave(r)}
@@ -347,18 +377,25 @@ export function advance(r, now) {
     if(r.bodyStrike44)actors.push(r.bodyStrike44)
     if(r.grove44)actors.push(r.grove44)
     if(r.fight.boss?.lord)actors.push(r.fight.boss)
-    const delay=Math.min(remaining,...actors.map(p=>p.wait))
+    const due46=r.fight.enemies.flatMap(e=>e.hp?(e.board46||[]).map(x=>x.end-r.battleMs):[]).filter(n=>n>0)
+    const delay=Math.min(remaining,...actors.map(p=>p.wait),...due46)
     valid(Number.isSafeInteger(delay)&&delay>0)
     for(const p of actors)p.wait-=delay
     remaining-=delay
     r.battleMs+=delay
-    if(actors.some(p=>!p.wait))attack(r)
+    for(const p of r.players)if(p.build.spring46)ward46(p,p.build.maxHP,r.battleMs)
+    if(actors.some(p=>!p.wait)||due46.includes(delay))attack(r)
   }
   const away=Math.max(0,Math.min(now,lastOnline+DAY)-Math.max(lastOnline,r.at))
   if(away) idle(r,away)
   r.at=now
 }
 // Commands are serialized per room. seq is per member, including retries.
+export function maxZone47(players){
+ const cap=Math.min(10,1+Math.min(...players.map(p=>(p.nextBuild||p.build).rank??0)))
+ for(let z=112;z>1;z--)if(realm(z)<=cap)return z
+ return 1
+}
 export function step(previous, uid, command, now,lab=false) {
   valid(typeof uid==='string' && uid.length>0 && Number.isSafeInteger(now) && now>=0)
   let {action,seq}=command
@@ -382,7 +419,7 @@ export function step(previous, uid, command, now,lab=false) {
     if(me?.session&&(action==='push'||action==='next')){
       if(command.zone!==r.zone||command.pass!==target.pass||target.push||r.push||
          target.pass!==r.pass||target.cleared!==r.cleared||r.cleared!==(action==='next')||
-         (action==='next'&&r.zone>=112))action='sync'
+         (action==='next'&&r.zone>=maxZone47(r.players)))action='sync'
     }
     if(!me) {
       // Do not let a late joiner inherit fractional rewards earned before joining.
@@ -411,7 +448,7 @@ export function step(previous, uid, command, now,lab=false) {
           r.push=true
           nextWave(r)
         } else {
-          valid(r.cleared && r.zone<112)
+          valid(r.cleared && r.zone<maxZone47(r.players))
           r.zone++; r.pass=0; r.cleared=false; r.push=false
           nextWave(r)
         }
@@ -437,10 +474,10 @@ export function view(r,uid) {
   valid(me)
   const hp=r.fight.enemies.reduce((n,e)=>n+e.hp,0)
   const {zone,pass,wave,revision,at,closed,push,cleared}=r
-  return {battleMs:r.battleMs,fight:structuredClone(r.fight),zone,pass,hp,wave,revision,at,closed,push,cleared,
+  return {maxZone47:maxZone47(r.players),battleMs:r.battleMs,fight:structuredClone(r.fight),zone,pass,hp,wave,revision,at,closed,push,cleared,
     events:structuredClone(r.events),nextSequence:me.nextSequence?.slice(),
-    party:r.players.map(p=>({self:p===me,earned32:p.xp,
-      xp32:Number.isSafeInteger(p.build.baseXP32)?p.build.baseXP32+p.xp:null,weapon:p.build.weapon,identity:structuredClone(p.build.identity),rank:p.build.rank,physique:p.build.physique,maxHP:p.build.maxHP,maxMP:p.build.maxMP,pets:structuredClone(p.pets),shield:(p.shield||0)+wardLeft44(p,r.battleMs),ward:p.ward,hp:p.hp,mp:p.mp,pos:p.pos,basicOnlyG:p.build.basicOnlyG,online:!closed&&p.until>at,chargeDiv44:p.chargeDiv44,swings:p.swings})),
+    party:r.players.map(p=>({self:p===me,short50:!!path44(p.build.physique).short,clean29:p.clean29||0,immune50:p.buff29?.immune?.end||0,earned32:p.xp,
+      xp32:Number.isSafeInteger(p.build.baseXP32)?p.build.baseXP32+p.xp:null,weapon:p.build.weapon,identity:structuredClone(p.build.identity),rank:p.build.rank,physique:p.build.physique,maxHP:p.build.maxHP,maxMP:p.build.maxMP,pets:structuredClone(p.pets),toxic46:p.toxic46||0,shield:(p.shield||0)+(p.toxic46||0)+wardLeft44(p,r.battleMs),ward:p.ward,hp:p.hp,mp:p.mp,pos:p.pos,basicOnlyG:p.build.basicOnlyG,online:!closed&&p.until>at,chargeDiv44:p.chargeDiv44,swings:p.swings})),
     leader:r.players[0]===me,seq:me.lastSeq,xp:me.xp,stones:me.stones,drops:me.drops}
 }
 
@@ -481,9 +518,10 @@ function castDiv44(r,p,event,rand,mitigate){
   hit:(rate.hit??.95)+(rate.reserve44||0)+boost29(p,'aim'),crit:rate.crit??5,mult:(rate.mult??(1.5+(path44(id).burst||0)/100))*(1+boost29(p,'critical')),
   element:el=>((c.other40||c.gear?.mods)?.['e79'+el]||0)/100,alive:e=>e.hp>0,
   defense:e=>({dodge:mitigate.evasion44(e),guard:mitigate.guard42(e)}),miss:(e,guard)=>misses42.push({cell:e.cell,guard}),
-  pay:n=>p.hp-=n,heal:n=>p.hp=Math.min(max,p.hp+Math.round(max*n)),mana:n=>p.mp=Math.min(mp,p.mp+Math.round(mp*n)),
+  pay:n=>{p.hp-=n;low46(p)},heal:n=>clampHeal(p,Math.round(max*n)),mana:n=>p.mp=Math.min(mp,p.mp+Math.round(mp*n)),
   shield:n=>p.shield=Math.min(Math.round(max*.4),(p.shield||0)+Math.round(max*n)),
-  damage:(e,n,crit,physical,element)=>{
+  damage:(e,n,crit,physical,element,overflow=false)=>{
+   if(c.awake89&&!overflow)n=Math.round(n*1.25)
    const a={id:1,school:physical?'拳法':'神通',divine44:true,element,sword44:id>=41&&id<=43}
    const damage=absorb(e,mitigate(e,n,p,a,hits,crit))
    e.hp-=damage;hits.push({cell:e.cell,damage,crit});mitigate.phase44()
@@ -493,7 +531,7 @@ function castDiv44(r,p,event,rand,mitigate){
    for(const k of Object.keys(bad).filter(k=>bad[k].until>now).slice(0,[1,2,99][j]))delete bad[k]
    let over=0
    for(const u of r.players)if(u.hp){
-    over+=Math.max(0,u.hp+n-u.build.maxHP);u.hp=Math.min(u.build.maxHP,u.hp+n)
+    over+=clampHeal(u,n,c.spring46)
     if(j===2||u===p)u.mp=Math.min(u.build.maxMP,u.mp+Math.round(u.build.maxMP*(j?.1:.05)))
     if(j===2)u.shield=Math.min(Math.round(u.build.maxHP*.4),(u.shield||0)+Math.round(u.build.maxHP*.1))
    }
@@ -506,5 +544,6 @@ function castDiv44(r,p,event,rand,mitigate){
    const {damage,shield}=tick44(k,d,mitigate.dot44(e));e.barrier=shield;if(k==="fire")mitigate.burn44(d);e.hp-=damage;hits.push({cell:e.cell,damage});mitigate.phase44()
   }
  })
+ if(name&&c.dao42?.includes(113))p.shield=divineShield45(p.shield,c.maxHP)
  if(name)return {name,divine44:true,hits,misses42}
 }

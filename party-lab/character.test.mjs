@@ -84,3 +84,30 @@ test('舊金身快照回落45%減傷，保留原始雙防',()=>{
  g.magical=45;g.physical=56;assert.throws(()=>character('a',doc))
  const alt=fixture();alt.calculated.guard37={...g,physical:46};assert.throws(()=>character('a',alt))
 })
+test('總綱沿用 120，雲端檢查品級、十重、圓滿及啟用狀態',()=>{
+ const read=(grade=3,level=9,stage=6,master=120,inherit30=[])=>{
+  const d=fixture('a',{master,inherit30,knownBooks:[0,120],bookRanks:{120:level},promoted2:{120:grade}})
+  d.calculated.stages[120]=stage
+  return character('a',d).awake89
+ }
+ assert.equal(read(),true)
+ assert.equal(read(2),false)
+ assert.equal(read(3,8),false)
+ assert.equal(read(3,9,5),false)
+ assert.equal(read(3,9,7,0),false)
+ assert.equal(read(3,9,7,0,[120]),false)
+})
+test('四本覺醒限主輔，傳承保留原被動與本書招式',()=>{
+ for(const [id,key,move] of [[24,'spring46',51],[39,'toxin46',66],[60,'chess46',87],[120,'awake89',219]]){
+  for(const slot of ['master','support','inherit30']){
+   const doc=fixture('a',{knownBooks:[0,id],master:0,[slot]:slot==='master'?id:[id],moves:[move,-1,-1,-1],promoted2:{[id]:3},bookRanks:{[id]:9}})
+   doc.calculated.stages[id]=6;doc.calculated.unlocked=[move]
+   const c=character('a',doc)
+   assert.equal(c[key],slot!=='inherit30')
+   assert.ok(c.signatures46[move])
+   if(id===39)assert.equal(c.venomChance46,.4)
+   if(id===60)assert.equal(c.control46,.1)
+   if(id===24)assert.equal(c.regen46,.03)
+  }
+ }
+})

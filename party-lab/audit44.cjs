@@ -21,7 +21,7 @@ await p.addInitScript(()=>{let seed=90210
  window.rollFull44=roll;Math.random=roll;Date.now=()=>1800000000000;window.setInterval=()=>0;window.requestAnimationFrame=()=>0})
 await p.goto('http://localhost/index.html',{waitUntil:'domcontentloaded'})
 const picked=process.env.SOLO||process.env.PICK?JSON.parse(fs.readFileSync(process.argv[2])):null
-const rows=await p.evaluate(({picked,safe,gear})=>{
+const rows=await p.evaluate(({picked,safe,gear,hidden45})=>{
  let seed=44187;window.rollFull44=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
  Object.assign(data,{created:true,name:'試煉',base248:1,room248:'',dirty248:false,master:114,support:[0,112],inherit30:[],knownBooks:[114,0,112],practice:[],bookRanks:[],promoted2:{},body:[],items:[],worn:{},slots:[-1,-1,-1],moves:[1,2,139,141],sequence:[0,1,2,3],pet:2,pet2:3,pets:{2:true,3:true},evo29:{2:2,3:2},xp:Math.ceil(threshold73(8,8)),realmIndex:8,points188:[],race:0,curve179:true,slotForge30:[],basicOnlyG:false})
  current=0;reset89();battle=0;data.zone=trail[83];team=[]
@@ -82,7 +82,8 @@ const rows=await p.evaluate(({picked,safe,gear})=>{
    if(gear==='normal')return {...item,soul:0,spirit31:false}
    return {...item}
   })
-  const knownBooks=[...new Set(moves.map(i=>i===1?114:i===2||i===11?0:i===247?129:i>=280?i-146:i-27))]
+  const knownBooks=hidden45?(id%2?[120,24,39,60]:[60,24,39,120]):[...new Set(moves.map(i=>i===1?114:i===2||i===11?0:i===247?129:i>=280?i-146:i-27))]
+  if(hidden45){data.windLearned=true;moves.splice(0,4,51,66,87,219);data.inherit30=knownBooks.slice(3)}
   if(knownBooks.length!==3&&knownBooks.length!==4)throw Error('books '+id)
   Object.assign(data,{form49:id,items,worn:items.map(a=>a.id),moves,pet:pets[0],pet2:pets[1],pets:Object.fromEntries(pets.map(i=>[i,true])),evo29:Object.fromEntries(pets.map(i=>[i,2])),knownBooks,master:knownBooks[0],support:knownBooks.slice(1,3),practice:[],bookRanks:[],promoted2:{}})
   for(const i of knownBooks){data.promoted2[i]=3;data.bookRanks[i]=9;data.practice[i]=studyCap(i)}
@@ -92,7 +93,7 @@ const rows=await p.evaluate(({picked,safe,gear})=>{
   rows.push({id,variant,info,calculated:window.test42(),record:{roomId:'',schema:248,revision:1,state:JSON.stringify(data)}})
  }
  return rows
-},{picked,safe:process.env.SAFE,gear:process.env.GEAR})
+},{picked,hidden45:process.env.HIDDEN45==="1",safe:process.env.SAFE,gear:process.env.GEAR})
 const {character}=await import('./character.mjs')
 for(const r of rows){
  const k=character('test',{owner:'test',...r})

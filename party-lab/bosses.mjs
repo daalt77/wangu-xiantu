@@ -145,6 +145,7 @@ function volley(r,name,raw,all,emit,id=-1,rng=()=>.5,mitigate){
   if(slot===-1)defend37(e,p,d,rng,ev=>emit(ev,i),name,mitigate,!all)
   else if(!e.daze||rng()>=.4){
    const owner=r.players[i],c=owner.build
+   if(owner.guarded46)d=Math.round(d*.75)
    const agi=mitigate?.petAgi44?.(owner)??c.agility??0
    const dodge=foeEvade44(Math.min(.35,(c.gear?.mods?.petDodge79||0)/100+(73+agi)/1000),mitigate?.monster?.(e))
    if(rng()>=dodge)p.hp=Math.max(0,p.hp-Math.round(d*(p.id===23?.7:1)))

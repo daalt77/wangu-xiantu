@@ -37,11 +37,11 @@ test('resource lock, seal and fast cast',()=>{
  assert.equal(cast(38,{},{sealed:true}).event.id,0)
  assert.equal(cast(38,{},{fast:true,swings:2}).event.id,38)
 })
-test('傳承可把全體集中至一人，原本集中的招式不重複翻倍',()=>{
+test('傳承可把全體集中至一人加成50%，原本集中的招式不重複翻倍',()=>{
  const normal=cast(1).event.hits,focus=cast(1,{single30:true}).event.hits
  assert.equal(normal.length,9)
  assert.equal(focus.length,1)
- assert.ok(Math.abs(focus[0].damage-normal[0].damage*2)<=1)
+ assert.ok(Math.abs(focus[0].damage-normal[0].damage*1.5)<=1)
  assert.deepEqual(cast(306,{single30:true}).event.hits,cast(306).event.hits)
 })
 test('春生通用於治療招式，傳說專屬只加青木回春，混穿不重複',()=>{

@@ -25,7 +25,7 @@ test('a single retaliation consumes barrier, recovers life/mana and preserves co
  const p={build:{maxHP:500,maxMP:200,guard37:g},hp:475,mp:198,pets:[],shield:30}
  const e={cell:5,hp:500,barrier:40},events=[]
  defend37(e,p,100,()=>.3,ev=>events.push(ev),'焚心咒')
- assert.deepEqual([p.hp,p.mp,p.shield,e.hp,e.barrier,events.length,events[0].hits[0].damage],[485,200,14,387,0,1,113])
+ assert.deepEqual([p.hp,p.mp,p.shield,e.hp,e.barrier,events.length,events[0].hits[0].damage],[485,200,14,370,0,1,130])
  defend37(e,p,100,()=>.3,ev=>events.push(ev),'普攻')
  assert.equal(p.hp,409)
  assert.equal(events.length,1)
@@ -75,7 +75,7 @@ test('temporary taunt changes damage only within its clock and never stacks',()=
  }
 })
 test('counter uses panel DEF, maximum HP and additive bonuses before mitigation',()=>{
- for(const [strong,boost,expected] of [[false,false,70],[false,true,105],[true,false,130],[true,true,180]]){
+ for(const [strong,boost,expected] of [[false,false,70],[false,true,105],[true,false,150],[true,true,200]]){
   assert.equal(counter37(100,200,1000,strong,boost),expected)
   for(const name of ['普攻','焚心咒','重擊']){
    const p={build:{maxHP:1000,maxMP:100,guard37:{...g,boost,strong,hp:0,mp:0}},hp:400,mp:10,pets:[],ward:true}
@@ -89,10 +89,10 @@ test('80% after mitigation, consume existing shield before recovery and new shie
  const p={build:{maxHP:1000,maxMP:100,dao42:[115],guard37:{...g,physical:40,base:75,hp:20}},hp:1000,mp:15,shield:50}
  const e={hp:5000}
  defend37(e,p,1000,()=>.5,()=>{})
- assert.deepEqual([p.hp,p.shield,p.mp],[950,50,20])
+ assert.deepEqual([p.hp,p.shield,p.gold45,p.mp],[950,0,50,20])
  p.ward=true
  defend37(e,p,1000,()=>.99,()=>{})
- assert.deepEqual([p.hp,p.shield,p.mp],[900,50,25])
+ assert.deepEqual([p.hp,p.shield,p.gold45,p.mp],[900,0,50,25])
 })
 test('fatal remainder does not heal before a once-only revival',()=>{
  const p={build:{maxHP:1000,maxMP:100,dao42:[115],guard37:g},hp:10,mp:15,ward:true}

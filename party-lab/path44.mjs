@@ -56,6 +56,37 @@ export function thunderWard44(x,max,now){
  x.thunder44=Math.round(max*.1)
  x.thunderEnd44=now+4000
 }
+export function manualPen45(has,school,element,hp,dazed,shock){
+ const phys=(school==='槍法'&&hp>.5&&has(137)?20:0)+(school==='弓法'&&hp<=.3&&has(153)?35:0)
+ const magic=(dazed&&has(116)?20:0)+(shock&&element==='雷'&&has(160)?15:0)
+ return {phys,magic}
+}
+export function manualEcho45(has,e,school,crit,now,boss){
+ if(school==='琴法'&&crit&&has(117)&&!(e.songReady45>now)){
+  e.songReady45=now+10000
+  e.confuse188=Math.max(e.confuse188||0,now+(boss?2000:4000))
+ }
+ if(school==='鎚法'&&has(149)&&!(e.hammerReady45>now)){
+  e.hammerReady45=now+6000
+  e.volt44=Math.min(5,(e.voltEnd44>now?e.volt44||0:0)+1)
+  e.voltEnd44=now+8000
+ }
+}
+export function divineShield45(old,max){
+ return Math.max(old||0,Math.min(Math.floor(max*.2),(old||0)+Math.floor(max*.06)))
+}
+export function goldGuard45(x,max){
+ const cap=Math.floor(max*.2)
+ x.gold45=Math.min(cap,(x.gold45||0)+Math.ceil(max*.05))
+ if(x.gold45<cap)return 0
+ x.gold45=0
+ return cap
+}
+export function goldAbsorb45(x,d){
+ const n=Math.min(x.gold45||0,d)
+ if(n)x.gold45-=n
+ return d-n
+}
 export function wind44(x,max,now,hp=0){
  x.windHP44=Math.min(Math.floor(max*.20),(x.windEnd44>now?x.windHP44:0)+Math.round(max*.05))
  x.windEnd44=now+5000
@@ -68,11 +99,11 @@ export function fireHeal44(x,now,damage,hp,max){
  if(n)log.push([now,n])
  return n
 }
-export function wardLeft44(x,now){return (x?.thunderEnd44>now?x.thunder44:0)+(x?.windEnd44>now?x.windHP44:0)}
+export function wardLeft44(x,now){return (x?.gold45||0)+(x?.thunderEnd44>now?x.thunder44:0)+(x?.windEnd44>now?x.windHP44:0)}
 export function wardAbsorb44(x,d,now){
  const w=x.windEnd44>now?Math.min(d,x.windHP44):0
  if(w){x.windHP44-=w;d-=w}
- const n=Math.min(d,wardLeft44(x,now))
+ const n=Math.min(d,x.thunderEnd44>now?x.thunder44:0)
  if(n)x.thunder44-=n
  return d-n
 }
@@ -173,4 +204,196 @@ export function bodyDefense44(id,e,now,rng,d,io){
   if(a.detonate&&e.voltEnd44>now&&e.volt44>=5)io.hit(io.discharge(),'雷霆引爆')
  }
  return d
+}
+
+export function book46(active,stage,grade,level,i){
+ return active.includes(i)&&stage(i)>=6&&grade(i)===3&&level(i)===9
+}
+export function title46(i){return ({24:'枯木逢春經',39:'萬毒真經',60:'天地為棋',120:'八九玄功'})[i]}
+export function venomBurst46(e,d,now){
+ if(!d?.cap||d.values.length<d.cap||e.nextBurst46>now)return 0
+ e.nextBurst46=now+5000
+ return 3*d.values.reduce((n,v)=>n+v,0)
+}
+export function board46(unit,foes,now,magic,owner,boss){
+ unit.moves46=((unit.moves46||0)+1)%3
+ if(unit.moves46)return
+ for(const e of foes)if((e.v??e.hp)>0){
+  const list=e.board46??=[]
+  list.push({end:now+(boss(e)?3000:6000),raw:Math.round(3*magic),owner})
+ }
+}
+export function boardStats46(e,stats,now){
+ if(!e.board46?.some(x=>x.end>now))return stats
+ return {...stats,def:stats.def*.8,mdef:stats.mdef*.8,dodge:Math.max(0,stats.dodge-.1)}
+}
+export function resolve46(e,now,hit){
+ if(!e.board46?.length)return
+ const due=e.board46.filter(x=>x.end<=now)
+ e.board46=e.board46.filter(x=>x.end>now)
+ for(const x of due)if((e.v??e.hp)>0)hit(x)
+}
+export function controlled46(e,t){
+ return !!(e.daze||e.daze29>t||e.confuse188>t||e.ice||e.ice55||e.stun37||e.stun56||e.bind||e.bind55||e.bind29>t||e.locked||e.silence>t||e.ctrlUntil177>t)
+}
+export function spring46(hp,max,shield,raw,awake){
+ const n=Math.round(raw*(awake?1.3:1)),over=Math.max(0,hp+n-max)
+ return {hp:Math.min(max,hp+n),over,shield:awake?Math.max(shield,Math.min(Math.floor(max*.25),shield+Math.floor(over*.5))):shield}
+}
+export function ward46(x,max,now){
+ if(x.toxic46==null||x.renew46!=null&&now>=x.renew46){
+  x.toxic46=Math.ceil(max*.15);delete x.renew46
+ }
+ return x.toxic46
+}
+export function toxic46(x,max,now,d,poison){
+ if(d<=0||!ward46(x,max,now))return d
+ const n=Math.min(x.toxic46,d)
+ x.toxic46-=n
+ if(!x.toxic46)x.renew46=now+15000
+ poison()
+ return d-n
+}
+export function rescue46(x,hp,max,clean){
+ if(x.saved46||hp<=0||hp>=max*.2)return hp
+ x.saved46=true;clean()
+ return Math.min(max,hp+Math.round(max*.4))
+}
+// Original low-grade manuals. The condition is evaluated once per cast per actor.
+export const rules47=Object.fromEntries(`1 春霖 傷 生靈
+2 迎風 初 攻
+3 試鋒 初 穿
+4 飛瀑 盈 攻靈
+5 劍引 雙 穿
+6 寒枝 健 盾
+7 掃葉 群 攻
+8 閉戶 裸 盾
+9 餘暉 傷 攻
+10 狼噬 獨 穿生
+11 沉勁 常 盾
+12 破岩 王 穿
+13 魚躍 裸 生
+14 八面 群 盾
+15 分筋 健 穿
+16 星閃 初 雷
+17 透葉 盈 穿
+18 回脈 傷 生
+19 凌簷 裸 攻
+20 柳蔭 雙 盾
+21 鶴唳 獨 攻
+22 沙障 初 盾
+23 歸元 缺 靈
+24 萌芽 常 生
+25 湧泉 雙 靈
+26 飲露 初 生靈
+27 骨鎧 傷 盾
+28 鐘鳴 盾 盾
+29 淬皮 三 盾
+30 牛角 盾 穿
+31 奔霆 常 雷
+32 符引 雙 雷
+33 護篆 盈 盾
+34 電掣 健 雷
+35 心燈 缺 火
+36 漲潮 三 靈
+37 夜行 獨 靈
+38 靜默 常 靈
+39 藥引 雙 生
+40 蛇吻 傷 穿生
+41 花雨 群 生
+42 蝕髓 缺 穿
+43 噬元 獨 生靈
+44 血祭 健 攻
+45 赤視 獨 火
+46 落日 傷 火生
+47 松息 健 靈
+48 濟渡 群 生靈
+49 蓮座 三 生盾
+50 洗心 缺 生
+51 鷹眼 伴 穿
+52 護主 伴 盾
+53 風哨 伴 靈
+54 鳥鳴 伴 攻
+55 袖影 初 攻穿
+56 雙燕 雙 攻
+57 散金 群 靈
+58 玉裂 三 穿
+59 開門 初 靈
+60 先手 常 控
+61 燈花 雙 火
+62 替身 裸 盾靈
+63 結印 三 盾靈
+64 絕頂 獨 攻穿
+65 雪映 盾 攻
+66 斬秋 群 穿
+67 月飲 雙 攻生
+68 山崩 王 穿盾
+69 浪疊 三 攻
+70 封脈 初 穿靈
+71 寒髓 缺 盾
+72 流影 雙 攻穿
+73 雲托 裸 攻盾
+74 澄心 健 生靈
+75 玉液 三 生靈
+76 萬象 常 生盾
+77 甲固 盾 生盾
+78 八荒 群 盾靈
+79 天罰 三 雷攻
+80 夢醒 缺 生靈
+81 鏡照 盾 靈
+83 瘴焰 群 火
+84 血湧 傷 攻生
+85 奪魄 獨 攻生
+86 淨土 傷 生盾
+87 月輪 雙 生盾
+88 靈契 伴 生靈
+89 鵬翔 伴 攻穿
+90 星隕 群 攻穿
+91 透骨 三 穿靈
+92 偷天 王 靈
+93 移星 雙 盾靈
+94 潮頭 三 攻靈
+95 灼砂 初 火
+120 奠基 常 攻
+121 雁返 三 生
+122 引魂 傷 靈
+123 採藥 伴 生
+124 海納 缺 盾靈
+125 熔鐵 常 火穿
+126 月逐 盈 攻
+127 攻城 王 攻穿
+134 槍尖 常 穿
+135 川流 雙 攻靈
+138 柳舞 裸 靈
+139 雪返 盾 攻靈
+142 火種 常 火
+143 泉眼 獨 盾靈
+146 岩甲 健 盾穿
+147 鼓爐 三 火攻
+150 風弦 盈 穿靈
+151 霜貫 王 穿靈
+154 松韻 常 生靈
+155 月華 盈 生盾
+158 匯流 群 攻靈`.split('\n').map(row=>{
+ const [id,name,when,keys]=row.split(' ')
+ return [id,{id,name,when,keys}]
+}))
+export function signature46(id,grade){
+ const r=rules47[id]
+ if(!r)return {}
+ const t=(grade===1?1.5:1)*(r.when==='常'?1:'初三'.includes(r.when)?2:1.5)
+ const entries={生:['life',2],靈:['mana',6],盾:['shield',2],攻:['wind',2],穿:['pierce',4],火:['burn',12],雷:['shock',12],控:['control',5]}
+ const effects={}
+ for(const k of r.keys){const [key,v]=entries[k];effects[key]=Math.round(v*t)}
+ return {...r,...effects}
+}
+export const conditions47={常:'每次施展',初:'每戰首次施展',雙:'每施展兩次',三:'每施展三次',傷:'自身半血以下（含）',健:'自身高於半血',缺:'靈力剩一半以下（含）',盈:'靈力高於一半',盾:'持有一般護盾',裸:'無一般護盾',群:'至少兩名敵人存活',獨:'僅一名敵人存活',王:'敵方有首領',伴:'自身靈獸存活'}
+export function trigger47(s,x,h,max,m,cap,shield,pet,count,boss){
+ if(!s?.id)return s||{}
+ let n=0
+ if('初雙三'.includes(s.when)){
+  const uses=x.uses47??={}
+  n=uses[s.id]=(uses[s.id]||0)+1
+ }
+ return ({常:true,初:n===1,雙:n%2===0,三:n%3===0,傷:h*2<=max,健:h*2>max,缺:m*2<=cap,盈:m*2>cap,盾:shield>0,裸:!shield,群:count>=2,獨:count===1,王:boss,伴:pet})[s.when]?s:{}
 }
