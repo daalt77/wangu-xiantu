@@ -268,7 +268,7 @@ function attack(r) {
        if(div){emit(div,index);controls44();checkPhase(r)}
       }
       const winds=gust44(p,r.battleMs),wind=1+boost29(p,'wind')
-      p.wait=Math.round(1/giftSpeed44(p,p.build.agility*(1+.05*winds)*wind,r.battleMs)*interval({...p.build,agility:Math.round(p.build.agility*(1+.05*winds)*wind)})/(p.spirit31?.fast?1.15:1)*(affected('slow')?1/.7:1))
+      p.wait=Math.round(1/giftSpeed44(p,p.build.agility*(1+.05*winds)*wind,r.battleMs)*interval({...p.build,agility:Math.round(p.build.agility*(1+.05*winds)*wind)})/(p.spirit31?.fast?1.15:1)*(affected('slow')?1/.65:1))
     }
     for(const u of p.pets)if(u.hp&&!u.wait){
       u.goal42=p.build.dao42?.includes(119)?2:3
@@ -476,7 +476,7 @@ export function view(r,uid) {
   const {zone,pass,wave,revision,at,closed,push,cleared}=r
   return {maxZone47:maxZone47(r.players),battleMs:r.battleMs,fight:structuredClone(r.fight),zone,pass,hp,wave,revision,at,closed,push,cleared,
     events:structuredClone(r.events),nextSequence:me.nextSequence?.slice(),
-    party:r.players.map(p=>({self:p===me,earned32:p.xp,
+    party:r.players.map(p=>({self:p===me,short50:!!path44(p.build.physique).short,clean29:p.clean29||0,immune50:p.buff29?.immune?.end||0,earned32:p.xp,
       xp32:Number.isSafeInteger(p.build.baseXP32)?p.build.baseXP32+p.xp:null,weapon:p.build.weapon,identity:structuredClone(p.build.identity),rank:p.build.rank,physique:p.build.physique,maxHP:p.build.maxHP,maxMP:p.build.maxMP,pets:structuredClone(p.pets),toxic46:p.toxic46||0,shield:(p.shield||0)+(p.toxic46||0)+wardLeft44(p,r.battleMs),ward:p.ward,hp:p.hp,mp:p.mp,pos:p.pos,basicOnlyG:p.build.basicOnlyG,online:!closed&&p.until>at,chargeDiv44:p.chargeDiv44,swings:p.swings})),
     leader:r.players[0]===me,seq:me.lastSeq,xp:me.xp,stones:me.stones,drops:me.drops}
 }

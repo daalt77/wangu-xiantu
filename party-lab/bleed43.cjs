@@ -10,7 +10,7 @@ await p.route('**/*',r=>{
 })
 await p.goto('http://localhost/')
 await p.evaluate(async()=>{
- const {draw26,layout,css,legend196,glyph49}=await import('/party-lab/adventure25.mjs')
+ const {draw26,layout,css,legend196,glyph49,statusList43}=await import('/party-lab/adventure25.mjs')
  if(Object.keys(legend196).some(k=>!glyph49[k]))throw Error('missing glyph')
  document.body.style.margin='0';document.body.style.background='#111a28'
  const root=document.querySelector('#live25')
@@ -29,6 +29,41 @@ await p.evaluate(async()=>{
  tags[2].click()
  if(!document.querySelector('dialog').textContent.includes('麻痺'))throw Error('more')
  document.querySelector('dialog button').click()
+ window.pair50=()=>{
+  const now=3000
+  v.battleMs=now
+  const bad=Object.fromEntries(['burn','poison','cuts','seal','slow','curse'].map(k=>[k,{start44:0,until:6000,count:2,left:2}]))
+  v.fight.boss={bad,protect:5000,share:6000,traits:[]}
+  v.party=['天邊','同行'].map((name,i)=>({self:!i,identity:{name},rank:2,pets:[],hp:900,maxHP:1000,mp:120,maxMP:150,shield:100,toxic46:i?0:50,short50:!!i}))
+  api.portrait=()=>'<div class="paintingB" style="width:70%"></div>'
+  v.wave++
+  draw26(root,arena,v,api)
+const all50={board46:[{end:10000}],blind29:10000,flame29:10000,frost29:10000,coldEnd29:10000,cold29:2,voltEnd44:10000,volt44:2,mark29:1,daze:2,age:1,locked:1,weak:1,confuse188:10000,break29:10000}
+const effects50={traits:[25],taunt:10000,counter:10000,silence:10000,wound:10000,stop:10000}
+  const mock50={...all50,hp:1,invUntil:10000,ice:1,stun37:1,paralysis:1,bind:1,frail:1}
+  const covered=new Set([...statusList43(v.party[0],v.fight.boss,now,true),...statusList43(mock50,effects50,now),...statusList43({...mock50,strongDiv44:10000},effects50,8000)].map(x=>x.name))
+  if(covered.size!==36||Object.keys(legend196).some(k=>!covered.has(k)))throw Error('pair '+Object.keys(legend196).filter(k=>!covered.has(k)))
+  const cards=[...arena.querySelectorAll('.hero21 article')]
+  for(const [i,card] of cards.entries()){
+   const bar=card.querySelector('.effects43'),r=bar.getBoundingClientRect(),art=card.querySelector('.paintingB').getBoundingClientRect()
+   if(!r.height||r.bottom>art.bottom||r.right>art.left||r.top<art.top||bar.scrollHeight>bar.clientHeight)throw Error('side '+JSON.stringify([r,art]))
+   for(const name of ['封招','緩速','毒盾'])if(bar.title.includes(name)===!!i)throw Error(name+bar.title)
+   if(!bar.title.includes('護盾')||bar.title.includes('封靈'))throw Error('shield')
+   bar.click()
+   const dialog=document.querySelector('dialog[open]')
+   if(!dialog.textContent.includes(v.party[i].identity.name)||!dialog.textContent.includes('中毒'))throw Error('owner')
+   dialog.querySelector('button').click()
+  }
+  const foe=v.fight.enemies[0]
+  Object.assign(foe,{daze:1,strongDiv44:4000,break29:5000})
+  draw26(root,arena,v,api)
+  const names=()=>statusList43(foe,v.fight.boss,v.battleMs).map(x=>x.name)
+  if(!names().includes('強力破甲')||names().includes('破甲'))throw Error('double shred')
+  foe.daze=0;v.battleMs=4000;draw26(root,arena,v,api)
+  if(!arena.textContent.includes('失神解除')||!names().includes('破甲')||names().includes('強力破甲'))throw Error('expiry50')
+  v.battleMs=6000;v.party[0].hp=0;draw26(root,arena,v,api)
+  if(cards[0].querySelector('.effects43')||cards[1].querySelector('.effects43').title.trim()!=='護盾')throw Error('stale')
+ }
  window.end43=()=>{for(const e of v.fight.enemies){e.dots={};e.paralysis=0;e.rage29=0}
  draw26(root,arena,v,api)
  if(arena.querySelector('.effects43'))throw Error('stale statuses')
@@ -64,5 +99,6 @@ await p.screenshot({path:'/tmp/taunt49.png'})
 await p.evaluate(()=>window.expire49())
 await p.waitForTimeout(650)
 await p.screenshot({path:'/tmp/preview49.png',clip:{x:0,y:0,width:390,height:220}})
+await p.evaluate(()=>window.pair50())
 console.log('OK 5 targets with dots, control, taunt, overflow panel and expiry')
 }finally{await b.close()}})()

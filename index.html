@@ -1779,7 +1779,7 @@ const Party246=(()=>{
   if($('live25'))return
   loadingAdventure=true
   try{
-   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=45status49'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
+   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=45status50'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
    const info=await health.json()
    if(!health.ok||info.service!=='wangu-beta'||info.version!==25||info.adventure!==26)throw Error('server')
    if(uid!==who||atGate||rid||fieldActive())return
@@ -4304,7 +4304,7 @@ const glyph49={
  緩速:'M3 3H17M3 17H17M5 3Q5 8 10 10Q15 8 15 3M5 17Q5 12 10 10Q15 12 15 17',
  暈眩:'M10 1L12 7L19 8L14 12L16 18L10 14L4 18L6 12L1 8L8 7Z'}
 function tone49(n){
- return n==='嘲諷'?'#ffe069':n==='燃燒'?'#ff913d':n==='流血'?'#ff526a':/燃燒|助燃|嘲諷|破甲/.test(n)?'#ffb658':/重傷|流血|禁療|易傷/.test(n)?'#ff8999':/中毒|毒盾|衰弱/.test(n)?'#99e489':/冰|寒|霜|盾|分傷|緩速|霸體/.test(n)?'#8ddfff':'#dfbaff'
+ return n==='強力破甲'?'#ff545e':n==='麻痺'?'#ffe171':n==='嘲諷'?'#ffe069':n==='燃燒'?'#ff913d':n==='流血'?'#ff526a':/燃燒|助燃|嘲諷|破甲/.test(n)?'#ffb658':/重傷|流血|禁療|易傷/.test(n)?'#ff8999':/中毒|毒盾|衰弱/.test(n)?'#99e489':/冰|寒|霜|盾|分傷|緩速|霸體/.test(n)?'#8ddfff':'#dfbaff'
 }
 Object.assign(glyph49,{
  嘲諷:'M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M1 10H5M15 10H19M10 1V5M10 15V19M9 10H11',
@@ -4315,7 +4315,6 @@ Object.assign(glyph49,{
  雷印:'M5 3H15L18 10L15 17H5L2 10ZM12 6L8 10H12L8 14',
  助燃:'M8 3Q19 16 9 18Q0 18 4 9L6 11ZM15 2V8M12 5H18',
  霜印:'M10 1L17 10L10 19L3 10ZM10 7V13M7 10H13',
- 已失神:'M2 9Q10 1 18 9M2 14L6 16M10 17H11M15 16L18 14',
  冰凍:'M10 1L15 7L12 17L8 19L5 7ZM5 16L1 8L4 10M15 16L19 8L16 10',
  麻痺:'M7 2L3 10H7L4 17M16 3L12 11H16L13 18',
  封招:'M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10M4 16L16 4',
@@ -4325,16 +4324,28 @@ Object.assign(glyph49,{
  分傷:'M2 3L10 7L18 3V12L13 17L10 14L7 17L2 12ZM10 7V14',
  反制:'M8 2L2 8L8 14V10Q14 10 18 17Q18 5 8 6Z',
  沉默:'M2 8H5L10 3V17L5 12H2ZM14 7L19 13M19 7L14 13',
- 強力破甲:'M2 4H8L5 9L8 11L6 15L2 11ZM18 4H13L15 8L12 12L14 15L18 11ZM11 1L9 8L11 10L9 19',
- 封靈:'M10 2Q21 13 13 17M8 18Q-1 16 7 7M2 2L18 18',
  詛咒:'M5 14C-7 -1 27 -1 15 14V18H5ZM6 9L8 10M14 9L12 10M10 15V18',
  物抗:'M3 3L8 4L16 14L14 16L4 8ZM10 17L17 10M15 15L18 18',
  法抗:'M10 2L18 16H2ZM10 18L18 5H2Z'
 })
+glyph49.強力破甲=glyph49.破甲
 function chip49(name,count,time='',fresh=false,compact=false){
+ if(name==='封靈')name='封招'
  const fill=['重傷','感電','燃燒','流血','無敵','反制','暈眩','破甲'].includes(name)
  const svg='<svg aria-hidden="true" viewBox="0 0 20 20" fill="'+(fill?'currentColor':'none')+'" fill-rule="evenodd" stroke="currentColor" stroke-width="'+(fill?1:2.1)+'" stroke-linejoin="round" stroke-linecap="round"><path d="'+glyph49[name]+'"/></svg>'
  return '<b class="chip49'+(fresh?' enter49':'')+(compact?' icon49':'')+'" data-state="'+name+'" aria-label="'+name+(count?' '+count+' 層':'')+'"'+(compact&&count>1?' data-stack="'+count+'"':'')+' style="--ink49:'+tone49(name)+'">'+svg+(compact?'':name+(count?'×'+count:time?' '+time:''))+'</b>'
+}
+function endFlash50(node,list,alive){
+ const dazed=list.some(x=>(x.name||x[0])==='失神')
+ if(node.dazed50&&alive&&!dazed){
+  const note=document.createElement('span')
+  note.textContent='失神解除'
+  note.style.cssText='position:absolute!important;top:0!important;left:50%!important;transform:translateX(-50%);white-space:nowrap;z-index:35;pointer-events:none;color:#ead8ff;background:#251a37;padding:2px 5px;font:700 12px/15px system-ui;border-radius:5px'
+  node.append(note)
+  if(node.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)note.animate([{opacity:1},{opacity:0,top:'-5px'}],{duration:900})
+  setTimeout(()=>note.remove(),900)
+ }
+ node.dazed50=dazed
 }
 function strip49(bar,items,width){
  const before=bar.names49||[]
@@ -4347,15 +4358,15 @@ function strip49(bar,items,width){
  bar.render49=key;bar.names49=list.map(x=>x.name)
 }
 const legend196={
- 無敵:['免','#276179','期間免受傷害。'],
+ 無敵:['免','#276179','免疫直接攻擊，持續傷害仍會生效。'],
  毒盾:['毒','#24704c','受擊時使攻擊者中毒，破盾後 15 秒重生。'],棋局:['棋','#684388','雙防降低 20%，迴避降低 10 個百分點，結束時受空間傷害。'],
  致盲:['盲','#696380','攻擊有 15% 機率落空。'],寒氣:['寒','#206985','每層減速 5%，維持 8 戰鬥秒。五層清空並冰凍 2 秒，受控制抗性影響。'],雷印:['印','#765093','供靈獸引爆。'],助燃:['焰','#b84811','燃燒傷害增加 30%。'],霜印:['霜','#3388ad','持續 6 戰鬥秒，冰凍期間受到的非真實傷害提高 30%。'],
- 失神:['◎','#763ca2','命中 −40、迴避 −20 個百分點，命中懲罰與角色閃避合計最多 90%，無法暴擊，首次扣一格蓄力，持續 3 回合，重複刷新。'],已失神:['◎','#625079','剛才因失神而中斷行動，效果已結束。'],
+ 失神:['◎','#763ca2','命中 −40、迴避 −20 個百分點，命中懲罰與角色閃避合計最多 90%，無法暴擊，首次扣一格蓄力，持續 3 回合，重複刷新。'],
  冰凍:['❄','#176596','暫停行動。'],暈眩:['✦','#98560c','暫停行動。'],感電:['電','#773599','每層承傷 +5%，最多 5 層，8 戰鬥秒，與易傷相加，中毒除外。'],麻痺:['ϟ','#773599','每次判定有 40% 機率無法行動。'],封招:['⊘','#834027','僅能普攻，可蓄力。'],禁錮:['鎖','#32586b','打斷蓄力且期間無法蓄力。'],
- 混亂:['亂','#684388','轉為攻擊自身。'],緩速:['緩','#215a85','降低行動速度。'],衰弱:['衰','#606336','攻擊威力降低 25%。'],衰老:['老','#735936','攻速降低 15%，持續 3 回合。'],易傷:['傷','#aa4026','直接傷害與流血提高 20%，重複施加刷新。'],
+ 混亂:['亂','#684388','轉為攻擊自身。'],緩速:['緩','#215a85','敵方行動速度降低 30%，我方受極寒領域影響時降低 35%。'],衰弱:['衰','#606336','攻擊威力降低 25%。'],衰老:['老','#735936','攻速降低 15%，持續 3 回合。'],易傷:['傷','#aa4026','直接傷害與流血提高 20%，重複施加刷新。'],
  中毒:['毒','#477032','每層基礎傷害 8%＋境界真傷，5 回合，基礎 10 層，上限 25 層。'],流血:['滴','#aa1f36','每層基礎傷害 10%＋最大氣血 0.3%（王 0.08%），4 回合，基礎 6 層，上限 20 層。'],燃燒:['焰','#bb4516','每層造成點燃招式基礎傷害的 25%，3 回合，基礎 4 層，上限 15 層。'],
  霸體:['霸','#397065','免疫新異常。'],分傷:['援','#247273','施招者分擔隊友的直擊傷害。'],反制:['反','#77471e','抵銷下一次敵方招式並反擊。'],
- 沉默:['默','#653d7e','打斷施招並沉默 2 秒。'],禁療:['禁','#8d3742','6 秒內無法回復氣血。'],重傷:['重','#953231','8 秒內治療效果減半。'],強力破甲:['破','#e9954f','防禦降低 70%，同類取最高值。'],破甲:['破','#86532d','防禦降低 40%，強力破甲降低 70%，取最高值。'],嘲諷:['嘲','#a14320','單體攻擊優先攻擊嘲諷者。'],護盾:['盾','#28638c','優先抵消傷害。'],封靈:['封','#65417a','只能普攻。'],詛咒:['咒','#5d3967','招式回血效果降低 70%。'],物抗:['物','#585436','降低物理直擊。'],法抗:['法','#53529b','降低法術直擊。']
+ 沉默:['默','#653d7e','打斷施招並沉默 2 秒。'],禁療:['禁','#8d3742','6 秒內無法回復氣血。'],重傷:['重','#953231','8 秒內治療效果減半。'],強力破甲:['破','#e9954f','防禦降低 70%，同類取最高值。'],破甲:['破','#86532d','防禦降低 40%，強力破甲降低 70%，取最高值。'],嘲諷:['嘲','#a14320','單體攻擊優先攻擊嘲諷者。'],護盾:['盾','#28638c','優先抵消傷害。'],詛咒:['咒','#5d3967','招式回血效果降低 70%。'],物抗:['物','#585436','物理直擊減傷 80%，每 8 秒切換。'],法抗:['法','#53529b','法術直擊減傷 80%，每 8 秒切換。']
 }
 function states196(a,k){
  const list=[],now=clock89.ms,b=lord128()
@@ -4364,8 +4375,9 @@ function states196(a,k){
   if((b||clock89.support196)?.share>now)add('分傷')
   if((b||clock89.support196)?.protect>now)add('霸體')
   if(clock89.toxic46)add('毒盾')
-  if(value29(clock89,'immune'))add('霸體')
-  if(b)for(const [key,name] of Object.entries({封:'封靈',緩:'緩速',咒:'詛咒',毒:'中毒',火:'燃燒',血:'流血'}))if(b.bad[key]>now)add(name,key==='毒'?b.poison:key==='火'?b.burn:key==='血'?b.cuts197||1:0)
+  if(shield45>0||wardLeft44(clock89,now)>0)add('護盾')
+  if(value29(clock89,'immune')||clock89.clean29>now||live188('pure'))add('霸體')
+  if(b)for(const [key,name] of Object.entries({封:'封招',緩:'緩速',咒:'詛咒',毒:'中毒',火:'燃燒',血:'流血'}))if(b.bad[key]>now)add(name,key==='毒'?b.poison:key==='火'?b.burn:key==='血'?b.cuts197||1:0)
   return list
  }
  for(const [key,name] of Object.entries({ice29:'冰凍',shock29:'麻痺',daze29:'失神',blind29:'致盲',break29:'破甲',age29:'衰老',flame29:'助燃',frost29:'霜印'}))if(a[key]>now)add(name)
@@ -4374,7 +4386,7 @@ function states196(a,k){
  if(charged44(a,now))add('感電',a.volt44)
  if(a.mark29)add('雷印',a.mark29)
  if(a.daze||a.daze29>now||a.ctrlName177==='失神'&&a.ctrlUntil177>now)add('失神',a.daze||1)
- else if(a.recent196>now)add('已失神')
+
  if(a.ctrlUntil177>now)add(a.ctrlName177)
  if(a.bound177>now)add('禁錮')
  for(const [key,name] of Object.entries({ice55:'冰凍',stun56:'暈眩',locked:'封招',bind55:'禁錮',paralysis55:'麻痺',frail55:'衰弱',weak:'易傷',age:'衰老'}))if(a[key])add(name)
@@ -4383,7 +4395,12 @@ function states196(a,k){
  {
   const effects=(!k&&b)||a
   for(const [key,name] of Object.entries({silence:'沉默',stop:'禁療',wound:'重傷',break:'破甲',taunt:'嘲諷',counter:'反制'}))if(effects[key]>now&&(key!=='break'||!(effects.strong44>now)))add(name)
-  if(effects.strong44>now)add('強力破甲')
+  if(effects.inv>now)add('無敵')
+  if(effects.strong44>now||a.strongDiv44>now){
+   const weak=list.findIndex(x=>x[0]==='破甲')
+   if(weak>=0)list.splice(weak,1)
+   add('強力破甲')
+  }
   if(effects.shield)add('護盾')
   if(effects.traits?.includes(25))add(Math.floor(now/8000)%2?'法抗':'物抗')
  }
@@ -4399,7 +4416,7 @@ function flags196(node,list,hero,foe,left=0){
   box=document.createElement('span');box.className='flags196 '+(hero?'hero196':'mob196')
   node.append(box)
  }
- const width=Math.max(54,Math.floor(node.clientWidth*(hero ? .8 : .69)))
+ const width=hero?Math.max(20,node.querySelector('.paintingB')?.offsetHeight-4||80):Math.max(54,Math.floor(node.clientWidth*.69))
  const key=JSON.stringify([width,list,left,foe?.dot124])
  if(box.dataset.key===key)return
  box.dataset.key=key
@@ -4409,7 +4426,7 @@ function flags196(node,list,hero,foe,left=0){
  box.setAttribute('aria-label',box.title)
  box.onclick=e=>{
   e.preventDefault();e.stopPropagation()
-  show('<h2>戰鬥狀態</h2>'+list.map(([name,n])=>'<p>'+chip49(name,name==='失神'?0:n)+(name==='嘲諷'?' 剩餘 '+left+' 秒':'')+'　'+legend196[name][2]+(foe?.dot124?.[({燃燒:'fire',中毒:'poison55',流血:'bleed'})[name]]?' 剩餘 '+foe.dot124[({燃燒:'fire',中毒:'poison55',流血:'bleed'})[name]].left+' 次。':'')+'</p>').join(''))
+  show('<h2>戰鬥狀態</h2>'+list.map(([name,n])=>'<p>'+chip49(name,name==='失神'?0:n)+(name==='嘲諷'?' 剩餘 '+left+' 秒':'')+'　'+(hero&&['燃燒','中毒','流血'].includes(name)?'持續扣除氣血。':legend196[name][2])+(hero&&lord128()?.bad?.[({封招:'封',緩速:'緩',詛咒:'咒',中毒:'毒',燃燒:'火',流血:'血'})[name]]>clock89.ms?' 剩餘 '+Math.ceil((lord128().bad[({封招:'封',緩速:'緩',詛咒:'咒',中毒:'毒',燃燒:'火',流血:'血'})[name]]-clock89.ms)/1000)+' 秒。':'')+(foe?.dot124?.[({燃燒:'fire',中毒:'poison55',流血:'bleed'})[name]]?' 剩餘 '+foe.dot124[({燃燒:'fire',中毒:'poison55',流血:'bleed'})[name]].left+' 次。':'')+'</p>').join(''))
  }
 }
 function badges196(){
@@ -4418,6 +4435,7 @@ function badges196(){
   const k=+node.dataset.id,a=en[k],list=a?.v?states196(a,k):[]
   const left=a?.v?Math.max(0,Math.ceil((Math.max(a.rage29||0,a.taunt||0,k?0:lord128()?.taunt||0)-clock89.ms)/1000)):0
   if(left>0&&!list.some(x=>x[0]==='嘲諷'))list.push(['嘲諷',0])
+  endFlash50(node,list,a?.v)
   flags196(node,list,false,a,left)
   if(list.length){
    const b=(!k&&lord128())||a
@@ -4430,7 +4448,7 @@ function badges196(){
   const node=$(id)
   if(!node)continue
   tankMark37(node,...(holders.get(node)||[0,0]))
-  const list=node.hidden?[]:states196(null)
+  const list=node.hidden||!h?[]:states196(null)
   flags196(node,list,true)
   if(list.length)active.push({node,list})
  }
@@ -16068,7 +16086,7 @@ function vulnerable201(z,meta){
 function status201(a,b,n){
  const now=clock89.ms
  const key=({強力破甲:'strong44',沉默:'silence',禁療:'stop',重傷:'wound',破甲:'break',嘲諷:'taunt',反制:'counter'})[n]
- const until=key?b[key]:n==='感電'?a.voltEnd44:n==='寒氣'?a.coldEnd29:n==='霜印'?a.frost29:a.ctrlName177===n?a.ctrlUntil177:({混亂:a.confuse188,緩速:a.slow188,衰弱:a.frail188,禁錮:a.bound177})[n]
+ const until=n==='強力破甲'?Math.max(a.strongDiv44||0,b.strong44||0):n==='無敵'?b.inv:key?b[key]:n==='感電'?a.voltEnd44:n==='寒氣'?a.coldEnd29:n==='霜印'?a.frost29:a.ctrlName177===n?a.ctrlUntil177:({混亂:a.confuse188,緩速:a.slow188,衰弱:a.frail188,禁錮:a.bound177})[n]
  if(until>now)return Math.ceil((until-now)/1000)+'s'
  const dot=({燃燒:'fire',中毒:'poison55',流血:'bleed'})[n]
  const rounds=a.dot124?.[dot]?.left||a[({易傷:'weak',衰弱:'frail55',麻痺:'paralysis55',暈眩:'stun56',禁錮:'bind55',冰凍:'ice55',失神:'daze',衰老:'age',封招:'locked'})[n]]
@@ -16101,7 +16119,7 @@ function panel201(){
  $('cast201').textContent=r.skillName+(cast&&!b.pulses?' '+(left/1000).toFixed(1)+'s':'')
  $('phase201').dataset.raging=String(ms>=180000)
  $('phase201').textContent=(cast?'詠唱・'+rites128[b.cast][0]:b.until>ms?b.note:'第 '+(b.phase+1)+' 階')+'　'+(ms<180000?'狂暴 '+Math.ceil((180000-ms)/1000)+'s':'狂暴 +'+rage187(ms)*20+'% · '+Math.ceil((240000-ms)/1000)+'s')+(b.shield?'　盾 '+points10(b.shield):'')
- const statuses=states196(a,0).filter(([n])=>n!=='已失神')
+ const statuses=states196(a,0);endFlash50(hud,statuses,a.v)
  const badges=statuses.map(([n,num])=>chip49(n,n==='失神'?0:num,'',false,true)).join('')
  const bar=$('bad201')
  bar.onclick=()=>{if(statuses.length)show('<h2>領地王・戰鬥狀態</h2>'+statuses.map(([n,num])=>'<p>'+chip49(n,n==='失神'?0:num)+' '+status201(a,b,n).replace('s','秒')+'　'+legend196[n][2]+'</p>').join(''))}
@@ -17788,7 +17806,8 @@ body main #battleB #party93 :is(#self93,#peer93) .identity93 :is(span,small){col
 }
 @keyframes statusIn49{0%{box-shadow:inset 0 0 15px var(--ink49);filter:brightness(1.65)}100%{filter:none}}
 @keyframes spark49{from{transform:rotate(-25deg) scale(.55)}55%{transform:scale(1.2)}}
-body main #battleB #party93 :is(#self93,#peer93)>.flags196.hero196{inset:calc(var(--beastH) + 7px) auto auto 3px!important}
+body main #battleB #party93 :is(#self93,#peer93):has(>.flags196.hero196) .paintingB{margin-left:23px!important;max-width:calc(100% - 23px)!important}
+body main #battleB #party93 :is(#self93,#peer93)>.flags196.hero196{inset:calc(var(--beastH) + 7px) auto auto 2px!important;flex-direction:column!important;width:21px!important;height:max-content!important;gap:2px!important}
 body main #battleB #stage #foes button[data-id]>.flags196.mob196{inset:2px 2px auto auto!important;grid-area:auto!important;justify-self:end!important;align-self:start!important}
 body main #battleB #stage #foes button[data-id]:has(>.mob196)>.foeName{padding-right:var(--statusWidth)!important;box-sizing:border-box!important}
 #phase201[data-raging="true"],#live25 .banner26[data-raging="true"]{color:#ffcf93!important;background:#791d15!important;text-shadow:0 1px 2px #280000;font-weight:900}

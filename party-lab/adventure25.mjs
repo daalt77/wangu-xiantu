@@ -92,7 +92,8 @@ body:has(#live25.play26) #next{display:none!important}
 #live25.play26 .effects43{display:flex!important;align-items:center;justify-content:center;gap:3px;border:none!important;background:#101423ee!important;white-space:nowrap;grid-column:1/-1;min-width:0!important;min-height:0!important;width:100%!important;height:17px!important;line-height:16px!important;font:700 11px system-ui;color:#ffdfab;margin:0!important;padding:0!important;cursor:pointer;overflow:hidden;z-index:4}
 #live25.play26 .effects43 b{font:inherit}
 #live25.play26 .chief36 .effects43{font-size:12px;gap:6px}
-#live25.play26 .hero21 article>.effects43{position:absolute;bottom:27%;left:0}
+body main #battleB #live25.play26 .hero21 article:has(>.effects43)>.paintingB{margin-left:23px!important;max-width:calc(100% - 23px)!important}
+#live25.play26 .hero21 article>.effects43{position:absolute!important;left:2px!important;bottom:auto!important;z-index:20;flex-direction:column!important;width:21px!important;height:max-content!important;padding:0!important;background:transparent!important}
 #live25.play26 .foes26:not(.boss36):has(.effects43){min-height:204px}
 #live25.play26 .boss36 .enemy26{grid-auto-rows:17px}
 :is(.effects43,.flags196,#bad201,dialog) .chip49{display:inline-flex!important;flex:none;align-items:center;justify-content:center;gap:1px;white-space:nowrap;font:700 11px/16px system-ui!important;letter-spacing:0;color:var(--ink49)!important;background:#101726!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink49) 50%,transparent);border-radius:4px;padding:0 2px!important;height:17px!important}
@@ -129,7 +130,7 @@ const glyph49={
  緩速:'M3 3H17M3 17H17M5 3Q5 8 10 10Q15 8 15 3M5 17Q5 12 10 10Q15 12 15 17',
  暈眩:'M10 1L12 7L19 8L14 12L16 18L10 14L4 18L6 12L1 8L8 7Z'}
 function tone49(n){
- return n==='嘲諷'?'#ffe069':n==='燃燒'?'#ff913d':n==='流血'?'#ff526a':/燃燒|助燃|嘲諷|破甲/.test(n)?'#ffb658':/重傷|流血|禁療|易傷/.test(n)?'#ff8999':/中毒|毒盾|衰弱/.test(n)?'#99e489':/冰|寒|霜|盾|分傷|緩速|霸體/.test(n)?'#8ddfff':'#dfbaff'
+ return n==='強力破甲'?'#ff545e':n==='麻痺'?'#ffe171':n==='嘲諷'?'#ffe069':n==='燃燒'?'#ff913d':n==='流血'?'#ff526a':/燃燒|助燃|嘲諷|破甲/.test(n)?'#ffb658':/重傷|流血|禁療|易傷/.test(n)?'#ff8999':/中毒|毒盾|衰弱/.test(n)?'#99e489':/冰|寒|霜|盾|分傷|緩速|霸體/.test(n)?'#8ddfff':'#dfbaff'
 }
 Object.assign(glyph49,{
  嘲諷:'M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M1 10H5M15 10H19M10 1V5M10 15V19M9 10H11',
@@ -140,7 +141,6 @@ Object.assign(glyph49,{
  雷印:'M5 3H15L18 10L15 17H5L2 10ZM12 6L8 10H12L8 14',
  助燃:'M8 3Q19 16 9 18Q0 18 4 9L6 11ZM15 2V8M12 5H18',
  霜印:'M10 1L17 10L10 19L3 10ZM10 7V13M7 10H13',
- 已失神:'M2 9Q10 1 18 9M2 14L6 16M10 17H11M15 16L18 14',
  冰凍:'M10 1L15 7L12 17L8 19L5 7ZM5 16L1 8L4 10M15 16L19 8L16 10',
  麻痺:'M7 2L3 10H7L4 17M16 3L12 11H16L13 18',
  封招:'M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10M4 16L16 4',
@@ -150,16 +150,28 @@ Object.assign(glyph49,{
  分傷:'M2 3L10 7L18 3V12L13 17L10 14L7 17L2 12ZM10 7V14',
  反制:'M8 2L2 8L8 14V10Q14 10 18 17Q18 5 8 6Z',
  沉默:'M2 8H5L10 3V17L5 12H2ZM14 7L19 13M19 7L14 13',
- 強力破甲:'M2 4H8L5 9L8 11L6 15L2 11ZM18 4H13L15 8L12 12L14 15L18 11ZM11 1L9 8L11 10L9 19',
- 封靈:'M10 2Q21 13 13 17M8 18Q-1 16 7 7M2 2L18 18',
  詛咒:'M5 14C-7 -1 27 -1 15 14V18H5ZM6 9L8 10M14 9L12 10M10 15V18',
  物抗:'M3 3L8 4L16 14L14 16L4 8ZM10 17L17 10M15 15L18 18',
  法抗:'M10 2L18 16H2ZM10 18L18 5H2Z'
 })
+glyph49.強力破甲=glyph49.破甲
 function chip49(name,count,time='',fresh=false,compact=false){
+ if(name==='封靈')name='封招'
  const fill=['重傷','感電','燃燒','流血','無敵','反制','暈眩','破甲'].includes(name)
  const svg='<svg aria-hidden="true" viewBox="0 0 20 20" fill="'+(fill?'currentColor':'none')+'" fill-rule="evenodd" stroke="currentColor" stroke-width="'+(fill?1:2.1)+'" stroke-linejoin="round" stroke-linecap="round"><path d="'+glyph49[name]+'"/></svg>'
  return '<b class="chip49'+(fresh?' enter49':'')+(compact?' icon49':'')+'" data-state="'+name+'" aria-label="'+name+(count?' '+count+' 層':'')+'"'+(compact&&count>1?' data-stack="'+count+'"':'')+' style="--ink49:'+tone49(name)+'">'+svg+(compact?'':name+(count?'×'+count:time?' '+time:''))+'</b>'
+}
+function endFlash50(node,list,alive){
+ const dazed=list.some(x=>(x.name||x[0])==='失神')
+ if(node.dazed50&&alive&&!dazed){
+  const note=document.createElement('span')
+  note.textContent='失神解除'
+  note.style.cssText='position:absolute!important;top:0!important;left:50%!important;transform:translateX(-50%);white-space:nowrap;z-index:35;pointer-events:none;color:#ead8ff;background:#251a37;padding:2px 5px;font:700 12px/15px system-ui;border-radius:5px'
+  node.append(note)
+  if(node.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)note.animate([{opacity:1},{opacity:0,top:'-5px'}],{duration:900})
+  setTimeout(()=>note.remove(),900)
+ }
+ node.dazed50=dazed
 }
 function strip49(bar,items,width){
  const before=bar.names49||[]
@@ -172,15 +184,15 @@ function strip49(bar,items,width){
  bar.render49=key;bar.names49=list.map(x=>x.name)
 }
 const legend196={
- 無敵:['免','#276179','期間免受傷害。'],
+ 無敵:['免','#276179','免疫直接攻擊，持續傷害仍會生效。'],
  毒盾:['毒','#24704c','受擊時使攻擊者中毒，破盾後 15 秒重生。'],棋局:['棋','#684388','雙防降低 20%，迴避降低 10 個百分點，結束時受空間傷害。'],
  致盲:['盲','#696380','攻擊有 15% 機率落空。'],寒氣:['寒','#206985','每層減速 5%，維持 8 戰鬥秒。五層清空並冰凍 2 秒，受控制抗性影響。'],雷印:['印','#765093','供靈獸引爆。'],助燃:['焰','#b84811','燃燒傷害增加 30%。'],霜印:['霜','#3388ad','持續 6 戰鬥秒，冰凍期間受到的非真實傷害提高 30%。'],
- 失神:['◎','#763ca2','命中 −40、迴避 −20 個百分點，命中懲罰與角色閃避合計最多 90%，無法暴擊，首次扣一格蓄力，持續 3 回合，重複刷新。'],已失神:['◎','#625079','剛才因失神而中斷行動，效果已結束。'],
+ 失神:['◎','#763ca2','命中 −40、迴避 −20 個百分點，命中懲罰與角色閃避合計最多 90%，無法暴擊，首次扣一格蓄力，持續 3 回合，重複刷新。'],
  冰凍:['❄','#176596','暫停行動。'],暈眩:['✦','#98560c','暫停行動。'],感電:['電','#773599','每層承傷 +5%，最多 5 層，8 戰鬥秒，與易傷相加，中毒除外。'],麻痺:['ϟ','#773599','每次判定有 40% 機率無法行動。'],封招:['⊘','#834027','僅能普攻，可蓄力。'],禁錮:['鎖','#32586b','打斷蓄力且期間無法蓄力。'],
- 混亂:['亂','#684388','轉為攻擊自身。'],緩速:['緩','#215a85','降低行動速度。'],衰弱:['衰','#606336','攻擊威力降低 25%。'],衰老:['老','#735936','攻速降低 15%，持續 3 回合。'],易傷:['傷','#aa4026','直接傷害與流血提高 20%，重複施加刷新。'],
+ 混亂:['亂','#684388','轉為攻擊自身。'],緩速:['緩','#215a85','敵方行動速度降低 30%，我方受極寒領域影響時降低 35%。'],衰弱:['衰','#606336','攻擊威力降低 25%。'],衰老:['老','#735936','攻速降低 15%，持續 3 回合。'],易傷:['傷','#aa4026','直接傷害與流血提高 20%，重複施加刷新。'],
  中毒:['毒','#477032','每層基礎傷害 8%＋境界真傷，5 回合，基礎 10 層，上限 25 層。'],流血:['滴','#aa1f36','每層基礎傷害 10%＋最大氣血 0.3%（王 0.08%），4 回合，基礎 6 層，上限 20 層。'],燃燒:['焰','#bb4516','每層造成點燃招式基礎傷害的 25%，3 回合，基礎 4 層，上限 15 層。'],
  霸體:['霸','#397065','免疫新異常。'],分傷:['援','#247273','施招者分擔隊友的直擊傷害。'],反制:['反','#77471e','抵銷下一次敵方招式並反擊。'],
- 沉默:['默','#653d7e','打斷施招並沉默 2 秒。'],禁療:['禁','#8d3742','6 秒內無法回復氣血。'],重傷:['重','#953231','8 秒內治療效果減半。'],強力破甲:['破','#e9954f','防禦降低 70%，同類取最高值。'],破甲:['破','#86532d','防禦降低 40%，強力破甲降低 70%，取最高值。'],嘲諷:['嘲','#a14320','單體攻擊優先攻擊嘲諷者。'],護盾:['盾','#28638c','優先抵消傷害。'],封靈:['封','#65417a','只能普攻。'],詛咒:['咒','#5d3967','招式回血效果降低 70%。'],物抗:['物','#585436','降低物理直擊。'],法抗:['法','#53529b','降低法術直擊。']
+ 沉默:['默','#653d7e','打斷施招並沉默 2 秒。'],禁療:['禁','#8d3742','6 秒內無法回復氣血。'],重傷:['重','#953231','8 秒內治療效果減半。'],強力破甲:['破','#e9954f','防禦降低 70%，同類取最高值。'],破甲:['破','#86532d','防禦降低 40%，強力破甲降低 70%，取最高值。'],嘲諷:['嘲','#a14320','單體攻擊優先攻擊嘲諷者。'],護盾:['盾','#28638c','優先抵消傷害。'],詛咒:['咒','#5d3967','招式回血效果降低 70%。'],物抗:['物','#585436','物理直擊減傷 80%，每 8 秒切換。'],法抗:['法','#53529b','法術直擊減傷 80%，每 8 秒切換。']
 }
 export function statusList43(e,b,now,hero=false){
  if(!e?.hp)return []
@@ -191,11 +203,13 @@ export function statusList43(e,b,now,hero=false){
  }
  const time=(name,end)=>{if(end>now)add(name,0,'剩餘 '+Math.ceil((end-now)/1000)+' 秒')}
  if(hero){
-  for(const [k,name] of Object.entries({burn:'燃燒',poison:'中毒',cuts:'流血',seal:'封靈',curse:'詛咒',slow:'緩速'})){
-   const d=b?.bad?.[k]
+  for(const [k,name] of Object.entries({burn:'燃燒',poison:'中毒',cuts:'流血',seal:'封招',curse:'詛咒',slow:'緩速'})){
+   let d=b?.bad?.[k]
+   if(k==='seal'&&e.clean29>now)continue
+   if((k==='seal'||k==='slow')&&e.short50&&d?.start44!=null)d={...d,until:(d.start44+d.until)/2}
    if(d?.until>now)add(name,['burn','poison','cuts'].includes(k)?d.count:0,'剩餘 '+Math.ceil((d.until-now)/1000)+' 秒'+(['burn','poison'].includes(k)?'，最多 '+d.left+' 次':''))
   }
-  time('霸體',b?.protect);time('分傷',b?.share)
+  time('霸體',Math.max(b?.protect||0,e.immune50||0));time('分傷',b?.share)
   if(e.toxic46)add('毒盾')
   if(e.shield> (e.toxic46||0))add('護盾')
   return list
@@ -215,14 +229,20 @@ export function statusList43(e,b,now,hero=false){
  time('無敵',e.invUntil)
  for(const [k,name] of Object.entries({silence:'沉默',stop:'禁療',wound:'重傷',break:'破甲',counter:'反制'}))if(k!=='break'||!((b||e).strong44>now))time(name,Math.max(e[k]||0,b?.[k]||0))
  if(e.board46?.length)time('棋局',Math.max(...e.board46.map(x=>x.end)))
- time('強力破甲',(b||e).strong44)
+ const strong=Math.max((b||e).strong44||0,e.strongDiv44||0)
+ if(strong>now){
+  const i=list.findIndex(x=>x.name==='破甲')
+  if(i>=0)list.splice(i,1)
+  time('強力破甲',strong)
+ }
  time('嘲諷',Math.max(e.rage29||0,b?.taunt||0,e.taunt||0))
  if(b?.traits?.includes(25))add(Math.floor(now/8000)%2?'法抗':'物抗')
  return list
 }
 function badges43(node,list,title,wide=false){
  if(!node)return
- const width=node.clientWidth-5,key=JSON.stringify([width,list,title])
+ const art=node.matches('article')&&node.querySelector('.paintingB')
+ const width=art?Math.max(20,art.offsetHeight-4):node.clientWidth-5,key=JSON.stringify([width,list,title,art?.offsetTop])
  if(node.key43===key)return
  node.key43=key
  let bar=node.querySelector('.effects43')
@@ -253,6 +273,7 @@ function badges43(node,list,title,wide=false){
    document.body.append(dialog);dialog.onclose=()=>dialog.remove();dialog.showModal()
   }
  }
+ if(art)bar.style.setProperty('top',(art.offsetTop+2)+'px','important')
  node.title49=title;node.states43=list
  bar.title=list.map(s=>s.name+(s.count?' '+s.count+' 層':'')+' '+s.detail).join('、')
  bar.setAttribute('aria-label',bar.title)
@@ -267,6 +288,7 @@ function taunt37(arena,v,api,now){
   const node=arena.children[1].querySelector('[data-cell="'+e.cell+'"]')
   if(!node)continue
   const list=statusList43(e,b,now)
+  endFlash50(node,list,e.hp)
   const def=defenses44(v.zone,v.fight.slot,v.fight.special41,i,v.fight.enemies.length,e.title)
   node.defense44='迴避 '+Math.round(100*evade44(e,def.dodge))+'%　格擋 '+def.guard+'%'
   node.title=node.defense44
