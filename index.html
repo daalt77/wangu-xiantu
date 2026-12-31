@@ -1779,7 +1779,7 @@ const Party246=(()=>{
   if($('live25'))return
   loadingAdventure=true
   try{
-   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=45counter'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
+   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=45hidden'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
    const info=await health.json()
    if(!health.ok||info.service!=='wangu-beta'||info.version!==25||info.adventure!==26)throw Error('server')
    if(uid!==who||atGate||rid||fieldActive())return
@@ -3883,7 +3883,7 @@ function start(first,mode=0){begin183();reset89();pos84=charge84=0;auto=true;if(
 function draw(){if(clock89.fx||current)return;backdrop202();banner128();drawXP63();objective66();$('fightRows').hidden=false;$("loot").classList.remove("rise");$("loot").textContent='推圖';$('loot').classList.toggle('new',teamStage80()>=5);
 $('round').textContent='即時戰鬥　'+(clock89.ms/1000).toFixed(1)+' 秒'
 grid()
-$('hp').textContent=points10(h)+' / '+points10(hpMax())+((shield45+wardLeft44(clock89,clock89?.ms))?' 盾'+points10(shield45+wardLeft44(clock89,clock89?.ms)):'');$('mp').textContent=m+' / '+mpMax();$('life').style.width=100*h/hpMax()+'%';$('mana').style.width=100*m/mpMax()+'%'
+$('hp').textContent=points10(h)+' / '+points10(hpMax())+((shield45+(clock89?.toxic46||0)+wardLeft44(clock89,clock89?.ms))?' 盾'+points10(shield45+(clock89?.toxic46||0)+wardLeft44(clock89,clock89?.ms)):'');$('mp').textContent=m+' / '+mpMax();$('life').style.width=100*h/hpMax()+'%';$('mana').style.width=100*m/mpMax()+'%'
 yields84();
 $('round').innerHTML=Party246.battleLabel()||'即時戰鬥 <span id="elapsed89">'+(clock89.ms/1000).toFixed(1)+'</span> 秒'+(aura?'　法相 '+aura:'')
 $('note').textContent=signMessage||'靈石 '+data.g+'　・　武器傷害 ＋'+value10(worn(0))+'　・　行囊 '+data.items.length
@@ -3991,7 +3991,9 @@ function* rawCast40(i){if(i>=252&&i<280)return {again:false,aim:t};
 const targets49=clock89.targets49=[];clock89.beforeDaze49=en.map(a=>a.daze||0)
 clock89.over49=0;clock89.activeHeal44=false
 const low42=m<mpMax()/2
-echoTimers.kills31=false;echoTimers.damage31=0;echoTimers.paid31=0;const beforeHeal128=h;clock89.guTargets45=[];if(i&&hasP(141)&&moveElement(i)==='風')clock89.fan45=Math.min(5,(clock89.fan45||0)+1);count84(i);if(!echo86&&!i&&!combat98.enabled())slash84($("foes").querySelector('[data-id="'+t+'"]'));h-=lifeCost(i);lost56(lifeCost(i));m=Math.min(mpMax(),m-(isBoneSkill(i)&&chance79("boneFree184")?0:(echoTimers.paid31=manaCost(i)))+(i===0?basicMana():i===5?30:0));cd=cd.map((a,k)=>k===i?need84(k):Math.max(0,a-(i===0?1:0)))
+echoTimers.kills31=false;echoTimers.damage31=0;echoTimers.paid31=0;const beforeHeal128=h;clock89.guTargets45=[];clock89.sig46=sig46(i);clock89.proc46=[]
+ if(i&&artAttack(i)&&awake46(60))board46(clock89,en,clock89.ms,Math.max(1,atk(0)+Math.round(1.6*(stat('靈力')-stat('力量')))),0,a=>king177(en.indexOf(a)))
+ if(i&&hasP(141)&&moveElement(i)==='風')clock89.fan45=Math.min(5,(clock89.fan45||0)+1);count84(i);if(!echo86&&!i&&!combat98.enabled())slash84($("foes").querySelector('[data-id="'+t+'"]'));h-=lifeCost(i);lost56(lifeCost(i));m=Math.min(mpMax(),m-(isBoneSkill(i)&&chance79("boneFree184")?0:(echoTimers.paid31=manaCost(i)))+(i===0?basicMana():i===5?30:0));cd=cd.map((a,k)=>k===i?need84(k):Math.max(0,a-(i===0?1:0)))
 if(i>=252&&i<280){const a=giftArts188[i-252];answer128(i,undefined,a?.area?en.map((_,k)=>k):[t]);if(a)cast102(a.name,0,a.power?en.filter((u,k)=>u.v&&(a.area||k===t)).map(u=>u.cell):[],echo86,i);casting=i;critical=false;useGift188(i);after49(i,beforeHeal128,targets49,mpHit44);if(!en[t]?.v)t=en.findIndex(x=>x.v);tick45();return {again:false,aim:t}}
 
 if(!echo86)draw()
@@ -4004,7 +4006,7 @@ if(critical)awakenSign('暴擊',i,t)
 let critFlow79=critical
 const potency=powerForArt(i)
 let v=attack?base122(i,potency,(i&&hasP(128)?Math.floor(m*.3):0)):i===3?Math.round(135+bonus(3)+mod("jadeHeal30")+(hasP(123)?65:0)):0
-const heal56=(n,self=true)=>{const value=Math.round((1+boost31("治療")/100)*(n+mod("heal"))*(hasP(107)?1.1:1)*(1+(path44(id49()).heal||0)/100));if(self){clock89.activeHeal44=true;clock89.over49+=Math.max(0,h+value-hpMax())}return value}
+const heal56=(n,self=true)=>{const value=Math.round((awake46(24)?1.3:1)*(1+boost31("治療")/100)*(n+mod("heal"))*(hasP(107)?1.1:1)*(1+(path44(id49()).heal||0)/100));if(self){clock89.activeHeal44=true;clock89.over49+=Math.max(0,h+value-hpMax())}return value}
 if(i===133||i===3)v=Math.min(hpMax()-h,heal56(i===133?hpMax()*.30:v))
 if(i===129){guard56=4;skyNotice(102,'必定格擋三回合・抵擋 80%')}
 const repeat=triggered==='雙擊'||boneProc==='再施放'
@@ -4026,12 +4028,17 @@ for(let pass=0;pass<passes;pass++){
  if(i===60)m=Math.min(mpMax(),m+12)
 if(i===48||effect55(i)==='護盾')shield45=Math.max(shield45,Math.min(Math.round(hpMax()*.4),shield45+Math.round(hpMax()*.12)))
 if(i===247&&pass||pass>=baseHits*(repeat?2:1)){en.forEach((a,k)=>{if(hit45(i,k)){extra45(i,k,hitPower)}});continue}
-if(attack)h=Math.min(hpMax(),h+attackHeal())
+if(attack)heal46(attackHeal())
 if(i===3||i===133)h=Math.min(hpMax(),h+v)
 extraLink(i)
 if(branchChoice(i)===2)m=Math.min(mpMax(),m+6)
-if(branchChoice(i)===3)h=Math.min(hpMax(),h+30)
+if(branchChoice(i)===3)heal46(30)
 const bk=bookKind(i)
+const sig=clock89.sig46
+if(sig.life)heal46(Math.round(hpMax()*sig.life/100))
+if(sig.mana)m=Math.min(mpMax(),m+sig.mana)
+if(sig.shield)shield45=daoShield42(shield45,hpMax(),hpMax()*sig.shield/100)
+if(i===51)heal46(Math.round(hpMax()*.05))
 if(bk===5)m=Math.min(mpMax(),m+10)
 if(bk===14||i===23)buffs188().fast=true
 if(i===26){h=Math.min(hpMax(),h+heal56(90));team.forEach(a=>{if(a.hp)a.hp=Math.min(a.max,a.hp+heal56(40,false))})}
@@ -4040,7 +4047,7 @@ if(i===28)en.forEach(a=>{applyBleed(a,4,data.name,hitPower)})
 if(i===15)m=Math.min(mpMax(),m+8)
 if(bk===11||i===18&&!art102(data.body[0]).vine){h=Math.min(hpMax(),h+heal56(65));team.forEach(a=>{if(a.hp)a.hp=Math.min(a.max,a.hp+heal56(65,false))})}
 if(bk===10&&i!==133||i===19)h=Math.min(hpMax(),h+heal56(75))
-if(bk===9&&i!==132||i===20)en.forEach(a=>{applyBleed(a,4,data.name,hitPower)})
+if(bk===9&&![66,67,68,69,110,132].includes(i)||i===20)en.forEach(a=>{applyBleed(a,4,data.name,hitPower)})
 if(i===12)h=Math.min(hpMax(),h+heal56(80))
 if(i===10)h=Math.min(hpMax(),h+heal56(45+(linked(i)?30:0)))
 if(linked(i)&&(i===3||i===4))m=Math.min(mpMax(),m+(i===3?12:8))
@@ -4057,7 +4064,8 @@ if(lord128()?.bad.咒>clock89.ms&&h>beforeHeal128)h=beforeHeal128+Math.round((h-
 if(i||h){
  const school=i?artSchool(i):''
  m=Math.min(mpMax(),m+daoMana42(dao42,i,school,low42))
- if(i&&clock89.over49&&dao42(113))shield45=daoShield42(shield45,hpMax(),clock89.over49*.5)
+ if(i&&clock89.over49&&awake46(24))shield45=Math.max(shield45,Math.min(Math.floor(hpMax()*.25),shield45+Math.floor(clock89.over49*.5)))
+ else if(i&&clock89.over49&&dao42(113))shield45=daoShield42(shield45,hpMax(),clock89.over49*.5)
  if(i&&school==='琴法'&&dao42(157))shield45=daoShield42(shield45,hpMax(),hpMax()*.03)
 }
 if(attack)endD(i);after49(i,beforeHeal128,targets49,mpHit44);if(attack){proc184(i,v);after45(i,t)}formAction94(i)
@@ -4271,6 +4279,7 @@ const statusFX197=makeFX197(document.createElement("canvas"))
 
 </script><script>
 const legend196={
+ 毒盾:['毒','#24704c','受擊時使攻擊者中毒，破盾後 15 秒重生。'],棋局:['棋','#684388','雙防降低 20%，迴避降低 10 個百分點，結束時受空間傷害。'],
  致盲:['盲','#696380','攻擊有 15% 機率落空。'],寒氣:['寒','#206985','每層減速 5%，維持 8 戰鬥秒。五層清空並冰凍 2 秒，受控制抗性影響。'],雷印:['印','#765093','供靈獸引爆。'],助燃:['焰','#b84811','燃燒傷害增加 30%。'],霜印:['霜','#3388ad','持續 6 戰鬥秒，冰凍期間受到的非真實傷害提高 30%。'],
  失神:['◎','#763ca2','命中 −40、迴避 −20 個百分點，命中懲罰與角色閃避合計最多 90%，無法暴擊，首次扣一格蓄力，持續 3 回合，重複刷新。'],已失神:['◎','#625079','剛才因失神而中斷行動，效果已結束。'],
  冰凍:['❄','#176596','暫停行動。'],暈眩:['✦','#98560c','暫停行動。'],感電:['電','#773599','每層承傷 +5%，最多 5 層，8 戰鬥秒，與易傷相加，中毒除外。'],麻痺:['ϟ','#773599','每次判定有 40% 機率無法行動。'],封招:['⊘','#834027','僅能普攻，可蓄力。'],禁錮:['鎖','#32586b','打斷蓄力且期間無法蓄力。'],
@@ -4285,11 +4294,13 @@ function states196(a,k){
  if(!a){
   if((b||clock89.support196)?.share>now)add('分傷')
   if((b||clock89.support196)?.protect>now)add('霸體')
+  if(clock89.toxic46)add('毒盾')
   if(value29(clock89,'immune'))add('霸體')
   if(b)for(const [key,name] of Object.entries({封:'封靈',緩:'緩速',咒:'詛咒',毒:'中毒',火:'燃燒',血:'流血'}))if(b.bad[key]>now)add(name,key==='毒'?b.poison:key==='火'?b.burn:key==='血'?b.cuts197||1:0)
   return list
  }
  for(const [key,name] of Object.entries({ice29:'冰凍',shock29:'麻痺',daze29:'失神',blind29:'致盲',break29:'破甲',age29:'衰老',flame29:'助燃',frost29:'霜印'}))if(a[key]>now)add(name)
+ if(a.board46?.some(x=>x.end>now))add('棋局')
  if(a.coldEnd29>now&&a.cold29)add('寒氣',a.cold29)
  if(charged44(a,now))add('感電',a.volt44)
  if(a.mark29)add('雷印',a.mark29)
@@ -4440,7 +4451,7 @@ async function assistTurn86(a){
     targets6=[t,...en.map((x,k)=>k).filter(k=>en[k].v&&k!==t)].slice(0,3)
     const result=drain86(castSteps86(i))
     again=result.again&&!!(i||!choose())
-    if(proc188()&&[3,7,8].includes(bookKind(i))&&!nativeDaze(i)&&effect55(i)!=='感電')if(en[result.aim])en[result.aim].locked=true
+    if(controlProc46(i)&&[3,7,8].includes(bookKind(i))&&!nativeDaze(i)&&effect55(i)!=='感電')if(en[result.aim])en[result.aim].locked=true
     if(i===247)weakUntil=turn+(again?1:2)
    }while(again&&t>=0)
    ward=bookKind(i)===6
@@ -4586,7 +4597,7 @@ function actors89(guest){
  return a
 }
 async function hero89(){
- if(h&&value29(clock89,'regen'))h=Math.min(hpMax(),h+Math.round(hpMax()*value29(clock89,'regen')))
+ if(h&&value29(clock89,'regen'))heal46(Math.round(hpMax()*value29(clock89,'regen')))
  if(clock89.fast29&&charge84>=2&&next84()){charge84++;clock89.fast29=false}
  let i,again,extra49=false,primaryDiv44=true
  do{
@@ -4606,7 +4617,7 @@ async function hero89(){
   primaryDiv44=false
   again=result.again&&!!(i||!choose())
   if(i&&!extra49&&id49()===30&&R()<.20&&next84()){extra49=true;charge84=need84(next84());again=true}
-  if(en[result.aim]&&proc188()&&([3,7,8].includes(bookKind(i))&&!nativeDaze(i)&&effect55(i)!=='感電'))en[result.aim].locked=true
+  if(en[result.aim]&&controlProc46(i)&&([3,7,8].includes(bookKind(i))&&!nativeDaze(i)&&effect55(i)!=='感電'))en[result.aim].locked=true
   if(i===247)weakUntil=turn+(again?1:2)
  }while(again&&h&&t>=0)
  ward=bookKind(i)===6
@@ -4663,7 +4674,7 @@ async function advanceTime89(until,guest=false){
   let key=null
   for(const k of Object.keys(actors))if(c.due[k]<=until&&(!key||c.due[k]<c.due[key]||k==='sync'&&c.due[k]===c.due[key]))key=k
   if(!key)break
-  c.ms=c.due[key];heal188()
+  c.ms=c.due[key];expire46();if(t<0){changed=true;break};heal188()
   const pending=c.cast119?.[key]
   if(pending){
    pending.tag?.remove();delete c.cast119[key]
@@ -4688,7 +4699,7 @@ async function advanceTime89(until,guest=false){
   checkBreak128();if(!en[t]?.v)t=en.findIndex(x=>x.v)
   changed=true
  }
- if(partyAlive()&&t>=0)c.ms=until
+ if(partyAlive()&&t>=0){c.ms=until;expire46();check46()}
  if(changed)draw()
  if(!current&&!changed&&c.shown!==Math.floor(c.ms/100)){const elapsed=$('elapsed89');if(elapsed)elapsed.textContent=(c.ms/1000).toFixed(1);if(battle===2)banner128()}
  if(c.shown!==Math.floor(c.ms/100))actionBarsG(c,actors)
@@ -5206,7 +5217,7 @@ function formAction94(i){
   const s=stage(id),k=form94[id],f=forms[id]
   if(s>=4){
    const heal=k===1&&i?12:k===6&&!i?8:k===7&&i&&h<hpMax()/2?25:k===11&&turn%3===0?20:0
-   if(h)h=Math.min(hpMax(),h+heal)
+   if(h)heal46(heal)
    m=Math.min(mpMax(),m+(k===0&&!i?3:k===5&&critical?6:k===14&&i?5:0))
   }
   if(s<0||i<14||i>21||f[2]!==atlasElements[i-14])continue
@@ -5215,7 +5226,7 @@ function formAction94(i){
   const a=en[t]?.v?en[t]:en[live[0]]
   report.push(name)
   if(k===0&&a)daze44(a,voidTurns44(id49()))
-  if(k===1){h=Math.min(hpMax(),h+Math.ceil(hpMax()*.04));for(const u of team)if(u.hp)u.hp=Math.min(u.max,u.hp+Math.ceil(u.max*.04))}
+  if(k===1){heal46(Math.ceil(hpMax()*.04));for(const u of team)if(u.hp)u.hp=Math.min(u.max,u.hp+Math.ceil(u.max*.04))}
   if((k===2||k===8)&&live.length)deal45(k===2?live[0]:live.at(-1),28+s*4,name)
   if(k===3&&a)applyBleed(a,3)
   if(k===4||k===10)m=Math.min(mpMax(),m+(k===4?14:9))
@@ -5223,7 +5234,7 @@ function formAction94(i){
   if(k===6||k===14)shield45=Math.max(shield45,Math.ceil(hpMax()*.08))
   if(k===7&&a)a.ice55=Math.max(1,a.ice55||0)
   if(k===9)live.forEach(j=>deal45(j,12+2*s,name))
-  if(k===10||k===13)h=Math.min(hpMax(),h+(k===10?40:Math.ceil(hpMax()*.12)))
+  if(k===10||k===13)heal46((k===10?40:Math.ceil(hpMax()*.12)))
   if(k===11)guard56=Math.max(guard56,2)
   if(k===12)live.forEach(j=>{if(en[j].v<=en[j].max/2)deal45(j,30+5*s,name)})
   if(k===14)live.forEach(j=>applyBleed(en[j],2))
@@ -6864,7 +6875,7 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  logHit(a.n,name||'普攻',j===3?data.name:team[j].name,d)
  let label=guardSign==='格擋'?'格擋':evade?'閃避':d?'−'+d:outcome.text||'抵消'
  if(guardSign==='格擋'){
- ward=false;h-=d;lost56(d);if(h){onGuard();if(id49()===4)h=Math.min(hpMax(),h+Math.round(hpMax()*.01))}
+ ward=false;h-=d;lost56(d);if(h){onGuard();if(id49()===4)heal46(Math.round(hpMax()*.01))}
  if(h&&dao42(115))burstGuard45()
  const counter=counter37(power,defenseRating188(false),hpMax(),hasP(115),hasP(102))
  const before=a.v
@@ -7837,7 +7848,7 @@ function castLocal29(unit,live){
  const health=x=>x===owner?h:x.hp
  const title=titles29[id][l]
  if(id===5)pulse37($(echo86?'peer93':'self93'))
- const heal=(x,d,flat)=>{if(!health(x))return;const v=Math.min(max(x),health(x)+(flat?Math.round(d):petHeal57(d,id)));if(x===owner)h=v;else x.hp=v}
+ const heal=(x,d,flat)=>{if(!health(x))return;const v=Math.min(max(x),health(x)+(flat?Math.round(d):petHeal57(d,id)));if(x===owner)heal46(flat?Math.round(d):petHeal57(d,id));else x.hp=v}
  const hit=(x,v)=>{if(!x.v)return 0;const k=en.indexOf(x),old=x.v;deal45(k,Math.round(petDmg57(id,k,v,true)*(1+(unit.growth29||0))),title,unit.name,{petFX:true,element:petEl44[id]});return old-x.v}
  cast29({id,l,foes,party,p:owner,now,rng:R,hit,heal,ratio:x=>health(x)/max(x),alive:x=>x.v>0,stunned:x=>charged44(x,now),boss:x=>x===en[0]&&!!battle,
  dot:(x,k,n)=>stack124(x,key(k),n,3,unit.name,petDmg57(id,en.indexOf(x),38),true),layers:(x,k)=>x[key(k)]||0,clear:(x,k)=>write124(x,key(k),0,0,0),
@@ -8161,7 +8172,7 @@ let casting=0
 function augment(i,slot){const a=activeGear(worn(slot));return a?.q==='傳說'&&!record31(a)&&a.skill===i}
 function extraLink(i){
  if(!binds.includes(i))return
- if(augment(i,1))h=Math.min(hpMax(),h+22)
+ if(augment(i,1))heal46(22)
  if(augment(i,2))m=Math.min(mpMax(),m+6)
  if(augment(i,5)||augment(i,6))cd[i]=Math.max(0,cd[i]-1)
 }
@@ -8221,7 +8232,7 @@ function* gearSteps86(i,hurt){
  if(state==='bleed')applyBleed(en[t],2)
  const target=t
  en.forEach((a,k)=>{if(a.v)strike(k,(all||0)+(k===target?hit:0),name)})
- if(hp){h=Math.min(hpMax(),h+hp);team.forEach(a=>{if(a.hp)a.hp=Math.min(a.max,a.hp+hp)})}
+ if(hp){heal46(hp);team.forEach(a=>{if(a.hp)a.hp=Math.min(a.max,a.hp+hp)})}
  if(mp)m=Math.min(mpMax(),m+mp)
  report.push(name);yield async()=>{draw();exhibit(fx,name);$('scene').classList.add('quick')
  await wait(600);clearArt()}
@@ -8451,7 +8462,9 @@ function native123(i){
 function effect55(i){
  if(i===84)return '燃燒'
  if(i===124)return '冰凍'
- if(i===132)return '中毒'
+ if([66,67,68,69,132].includes(i))return '中毒'
+ if([110,288,293].includes(i))return '燃燒'
+ if([289,297,301].includes(i))return '冰凍'
  if([168,186,195,213].includes(i))return '護盾'
  if([183,217].includes(i))return '禁錮'
  if([184,188].includes(i))return '中毒'
@@ -8485,7 +8498,7 @@ function choose55(i){
  return []
 }
 function apply55(i,a,v){
- if(!['燃燒','中毒'].includes(effect55(i))&&!(effect55(i)==='感電'&&storm(i)&&dao42(0)?R()<Math.min(.95,chance188()+.15):proc188()))return
+ if(!['燃燒','中毒'].includes(effect55(i))&&!(effect55(i)==='感電'&&storm(i)&&dao42(0)?R()<Math.min(.95,chance188()+.15):['冰凍','禁錮'].includes(effect55(i))?controlProc46(i):proc188()))return
  switch(effect55(i)){
  case '禁錮':a.bind55=2;break
  case '中毒':stack124(a,'poison55',(i===132?3:1)*(hasP(105)?2:1),5,data.name,v);break
@@ -8615,8 +8628,8 @@ function* setSteps86(i){
  strike(k,power+(big&&e===3&&k===id?90:0),name)
  })
  if(e===1)m=Math.min(mpMax(),m+(big?18:8))
- if(e===4){const heal=big?95:55;h=Math.min(hpMax(),h+heal);team.forEach(a=>{if(a.hp)a.hp=Math.min(a.max,a.hp+heal)})}
- if(e===5)h=Math.min(hpMax(),h+(big?100:55))
+ if(e===4){const heal=big?95:55;heal46(heal);team.forEach(a=>{if(a.hp)a.hp=Math.min(a.max,a.hp+heal)})}
+ if(e===5)heal46((big?100:55))
  if(e===7)ward=true
  report.push(name);yield async()=>{draw();exhibit(sets[e][3],name);await wait(620);clearArt()}
  }
@@ -8764,7 +8777,7 @@ function initLibrary(){
  const i=b.id
  data.practice[i]??=0;data.bookRanks[i]??=0
  if(i<3)continue
- if(i===120)Object.defineProperty(books,i,{get:()=>b.name,configurable:true,enumerable:true})
+ if(title46(i))Object.defineProperty(books,i,{get:()=>b.name,configurable:true,enumerable:true})
  else books[i]=b.name
  skills[b.skill]=[b.move,b.cost,atlasElements[b.element]+'系・'+(native123(b.skill)||(b.area?'全體':'單體'))+' '+b.power+'，'+(b.element===2&&[3,7].includes(b.kind)?'感電 8 戰鬥秒，每層承傷 +5%':native123(b.skill)&&b.kind===0?'劍氣掃擊':bookEffects[b.kind]),skills[b.fx===14?10:b.fx][3]]
  if(b.school)skills[b.skill][2]=atlasElements[b.element]+'系・'+(b.focus?'全體轉單體，集中傷害 ×2':b.line||(b.area?'全體':'單體'))+'，基礎威力 '+b.power+'。'+[effect55(b.skill),reply128(b.skill)].filter(Boolean).join('、')
@@ -9153,7 +9166,7 @@ function wild60(act,v,k,id){
  case '浴血焚天':signUsed=true;h=Math.min(2*v,hpMax());live.forEach(j=>hit(j));return '復甦'
  case '蛟龍絞':for(let i=0;i<3;i++)hit(k);break
  case '撼地':{const front=Math.max(...live.map(row));sweep(j=>row(j)===front);break}
- case '吞日':h=Math.min(hpMax(),h+Math.min(v,en[k]?.v||0));hit(k);break
+ case '吞日':heal46(Math.min(v,en[k]?.v||0));hit(k);break
  case '裂岩':hit(k);status('bind55');break
  case '搏天':hit(last,en[last]?.v===en[last]?.max?2*v:v);break
  case '逆流破':sweep(j=>row(j)===row(k));break
@@ -9196,7 +9209,7 @@ function awakenSign(when,i,k,roll=R){
  if(act==='免冷卻')cd[i]=0
  if(act==='減冷卻')cd=cd.map(c=>Math.max(0,c-1))
  if(act==='復甦'){signUsed=true;h=Math.min(hpMax(),v)}
- if(act==='療傷'||act==='群療')h=Math.min(hpMax(),h+v)
+ if(act==='療傷'||act==='群療')heal46(v)
  if(act==='群療')team.forEach(a=>{if(a.hp)a.hp=Math.min(a.max,a.hp+v)})
  if(act==='反傷')deal45(k,v,act,destinyName(id))
  if(act==='追擊')deal45(t,v,act,destinyName(id))
@@ -9560,7 +9573,7 @@ function combat31(type,i=0,a=en[t],d=0){
  const pct=(100+(k.stats.回復||0)+(k.stats.受治||0)+(k.stats.治療||0))/100
  if(o.revive)h=Math.ceil(hpMax()*o.revive/100)
  if(h){
-  h=Math.min(hpMax(),h+Math.round((hpMax()*(o.hp+(o.groupHP||0))+(o.leech||0)*(echoTimers.damage31||0))*pct/100))
+  heal46(Math.round((hpMax()*(o.hp+(o.groupHP||0))+(o.leech||0)*(echoTimers.damage31||0))*pct/100))
   m=Math.min(mpMax(),m+o.mp+(o.groupMP||0)+(o.refund?echoTimers.paid31||0:0))
   shield45=Math.max(shield45,Math.min(Math.floor(hpMax()*.25),shield45+Math.round(hpMax()*(o.shield+(o.groupShield||0))/100)))
   charge84=Math.min(3,charge84+o.charge)
@@ -9842,6 +9855,15 @@ function prepareVolumes(){
  library.push({...library[116],name:'萬古吞天訣',id:128,skill:233,move:'吞星歸墟',element:0})
  library.push({...library[97],id:129,skill:247,name:'霸天三刀',move:'霸天三刀',branch:'刀道',grade:3,element:6,area:true,style:'全體三連',power:112,cost:42,cd:5})
  earthBooks();addBooks227();focusBooks239()
+ for(const j of [24,39,60]){
+  const b=library[j],original=b.name
+  Object.defineProperty(b,'name',{enumerable:true,configurable:true,get:()=>ready46(j)?title46(j):original})
+ }
+ library[24].element=4
+ library[83].element=6
+ passiveText[24]='青木回春'
+ passiveText[60]='棋勢'
+
  Object.assign(passiveText,{
   82:'攻擊招式每個命中目標必加 1 層中毒，毒招與中毒傷害 +25%，中毒上限 +5 層',
   115:'物防、魔防各 +1000，格擋反擊附加最大氣血 3%，反擊與反擊類招式增傷 50%，每戰復活一次並恢復 20% 氣血',
@@ -9933,7 +9955,7 @@ function nextStudy40(i){
  return j>=steps.length?'已達至臻':'距'+steps[j]+'尚差 '+(thresholds66[j]*2**grade2(i)-(data.practice[i]||0))+' 點'
 }
 function studyCap(i){return 1800*2**grade2(i)}
-function hpMax(){return Math.round((1+boost31('氣血')/100)*(1+.12*pD(10)+.15*pD(23))*(1+(path44(id49()).hp||0)/100)*(420+Math.round(mod("life79")+stat('根骨')*6+stat('力量')*2)+rank()*165)*(1+.03*passive188(4)))}
+function hpMax(){return Math.round((awake46(24)?1.15:1)*(1+boost31('氣血')/100)*(1+.12*pD(10)+.15*pD(23))*(1+(path44(id49()).hp||0)/100)*(420+Math.round(mod("life79")+stat('根骨')*6+stat('力量')*2)+rank()*165)*(1+.03*passive188(4)))}
 function mpMax(){return Math.round((1+boost31('靈力')/100)*(100+Math.round(mod("mana79")+stat('靈力')*2+stat('神識')*.5)+rank()*16))}
 function swiftAttack188(i){return path44(id49()).swift&&physical188(i)&&!(i>=252&&i<280)?Math.max(0,73+stat('身法')):0}
 function atk(i,wide=false){
@@ -9961,6 +9983,7 @@ function newFight(){
  fury56=star56=guard56=0
  $('skyNotice').hidden=true
  weakUntil=bladeHit=0;syncVitals();h=hpMax();m=mpMax();half45=revived45=false;embers=[];rows45=[]
+ if(awake46(24))ward46(clock89,hpMax(),clock89.ms)
  shield45=Math.round(mod("shield79")+h*(.1*(+hasP(0)+ +hasP(113))+.05*style188(2)+(rank()>=4?.05:0)))+(spirit57(14)?petHeal57(60,14):0)
 
  en.forEach((a,k)=>{a.v=a.max=health101(a,k)})
@@ -9992,16 +10015,58 @@ function base122(i,power,extra=0,type=spread122(i)){
  return (base+power)*(type==='all'?.52:.72)
 }
 function storm(i){return moveElement(i)==='雷'}
+function sigText46(b){
+ const s=signature46(atlasElements[b.element],b.grade)
+ return s.life?'回血 '+s.life+'%':s.mana?'回靈 '+s.mana:s.shield?'補盾 '+s.shield+'%（補至 20%）':s.pierce?'穿透 +'+s.pierce+'%':s.control?'控制命中 +'+s.control+' 個百分點':s.wind?'直擊 +'+s.wind+'%':s.burn?'命中 '+s.burn+'% 追加燃燒':s.shock?'命中 '+s.shock+'% 追加感電':''
+}
+function describe46(){
+ for(const b of library.filter(b=>b.grade<2)){
+  const i=b.skill,x=skills[i]
+  if(!x)continue
+  if([66,67,68,69,110].includes(i))x[2]=(i===110?'火':'木')+'系・全體 '+(10*b.power)+'，命中判定'+(i===110?'燃燒 3 次':'中毒 5 次')
+  if(i===51)x[2]='木系・單體 '+(10*b.power)+'，恢復自身最大氣血 5%、靈力 10 點'
+  if(i===87)x[2]='空間系・2～3 體，基礎 25% 混亂 4 秒（王 2 秒），下次蓄力減一'
+  
+  x[2]=x[2].replace(/。$/,'')+'。本書被動啟用時，'+sigText46(b)
+ }
+}
+function ready46(i){return !!data?.knownBooks?.includes(i)&&book46([i],bookStage,grade2,j=>data.bookRanks?.[j],i)}
+function awake46(i){return (data.master===i||data.support?.includes(i))&&ready46(i)}
+function sig46(i){
+ const b=library.find(x=>x.skill===i)
+ return b&&b.grade<2&&hasP(b.id)?signature46(atlasElements[b.element],b.grade):{}
+}
+function heal46(n){
+ if(!h||!n)return
+ const a=spring46(h,hpMax(),shield45,n,awake46(24))
+ h=a.hp;shield45=a.shield
+}
+function check46(){
+ if(awake46(24))h=rescue46(clock89,h,hpMax(),()=>{
+  const boss=lord128();if(boss)boss.bad={}
+  clock89.clean29=clock89.ms+3000;weakUntil=0
+ })
+}
+function expire46(){
+ if(awake46(24))ward46(clock89,hpMax(),clock89.ms)
+ en.forEach((a,k)=>resolve46(a,clock89.ms,x=>deal45(k,x.raw,'棋局',data.name,{physical:false,element:'空間',show:true})))
+ if(!en[t]?.v)t=en.findIndex(x=>x.v)
+}
 function awakened89(){
  return !!data?.knownBooks?.includes(120)&&data.promoted2?.[120]===3&&data.bookRanks?.[120]===9&&bookStage(120)>=6
 }
-function active89(){return awakened89()&&hasP(120)}
-function venom45(){return [39,40,41,42].reduce((n,j)=>n+(hasP(j)?3+3*grade2(j):0),0)}
+function active89(){return awake46(120)}
+function control46(i,mental=true){return (hasP(60)?[.04,.06,.08,.10][grade2(60)]:0)+(mental&&awake46(60)?.2:0)+(sig46(i).control||0)/100}
+function controlProc46(i){
+ const extra=control46(i,false)
+ return extra?R()<Math.min(.95,chance188()+extra):proc188()
+}
+function venom45(){return [39,40,41,42].reduce((n,j)=>n+(hasP(j)?(j===39?5*(1+grade2(j)):3+3*grade2(j)):0),0)}
 function role45(g){
  return [data.master,...(data.support||[])].some(j=>library[j]?.grade===g&&hasP(j))
 }
 function runeFactor44(i,low){
- return 1+((!i&&role45(0)?8:0)+(low?(rune(1)+(role45(1)?6:0)):0)+(i&&role45(2)?4:0)+rune(0)+(!i?rune(2):0)+(storm(i)?rune(7):0)+(i&&hasP(142)&&moveElement(i)==='火'?3+3*grade2(142):0)+(i&&hasP(143)&&moveElement(i)==='水'?3+3*grade2(143):0)+rune(group45(i)||pattern55(i)?14:13))/100
+ return 1+((!i&&role45(0)?8:0)+(low?(rune(1)+(role45(1)?6:0)):0)+(i&&role45(2)?4:0)+rune(0)+(!i?rune(2):0)+(storm(i)?rune(7):0)+(i&&hasP(142)&&moveElement(i)==='火'?3+3*grade2(142):0)+(i&&hasP(143)&&moveElement(i)==='水'?3+3*grade2(143):0)+(group45(i)||pattern55(i)?rune(14)+(hasP(60)?5*(grade2(60)+1):0):rune(13)))/100
 }
 function mult45(i,k){
  return (hasP(82)&&(i===109||effect55(i)==="中毒")?1.25:1)*(i&&hasP(145)?1.2:1)*(i&&hasP(115)&&bookKind(i)===6?1.5:1)*(i&&hasP(141)&&(i===247||pattern55(i)==='隨機五連擊')?1.12:1)*(hasP(140)&&king177(k)?1.25:1)*(weakness()?.7:1)*(focus239(i)?i>=280&&combatArt(i)?.focus?2:1.5:1)*(hasP(80)&&(en[k].daze||en[k].daze29>clock89.ms)?1.35:1)*(hasP(114)&&i?1.05:1)*(hasP(119)&&isTreasure172(i)?1.5:1)*(hasP(113)&&bodies.includes(i)?1.1:1)*runeFactor44(i,en[k].v<=en[k].max/2)
@@ -10019,7 +10084,7 @@ function deal45(k,d,skill,who=data.name,meta){
  if(meta?.crit&&value29(clock89,'critical'))d=Math.round(d*(1+value29(clock89,'critical')))
  if(battle<4&&!meta?.peer&&!/^中毒/.test(skill)){
   const physical=meta?.physical??!meta?.petFX,div=!!meta?.divine44
-  const pen=meta?.direct187?Math.min(100,(meta.pen45?.[physical?"phys":"magic"]||0)+foePierce44(physical,mod('pierce',div||offSchool40),mod(physical?'physPen':'magicPen',div||offSchool40),path44(id49()).pierce)):0
+  const pen=meta?.direct187?Math.min(100,(meta.pen45?clock89.sig46?.pierce||0:0)+(meta.pen45?.[physical?"phys":"magic"]||0)+foePierce44(physical,mod('pierce',div||offSchool40),mod(physical?'physPen':'magicPen',div||offSchool40),path44(id49()).pierce)):0
   d=foeDefense37(d,foeRating44(defenseTarget44(k),physical),shred44(a,!k&&lord128(),clock89.ms),pen)
  }
  }
@@ -10059,18 +10124,26 @@ function extra45(i,k,v){
  if(R()>=aim44(hitRate188(),a,defenseTarget44(k).dodge)){damage120(a.cell,0,false,false,'MISS');return false}
  if(testGuard(k,i))return false
  if(i===9||bookKind(i)===13)applyBleed(a,4,data.name,v)
- if(i&&hasP(82)&&!(clock89.guTargets45??=[]).includes(k)){clock89.guTargets45.push(k);stack124(a,'poison55',1,5,data.name,v,true)}
+ if(i&&(hasP(82)||awake46(39))&&!(clock89.guTargets45??=[]).includes(k)){clock89.guTargets45.push(k);stack124(a,'poison55',Number(hasP(82))+Number(awake46(39)),5,data.name,v,true)}
  clock89.targets49?.push(k)
+ const wasControlled46=controlled46(a,clock89.ms)
  const prior42=[a.daze||a.daze29>clock89.ms,a.weak,charged44(a,clock89.ms)]
- if(effect55(i)!=='感電')apply55(i,a,v);if((hasP(98)||hasP(99))&&proc188())earthStatus(i,a)
- if(i&&venom45()&&R()<.3)stack124(a,'poison55',hasP(105)?2:1,5,data.name,v)
+ if(effect55(i)!=='感電')apply55(i,a,v);if((hasP(98)||hasP(99))&&controlProc46(i))earthStatus(i,a)
+ if(i&&venom45()&&R()<(hasP(39)?.25+.05*grade2(39):.3))stack124(a,'poison55',hasP(105)?2:1,5,data.name,v)
  if(i&&(hasP(112)||rune(9)&&R()<.3))stack124(a,'fire',hasP(105)?2:1,3,data.name,v)
  const qin=hasP(117)&&artSchool(i)==='琴法'
  if(qin)skyNotice(117,'琴音失神')
- if(qin||R()<rune(3)/100||(hasP(96)&&swordArt(i)&&R()<.25))daze44(a,hasP(116)?4:voidTurns44(id49()))
- if(nativeDaze(i)&&proc188())daze44(a,hasP(116)?4:voidTurns44(id49()))
- const amount98=Math.round(directPower(k,v,casting,critical,undefined,prior42)*(active89()?1.25:1)),oldD=a.v
+ if(qin||rune(3)&&R()<Math.min(.95,rune(3)/100+control46(i))||(hasP(96)&&swordArt(i)&&R()<Math.min(.95,.25+control46(i))))daze44(a,hasP(116)?4:voidTurns44(id49()))
+ if(nativeDaze(i)&&R()<Math.min(.95,chance188()+control46(i)))daze44(a,hasP(116)?4:voidTurns44(id49()))
+ const amount98=Math.round((1+(clock89.sig46?.wind||0)/100)*(awake46(60)&&wasControlled46?1.25:1)*directPower(k,v,casting,critical,undefined,prior42)*(active89()?1.25:1)),oldD=a.v
  deal45(k,amount98,(critical?'暴擊 ':'')+skills[i][0]+(i===247?'・'+bladeHit:''),data.name,{...(!k&&lord128()?hitMeta128(i,critical,true):{direct187:true,physical:physical188(i)}),pen45:i?manualPen45(dao42,artSchool(i),moveElement(i),a.v/a.max,prior42[0],prior42[2]):null})
+ if(i&&a.v&&!(clock89.proc46??=[]).includes(k)){
+  clock89.proc46.push(k)
+  const z=clock89.sig46||{}
+  if(z.burn&&R()*100<z.burn)stack124(a,'fire',1,3,data.name,v,true)
+  if(z.shock&&R()*100<z.shock)addVolt44(a,clock89.ms)
+  if(i===87&&R()<Math.min(.95,.25+control46(i)))a.confuse188=Math.max(a.confuse188||0,clock89.ms+(king177(k)?2000:4000))
+ }
  if(i)manualEcho45(dao42,a,artSchool(i),critical,clock89.ms,king177(k))
  const landed44=Math.max(0,oldD-a.v)
  if(clock89.echoDiv44&&a.v)deal45(k,Math.round(amount98/2),'神行百變',data.name,hitMeta128(i,critical,true))
@@ -10092,14 +10165,14 @@ function extra45(i,k,v){
  if(uD.hit<0||k===t&&uD.hit!==k){uD.hit=k;uD.raw=amount98;uD.base44=v}
  if(!a.v)uD.kill=true
  if(critical)uD.crit=true
- if(pD(29)&&h>0)h=Math.min(hpMax(),h+Math.round(Math.min(.03*hpMax(),actualD*.04*pD(29))))
+ if(pD(29)&&h>0)heal46(Math.round(Math.min(.03*hpMax(),actualD*.04*pD(29))))
  }
 }
 function after45(i,aim){
  if(hasP(111)&&star56<7){star56++;skyNotice(111,'暴擊率 ＋'+5*star56+'%')}
  const one=(d,s)=>deal45(en[aim]?.v?aim:en.findIndex(a=>a.v),d,s)
  const all=(d,s)=>en.forEach((a,k)=>deal45(k,d,s))
- h=Math.min(hpMax(),h+rune(10))
+ heal46(rune(10))
  if(i&&storm(i)&&hasP(96))all(Math.round(base122(i,90,0,'all')),'雷劍天河')
  if(i&&storm(i)&&hasP(0))one(175+atk(i),'九霄天罰')
  if(critical&&hasP(117))all(Math.round(base122(i,108,0,'all')),'鎮天曲')
@@ -10107,10 +10180,15 @@ function after45(i,aim){
 
 }
 function tick45(){
+ check46()
+ if(hasP(24)){
+  const pct=[.01,.015,.02,.03][grade2(24)]
+  heal46(Math.ceil(hpMax()*pct));m=Math.min(mpMax(),m+Math.ceil(mpMax()*pct))
+ }
  passive57()
- if(hasP(101)){m=Math.min(mpMax(),m+9);h=Math.min(hpMax(),h+20)}
- if(hasP(107))h=Math.min(hpMax(),h+9)
- h=Math.min(hpMax(),h+rune(11)+(hasP(123)?Math.ceil(hpMax()*.1):0))
+ if(hasP(101)){m=Math.min(mpMax(),m+9);heal46(20)}
+ if(hasP(107))heal46(9)
+ heal46(rune(11)+(hasP(123)?Math.ceil(hpMax()*.1):0))
  m=Math.min(mpMax(),m+rune(5)+(hasP(123)?Math.ceil(mpMax()*.05):0))
  for(const e of [...embers])if(e.n-->0)en.forEach((a,k)=>{if(near45(e.c,a.cell))deal45(k,58+12*rank(),'灰燼')})
  embers=embers.filter(e=>e.n>0)
@@ -10125,6 +10203,7 @@ function retaliation(k,d,name,outcome={}){
  if(p<.15){outcome.text='吸收';skyNotice(128,'吸收');m=Math.min(mpMax(),m+d);d=0}
  else if(p<.30){outcome.text='反彈';strike(k,d,'吞天反彈');d=0}
  }
+ if(awake46(24))d=toxic46(clock89,hpMax(),clock89.ms,d,()=>stack124(a,'poison55',1,5,data.name,atk(0),true))
  const preWard44=d;d=wardAbsorb44(clock89,d,clock89.ms);if(d<preWard44)outcome.text="雷盾"
  const saved=Math.min(shield45,d);shield45-=saved;d-=saved;d=goldAbsorb45(clock89,d);if(saved)outcome.text="護盾"
  if(hasP(0)&&raw){
@@ -10715,8 +10794,8 @@ function tagsFor(i){
  const k=bookKind(i),attack=artAttack(i)
  return [...new Set([reply128(i),moveType(i),moveElement(i)&&moveElement(i)+'系',school226(i,arm227()),practice227(i),swordArt(i)&&'劍法',
  quick56.includes(i)&&'速攻',hasP(98)&&artSchool(i)==='拳法'&&'暈眩',hasP(99)&&artSchool(i)==='指法'&&'禁錮',effect55(i),i===7?'常駐':range226(i),
- ({48:'護盾',60:'回靈',233:'易傷',270:'治療'})[i],i===247&&'三連擊',i===247&&'自身虛弱',
- i!==132&&([9,20,28].includes(i)||[9,13].includes(k))&&'流血',
+ i===87&&'混亂',i===51&&'治療',({48:'護盾',60:'回靈',233:'易傷',270:'治療'})[i],i===247&&'三連擊',i===247&&'自身虛弱',
+ ![66,67,68,69,110,132].includes(i)&&([9,20,28].includes(i)||[9,13].includes(k))&&'流血',
  ([6,14,22].includes(i)||k===2)&&'易傷',
  (nativeDaze(i)||hasP(117)&&artSchool(i)==='琴法')&&'失神',
  attack&&i&&hasP(112)&&'燃燒',
@@ -10766,6 +10845,8 @@ function artRule(id,i){
  case 117:return a&&(artSchool(i)==='琴法'?'琴招失神，暴擊追加鎮天曲':'暴擊追加鎮天曲')
  case 118:return (limits[i]?'冷卻 −1 回合':'')+(a?' 命中附帶衰老':'')
  case 119:return isTreasure172(i)&&'至寶招式傷害 ＋50%'
+ case 60:return a&&(g||pattern55(i)||awake46(60)||['冰凍','禁錮','失神'].includes(effect55(i)))&&passive2(id)
+ case 24:return a&&passive2(id)
  case 39:case 40:case 41:case 42:return cast&&passive2(id)
  case 142:case 143:return cast&&moveElement(i)===(id===142?'火':'水')&&passive2(id)
  case 120:return a&&passive2(120)
@@ -10854,7 +10935,7 @@ function tune56(){
 function lifeCost(i){return hasP(145)?(skills[i][1]||0)+(i===130?27:0):i===130?27:hasP(106)?skills[i][1]:0}
 function manaCost(i){return skillScope40(i,()=>lifeCost(i)&&!hasP(145)?0:(hasP(145)?4:2)*Math.ceil(skills[i][1]*(1-.20*pD(34))*(1-Math.min(40,mod('thrift79')+boost31('節靈'))/100)))}
 function cost56(i){return [lifeCost(i)&&lifeCost(i)+' 氣血',manaCost(i)&&manaCost(i)+' 靈力'].filter(Boolean).join(' ＋ ')||'無消耗'}
-function lost56(n){if(n&&hasP(103)&&fury56<5){fury56++;skyNotice(103,'攻擊 ＋'+5*fury56+'%')}}
+function lost56(n){if(n)check46();if(n&&hasP(103)&&fury56<5){fury56++;skyNotice(103,'攻擊 ＋'+5*fury56+'%')}}
 function beast56(){return team.slice(1).some(a=>a?.hp>0)}
 function earthFactor(i){
  const s=artSchool(i)
@@ -11083,7 +11164,7 @@ function kind44(key){return key==='poison55'?'poison':key}
 const dots124={poison55:[15,82,105,'中毒'],bleed:[6,84,106,'流血'],fire:[4,83,112,'燃燒']}
 function limit124(key){
  const [base,minor,major]=dots124[key]
- return cap44(kind44(key),(key==='fire'&&dao42(112)?1:0)+cap31(load31(),key)+(key==="fire"?path44(id49()).cap||0:0)+(key==="bleed"?style188(1):0)+(key==="poison55"?Math.floor(mod("venom184")):0)+(minor===82?5:1)*Number(hasP(minor))+2*Number(hasP(major)),id49())
+ return cap44(kind44(key),(key==='fire'&&dao42(112)?1:0)+cap31(load31(),key)+(key==="fire"?path44(id49()).cap||0:0)+(key==="bleed"?style188(1):0)+(key==="poison55"?Math.floor(mod("venom184"))+(awake46(39)?5:0):0)+(minor===82?5:1)*Number(hasP(minor))+2*Number(hasP(major)),id49())
 }
 // One timer per enemy and ailment. Retain the strongest contributor's cap until expiry.
 function write124(a,key,count,left,cap,who){
@@ -11099,7 +11180,7 @@ function write124(a,key,count,left,cap,who){
 }
 function layer125(key,base=0,k=-1){
  const raw=value44(kind44(key),base,rank(),hasP(105),mod('e79火')+(path44(id49()).火||0),rune(9))
- return Math.round(raw*(active89()?1.25:1)*(key==='poison55'?1+venom45()/100:1)*(key==='poison55'&&hasP(82)?1.25:key==='fire'&&hasP(140)?1.5*(king177(k)?1.25:1):1))
+ return Math.round(raw*(active89()?1.25:1)*(key==='poison55'?(1+venom45()/100)*(awake46(39)?1.3:1):1)*(key==='poison55'&&hasP(82)?1.25:key==='fire'&&hasP(140)?1.5*(king177(k)?1.25:1):1))
 }
 function stack124(a,key,amount=1,rounds=3,who=data.name,base,forceD=false){
  if(!a.v||(!forceD&&!proc188()))return
@@ -11108,6 +11189,10 @@ function stack124(a,key,amount=1,rounds=3,who=data.name,base,forceD=false){
  add44(d,kind44(key),limit124(key),amount,layer125(key,base??atk(0),en.indexOf(a)),id49())
  write124(a,key,values.length,d.left,d.cap,who)
  a.dot124[key].bypass=d.bypass
+ if(key==='poison55'&&awake46(39)){
+  const n=venomBurst46(a,d,clock89.ms)
+  if(n)deal45(en.indexOf(a),n,'毒爆',data.name,{resolved44:true,show:true})
+ }
 }
 function tick124(a,key,k,instant=false){
  const d=a.dot124?.[key]
@@ -11286,7 +11371,7 @@ function petDmg57(id,k,v,skill=false){
 }
 function petHeal57(v,id){return Math.round((v+petStats57().heal)*scale57(id))}
 function restore57(v,all=false){
- h=Math.min(hpMax(),h+v)
+ heal46(v)
  if(all)for(const a of team)if(a.hp)a.hp=Math.min(a.max,a.hp+v)
 }
 function passive57(){
@@ -12337,7 +12422,7 @@ function badTick128(b){
  const damage=max=>Math.round(1.386*(fixed+(b.bad.血>now?b.cuts197*Math.max(1,Math.round(max*.01)):0)))
  const d=damage(hpMax())
  if(!d)return
- h=Math.max(0,h-d)
+ h=Math.max(0,h-d);check46()
  for(const u of team)if(u?.hp)u.hp=Math.max(0,u.hp-damage(u.max))
  if(b.bad.毒>now&&!--b.toxinN)b.bad.毒=0
  if(b.bad.火>now&&!--b.fireN)b.bad.火=0
@@ -12664,6 +12749,74 @@ function bodyDefense44(id,e,now,rng,d,io){
   if(a.detonate&&e.voltEnd44>now&&e.volt44>=5)io.hit(io.discharge(),'雷霆引爆')
  }
  return d
+}
+
+function book46(active,stage,grade,level,i){
+ return active.includes(i)&&stage(i)>=6&&grade(i)===3&&level(i)===9
+}
+function title46(i){return ({24:'枯木逢春經',39:'萬毒真經',60:'天地為棋',120:'八九玄功'})[i]}
+function venomBurst46(e,d,now){
+ if(!d?.cap||d.values.length<d.cap||e.nextBurst46>now)return 0
+ e.nextBurst46=now+5000
+ return 3*d.values.reduce((n,v)=>n+v,0)
+}
+function board46(unit,foes,now,magic,owner,boss){
+ unit.moves46=((unit.moves46||0)+1)%3
+ if(unit.moves46)return
+ for(const e of foes)if((e.v??e.hp)>0){
+  const list=e.board46??=[]
+  list.push({end:now+(boss(e)?3000:6000),raw:Math.round(3*magic),owner})
+ }
+}
+function boardStats46(e,stats,now){
+ if(!e.board46?.some(x=>x.end>now))return stats
+ return {...stats,def:stats.def*.8,mdef:stats.mdef*.8,dodge:Math.max(0,stats.dodge-.1)}
+}
+function resolve46(e,now,hit){
+ if(!e.board46?.length)return
+ const due=e.board46.filter(x=>x.end<=now)
+ e.board46=e.board46.filter(x=>x.end>now)
+ for(const x of due)if((e.v??e.hp)>0)hit(x)
+}
+function controlled46(e,t){
+ return !!(e.daze||e.daze29>t||e.confuse188>t||e.ice||e.ice55||e.stun37||e.stun56||e.bind||e.bind55||e.bind29>t||e.locked||e.silence>t||e.ctrlUntil177>t)
+}
+function spring46(hp,max,shield,raw,awake){
+ const n=Math.round(raw*(awake?1.3:1)),over=Math.max(0,hp+n-max)
+ return {hp:Math.min(max,hp+n),over,shield:awake?Math.max(shield,Math.min(Math.floor(max*.25),shield+Math.floor(over*.5))):shield}
+}
+function ward46(x,max,now){
+ if(x.toxic46==null||x.renew46!=null&&now>=x.renew46){
+  x.toxic46=Math.ceil(max*.15);delete x.renew46
+ }
+ return x.toxic46
+}
+function toxic46(x,max,now,d,poison){
+ if(d<=0||!ward46(x,max,now))return d
+ const n=Math.min(x.toxic46,d)
+ x.toxic46-=n
+ if(!x.toxic46)x.renew46=now+15000
+ poison()
+ return d-n
+}
+function rescue46(x,hp,max,clean){
+ if(x.saved46||hp<=0||hp>=max*.2)return hp
+ x.saved46=true;clean()
+ return Math.min(max,hp+Math.round(max*.4))
+}
+function signature46(el,g){
+ const t=g===0?1:2
+ switch(el){
+ case '木':return {life:t*2}
+ case '水':return {mana:t*4}
+ case '土':return {shield:t*2}
+ case '金':return {pierce:t*6}
+ case '空間':return {control:t*5}
+ case '風':return {wind:t*2}
+ case '火':return {burn:t*10}
+ case '雷':return {shock:t*10}
+ default:return {}
+ }
 }
 
 const cards49=[
@@ -13137,13 +13290,13 @@ function soloDiv44(basic,fx=true,rng=R){
   id,now,foes,rng,boss:e=>e===en[0]&&!!battle,rank:rank(),currentMP:m,hp:h,max,mp,atk:atkBase,magic:Math.max(1,atkBase+Math.round(1.6*(stat('靈力')-stat('力量')))),def:defenseRating188(false),
   hit:hitRate188(),crit:critRate(),mult:critMultiplier(0),element:el=>mod('e79'+el,true)/100,alive:e=>e.v>0,
   defense:e=>defenseTarget44(en.indexOf(e)),miss:(e,g)=>{if(fx)damage120(e.cell,0,false,false,g?'格擋':'MISS')},
-  pay:n=>h-=n,heal:n=>h=Math.min(max,h+Math.round(max*n)),mana:n=>m=Math.min(mp,m+Math.round(mp*n)),
+  pay:n=>h-=n,heal:n=>heal46(Math.round(max*n)),mana:n=>m=Math.min(mp,m+Math.round(mp*n)),
   shield:n=>shield45=Math.min(Math.round(max*.4),(shield45||0)+Math.round(max*n)),
   damage:(e,n,crit,physical,element,overflow=false)=>deal45(en.indexOf(e),active89()&&!overflow?Math.round(n*1.25):n,overflow?'神通溢療':d.name,data.name,{direct187:true,divine44:true,physical,element,sword44:id>=41&&id<=43,crit,show:fx}),
   team:(j,n)=>{
    const bad=lord128()?.bad||{}
    for(const k of Object.keys(bad).filter(k=>bad[k]>now).slice(0,[1,2,99][j]))delete bad[k]
-   const over=Math.max(0,h+n-max);h=Math.min(max,h+n)
+   const over=Math.max(0,h+Math.round(n*(awake46(24)?1.3:1))-max);heal46(n)
    m=Math.min(mp,m+Math.round(mp*(j?.1:.05)))
    if(j===2)shield45=Math.min(Math.round(max*.4),(shield45||0)+Math.round(max*.1))
    return over
@@ -13218,12 +13371,12 @@ function after49(i,before,targets,mpHit44=m){
  const card=path44(id),now=clock89.ms
  if(id===38&&i&&e==='雷')thunderWard44(clock89,hpMax(),now)
  if(i&&card.gust&&e==='風')gust44(clock89,now,true)
- if(i&&[25,47,48].includes(id)){m=Math.min(mpMax(),m+10);if(id===48&&h>0)h=Math.min(hpMax(),h+voidHeal44(hpMax()))}
+ if(i&&[25,47,48].includes(id)){m=Math.min(mpMax(),m+10);if(id===48&&h>0)heal46(voidHeal44(hpMax()))}
  if(i&&card.fast&&clock89.activeHeal44)buffs188().fast=true
  if(i&&card.over&&clock89.over49&&en[t]?.v)strike(t,Math.round(clock89.over49*card.over/100),'聖泉溢療')
  clock89.over49=0
  if(!artAttack(i)||!targets.length)return
- if(card.regen&&h>0)h=Math.min(hpMax(),h+Math.ceil(hpMax()*card.regen/100))
+ if(card.regen&&h>0)heal46(Math.ceil(hpMax()*card.regen/100))
  const added=pathBonus44(id,hpMax(),id===7?mpHit44:mpMax(),rank())
  en.forEach((a,k)=>{
   if(!a.v)return
@@ -13325,7 +13478,7 @@ function burstGuard45(){
 }
 function onGuard(){
  const r=guardRecovery()
- if(h>0)h=Math.min(hpMax(),h+r.hp)
+ if(h>0)heal46(r.hp)
  m=Math.min(mpMax(),m+r.mp)
 }
 function breakBook(i){return library[i].kind===2?[5,8,12,15][grade2(i)]:0}
@@ -13343,7 +13496,7 @@ function defenseTarget44(k){
  const a=en[k]
  if(!a)return {guard:0,dodge:0}
  const slot=battle===2?6:en[0]?.pass74||0
- return monster44(routeIndex101(data.zone)+1,tier(data.zone),slot,!slot&&!!battle,k,en.length,a.n)
+ return boardStats46(a,monster44(routeIndex101(data.zone)+1,tier(data.zone),slot,!slot&&!!battle,k,en.length,a.n),clock89.ms)
 }
 function enemyGuard(k){return defenseTarget44(k).guard}
 function guardAfterBreak(chance,cut){return Math.max(0,chance-cut)}
@@ -13671,7 +13824,7 @@ function endD(i){
  })
  if(used)flashD(n)
  }
- function heal(n){if(pD(n)&&h>0&&h<hpMax()){h=Math.min(hpMax(),h+Math.ceil(hpMax()*.04*pD(n)));flashD(n)}}
+ function heal(n){if(pD(n)&&h>0&&h<hpMax()){heal46(Math.ceil(hpMax()*.04*pD(n)));flashD(n)}}
  if(u.kill)heal(18)
  if(u.crit&&chance(7,.2))extra(7,base*.7)
  if(!i){
@@ -13708,7 +13861,7 @@ function useGift188(i){
  if(j===4)buff('step')
  if(j===6)b.guarantee=true
  if(j===10||j===18)buff('pure')
- if(j===18)h=Math.min(hpMax(),h+Math.ceil(hpMax()*.12))
+ if(j===18)heal46(Math.ceil(hpMax()*.12))
  if(j===11)buff('noCrit',15000)
  if(j===13)buff('block')
  if(j===19)buff('wing')
@@ -13726,7 +13879,7 @@ function useGift188(i){
   if(k||!lord128())damage120(u.cell,raw)
   if(!u.v)continue
   if(j===3){const n=Math.min(u.v,Math.round(gear188(0)*3));u.v-=n;damage120(u.cell,n);logHit(data.name,a.name,u.n,n)}
-  if(j===12&&!battle&&!u.pass74&&u.v<u.max*.2){strike(k,u.v,a.name);h=Math.min(hpMax(),h+Math.ceil(hpMax()*.12))}
+  if(j===12&&!battle&&!u.pass74&&u.v<u.max*.2){strike(k,u.v,a.name);heal46(Math.ceil(hpMax()*.12))}
   if(j===21)stack124(u,'fire',1,3,data.name,raw)
   if(j===26)stack124(u,'poison55',1,2)
   if(!proc188())continue
@@ -13743,7 +13896,7 @@ function useGift188(i){
 function heal188(){
  const b=buffs188()
  if(!h||!b.heal)return
- while(b.last+1000<=Math.min(clock89.ms,b.heal)){b.last+=1000;h=Math.min(hpMax(),h+Math.ceil(hpMax()*b.rate)+mod("heal"))}
+ while(b.last+1000<=Math.min(clock89.ms,b.heal)){b.last+=1000;heal46(Math.ceil(hpMax()*b.rate)+mod("heal"))}
  if(clock89.ms>=b.heal){if(b.rate===.04&&R()<.6&&lord128())lord128().bad={};delete b.heal}
 }
 function chooseMove188(k,i){
@@ -16723,9 +16876,14 @@ function grade2(i){return Math.max(library[i].grade,data.promoted2?.[i]||0)}
 function pageKey2(i,g){return g===library[i].grade?String(i):i+'-'+g}
 function pagePool2(g,listing=false){return library.filter(b=>grade2(b.id)===g||listing&&ledger221().pages[pageKey2(b.id,g)]>0)}
 function passive2(i){
- if(i===120)return '全能力 +5。'+(awakened89()?'八九玄功已覺醒・物理與屬性直擊 +25%，中毒、流血、燃燒傷害 +25%（同一傷害只計一次）':'天品第十重且熟練度圓滿後，自動覺醒為八九玄功')
+ if([24,39,60].includes(i)){
+  const g=grade2(i),base=i===24?'每次行動後恢復氣血、靈力上限各 '+[1,1.5,2,3][g]+'%':i===39?'攻擊招式命中 '+(25+5*g)+'% 追加中毒判定，中毒傷害 +'+(5+5*g)+'%':'群攻傷害 +'+(5+5*g)+'%，控制命中 +'+[4,6,8,10][g]+' 個百分點'
+  const extra=i===24?'治療 +30%，最大氣血 +15%，溢療一半轉盾至 25%。開場 15% 毒盾，受擊使敵中毒，破盾 15 秒後再生。首次低於 20% 氣血回復 40% 並淨化':i===39?'中毒傷害 +30%，上限 +5，每招每目標追加一層。滿層毒爆造成單跳三倍傷害，冷卻 5 秒':'失神、混亂命中 +20 個百分點，受控增傷 25%。每三次攻擊招式布棋局 6 秒（王 3 秒），雙防 −20%、迴避 −10 個百分點，結束造成 300% 魔攻空間傷害'
+  return base+'。'+(ready46(i)?(awake46(i)?'覺醒生效':'覺醒未啟用')+'（限主輔修）・'+extra:'天品十重、圓滿覺醒為'+title46(i))
+ }
+ if(i===120)return '全能力 +5。'+(awakened89()?(active89()?'覺醒生效':'覺醒未啟用')+'（限主輔修）・物理與屬性直擊 +25%，中毒、流血、燃燒傷害 +25%（同一傷害只計一次）':'天品第十重且熟練度圓滿後，自動覺醒為八九玄功')
  const text=passiveText[i]||'',b=library[i]
- if([39,40,41,42,142,143].includes(i))return text.replace(/\+\d+/, '+'+(3+3*grade2(i)))
+ if([40,41,42,142,143].includes(i))return text.replace(/\+\d+/, '+'+(3+3*grade2(i)))
  const base=text.startsWith(modes[b.kind])?text.replace(/\+\d+/,'+'+(3+3*grade2(i))):text
  return (b.grade<2?b.branch+'・'+b.move+'｜':'')+base+(b.kind===2?'・破擋率 +'+breakBook(i)+'%':b.kind===6?'・格擋上限 +5%，格擋回復 2% 氣血、5 靈力（回復不疊加）':'')
 }
@@ -17165,6 +17323,7 @@ prepareVolumes();initLibrary()
 initExtraBones()
 seed94();learnVolumes();initRelics();tune56();setup188()
 for(const [id,text] of Object.entries({48:'自身獲得最大氣血 12% 的護盾，上限 40%',60:'施放回復 12 靈力',84:'額外點燃 3 回合',233:'機率附加易傷 3 回合'}))skills[id][2]+='。'+text
+describe46()
 skills.forEach(x=>{if(x)x[2]=x[2].replace(/[凡黃玄地天]品[・ ]?/g,'')});syncBody102();for(const z of trail)if(cleared74(z))stageLoot186(z,cleared74(z))
 if(!fresh)grantBasics([],true)
 migrateThunder()

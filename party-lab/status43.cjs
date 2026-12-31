@@ -10,6 +10,13 @@ const {replyKey43}=await import("./bosses.mjs");const {arts}=await import("./her
 data.created=true;current=0;document.querySelector('#gate')?.remove();M.hidden=false;M.classList.remove('reading','born');document.body.className='';M.style.setProperty('display','flex','important');M.style.setProperty('visibility','visible','important')
 
  const ensure=(ok,label)=>{if(!ok)throw Error(label)}
+let checked46=0
+for(const [i,,key,id,el,move] of rows){
+ if(bookExtras[i]){ensure(bookExtras[i][0]===id&&skills[i][0]===move,"extra "+i);continue}
+ const book=library[id]
+ if(book&&book.grade<2)checked46++,ensure(book.move===move&&book.skill===i&&moveElement(i)===el&&skills[i][2].includes(sigText46(book)),'manual '+id+' '+move+' '+i+' '+moveElement(i)+' vs '+el)
+}
+ensure(checked46===115,"count "+checked46)
 for(const [i,,key] of rows)ensure(reply128(i,true)===key,"reply "+i+" "+reply128(i,true)+" vs "+key)
 for(const [i,type] of rows)ensure((effect55(i)||'')===type,'effect '+i+' '+effect55(i)+' vs '+type)
 const old=proc188
@@ -23,6 +30,6 @@ try{
  if(i===132)ensure(a[key]===3,'triple')
  }
 }finally{proc188=old}
-},[...arts.keys()].map(i=>[i,effects[i][1],replyKey43(arts.get(i))]))
+},[...arts.keys()].map(i=>[i,effects[i][1],replyKey43(arts.get(i)),arts.get(i).book,effects[i][0],arts.get(i).name]))
 console.log('OK solo and cloud effect catalog',arts.size)
 }finally{await b.close()}})()

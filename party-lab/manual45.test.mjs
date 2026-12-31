@@ -89,3 +89,82 @@ test('八九玄功物法直擊與三種持續傷害分別只乘一次',()=>{
   assert.equal(value(true),Math.round(value(false)*1.25))
  }
 })
+import {boardStats46,ward46,venomBurst46,controlled46} from './path44.mjs'
+import {receive,clampHeal} from './battle-effects.mjs'
+import {advance,step} from './room.mjs'
+test('雙人毒盾破裂、溢療、淨化與重連後獨立重生',()=>{
+ let r=step(null,'a',{action:'create',seq:1},0,hero(51,{spring46:true}).build)
+ r=step(r,'b',{action:'join',seq:1},0,hero(87,{chess46:true}).build)
+ const [p,b]=r.players,e=r.fight.enemies[0]
+ assert.equal(p.toxic46,300);assert.equal(b.toxic46,undefined)
+ p.shield=0;clampHeal(p,1000);assert.equal(p.shield,500)
+ receive(e,p,300,()=>{})
+ assert.equal(e.dots.poison.values.length,1);assert.equal(p.toxic46,0);assert.equal(p.shield,500)
+ p.hp=410;p.shield=0;receive(e,p,20,()=>{})
+ assert.equal(p.hp,1190);assert.equal(p.purge46,true)
+ p.hp=400;receive(e,p,10,()=>{});assert.equal(p.hp,390)
+ for(const a of [...r.players,...r.fight.enemies])a.wait=20000
+ r=JSON.parse(JSON.stringify(r))
+ advance(r,14999);assert.equal(r.players[0].toxic46,0)
+ advance(r,15000);assert.equal(r.players[0].toxic46,300)
+ assert.equal(r.players[1].toxic46,undefined)
+})
+test('雙人棋局第三次施招，王三秒與普通六秒，暫停後精確結算',()=>{
+ let r=step(null,'a',{action:'create',seq:1},0,hero(87,{chess46:true}).build)
+ r=step(r,'b',{action:'join',seq:1},0,hero(51).build)
+ const p=r.players[0],es=r.fight.enemies
+ for(const u of [...r.players,...es])u.wait=20000
+ for(const e of es)e.hp=e.max=1e7
+ es[0].chief=true
+ for(let n=1;n<=3;n++){
+  p.swings=3;act(p,r.players,es,()=>.1)
+  assert.equal(!!es[0].board46,n===3)
+ }
+ const stats={def:100,mdef:200,dodge:.12}
+ assert.equal(boardStats46(es[1],stats,1).mdef,160)
+ assert.equal(boardStats46(es[1],stats,1).def,80)
+ assert.ok(Math.abs(boardStats46(es[1],stats,1).dodge-.02)<1e-6)
+ const before=es.map(e=>e.hp)
+ r=JSON.parse(JSON.stringify(r))
+ advance(r,2999);assert.equal(r.fight.enemies[0].hp,before[0])
+ advance(r,3000);const boss=r.fight.enemies[0].hp
+ assert.ok(boss<before[0]);assert.equal(r.fight.enemies[1].hp,before[1])
+ advance(r,6000);assert.equal(r.fight.enemies[0].hp,boss);assert.ok(r.fight.enemies[1].hp<before[1])
+})
+test('毒經保證層、毒爆倍率與五秒冷卻，不耗層數',()=>{
+ const e=foe(),c={toxin46:true,gu45:true,extraCap:{poison:10},status42:0}
+ cast(66,c,e,.6);assert.equal(e.dots.poison.values.length,2);assert.equal(e.dots.poison.cap,25)
+ assert.equal(e.dots.bleed,undefined)
+ const d=e.dots.poison;d.values=Array(25).fill(80)
+ assert.equal(venomBurst46(e,d,0),6000);assert.equal(venomBurst46(e,d,4999),0)
+ assert.equal(venomBurst46(e,d,5000),6000);assert.equal(d.values.length,25)
+})
+test('受控增傷、枯木抽芽與每次行動回復',()=>{
+ const ratio=cast(87,{chess46:true},{...foe(),daze:2})/cast(87,{},{...foe(),daze:2})
+ assert.ok(Math.abs(ratio-1.25)<.01)
+ const p=hero(51,{regen46:.03});p.hp=500;p.mp=2000
+ const cost=stats(p.build,arts.get(51)).mana
+ act(p,[p],[foe()],()=>.1)
+ assert.equal(p.hp,660);assert.equal(p.mp,2000-cost+10+150)
+})
+test('毒盾反毒達上限，該次敵方攻擊就能毒爆',()=>{
+ let r=step(null,'a',{action:'create',seq:1},0,hero(51,{spring46:true,toxin46:true}).build)
+ const e=r.fight.enemies[0]
+ e.max=e.hp=1e7
+ e.dots={poison:{values:Array(14).fill(10),cap:15,left:5}}
+ e.wait=1;r.players[0].ward=true
+ advance(r,1)
+ assert.equal(e.dots.poison.values.length,15)
+ assert.equal(r.events.filter(x=>x.name==='毒爆').length,1)
+})
+test('落葉刀法命中半血敵人增傷 50%，飛簷步護隊至下次行動',()=>{
+ const low={...foe(),hp:500000}
+ assert.ok(Math.abs(cast(34,{},low)/cast(34)-1.5)<.01)
+ const p=hero(46),q=hero(51),e=foe()
+ act(p,[p,q],[e],()=>.9)
+ assert.ok(p.guarded46&&q.guarded46)
+ defend37(e,q,100,()=>.99,()=>{})
+ assert.equal(q.hp,1925)
+ act(p,[p,q],[e],()=>.9)
+ assert.equal(q.guarded46,false)
+})

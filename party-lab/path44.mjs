@@ -205,3 +205,71 @@ export function bodyDefense44(id,e,now,rng,d,io){
  }
  return d
 }
+
+export function book46(active,stage,grade,level,i){
+ return active.includes(i)&&stage(i)>=6&&grade(i)===3&&level(i)===9
+}
+export function title46(i){return ({24:'枯木逢春經',39:'萬毒真經',60:'天地為棋',120:'八九玄功'})[i]}
+export function venomBurst46(e,d,now){
+ if(!d?.cap||d.values.length<d.cap||e.nextBurst46>now)return 0
+ e.nextBurst46=now+5000
+ return 3*d.values.reduce((n,v)=>n+v,0)
+}
+export function board46(unit,foes,now,magic,owner,boss){
+ unit.moves46=((unit.moves46||0)+1)%3
+ if(unit.moves46)return
+ for(const e of foes)if((e.v??e.hp)>0){
+  const list=e.board46??=[]
+  list.push({end:now+(boss(e)?3000:6000),raw:Math.round(3*magic),owner})
+ }
+}
+export function boardStats46(e,stats,now){
+ if(!e.board46?.some(x=>x.end>now))return stats
+ return {...stats,def:stats.def*.8,mdef:stats.mdef*.8,dodge:Math.max(0,stats.dodge-.1)}
+}
+export function resolve46(e,now,hit){
+ if(!e.board46?.length)return
+ const due=e.board46.filter(x=>x.end<=now)
+ e.board46=e.board46.filter(x=>x.end>now)
+ for(const x of due)if((e.v??e.hp)>0)hit(x)
+}
+export function controlled46(e,t){
+ return !!(e.daze||e.daze29>t||e.confuse188>t||e.ice||e.ice55||e.stun37||e.stun56||e.bind||e.bind55||e.bind29>t||e.locked||e.silence>t||e.ctrlUntil177>t)
+}
+export function spring46(hp,max,shield,raw,awake){
+ const n=Math.round(raw*(awake?1.3:1)),over=Math.max(0,hp+n-max)
+ return {hp:Math.min(max,hp+n),over,shield:awake?Math.max(shield,Math.min(Math.floor(max*.25),shield+Math.floor(over*.5))):shield}
+}
+export function ward46(x,max,now){
+ if(x.toxic46==null||x.renew46!=null&&now>=x.renew46){
+  x.toxic46=Math.ceil(max*.15);delete x.renew46
+ }
+ return x.toxic46
+}
+export function toxic46(x,max,now,d,poison){
+ if(d<=0||!ward46(x,max,now))return d
+ const n=Math.min(x.toxic46,d)
+ x.toxic46-=n
+ if(!x.toxic46)x.renew46=now+15000
+ poison()
+ return d-n
+}
+export function rescue46(x,hp,max,clean){
+ if(x.saved46||hp<=0||hp>=max*.2)return hp
+ x.saved46=true;clean()
+ return Math.min(max,hp+Math.round(max*.4))
+}
+export function signature46(el,g){
+ const t=g===0?1:2
+ switch(el){
+ case '木':return {life:t*2}
+ case '水':return {mana:t*4}
+ case '土':return {shield:t*2}
+ case '金':return {pierce:t*6}
+ case '空間':return {control:t*5}
+ case '風':return {wind:t*2}
+ case '火':return {burn:t*10}
+ case '雷':return {shock:t*10}
+ default:return {}
+ }
+}

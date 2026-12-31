@@ -95,5 +95,19 @@ test('總綱沿用 120，雲端檢查品級、十重、圓滿及啟用狀態',()
  assert.equal(read(3,8),false)
  assert.equal(read(3,9,5),false)
  assert.equal(read(3,9,7,0),false)
- assert.equal(read(3,9,7,0,[120]),true)
+ assert.equal(read(3,9,7,0,[120]),false)
+})
+test('四本覺醒限主輔，傳承保留原被動與本書招式',()=>{
+ for(const [id,key,move] of [[24,'spring46',51],[39,'toxin46',66],[60,'chess46',87],[120,'awake89',219]]){
+  for(const slot of ['master','support','inherit30']){
+   const doc=fixture('a',{knownBooks:[0,id],master:0,[slot]:slot==='master'?id:[id],moves:[move,-1,-1,-1],promoted2:{[id]:3},bookRanks:{[id]:9}})
+   doc.calculated.stages[id]=6;doc.calculated.unlocked=[move]
+   const c=character('a',doc)
+   assert.equal(c[key],slot!=='inherit30')
+   assert.ok(c.signatures46[move])
+   if(id===39)assert.equal(c.venomChance46,.4)
+   if(id===60)assert.equal(c.control46,.1)
+   if(id===24)assert.equal(c.regen46,.03)
+  }
+ }
 })

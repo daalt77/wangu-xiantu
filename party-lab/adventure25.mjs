@@ -111,7 +111,8 @@ export function statusList43(e,b,now,hero=false){
    if(d?.until>now)add(name,['burn','poison','cuts'].includes(k)?d.count:0,'剩餘 '+Math.ceil((d.until-now)/1000)+' 秒'+(['burn','poison'].includes(k)?'，最多 '+d.left+' 次':''))
   }
   time('霸體',b?.protect);time('分傷',b?.share)
-  if(e.shield)add('護盾')
+  if(e.toxic46)add('毒盾',0,'受擊使攻擊者中毒，破盾後 15 秒重生')
+  if(e.shield> (e.toxic46||0))add('護盾')
   return list
  }
  for(const [k,name] of Object.entries({fire:'燃燒',poison:'中毒',bleed:'流血'})){
@@ -128,6 +129,7 @@ export function statusList43(e,b,now,hero=false){
  if(e.barrier)add('護盾')
  time('無敵',e.invUntil)
  for(const [k,name] of Object.entries({silence:'沉默',stop:'禁療',wound:'重傷',break:'破甲',counter:'反制'}))if(k!=='break'||!((b||e).strong44>now))time(name,Math.max(e[k]||0,b?.[k]||0))
+ if(e.board46?.length)time('棋局',Math.max(...e.board46.map(x=>x.end)))
  time('強力破甲',(b||e).strong44)
  time('嘲諷',Math.max(e.rage29||0,b?.taunt||0,e.taunt||0))
  if(b?.traits?.includes(25))add(Math.floor(now/8000)%2?'法抗':'物抗')

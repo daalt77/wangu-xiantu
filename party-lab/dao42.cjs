@@ -67,7 +67,28 @@ data.created=true;current=0;document.querySelector('#gate')?.remove();M.hidden=f
  data.master=0;ensure(!active89()&&awakened89(),'unequipped')
  ensure(dots89().every((n,i)=>Math.round(n*1.25)===strong89[i]),'three dots')
  data.master=39;data.knownBooks=[39,142,143];data.support=[142,143];for(const j of data.knownBooks)data.practice[j]=14400
- ensure(venom45()===3&&rune(9)===0&&rune(7)===0&&passive2(142).includes('火招')&&passive2(143).includes('水招'),'name alignment')
+ ensure(venom45()===5&&rune(9)===0&&rune(7)===0&&passive2(142).includes('火招')&&passive2(143).includes('水招'),'name alignment')
+ const low=library.filter(b=>b.grade<2)
+ ensure(low.length===115&&low.every(b=>sigText46(b)&&skills[b.skill][2].includes(sigText46(b))),'115 signatures')
+ for(const i of [24,39,60,120]){
+  data.knownBooks=[i];data.master=i;data.support=[];data.bookRanks[i]=9;data.promoted2[i]=3;data.practice[i]=8800
+  ensure(ready46(i)&&awake46(i)&&books[i]===title46(i)&&library[i].name===title46(i),'awakening '+i)
+  data.master=0;data.inherit30=[i];ensure(!awake46(i)&&ready46(i),'inherit '+i)
+  data.support=[i];ensure(awake46(i),'support '+i)
+  data.bookRanks[i]=8;ensure(!ready46(i),'rank '+i)
+ }
+ data.master=24;data.knownBooks=[24,39,60];data.support=[39,60];data.inherit30=[]
+ for(const i of data.knownBooks)data.bookRanks[i]=9
+ reset89();shield45=0;h=hpMax();m=0
+ heal46(100);ensure(shield45===65,'overflow')
+ const target46={v:100000,max:100000,cell:2}
+ en=[target46];t=0;battle=0;ward46(clock89,hpMax(),0)
+ const ward=clock89.toxic46
+ retaliation(0,ward,'');ensure(target46.poison55===1&&clock89.toxic46===0,'toxic')
+ ensure(ward46(clock89,hpMax(),14999)===0&&ward46(clock89,hpMax(),15000)===ward,'renew')
+ h=1;check46();ensure(h===1+Math.round(hpMax()*.4),'rescue')
+ h=1;check46();ensure(h===1,'once')
+ ensure(effect55(66)==='中毒'&&moveElement(51)==='木'&&effect55(110)==='燃燒','types')
  ensure(hit(false)===1&&hit(true)===1.4,'shock')
 })
 console.log('OK dao42')

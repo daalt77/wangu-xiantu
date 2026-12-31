@@ -1,3 +1,5 @@
+import {effects} from './catalog.mjs'
+import {book46,signature46} from './path44.mjs'
 import {weaponEl44} from './path44.mjs'
 import {kit31,cap31,book31} from './spirits31.mjs'
 // Only called on a private service response. Never accept an HTTP body as a save.
@@ -51,6 +53,8 @@ export function character(uid,{owner,record,calculated:c}){
  const stage=i=>i==null?0:integer(c.stages?.[i]??0,0,7)
  const inherited=[...new Set(Array.isArray(a.inherit30)?a.inherit30:[])].filter(i=>Number.isInteger(i)&&a.knownBooks.includes(i)&&!active.includes(i)&&stage(i)>=6).slice(0,Math.min(6,realm(a)))
  const has=i=>(active.includes(i)||inherited.includes(i))&&stage(i)>0
+ const awake=i=>book46(active,stage,j=>a.promoted2?.[j],j=>a.bookRanks?.[j],i)
+ const tier=i=>has(i)?integer(a.promoted2?.[i]??0,0,3):-1
  const companions=[...new Set([a.pet,a.pet2])].filter(id=>Number.isInteger(id)&&id>=0&&id<26&&a.pets?.[id]&&(![9,10].includes(id)||active.includes(studyBooks[id])||inherited.includes(studyBooks[id])))
  const study=Object.fromEntries(companions.map(id=>[id,stage(studyBooks[id]??a.master)]))
  const books={},levels={}
@@ -72,19 +76,22 @@ export function character(uid,{owner,record,calculated:c}){
   hp:num(g.hp,0,10000000),mp:num(g.mp,0,5),
   mdef:integer(g.mdef??Math.round((65+stats.magic+Math.floor(Math.max(0,102+stats.root)/10))*(1+(kit.stats?.魔防||0)/100)),0,10000000),def:integer(g.def??Math.round((102+stats.root)*(1+(kit.stats?.物防||0)/100)),0,10000000),strong:has(115),boost:has(102)
  }:null
- const rates42={}
+ const rates42={},signatures46={}
  for(const i of [0,...unlocked]){
+  const art=arts.get(i)
+  if(![3,4,9,10].includes(i)&&art&&art.book!=null&&art.grade<2&&has(art.book))signatures46[i]=signature46(effects[i]?.[0],art.grade)
   const v=c.rates42?.[i]
   if(v)rates42[i]={rune44:num(v.rune44??1,1,50),finishRune44:num(v.finishRune44??0,0,1000),...(v.training44==null?{}:{training44:num(v.training44,1,50)}),...(v.attack44==null?{}:{attack44:integer(v.attack44,0,10000000)}),dart:num(v.dart??0),cutDot:num(v.cutDot??0),expose:num(v.expose??0),linked9:i===9&&v.linked9===true,hit:num(v.hit,0,1),reserve44:num(v.reserve44??0,0,.08),cut:num(v.cut,0,80),bypass:v.bypass===true,crit:num(v.crit,0,80),mult:num(v.mult,1,1000),status:num(v.status,0,10)}
  }
  const status43={}
  for(const key of ['venom45','fireRune','dazeRune','poisonGift','fireGift'])status43[key]=num(c.status43?.[key]??0,0,200)
- return profile({...stats,...status43,awake89:has(120)&&stage(120)>=6&&a.promoted2?.[120]===3&&a.bookRanks?.[120]===9,gu45:has(82),fan45:has(141),flame45:has(140),river45:has(145),extraBook44:has(100),wood44:num(c.wood44??mods.e79木??0,0,100000),ignite43:has(112),sword43:has(96),long43:has(116),music43:has(117),age43:has(118),rates42,bleedStyle:integer(c.bleedStyle??0,0,9),dao42:[0,112,113,114,115,116,117,118,119,128,129,137,141,145,149,153,157,160].filter(i=>active.includes(i)&&stage(i)>0),...(weapon?{other40,kitOther,capOther40:{fire:cap31(kitOther,"fire")+ +has(83)+2*has(112),poison:cap31(kitOther,"poison")+5*has(82)+2*has(105),bleed:cap31(kitOther,"bleed")+ +has(84)+2*has(106)}}:{}),...(g?{guard37}:{}),...(Object.keys(kit.levels).length?{kit31:kit,ids31:equipped.filter(x=>book31.has(x.name)&&/^[a-z0-9-]{1,80}$/i.test(x.id)).map(x=>x.id)}:{}),revision,identity:{name:a.name,race:integer(a.race,0,15),gender:a.gender188==='女'?'女':'男'},
+ return profile({...stats,...status43,awake89:awake(120),toxin46:awake(39),spring46:awake(24),chess46:awake(60),signatures46,
+    regen46:[.01,.015,.02,.03][tier(24)]||0,control46:([.04,.06,.08,.1][tier(60)]||0),venomChance46:tier(39)<0?.3:.25+.05*tier(39),gu45:has(82),fan45:has(141),flame45:has(140),river45:has(145),extraBook44:has(100),wood44:num(c.wood44??mods.e79木??0,0,100000),ignite43:has(112),sword43:has(96),long43:has(116),music43:has(117),age43:has(118),rates42,bleedStyle:integer(c.bleedStyle??0,0,9),dao42:[0,112,113,114,115,116,117,118,119,128,129,137,141,145,149,153,157,160].filter(i=>active.includes(i)&&stage(i)>0),...(weapon?{other40,kitOther,capOther40:{fire:cap31(kitOther,"fire")+ +has(83)+2*has(112),poison:cap31(kitOther,"poison")+5*has(82)+2*has(105),bleed:cap31(kitOther,"bleed")+ +has(84)+2*has(106)}}:{}),...(g?{guard37}:{}),...(Object.keys(kit.levels).length?{kit31:kit,ids31:equipped.filter(x=>book31.has(x.name)&&/^[a-z0-9-]{1,80}$/i.test(x.id)).map(x=>x.id)}:{}),revision,identity:{name:a.name,race:integer(a.race,0,15),gender:a.gender188==='女'?'女':'男'},
    rank:realm(a),physique:integer(a.form49??-1,-1,48),moves,slots,sequence,unlocked,levels,books,companions,study,evo29:Object.fromEntries(companions.map(i=>[i,level29(a,i)])),
    basicOnlyG:a.basicOnlyG===true,maxHP:integer(c.maxHP,1,100000000),maxMP:integer(c.maxMP,1,10000000),
    attack:integer(c.attack,0,10000000),gear:{element:weaponEl44(weapon),attack:Math.round(num(weapon?.v??0)*(1000+18*integer(a.slotForge30?.[0]??0,0,50))/1000),school:weapon?.weaponSchool,mods},
    bow184:mods.bow184,thrift79:(mods.thrift79||0)+(kit.stats.節靈||0),haste79:mods.haste79,
    fist37:has(98),finger37:has(99),hidden37:has(109),skill37:has(114),daze37:has(80),reflect37:has(130),
    single30:has(64),blood:has(106),petBoost:has(119),petPower:has(108),strongDot:has(105),focus:has(45),
-   extraCap:{fire:cap31(kit,"fire")+ +has(83)+2*has(112),poison:cap31(kit,"poison")+5*has(82)+2*has(105),bleed:cap31(kit,"bleed")+ +has(84)+2*has(106)}})
+   extraCap:{fire:cap31(kit,"fire")+ +has(83)+2*has(112),poison:cap31(kit,"poison")+5*awake(39)+5*has(82)+2*has(105),bleed:cap31(kit,"bleed")+ +has(84)+2*has(106)}})
 }
