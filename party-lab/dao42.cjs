@@ -53,6 +53,21 @@ data.created=true;current=0;document.querySelector('#gate')?.remove();M.hidden=f
  ensure(role45(0)&&role45(1)&&role45(2)&&!dao42(y),'origin')
  ensure(Math.abs(runeFactor44(1,true)-runeFactor44(1,false)-(rune(1)+6)/100)<1e-8,'finish')
  data.support=[y2];ensure(role45(0)&&!role45(1)&&!role45(2),'unequip')
+ data.knownBooks=[120];data.support=[];data.master=120;data.practice[120]=8800;data.bookRanks[120]=9;data.promoted2[120]=2
+ ensure(!awakened89()&&books[120]==='基礎武學總綱','earth')
+ data.promoted2[120]=3;data.bookRanks[120]=8
+ ensure(!awakened89(),'nine')
+ data.bookRanks[120]=9;data.practice[120]=0
+ ensure(!awakened89(),'not mastered')
+ data.practice[120]=8800
+ ensure(active89()&&books[120]==='八九玄功'&&library[120].name===books[120]&&passive2(120).includes('25%'),'mastered')
+ const dots89=()=>['fire','poison55','bleed'].map(k=>layer125(k,800))
+ const strong89=dots89()
+ ensure(counterHit89(100,()=>1).damage===125&&counterHit89(100,()=>0).crit,'counter')
+ data.master=0;ensure(!active89()&&awakened89(),'unequipped')
+ ensure(dots89().every((n,i)=>Math.round(n*1.25)===strong89[i]),'three dots')
+ data.master=39;data.knownBooks=[39,142,143];data.support=[142,143];for(const j of data.knownBooks)data.practice[j]=14400
+ ensure(venom45()===3&&rune(9)===0&&rune(7)===0&&passive2(142).includes('火招')&&passive2(143).includes('水招'),'name alignment')
  ensure(hit(false)===1&&hit(true)===1.4,'shock')
 })
 console.log('OK dao42')

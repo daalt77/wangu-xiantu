@@ -12,7 +12,7 @@ function cast(id,extra={},e=foe(),chance=.5){
  const event=act(p,[p],[e],()=>chance)
  return event.hits[0].damage
 }
-test('法術和反擊類主擊可暴擊，格擋反擊無額外擲骰',()=>{
+test('法術和反擊類主擊可暴擊，格擋自動反擊獨立暴擊',()=>{
  for(const id of [291,54]){
   const rates42={[id]:{crit:20,mult:1.62,hit:1}}
   assert.ok(Math.abs(cast(id,{rates42},foe(),.1)/cast(id,{rates42},foe(),.7)-1.62)<.01)
@@ -21,7 +21,7 @@ test('法術和反擊類主擊可暴擊，格擋反擊無額外擲骰',()=>{
   const p=hero(54,{guard37:{base:100,limit:85,spell:0,def:100,physical:0,magical:0,dodge:0,hp:0,mp:0},rates42:{0:{crit:80,mult:2}}})
   p.ward=true;const e=foe();defend37(e,p,100,()=>v,()=>{});return e.max-e.hp
  }
- assert.equal(damage(.1),damage(.9))
+ assert.equal(damage(.1),2*damage(.9))
 })
 test('護道第四次格擋爆裂，群攻不消耗其他護盾',()=>{
  const p=hero(54,{dao42:[115],guard37:{base:100,limit:85,spell:0,def:100,physical:0,magical:0,dodge:0,hp:0,mp:0}})
@@ -77,4 +77,15 @@ test('同目標共用琴鎚冷卻，首領混亂減半',()=>{
 })
 test('本命補盾 6%，不削減既有高盾',()=>{
  assert.deepEqual([0,160,280].map(x=>divineShield45(x,1000)),[60,200,280])
+})
+test('八九玄功物法直擊與三種持續傷害分別只乘一次',()=>{
+ for(const id of [54,291])assert.ok(Math.abs(cast(id,{awake89:true})/cast(id)-1.25)<.01)
+ for(const key of ['fire','poison','bleed']){
+  const value=awake89=>{
+   const e=foe()
+   stack({rank:1,awake89},e,key,()=>0,800,1,3,true)
+   return e.dots[key].values[0]
+  }
+  assert.equal(value(true),Math.round(value(false)*1.25))
+ }
 })

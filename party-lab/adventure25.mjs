@@ -337,7 +337,7 @@ function draw26(root,arena,v,api){
    if(e.dot)api.fx(null,dest(hit.cell),null,view,hit.damage)
    else if(p&&card){
     const src=e.pet!=null?card.querySelectorAll('.pet26')[e.slot]||card:card
-    api.fx(src,dest(hit.cell),p,e.divine44?{...view,crit:hit.crit}:view,hit.damage,name,targets,hit.spirit31)
+    api.fx(src,dest(hit.cell),p,e.divine44||e.guard37?{...view,crit:hit.crit,shock37:hit.shock37}:view,hit.damage,name,targets,hit.spirit31)
    }
   }
   for(const hit of e.incoming||[]){

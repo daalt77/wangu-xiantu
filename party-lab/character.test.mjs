@@ -84,3 +84,16 @@ test('舊金身快照回落45%減傷，保留原始雙防',()=>{
  g.magical=45;g.physical=56;assert.throws(()=>character('a',doc))
  const alt=fixture();alt.calculated.guard37={...g,physical:46};assert.throws(()=>character('a',alt))
 })
+test('總綱沿用 120，雲端檢查品級、十重、圓滿及啟用狀態',()=>{
+ const read=(grade=3,level=9,stage=6,master=120,inherit30=[])=>{
+  const d=fixture('a',{master,inherit30,knownBooks:[0,120],bookRanks:{120:level},promoted2:{120:grade}})
+  d.calculated.stages[120]=stage
+  return character('a',d).awake89
+ }
+ assert.equal(read(),true)
+ assert.equal(read(2),false)
+ assert.equal(read(3,8),false)
+ assert.equal(read(3,9,5),false)
+ assert.equal(read(3,9,7,0),false)
+ assert.equal(read(3,9,7,0,[120]),true)
+})

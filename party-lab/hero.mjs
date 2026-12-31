@@ -199,7 +199,7 @@ function act40(p,party,enemies,rand,mitigate,a){
         if(id===9||kind===13)stack(c,foe,'bleed',rand,raw)
         if(id&&c.gu45&&!guTargets45.has(foe)){guTargets45.add(foe);stack(c,foe,'poison',rand,raw,1,5,true)}
         const book45=(c.gu45&&(id===109||effects[id]?.[1]==="中毒")?1.25:1)*(id&&c.river45?1.2:1)*(id&&kind===6&&c.guard37?.strong?1.5:1)*(c.fan45&&(id===247||scatter)?1.12:1)*(c.flame45&&(foe.chief||foe.special45)?1.25:1)
-        const rawHit=Math.round(amount*book45*((rates?.rune44??1)+(foe.hp<=foe.max/2?(rates?.finishRune44||0)/100:0))*beastSkill44(kind,p.pets?.some(u=>u.hp>0))*(rates?.training44??1)*(id?daoFactor42(has42,school,effects[id]?.[0],foe.hp/foe.max,foe.daze||foe.daze29>p.time29,foe.weak,charged44(foe,p.time29)):1)*(kit?bonus31(kit,s,{...ctx,...target31(foe)}):1)*(crit?(rates?.mult??(1.5+(card.burst||0)/100))*(1+boost29(p,'critical')):1)*factor(p,a,foe))
+        const rawHit=Math.round((c.awake89?1.25:1)*amount*book45*((rates?.rune44??1)+(foe.hp<=foe.max/2?(rates?.finishRune44||0)/100:0))*beastSkill44(kind,p.pets?.some(u=>u.hp>0))*(rates?.training44??1)*(id?daoFactor42(has42,school,effects[id]?.[0],foe.hp/foe.max,foe.daze||foe.daze29>p.time29,foe.weak,charged44(foe,p.time29)):1)*(kit?bonus31(kit,s,{...ctx,...target31(foe)}):1)*(crit?(rates?.mult??(1.5+(card.burst||0)/100))*(1+boost29(p,'critical')):1)*factor(p,a,foe))
         const pen45=id?manualPen45(has42,school,effects[id]?.[0],foe.hp/foe.max,foe.daze||foe.daze29>p.time29,charged44(foe,p.time29)):null
         const hit44=mitigate?mitigate(foe,rawHit,p,pen45?{...a,pen45}:a,event.hits,crit):rawHit
         if(id)manualEcho45(has42,foe,school,crit,p.time29,foe.chief||foe.special45)

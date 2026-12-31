@@ -43,7 +43,7 @@ export function stack(c,e,key,rng,base=c.attack+(c.gear?.attack||0)||0,count=1,l
  if(!e.hp||!forced&&!proc(c,rng))return
  const bonus=({fire:(path44(c.physique).cap||0)+(c.dao42?.includes(112)?1:0),bleed:c.bleedStyle||0,poison:Math.floor(mod(c,'venom184'))})[key]+(c.extraCap?.[key]||0)
  const d=(e.dots??={})[key]??={values:[]}
- add44(d,key,cap44(key,bonus,c.physique),count,Math.round(value44(key,base,c.rank,c.strongDot,mod(c,'e79火')+(path44(c.physique).火||0),c.fireRune||0)*(key==='poison'&&c.gu45?1.25:key==='fire'&&c.flame45?1.5*(e.chief||e.special45?1.25:1):1)),c.physique,c.owner44)
+ add44(d,key,cap44(key,bonus,c.physique),count,Math.round(value44(key,base,c.rank,c.strongDot,mod(c,'e79火')+(path44(c.physique).火||0),c.fireRune||0)*(c.awake89?1.25:1)*(key==='poison'?1+(c.venom45||0)/100:1)*(key==='poison'&&c.gu45?1.25:key==='fire'&&c.flame45?1.5*(e.chief||e.special45?1.25:1):1)),c.physique,c.owner44)
 }
 export function onHit(c,a,e,v,rng,first=true,now=0,others=[],discharged=false){
  if(!e.hp)return
@@ -57,6 +57,7 @@ export function onHit(c,a,e,v,rng,first=true,now=0,others=[],discharged=false){
  else if(type==='禁錮'&&proc(c,rng))e.bind=2
  if(c.fist37&&a.school==='拳法'&&proc(c,rng)&&rng()<.25)e.stun37=1
  if(c.finger37&&a.school==='指法'&&proc(c,rng)&&rng()<.25)e.bind=2
+ if(i&&c.venom45&&rng()<.3)stack(c,e,'poison',rng,v,n)
  if(i&&(c.ignite43||c.fireRune&&rng()<.3))stack(c,e,'fire',rng,v,n)
  if(c.music43&&a.school==='琴法'||c.dazeRune&&rng()<c.dazeRune/100||
     c.sword43&&(a.school==='劍法'||i&&c.skill37)&&rng()<.25||
@@ -219,10 +220,14 @@ export function defend37(e,p,d,rng,emit,name='',mitigate,single=true){
    const hit=absorb(foe,mitigate?mitigate(foe,shock,p,null,ev.hits):shock)
    foe.hp-=hit;ev.hits.push({cell:foe.cell,damage:hit,shock37:true})
   }
-  const raw=counter37(power,g?.def??Math.max(0,102+(p.build.root||0)),p.build.maxHP,g?.strong,g?.boost)
-  const damage=e.hp?absorb(e,mitigate?mitigate(e,raw,p,null,ev.hits):raw):0
+  const rate=p.build.rates42?.[0]
+  const chance=Math.min(80,(rate?.crit??stats.暴擊??0)+(p.eyesUntil37>now?25:0)+(active(p,17)?5:0)+100*boost29(p,'crit'))
+  const crit=!!(e.hp&&chance>0&&rng()*100<chance)
+  const base89=counter37(power,g?.def??Math.max(0,102+(p.build.root||0)),p.build.maxHP,g?.strong,g?.boost)
+  const raw=Math.round(Math.round(base89*(p.build.awake89?1.25:1)*(crit?(rate?.mult??1.5):1))*(crit?1+boost29(p,'critical'):1))
+  const damage=e.hp?absorb(e,mitigate?mitigate(e,raw,p,null,ev.hits,crit):raw):0
   e.hp-=damage
-  ev.hits.push({cell:e.cell,damage});emit(ev)
+  ev.hits.push({cell:e.cell,damage,...(crit?{crit:true}:{})});emit(ev)
  }
  if(p.build.reflect37&&taken>0&&e.hp){
   const hits=[],raw=Math.ceil(taken*.05)

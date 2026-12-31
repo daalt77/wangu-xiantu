@@ -484,7 +484,8 @@ function castDiv44(r,p,event,rand,mitigate){
   defense:e=>({dodge:mitigate.evasion44(e),guard:mitigate.guard42(e)}),miss:(e,guard)=>misses42.push({cell:e.cell,guard}),
   pay:n=>p.hp-=n,heal:n=>p.hp=Math.min(max,p.hp+Math.round(max*n)),mana:n=>p.mp=Math.min(mp,p.mp+Math.round(mp*n)),
   shield:n=>p.shield=Math.min(Math.round(max*.4),(p.shield||0)+Math.round(max*n)),
-  damage:(e,n,crit,physical,element)=>{
+  damage:(e,n,crit,physical,element,overflow=false)=>{
+   if(c.awake89&&!overflow)n=Math.round(n*1.25)
    const a={id:1,school:physical?'拳法':'神通',divine44:true,element,sword44:id>=41&&id<=43}
    const damage=absorb(e,mitigate(e,n,p,a,hits,crit))
    e.hp-=damage;hits.push({cell:e.cell,damage,crit});mitigate.phase44()
