@@ -1,5 +1,9 @@
 # 萬古仙途｜2.0.42 資料索引
 
+## 2.0.46 Build 186 地圖美術（測試）
+
+[七界山河圖](docs/world46.png) · [領地導覽](docs/region46.png)
+
 ## 2.0.46 Build 186 七界山河圖（測試）
 
 [七界](docs/world46.png) · [區域](docs/region46.png) · [小關](docs/atlas46.png)

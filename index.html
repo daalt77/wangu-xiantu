@@ -17105,31 +17105,25 @@ function chart46(w=-1){
  const {at,label,n,limit,cloud}=position47(),home=at>>4
  const overview=w<0,world=j=>boss201(j*16).world
  
- const inks=['#6bbba0','#9b87c8','#a0bf65','#78bcdc','#e99a59','#e6bc73','#bd7775']
- const land=[[91,86],[261,64],[196,178],[75,261],[291,277],[116,395],[268,416]]
+ const land=[[89,106],[276,101],[180,202],[73,282],[283,281],[89,415],[274,434]]
+ const focus=['0% 0%','100% 0%','50% 25%','0% 50%','100% 50%','0% 94%','100% 99%']
  const zones=trail.filter(z=>z>>4===w)
  const stops=zones.map((z,j)=>[j%4===0||j%4===3?90:270,34+Math.floor(j/2)*61+(j%4===1||j%4===2?9:0)])
- const paint=(j,x,y,scale=1)=>{
-  const color=inks[j]
-  const coast='M-74 7L-61 -7L-54 -6L-51 -15L-27 -19L-15 -27L9 -24L24 -30L40 -21L47 -12L62 -10L69 0L77 5L67 15L55 15L39 26L21 25L9 31L-12 27L-22 32L-47 24L-52 15L-68 16Z'
-  const peak=(x,y,h)=>`<g transform="translate(${x} ${y}) scale(${h})"><path d="M-33 3L-24 -8L-16 -11L-3 -40L5 -34L15 -16L21 -13L33 2Z" fill="${color}" stroke="#153841"/><path d="M-3 -40L5 -34L15 -16L21 -13L33 2L5 -1L-6 -14Z" fill="#142b42" opacity=".7"/><path d="M-13 -19L-3 -40L5 -34L11 -22L2 -28L1 -21L-5 -27Z" fill="#ffefd3"/></g>`
-  const trees=Array.from({length:13},(_,i)=>`<path transform="translate(${(i%2?-1:1)*(20+(i*17+j*3)%39)} ${(i*7)%19-5}) scale(${.55+i%4*.15})" d="M0 -15L-5 -5H-3L-7 1H7L3 -5H5Z" fill="${i%3?'#163d3c':'#335c51'}" stroke="${color}" stroke-width=".7"/>`).join('')
-  return `<g transform="translate(${x} ${y}) scale(${scale})"><circle cx="${j%2?-21:18}" cy="-27" r="14" fill="${j%2?'#e0effa':'#f7c47d'}" opacity=".86"/><path d="${coast}" fill="#0c2935" stroke="#9ed2c5" stroke-width="8" opacity=".19"/><path d="${coast}" transform="translate(0 5)" fill="#0b2230" stroke="#558987" stroke-width="2"/><path d="${coast}" fill="${color}" stroke="#f3d5a0" stroke-width="1.6"/><path d="${coast}" fill="url(#shade46)"/>${peak(-25,-6,j%2?.88:.59)}${peak(20,-3,j===3?.97:.55)}${peak(-6,-7,j===5?.79:1.12)}<path d="M-7 -7Q-27 1 1 7T7 28" fill="none" stroke="#a6e5e6" stroke-width="3"/>${trees}<g transform="translate(${j%2?-23:20} -6)"><path d="M-8 9V-14H8V9Z" fill="#743d32" stroke="#f3c883"/>${[0,1,2].map(i=>`<path d="M-14 ${3-i*9}q12 -1 14 -10q2 9 14 10q-14 4 -28 0" fill="#172b35" stroke="#edc683"/>`).join('')}<path d="M0 -25V-30" stroke="#f2d99f" stroke-width="2"/></g></g>`
- }
  const points=overview?land:stops
  const map=points.map(([x,y],j)=>{
   const z=zones[j],here=overview?home===j:z===at
   const done=overview?trail.filter(k=>k>>4===j&&data.crowns.includes(k)).length:here?n:data.crowns.includes(z)?6:cleared74(z)
   const locked=!overview&&!here&&(trail.indexOf(z)>=limit||!routeOpen(z))
   const text=overview?world(j):boss201(z).territory
-  const tag=here?'目前':overview?done+'/16':done===6?'已通關':locked?'未解鎖':done===5?'領地王':done+'/5'
-  return `<button type="button" class="pin46 ${here?'here46':locked?'lock46':''}" style="${here?'background:linear-gradient(#905324,#482617)!important;border:2px solid #ffdb75!important;box-shadow:0 0 13px #ffca63!important;':locked?'background:#142536f5!important;border:1px solid #647980!important;':''}left:${x/3.6}%;top:${(y+(overview?27:0))/5}%" onclick="${overview?'chart46('+j+')':'map47('+z+')'}">${overview?'':'<span style="color:#e7bc71!important;font:11px Arial!important;display:inline!important">'+boss201(z).id+'</span>'}<span style="color:${locked?'#b2c5cf':'#ffe7b0'}!important;line-height:1.2!important">${text}</span><small style="color:${here?'#ffea94':locked?'#a3b5c0':'#a8ddcb'}!important;font:11px system-ui!important">${tag}</small></button>`
+  const tag=here?overview?'◆ 目前所在':'目前':overview?done+'/16':done===6?'已通關':locked?'未解鎖':done===5?'領地王':done+'/5'
+  return `<button type="button" class="pin46 ${here?'here46':locked?'lock46':''}" style="${here?'background:linear-gradient(#905324,#482617)!important;border:2px solid #ffdb75!important;box-shadow:0 0 13px #ffca63!important;':locked?'background:#101d2bd9!important;border:1px solid #647980!important;':''}left:${x/3.6}%;top:${(y+(overview?27:0))/5}%" onclick="${overview?'chart46('+j+')':'map47('+z+')'}">${overview?'':'<span style="color:#e7bc71!important;font:11px Arial!important;display:inline!important">'+boss201(z).id+'</span>'}<span style="color:${locked?'#b2c5cf':'#ffe7b0'}!important;line-height:1.2!important">${text}</span><small style="color:${here?'#ffea94':locked?'#a3b5c0':'#a8ddcb'}!important;font:11px system-ui!important">${tag}</small></button>`
  }).join('')
- const water=Array.from({length:39},(_,i)=>`<path transform="translate(${(i*113)%360} ${(i*53)%500})" d="M0 0q6 -5 12 0t12 0t12 0m-25 6h15" stroke="#afdbc8" fill="none" opacity=".18"/>`).join('')
+ const scene=overview?'center / cover':focus[w]+' / 250%'
+ const mist=overview?'linear-gradient(#06132500 70%,#06132555)':'linear-gradient(#08162570,#08162594)'
  show(`<style>
  .chart46{text-align:left;color:#ebd7ac;font:14px/1.5 system-ui}
  .chart46 h3{font:700 21px serif;letter-spacing:3px;margin:0;color:#ffdf97}
- .chart46 .sea46{isolation:isolate;position:relative;aspect-ratio:360/500;width:100%;max-width:365px;margin:10px auto;overflow:hidden;border:1px solid #b2915c;border-radius:13px;background:radial-gradient(ellipse at 38% 38%,#356364,#143744 58%,#081f30);box-shadow:inset 0 0 24px #020e22}
+ .chart46 .sea46{isolation:isolate;position:relative;aspect-ratio:3/4;width:100%;max-width:365px;margin:10px auto;overflow:hidden;border:1px solid #b2915c;border-radius:13px;background:radial-gradient(ellipse at 38% 38%,#356364,#143744 58%,#081f30);box-shadow:inset 0 0 24px #020e22}
  .sea46 svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
  #pop .sea46 .pin46{position:absolute!important;transform:translate(-50%,-50%)!important;display:flex;justify-content:center;align-items:center;gap:3px;background:#0b2030f5!important;box-shadow:0 3px 7px #00131dbb;color:#fff2d4;border:1px solid #c7ae74;border-radius:8px;margin:0;padding:3px 4px;width:46%;height:9.5%;min-height:0;font:600 clamp(11px,3.3vw,15px)/1.1 serif;letter-spacing:0;white-space:nowrap}
  .pin46 i{font:11px system-ui;color:#edc779}.pin46 small{display:block;color:#a8ddcb;font:10px system-ui}
@@ -17138,12 +17132,20 @@ function chart46(w=-1){
  #pop .sea46 .lock46{background:#182936de!important;border-color:#75868d;color:#cad3d8}.lock46 small{color:#bec4cb}
  .chart46 .top46,.nav46{display:flex;gap:6px;margin:6px 0}.chart46 .top46 button,.nav46 button{flex:1;margin:0;padding:7px 3px;font-size:14px;min-width:0}
  @media(prefers-reduced-motion:no-preference){.sea46,.atlas47 .view46{animation:zoom46 .22s ease-out}@keyframes zoom46{from{opacity:.35;transform:scale(.94)}}}
- </style><div class="chart46" data-world="${w}"><h3>${overview?'七界山河圖':world(w)+'・領地圖'}</h3>
+ #pop .chart46 .sea46{box-shadow:inset 0 0 15px #07142180,0 0 0 3px #342c21;border-radius:10px}
+ #pop .chart46 .big46 button.pin46{height:8.8%!important;width:30%!important;min-height:0!important;padding:0!important;overflow:visible!important;background:linear-gradient(180deg,#193a43f5,#081523f5)!important;border:1px solid #e1c48c!important;box-shadow:0 2px 5px #040908b0,inset 0 0 0 2px #071925!important;border-radius:5px!important}
+ #pop .chart46 .big46 button.pin46:before{content:'';position:absolute;bottom:97%;left:-8%;width:116%;height:125%;background:transparent}
+ #pop .chart46 .big46 button.pin46:after{content:'◆';font-size:10px;color:#eed49b;position:absolute;left:-5px;top:calc(50% - 6px);text-shadow:0 1px 3px #000}
+ #pop .big46 .pin46>span{font:700 15px/1.05 serif!important;letter-spacing:2px}
+ #pop .chart46 .sea46:not(.big46) .pin46{height:9%!important;min-height:0!important;border-radius:20px!important;padding:1px 3px!important}
+ #pop .chart46 .sea46:not(.big46) .pin46:not(.here46):not(.lock46){background:#093e3def!important}
+ #pop .chart46 .top46 button{background:linear-gradient(#203a44,#10212e)!important;color:#f5dca2!important;border:1px solid #907348!important;font:600 14px serif!important;min-height:34px!important}
+ #pop .chart46 h3{display:flex;gap:10px;align-items:center;justify-content:center}
+ .chart46 h3:before,.chart46 h3:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,#d6ad66)}.chart46 h3:after{transform:rotate(180deg)}
+ </style><div class="chart46"  data-world="${w}"><h3>${overview?'七界山河圖':world(w)+'・領地圖'}</h3>
  <div class="top46">${overview?'':btn('‹ 七界總覽','chart46()')}${btn('定位・'+boss201(at).territory,'map47()')}</div>
  ${cloud?'隊伍':'目前'} · ${world(home)} · ${boss201(at).territory} · ${label}
- <div class="sea46 ${overview?'big46':''}"><svg aria-hidden="true" viewBox="0 0 360 500"><defs><linearGradient id="shade46" x2="0" y2="1"><stop stop-color="#fff1ba" stop-opacity=".32"/><stop offset="1" stop-color="#102b38" stop-opacity=".56"/></linearGradient></defs>${water}
- <g transform="translate(43 180)" stroke="#e1cd98" fill="none" opacity=".65"><circle r="21"/><circle r="17"/><path d="M0 -29L4 -4L25 0L4 4L0 26L-4 4L-25 0L-4 -4Z" fill="#cca969"/></g>
- ${overview?land.map(([x,y],j)=>paint(j,x,y)).join(''):'<g opacity=".46">'+[0,1,2,3].map(j=>paint(w,180,90+j*118,1.32)).join('')+'</g>'}
+ <div class="sea46 ${overview?'big46':''}" style="background:${mist},url('./realms46.webp') ${scene} no-repeat,#103648"><svg aria-hidden="true" viewBox="0 0 360 500">
  ${overview?'':'<polyline points="'+stops.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#fff2bd" stroke-width="2" stroke-dasharray="4 6"/>'}
  </svg>${map}</div><small>${overview?'點選一界查看領地 · 金色標記為目前所在':'點選領地查看小關 · 編號依全域闖關順序'}</small></div>`)
 }

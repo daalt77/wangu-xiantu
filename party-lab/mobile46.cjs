@@ -37,7 +37,17 @@ await p.evaluate(()=>{
 await p.locator('#atlas46').click({timeout:3500})
 await p.waitForTimeout(650)
 await p.screenshot({path:"/tmp/world46.png"})
-await p.locator(".sea46 .here46").click({timeout:2000})
+await p.evaluate(async()=>{
+ const img=new Image();img.src='./realms46.webp';await img.decode()
+ const islands=[...document.querySelectorAll('.big46 .pin46')]
+ if(islands.length!==7)throw Error('island count')
+ for(const island of islands){
+  const r=island.getBoundingClientRect()
+  if(document.elementFromPoint(r.left+r.width/2,r.top-20)!==island)throw Error('landmark '+island.textContent)
+ }
+})
+const spot=await p.locator('.sea46 .here46').boundingBox()
+await p.mouse.click(spot.x+spot.width/2,spot.y-20)
 await p.waitForTimeout(650)
 await p.screenshot({path:"/tmp/region46.png"})
 await p.locator(".sea46 .here46").click({timeout:2000})
