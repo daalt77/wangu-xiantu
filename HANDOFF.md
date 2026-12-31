@@ -2,7 +2,7 @@
 
 ## 2.0.47 Build 187（2026-12-31）
 
-部署入口 index.html、wifi.html 及分段檔，Worker 2.0.47-team1，協定不變。隔離測試通過，部署狀態依 GitHub 與 Worker 核對。
+部署入口 index.html、wifi.html 及分段檔，Worker 2.0.47-team1，協定不變。[PR #42](https://github.com/daalt77/wangu-xiantu/pull/42) 已合併 3d27454。正式入口與 Wi-Fi 入口均已載入 2.0.47 登入頁，release.json Build 187，Worker /health 2.0.47-team1。
 
 ## 2.0.46 Build 186 發版紀錄（2026-12-31）
 
