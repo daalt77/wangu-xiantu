@@ -25,11 +25,11 @@ test('daze reduces only available evasion, never accuracy or guard on an undefen
 test('highest tier only per stat, duration and additive healing preserved',()=>{
  for(const id of [44,45,46,47,48]){
   const p=unit(id),e=foe(),a=arts.get(62)
-  assert.equal(voidDodge44(id),[.1,.1,.15,.2,.25][id-44])
+  assert.equal(voidDodge44(id),[.1,.1,.15,.2,.2][id-44])
   const base=factor(p,a,e)
   onHit(p.build,a,e,10,()=>.01)
   assert.equal(e.daze,id===44?3:4)
-  assert.equal(factor(p,a,e)/base,id===48?1.4:id===47?1.3:1)
+  assert.equal(factor(p,a,e)/base,id===48?1.3:id===47?1.3:1)
   p.hp=500;p.mp=10;after(p,a,[e],[],()=>.8)
   assert.equal(p.hp,id===48?521:500);assert.equal(p.mp,id>=47?20:10)
   after(p,arts.get(0),[e],[],()=>.8)

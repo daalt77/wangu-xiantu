@@ -69,11 +69,12 @@ export function character(uid,{owner,record,calculated:c}){
  for(const k of ['strength','magic','root','wisdom','mind','agility'])stats[k]=integer(c[k],-40,1000000)
  // Static totals follow the revision-checked character snapshot. Never persist temporary buffs.
  const g=c.guard37
+ if(g?.magical!=null)num(g.magical,0,45)
  const guard37=g?{
   disabled:[5,6,7].includes(a.form49),limit:num(g.limit,75,90),base:num(g.base,-100,1000000),spell:num(g.spell,0,100000),
-  physical:Math.min(45,num(g.physical,0,a.form49===4?55:45)),magical:num(g.magical,0,45),dodge:num(g.dodge,-1,.6),
+  physical:g.unified47?num(g.physical,-100,1000000):Math.min(45,num(g.physical,0,a.form49===4?55:45)),dodge:num(g.dodge,-1,a.form49===30?.75:.6),
   hp:num(g.hp,0,10000000),mp:num(g.mp,0,5),
-  mdef:integer(g.mdef??Math.round((65+stats.magic+Math.floor(Math.max(0,102+stats.root)/10))*(1+(kit.stats?.魔防||0)/100)),0,10000000),def:integer(g.def??Math.round((102+stats.root)*(1+(kit.stats?.物防||0)/100)),0,10000000),strong:has(115),boost:has(102)
+  def:integer(g.def??Math.round((102+stats.root)*(1+(kit.stats?.物防||0)/100)),0,10000000),strong:has(115),boost:has(102)
  }:null
  const rates42={},signatures46={}
  for(const i of [0,...unlocked]){
@@ -85,10 +86,10 @@ export function character(uid,{owner,record,calculated:c}){
  const status43={}
  for(const key of ['venom45','fireRune','dazeRune','poisonGift','fireGift'])status43[key]=num(c.status43?.[key]??0,0,200)
  return profile({...stats,...status43,awake89:awake(120),toxin46:awake(39),spring46:awake(24),chess46:awake(60),signatures46,
-    regen46:[.01,.015,.02,.03][tier(24)]||0,control46:([.04,.06,.08,.1][tier(60)]||0),venomChance46:tier(39)<0?.3:.25+.05*tier(39),gu45:has(82),fan45:has(141),flame45:has(140),river45:has(145),extraBook44:has(100),wood44:num(c.wood44??mods.e79木??0,0,100000),ignite43:has(112),sword43:has(96),long43:has(116),music43:has(117),age43:has(118),rates42,bleedStyle:integer(c.bleedStyle??0,0,9),dao42:[0,112,113,114,115,116,117,118,119,128,129,137,141,145,149,153,157,160].filter(i=>active.includes(i)&&stage(i)>0),...(weapon?{other40,kitOther,capOther40:{fire:cap31(kitOther,"fire")+ +has(83)+2*has(112),poison:cap31(kitOther,"poison")+5*has(82)+2*has(105),bleed:cap31(kitOther,"bleed")+ +has(84)+2*has(106)}}:{}),...(g?{guard37}:{}),...(Object.keys(kit.levels).length?{kit31:kit,ids31:equipped.filter(x=>book31.has(x.name)&&/^[a-z0-9-]{1,80}$/i.test(x.id)).map(x=>x.id)}:{}),revision,identity:{name:a.name,race:integer(a.race,0,15),gender:a.gender188==='女'?'女':'男'},
+    regen46:[.01,.015,.02,.03][tier(24)]||0,control46:([.04,.06,.08,.1][tier(60)]||0),venomChance46:tier(39)<0?.3:.25+.05*tier(39),gu45:has(82),fan45:has(141),flame45:has(140),river45:has(145),extraBook44:has(100),physBase47:num(c.physBase47??c.attack??0,0,10000000),toxinRes47:Math.min(75,mods.toxinRes47||0),ele47:mods.ele47||0,leech47:mods.leech47||0,blood47:num(c.blood47??0,0,2),res47:Object.fromEntries(["空間","風","雷","金","木","水","火","土"].map(el=>[el,num(c.res47?.[el]??g?.magical??0,0,75)])),all47:num(c.all47??0,0,1000000),groveFire47:num(c.groveFire47??mods.e79火??0,0,100000),wood44:num(c.wood44??mods.e79木??0,0,100000),ignite43:has(112),sword43:has(96),long43:has(116),music43:has(117),age43:has(118),rates42,bleedStyle:integer(c.bleedStyle??0,0,9),dao42:[0,112,113,114,115,116,117,118,119,128,129,137,141,145,149,153,157,160].filter(i=>active.includes(i)&&stage(i)>0),...(weapon?{other40,kitOther,capOther40:{fire:cap31(kitOther,"fire")+ +has(83)+2*has(112),poison:cap31(kitOther,"poison")+5*has(82)+2*has(105),bleed:cap31(kitOther,"bleed")+ +has(84)+2*has(106)}}:{}),...(g?{guard37}:{}),...(Object.keys(kit.levels).length?{kit31:kit,ids31:equipped.filter(x=>book31.has(x.name)&&/^[a-z0-9-]{1,80}$/i.test(x.id)).map(x=>x.id)}:{}),revision,identity:{name:a.name,race:integer(a.race,0,15),gender:a.gender188==='女'?'女':'男'},
    rank:realm(a),physique:integer(a.form49??-1,-1,48),moves,slots,sequence,unlocked,levels,books,companions,study,evo29:Object.fromEntries(companions.map(i=>[i,level29(a,i)])),
    basicOnlyG:a.basicOnlyG===true,maxHP:integer(c.maxHP,1,100000000),maxMP:integer(c.maxMP,1,10000000),
-   attack:integer(c.attack,0,10000000),gear:{element:weaponEl44(weapon),attack:Math.round(num(weapon?.v??0)*(1000+18*integer(a.slotForge30?.[0]??0,0,50))/1000),school:weapon?.weaponSchool,mods},
+   attack:integer(c.attack,0,10000000),gear:{element:weaponEl44(weapon),attack:Math.round(num(weapon?.v??0)*({普通:.55,精良:.7,稀有:.85,史詩:1,傳說:1.1}[weapon?.q]??1)*(1+[0,0,0,0,0,.04,.10,.20,.32,.48,.66][weapon?.gearTier77??0])*(1000+18*integer(a.slotForge30?.[0]??0,0,50))/1000),school:weapon?.weaponSchool,mods},
    bow184:mods.bow184,thrift79:(mods.thrift79||0)+(kit.stats.節靈||0),haste79:mods.haste79,
    fist37:has(98),finger37:has(99),hidden37:has(109),skill37:has(114),daze37:has(80),reflect37:has(130),
    single30:has(64),blood:has(106),petBoost:has(119),petPower:has(108),strongDot:has(105),focus:has(45),

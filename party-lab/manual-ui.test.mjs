@@ -8,10 +8,10 @@ function part(start,end){
  assert.ok(i>=0&&j>i,start)
  return html.slice(i,j)
 }
-test('all 27 expansion manuals have illustrated plates, vertical titles and cached covers',async()=>{
+test('all 28 expansion manuals have illustrated plates, vertical titles and cached covers',async()=>{
  const c=vm.createContext({URL,Blob,atob,atlasElements:['空間','風','雷','金','木','水','火','土'],library:[],branches:Array(17).fill([])})
  vm.runInContext(part('function focusBooks239','function filter227')+part('function plate23','</script>')+';addBooks227();focusBooks239()',c)
- assert.equal(c.library.length,27)
+ assert.equal(c.library.length,28)
  const seen=new Set()
  for(const b of c.library){
   const url=c.cover227(b),svg=await (await fetch(url)).text()
@@ -20,7 +20,7 @@ test('all 27 expansion manuals have illustrated plates, vertical titles and cach
   assert.equal([...svg.matchAll(/<text [^>]*>(.)<\/text>/gu)].map(x=>x[1]).join(''),b.name+'仙')
   seen.add(url)
  }
- assert.equal(seen.size,27)
+ assert.equal(seen.size,28)
  assert.notEqual(c.plate23(c.library.find(b=>b.name==='霆光法錄')).url,c.plate23({element:2}).url)
 })
 test('page deficit, exact cost, retention, overflow and max grade',()=>{

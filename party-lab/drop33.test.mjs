@@ -12,7 +12,7 @@ test('release file matches page, build and Worker',()=>{
 })
 function setup(){
  const data={knownBooks:[],crowns:[],adventure25:{}},won=[]
- const ctx={data,trail:[0,1,18],library:Array.from({length:161},(_,id)=>({id,grade:id<64?0:id<96?1:id<112||id===133?2:3})),gainBook(id){won.push(id);data.knownBooks.push(id)},pages28(){},won}
+ const ctx={data,trail:[0,1,18],library:Array.from({length:162},(_,id)=>({id,grade:id<64?0:id<96?1:id<112||id===133?2:3})),gainBook(id){won.push(id);data.knownBooks.push(id)},pages28(){},won}
  vm.runInNewContext(html.slice(html.indexOf('function pool187('),html.indexOf('function lordInfo187(')),ctx)
  return ctx
 }
@@ -23,7 +23,7 @@ test('one draw per win, all 10000 outcomes',()=>{
   for(let i=0;i<10000;i++){const g=x.manualGrade33(kind,(i+.5)/10000);if(g>=0)counts[g]++}
   assert.deepEqual(counts,want)
  }
- assert.equal(x.manualRoll33('lord',[],()=>.9901).id,157)
+ assert.equal(x.manualRoll33('lord',[],()=>.9901).id,161)
 })
 test('no extra book on dry streak or legacy pity',()=>{
  const x=setup();x.data.lord187={pity:39}

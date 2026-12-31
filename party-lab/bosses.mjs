@@ -5,7 +5,7 @@ import {path44} from './path44.mjs'
 import {foeEvade44,foePower44,drain44,break44,shred44} from './control44.mjs'
 import {armor44,ward44} from './dot44.mjs'
 import {teamPeriod33} from './encounter.mjs'
-import {confused44,defend37} from './battle-effects.mjs'
+import {boost29,confused44,defend37} from './battle-effects.mjs'
 import rites from './rites.mjs'
 import {depth,teamAttack28} from './encounter.mjs'
 
@@ -120,8 +120,8 @@ function volley(r,name,raw,all,emit,id=-1,rng=()=>.5,mitigate){
  if(!list.length||!e.hp)return
  const target=list.find(x=>e.rage29>now&&x.i===e.tank29&&x.slot===-1)||list.find(x=>b.taunt>now&&x.i===b.tank&&x.slot===-1)||list[b.turn%list.length]
  const hits=[],rage=now<180000?0:1+Math.floor((now-180000)/10000)
- const scale=Math.min(1,.42+.15*b.t+.09*(b.depth-b.t))*(r.players[0].build.rank>=b.t+2?.6:1)
- const base=foePower44(teamAttack28(b.lord?Math.round(Math.round(raw*scale)*1.386):Math.round(raw*scale),r.players.length===2,r.fight.slot),mitigate?.monster?.(e),spellHits188.has(name))
+ const scale=Math.min(1,.42+.15*b.t+.09*(b.depth-b.t))*(!b.lord&&r.players[0].build.rank>=b.t+2?.6:1)
+ const base=foePower44(teamAttack28(b.lord?Math.round(Math.round(Math.round(raw*scale)*1.386)*(mitigate?.novice??1)):Math.round(raw*scale),r.players.length===2,r.fight.slot),mitigate?.monster?.(e),spellHits188.has(name))
  if(e.confuse188>now){confused44(e,base,ev=>emit(ev,null),mitigate);return}
  for(const {p,i,slot,max} of all?[...list.slice(1),list[0]]:[target]){
   if(!p.hp||!e.hp)continue
@@ -145,10 +145,9 @@ function volley(r,name,raw,all,emit,id=-1,rng=()=>.5,mitigate){
   if(slot===-1)defend37(e,p,d,rng,ev=>emit(ev,i),name,mitigate,!all)
   else if(!e.daze||rng()>=.4){
    const owner=r.players[i],c=owner.build
-   if(owner.guarded46)d=Math.round(d*.75)
    const agi=mitigate?.petAgi44?.(owner)??c.agility??0
    const dodge=foeEvade44(Math.min(.35,(c.gear?.mods?.petDodge79||0)/100+(73+agi)/1000),mitigate?.monster?.(e))
-   if(rng()>=dodge)p.hp=Math.max(0,p.hp-Math.round(d*(p.id===23?.7:1)))
+   if(rng()>=dodge)p.hp=Math.max(0,p.hp-Math.round(d*(1-Math.min(.75,(p.id===23?.3:0)+(owner.guarded46===true?.25:(owner.guarded46||0)/100)))))
   }
   hits.push({i,slot,damage:Math.max(0,hp-p.hp)})
   if(slot>=0&&!p.hp&&p.id===22&&!p.reborn){p.hp=Math.ceil(max*.3);p.reborn=true}
@@ -187,7 +186,11 @@ function erosion(r,emit){
  for(const [key,d] of Object.entries(b.bad)){
   if(d.until<=now||!['burn','poison','cuts'].includes(key))continue
   const incoming=units(r).map(({p,i,slot,max})=>{
-   const damage=Math.min(p.hp,Math.round(1.386*d.count*(key==='poison'?30+15*b.t:Math.max(1,Math.round(key==='burn'?d.power*.2:max*.01)))))
+   const u=r.players[i],c=u.build
+   const extra=(u.guarded46===true?25:u.guarded46||0)+100*boost29(u,'armor')+(u.spirit31?.guard?10:0)+(c.kit31?.stats?.減傷||0)
+   const pts=(key==='poison'?c.toxinRes47:key==='burn'?c.res47?.火:c.guard37?.physical)||0
+   const factor=1-Math.max(-100,Math.min(75,pts+extra))/100
+   const damage=Math.min(p.hp,Math.round(1.386*d.count*factor*(key==='poison'?30+15*b.t:Math.max(1,Math.round(key==='burn'?d.power*.2:max*.01)))))
    p.hp-=damage
    return {i,slot,damage}
   })
@@ -265,9 +268,7 @@ export function incoming(r,e,d,actor,art,rng,hits,crit=false){
  const direct=actor&&art&&!art.secondary44&&!art.pet44
  const el=art?.element??(!art||art.secondary44?'':art.id?effects[art.id]?.[0]:actor?.build.gear?.element)
  if((direct||art?.pet44)&&weakHit44(weak44[r.zone-1],el,art?.sword44||(!art?.divine44&&(art?.id?art.school:actor?.build.weapon)==='劍法')))d=Math.round(d*1.3)
- d*=armor44(b,physical,shred44(e,b,now),physical?(path44(actor?.build.physique).pierce||0)/100:0)
  if(e.invUntil>now||has(9)&&rng()<.2*guards.filter(x=>x.title==='幻影').length)return 0
- d*=ward44(b,physical,now,guards.length,art?.element??(!art||art.secondary44?'':art.id?effects[art.id]?.[0]:actor?.build.gear?.element))
  if(has(23)&&guards.length){
    const g=guards[0],damage=Math.min(g.hp,Math.round(d*.8))
    g.hp-=damage;d-=damage

@@ -13,7 +13,7 @@ function counter37(power,def,maxHP,strong,boost){
  return Math.round((50*power+10*def+(strong?3*maxHP:0))*(100+(strong?50:0)+(boost?50:0))/10000)
 }
 function foeDefense37(d,realm,shred=0,pierce=0){
- return d<=0?0:Math.max(1,Math.round(d/(1+.02*realm*(1-shred)*(1-Math.min(100,pierce)/100))))
+ return d<=0?0:Math.max(1,Math.round(d*(1-Math.max(-100,Math.min(75,realm-shred*100-pierce))/100)))
 }
 function shock37(id,power,root){
  return id>=2&&id<=3?Math.round((power+root)*[.15,.30][id-2]):0

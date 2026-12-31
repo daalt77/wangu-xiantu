@@ -50,11 +50,11 @@ test('paired patrols, minibosses and lords scale HP and attack without changing 
   assert.equal(pair.stones,single.stones)
   for(const [k,e] of pair.enemies.entries()){
    const base=single.enemies[k]
-   assert.ok(Math.abs(e.max/base.max-(slot?1.65:2.376))<.015)
+   assert.ok(Math.abs(e.max/base.max-(slot===6&&zone===1&&k===0?1.95:slot===6&&zone>=74&&k===0?1.90:slot?1.65:2.376))<.015)
    assert.equal(e.hp,e.max)
    assert.equal(e.basic,Math.round(base.basic*(slot?1.05:1.26)))
    assert.equal(e.force,base.force)
   }
  }
 })
-test('玉髓礦脈雙人領地王氣血',()=>assert.equal(encounter(24,6,1,true,2,5).enemies[0].max,23747))
+test('玉髓礦脈雙人領地王氣血',()=>assert.equal(encounter(24,6,1,true,2,5).enemies[0].max,125400))

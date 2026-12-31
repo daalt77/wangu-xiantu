@@ -1,13 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {elementHit47} from './elements47.mjs'
 import {monster44,foeRating44,foePower44,foeEvade44,foePierce44,beastSkill44,extraBook44} from './control44.mjs'
 import {foeDefense37} from './rules37.mjs'
 import {grove44} from './path44.mjs'
 import {tick44} from './dot44.mjs'
-test('六維依境界和位置生成，物魔攻防獨立，命中不突破零迴避',()=>{
+test('六維依境界和位置生成，物防八抗獨立，命中不突破零迴避',()=>{
  for(let z=1;z<=112;z++)for(const slot of [0,3,6])for(let i=0;i<6;i++){
   const m=monster44(z,8,slot,false,i,6,'狼')
-  for(const k of ['str','int','def','mdef','agi','dex'])assert.ok(Number.isFinite(m[k])&&m[k]>=0)
+  for(const k of ['str','int','def','allRes47','agi','dex'])assert.ok(Number.isFinite(m[k])&&m[k]>=0)
   assert.equal(m.agi/1000,m.dodge)
   assert.equal(foeEvade44(0,m),0)
   assert.ok(foeEvade44(.5,m)<.5)
@@ -22,15 +23,15 @@ test('雙穿透只作用對應防禦，舊透甲與體魄取高、總和最多10
  assert.equal(foePierce44(false,10,6,75),16)
  assert.equal(foePierce44(true,10,35,75),100)
  const m=monster44(111,10,6,false,0,5,'王')
- const magic=foeRating44(m,false)
- assert.ok(foeDefense37(1000,magic,0,10)>foeDefense37(1000,magic))
- assert.equal(foeDefense37(1000,magic,0,100),1000)
+ const magic=elementHit47(1000,'火',m,{})
+ assert.ok(elementHit47(1000,'火',m,{},10)===magic+100)
+ assert.equal(elementHit47(1000,'火',m,{},m.res47.火),1000)
  const ctx={monster:m,max:1e5,hp:1e5,realm:10,shred:0}
- assert.equal(tick44('fire',{values:[1000]},ctx).damage,foeDefense37(1000,magic))
- assert.equal(tick44('poison',{values:[1000]},ctx).damage,1000)
+ assert.equal(tick44('fire',{values:[1000]},ctx).damage,magic)
+ assert.equal(tick44('poison',{values:[1000]},ctx).damage,710)
 })
 test('焚生木傷只乘一次，耗血與停用條件不變',()=>{
- assert.deepEqual(grove44(10000,10000,8,22.4),{damage:4896,cost:200})
+ assert.deepEqual(grove44(10000,10000,8,22.4),{damage:9547,cost:200})
  assert.equal(grove44(2199,10000,8,100),null)
 })
 test('天外行藏錄與御靈增傷觸發條件',()=>{
@@ -43,7 +44,7 @@ test('天外行藏錄與御靈增傷觸發條件',()=>{
 })
 test('領地王合道六維，護衛與原巡遊不套倍率',()=>{
  const m=monster44(93,8,6,false,0,5,'王')
- assert.deepEqual([m.str,m.int,m.def,m.mdef,m.agi,m.dex],[234,246,348,440,60,80])
+ assert.deepEqual([m.str,m.int,m.def,m.allRes47,m.agi,m.dex],[306,321,467,35,60,80])
  const g=monster44(93,8,6,false,1,5,'護衛')
- assert.deepEqual([g.str,g.int,g.def,g.mdef,g.agi,g.dex],[116,116,160,160,20,32])
+ assert.deepEqual([g.str,g.int,g.def,g.allRes47,g.agi,g.dex],[116,116,160,16,20,32])
 })

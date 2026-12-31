@@ -56,3 +56,13 @@ test('cloud live forge and pets are only granted once per player and exclude idl
  assert.deepEqual(pets,[.02,.08,.2,.04,.08,.1]);assert.deepEqual(mats,[6])
  v.idleForge41=2;x.onlineRewards41(x.data.adventure25,v);x.onlineRewards41(x.data.adventure25,v);assert.deepEqual(mats,[6,2]);assert.equal(pets.length,6)
 })
+test('新手雲端首批、重播及後續勝場依照已領取游標解鎖',()=>{
+ const page=readFileSync(new URL('../index.html',import.meta.url),'utf8')
+ const a={},data={wins:0,adventure25:a},seen=[]
+ const src=page.slice(page.indexOf('if(v.online41){'),page.indexOf('for(const [map,n] of Object.entries(v.progress))'))
+ assert.ok(src.includes('earlyRewards'))
+ const apply=online41=>vm.runInNewContext(src,{data,a,v:{online41},onlineRewards41(a,v){a.online41={...v.online41}},earlyRewards(){seen.push(data.wins)},beginner47(){}})
+ apply({0:5});apply({0:5});apply({0:5,1:1})
+ assert.deepEqual(seen,[1,2,3,4,5,6])
+ assert.equal(data.wins,6)
+})

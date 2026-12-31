@@ -19,10 +19,10 @@ test('physical, spell, cap, guaranteed guard and evasion precedence',()=>{
  assert.equal(roll(.1,true,0,false,1),'完全閃避')
  assert.equal(roll(.1,true,0,true,1),'格擋')
  assert.equal(roll(0,true,20,false,0,{...g,disabled:true}),'')
- assert.equal(foeDefense37(1000,5,.35),939)
+ assert.equal(foeDefense37(1000,5,.35),1300)
 })
 test('a single retaliation consumes barrier, recovers life/mana and preserves companion health',()=>{
- const p={build:{maxHP:500,maxMP:200,guard37:g},hp:475,mp:198,pets:[],shield:30}
+ const p={build:{maxHP:500,maxMP:200,res47:{火:20},guard37:g},hp:475,mp:198,pets:[],shield:30}
  const e={cell:5,hp:500,barrier:40},events=[]
  defend37(e,p,100,()=>.3,ev=>events.push(ev),'焚心咒')
  assert.deepEqual([p.hp,p.mp,p.shield,e.hp,e.barrier,events.length,events[0].hits[0].damage],[485,200,14,370,0,1,130])
@@ -78,7 +78,7 @@ test('counter uses panel DEF, maximum HP and additive bonuses before mitigation'
  for(const [strong,boost,expected] of [[false,false,70],[false,true,105],[true,false,150],[true,true,200]]){
   assert.equal(counter37(100,200,1000,strong,boost),expected)
   for(const name of ['普攻','焚心咒','重擊']){
-   const p={build:{maxHP:1000,maxMP:100,guard37:{...g,boost,strong,hp:0,mp:0}},hp:400,mp:10,pets:[],ward:true}
+   const p={build:{maxHP:1000,maxMP:100,res47:{火:20},guard37:{...g,boost,strong,hp:0,mp:0}},hp:400,mp:10,pets:[],ward:true}
    const e={cell:0,hp:500}
    defend37(e,p,100,()=>.99,()=>{},name)
    assert.deepEqual([p.hp,e.hp],[name==='焚心咒'?384:382,500-expected])

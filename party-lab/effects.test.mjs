@@ -51,8 +51,8 @@ test('24 pets target lowest HP, three basics then a skill, no overkill',()=>{
 test('mixed sources retain poison strengths, burn cap, boss bleed, expiry and stun',()=>{
  const p=actor(),e=enemy(),log=[]
  e.chief=true;e.ice=1
- stack(p.build,e,'poison',rng,0)
- stack({...p.build,rank:2},e,'poison',rng,0)
+ stack(p.build,e,'poison',rng,100)
+ stack({...p.build,rank:2},e,'poison',rng,200)
  stack(p.build,e,'fire',rng,100,9)
  stack(p.build,e,'bleed',rng,0,1,2)
  enemyTurn(e,p,rng,x=>log.push(x.hits[0].damage))
@@ -62,7 +62,7 @@ test('mixed sources retain poison strengths, burn cap, boss bleed, expiry and st
  assert.equal(e.dots.bleed.left,2)
  stack(p.build,e,'fire',rng,1)
  enemyTurn(e,p,rng,()=>{})
- assert.equal(e.dots.poison.left,2)
+ assert.equal(e.dots.poison,undefined)
  assert.equal(e.dots.fire.left,2)
 })
 test('defenders absorb in order, ward counters only once',()=>{
@@ -102,5 +102,16 @@ test('last foe killed by poison settles once before the next attack',()=>{
  const b=step(a,'b',{action:'sync',seq:2},10)
  assert.equal(b.wave,r.wave+1)
  assert.equal(b.events[0].hits[0].damage,1)
+ assert.deepEqual(b.players.map(p=>p.xp),[r.fight.xp,r.fight.xp])
+})
+test('毒傷不等怪物行動且不提前結算，跨同步僅擊殺一次',()=>{
+ const r=room(),e=r.fight.enemies[0]
+ r.fight.enemies=[e];e.hp=1;e.wait=9000;e.now47=r.battleMs
+ for(const p of r.players){p.wait=9000;for(const u of p.pets)u.wait=9000}
+ stack(r.players[0].build,e,'poison',rng,100,1,3,true)
+ const a=step(r,'a',{action:'sync',seq:2},999)
+ assert.equal(a.wave,r.wave)
+ const b=step(JSON.parse(JSON.stringify(a)),'b',{action:'sync',seq:2},1000)
+ assert.equal(b.wave,r.wave+1)
  assert.deepEqual(b.players.map(p=>p.xp),[r.fight.xp,r.fight.xp])
 })

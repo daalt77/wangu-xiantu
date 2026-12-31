@@ -75,11 +75,12 @@ test('a relic originally rolled for the second slot keeps its spirit in the firs
  assert.equal(k.kit31.levels['天風鈴'],5)
  assert.deepEqual(k.ids31,[item.id])
 })
-test('舊金身快照回落45%減傷，保留原始雙防',()=>{
+test('舊金身快照保留物防並將原法術減傷轉換八抗',()=>{
  const doc=fixture('a',{form49:4})
  const g=doc.calculated.guard37={limit:85,base:60,spell:0,physical:55,mdef:229,magical:45,dodge:0,hp:0,mp:0}
  assert.equal(character('a',doc).guard37.physical,45)
- assert.equal(character('a',doc).guard37.mdef,229)
+ assert.equal(character('a',doc).guard37.mdef,undefined)
+ assert.deepEqual(Object.values(character('a',doc).res47),Array(8).fill(45))
  g.magical=46;assert.throws(()=>character('a',doc))
  g.magical=45;g.physical=56;assert.throws(()=>character('a',doc))
  const alt=fixture();alt.calculated.guard37={...g,physical:46};assert.throws(()=>character('a',alt))

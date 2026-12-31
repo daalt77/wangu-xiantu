@@ -19,7 +19,7 @@ export function reference(file) {
  part('function routeIndex101(', 'function pathInfo()'),
  part('function formation()', 'function bossMove()'),
  part('function plan(k)', 'function rename84()'),
- part('function sandRoll41(','function onlineRewards41('),part('function sand30(','\n}')+'}', 'const R=()=>1,recent33=()=>{};',part('function victory28('),part('function units()'),part('function mapXP73('),
+ part('function sandRoll41(','function onlineRewards41('),part('function sand30(','\n}')+'}', 'const R=()=>1,creditLog28=()=>{},recent33=()=>{};',part('function victory28('),part('function units()'),part('function mapXP73('),
  part('function battleXP(', 'function xpSplit('),
  'const replay73=false;',part('function tempoReward39(', 'function strikeKeys79('),
  part('function idleRate()', 'function yields84()'),

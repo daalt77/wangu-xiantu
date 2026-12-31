@@ -52,6 +52,6 @@ test('生命長河 heal capped before payment, no overflow damage at full health
   const x={chargeDiv44:3},order=[];let life=hp
   const io={id:12,hp,max:1000,mp:1,now:0,foes:[{}],rng:()=>.5,alive:()=>true,defense:()=>({guard:0,dodge:0}),atk:300,magic:400,crit:0,mult:1.5,hit:1,element:()=>0,heal:v=>{order.push('heal');life=Math.min(1000,life+v*1000)},pay:v=>{life-=v;order.push(v)},damage:(e,n)=>order.push(n)}
   divineTurn44(x,true,io)
-  assert.deepEqual(order,['heal',200,640]);assert.equal(life,Math.min(1000,hp+500)-200)
+  assert.deepEqual(order,['heal',400,1280]);assert.equal(life,Math.min(1000,hp+500)-400)
  }
 })

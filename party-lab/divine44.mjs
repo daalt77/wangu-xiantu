@@ -5,7 +5,7 @@ export const divine44={}
 for(const [first,names,element,scope,power,counts,details] of [
  [2,'鎮山印 金剛伏魔印 不滅金身','土','全體',[160,220,300],null,['防禦80%附傷、護盾10%、格擋+10% 6秒','防禦150%附傷、護盾15%、格擋+15%與反擊80%防禦 6秒','防禦250%附傷、護盾25%、格擋+20%與反擊150%防禦 8秒、下次必格擋']],
  [5,'霸泉崩 怒海霸拳 混元開天拳','','單體',[320,450,600],null,['靈力上限20%附傷、易傷10% 6秒','靈力上限35%附傷、易傷15% 6秒、回靈10%','靈力上限50%附傷、易傷20% 6秒、回靈15%、燃燒中毒流血各2層']],
- [10,'生命之泉 生命之河 生命長河','木','全體',[100,150,320],null,Array(3).fill('消耗最大氣血20%，以消耗量計傷，氣血不足保留蓄力')],
+ [10,'生命之泉 生命之河 生命長河','木','全體',[100,150,320],null,[...Array(2).fill('消耗最大氣血20%，以消耗量計傷，氣血不足保留蓄力'),'消耗最大氣血40%，以消耗量計傷']],
  [15,'烈日焚空 大日金烏 焚天滅世','火','全體',[200,280,360],null,['燃燒2層、火傷+15% 6秒','燃燒3層、立即結算1次、火傷+25% 6秒','燃燒4層、立即結算2次、火傷+30% 8秒']],
  [18,'冰火雙生 兩儀輪轉 陰陽逆轉','火','全體',[100,140,180],[2,2,2],['燃燒寒氣各1、爆裂80%','燃燒寒氣各2、爆裂150%、降攻15% 6秒','燃燒寒氣各3、爆裂250%不耗層、降攻20% 6秒、回血10%']],
  [23,'靈泉洗髓 月華聖泉 天降甘霖','水','全體',[120,170,220],null,['全隊治療150%、淨化1、自回靈5%','全隊治療220%、淨化2、自回靈10%、中毒2層','全隊治療300%、淨化、回靈10%、護盾10%、中毒8層']],
@@ -28,7 +28,7 @@ export function divineTurn44(x,basic,io){
  if(!d||!hp)return
  if(basic)x.chargeDiv44=Math.min(4,(x.chargeDiv44||0)+1)
  if(x.chargeDiv44!==4||!foes.some(io.alive))return
- const {first:f,j,name,element,scope,power,times}=d,cost=f===10?Math.ceil(max/5):0
+ const {first:f,j,name,element,scope,power,times}=d,cost=id===12?Math.ceil(max*.4):f===10?Math.ceil(max/5):0
  if(id===38)thunderWard44(x,max,now)
  if(id===12)io.heal(.5)
  else if(hp<=cost)return
@@ -60,7 +60,7 @@ export function divineTurn44(x,basic,io){
  }
  for(const e of struck){
   if(!io.alive(e))continue
-  const add=f===10?0:pathBonus44(id,max,id===7?io.currentMP??mp:mp,io.rank)
+  const add=f===10?0:pathBonus44(id,max,id===7?io.currentMP??mp:mp,io.rank,io.all47)
   if(add)io.damage(e,add,false,true,'')
   if(!io.alive(e))continue
   if(f===5){

@@ -1,3 +1,4 @@
+import {bossRes47,resisted47} from './dot44.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -24,7 +25,7 @@ test('thunder magic and retaliation only',()=>{
  const c=profile({...sample(0),physique:38,strength:10,magic:100})
  for(const i of [0,2,220]){
   const base=stats({...c,physique:37},arts.get(i)).base
-  assert.equal(stats(c,arts.get(i)).base>base,i===2)
+  assert.equal(stats(c,arts.get(i)).base,base)
  }
  assert.equal(pathFactor44(38,0,'',false),1)
  bodyHit44(38,0,'',{},0,()=>0,{})
@@ -37,7 +38,7 @@ test('shatter lasts six seconds and sword crit respects phase ward',()=>{
  bodyHit44(33,2,'雷',e,123,()=>0,{dot(){},layers:()=>0})
  assert.equal(e.break29,6123)
  const r={battleMs:123,fight:{boss:{lord:true,traits:[25]},enemies:[e]}}
- assert.equal(incoming(r,e,100,{build:{physique:43}},arts.get(220),()=>0,[],true),20)
+ const pts=bossRes47(r.fight.boss,true,123);assert.equal(pts,80);assert.equal(incoming(r,e,resisted47(100,pts,0,1,1,false),{build:{physique:43}},arts.get(220),()=>0,[],true),25)
 })
 test('49 profiles in isolated one and two player rooms',()=>{
  for(let physique=0;physique<49;physique++)for(const n of [1,2]){
@@ -71,14 +72,14 @@ test('寒氣 does not stack the bonus or persist after expiry',()=>{
  assert.equal(shock37(4,90,10),0)
  assert.equal(pathBonus44(7,1000,100000),300000)
 })
-test('純陽每次攻擊命中回1.5%，多段、群攻不疊加，未命中不回',()=>{
+test('純陽每次攻擊命中回2%，多段、群攻不疊加，未命中不回',()=>{
  const p={build:profile({...sample(0),physique:17,maxHP:10000,maxMP:1000,companions:[]})}
  reset(p);p.hp=5000
  const foes=[0,1].map(cell=>({cell,hp:10000,max:10000}))
  after(p,arts.get(0),foes,[],()=>0)
  assert.equal(p.hp,5000)
  after(p,arts.get(0),foes,[{cell:0},{cell:0},{cell:1}],()=>0)
- assert.equal(p.hp,5150)
+ assert.equal(p.hp,5200)
 })
 test('純陰主動溢療1000%，零溢出無追傷',()=>{
  const p={build:profile({...sample(0),physique:25,maxHP:10000,maxMP:1000,companions:[]})}
