@@ -1,5 +1,9 @@
 # 萬古仙途｜01 主程式交接
 
+## 2.0.46 Build 186 發版紀錄（2026-12-31）
+
+[PR #41](https://github.com/daalt77/wangu-xiantu/pull/41) 合併 0e608e1，本節取代下方測試狀態。正式入口核對 Build 186、Worker 2.0.46-team1。
+
 ## 2.0.46 Build 186 地圖美術（測試）
 
 發布時將 realms46.webp 和入口一併部署。
