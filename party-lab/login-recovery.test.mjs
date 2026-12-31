@@ -116,3 +116,34 @@ test('same revision, different commits, visibly higher cloud totals: auto backup
  assert.equal(store.get(k+'.auto24'),raw)
  assert.equal(JSON.parse(store.get(k)).xp,26360)
 })
+function migration49(ctx){
+ vm.runInNewContext(part('const oldMaps48=','function miniBossD(')+';this.ids=oldMaps48',ctx)
+}
+test('mixed routes: 113 clear counts, partial passes, immutable inputs and genuine rollback',()=>{
+ const {ctx,cloud}=setup();migration49(ctx)
+ const decline=e=>e.code==='progress-regression'
+ for(let n=0;n<=112;n++)for(let step=0;step<=5;step++){
+  const old={...cloud,crowns:ctx.ids.slice(0,n),passes74:n<112?{[ctx.ids[n]]:step}:{},highest248:n+1}
+  const next=structuredClone(old);ctx.migrate48(next)
+  const before=JSON.stringify([old,next])
+  ctx.noRollback(next,old);ctx.noRollback(old,next)
+  assert.equal(JSON.stringify([old,next]),before)
+  if(n)assert.throws(()=>ctx.noRollback({...next,crowns:next.crowns.slice(1)},old),decline)
+  if(n<112&&step)assert.throws(()=>ctx.noRollback({...next,passes74:{...next.passes74,[n]:step-1}},old),decline)
+ }
+})
+test('login compares migrated memory with old remote and backup without writing the slot',async()=>{
+ const {ctx,store,cloud}=setup();migration49(ctx)
+ const k='wangu_xiantu_v2.g248.A.ink2'
+ Object.assign(cloud,{moves:[],crowns:ctx.ids.slice(0,25),passes74:{[ctx.ids[25]]:4}})
+ const raw=JSON.stringify(cloud);store.set(k,raw);store.set(k+'.bak',raw)
+ const data=structuredClone(cloud);ctx.migrate48(data)
+ Object.assign(ctx,{data,joining:false,roomId:()=>'',scope:'A',expectedSave:raw,sessionStorage:{getItem(){},setItem(){},removeItem(){}},loginSlot:()=>{ctx.opened=true},active25:()=>false,fieldActive:()=>false,ended:()=>false,socialPulse33(){},remote:{state:raw,revision:5,roomId:''},$:()=>null})
+ vm.runInNewContext(part(' function validateSave(',' function noRollback(')+part(' async function enter(u,read)',' function setting()'),ctx)
+ await ctx.enter({uid:'A',providerData:[{providerId:'google.com'}]},async(name,fn)=>{assert.notEqual(name,'重新載入角色');return fn()})
+ assert.equal(ctx.opened,true);assert.equal(store.get(k),raw);assert.equal(store.get(k+'.bak'),raw)
+ const a={...data,highest248:1,room248:'123456',claim248:{key:'x',forgeTick:5,xp:11}}
+ const b={...cloud,highest248:1,room248:a.room248,claim248:a.claim248}
+ for(const diff of [{xp:1},{highest248:0}])assert.throws(()=>ctx.noRollback({...a,...diff},b),e=>e.code==='progress-regression')
+ assert.throws(()=>ctx.noRollback({...a,claim248:{...a.claim248,xp:10}},b),e=>e.code==='cursor-regression')
+})

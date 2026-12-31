@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.48</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.49</title><style>
 #foes.hasMiniD{position:relative}
 #foes.hasMiniD::before{content:"";position:absolute;inset:1% 16% 33.6%;background:var(--miniD) center bottom/contain no-repeat;pointer-events:none;z-index:1;filter:drop-shadow(0 4px 4px #080811cc) drop-shadow(0 0 6px #ffc46270);animation:miniBreathD 3.6s ease-in-out infinite;transform-origin:bottom center;transition:opacity .35s}
 #foes.hasMiniD.downMiniD::before{opacity:0}
@@ -1186,6 +1186,17 @@ const Party246=(()=>{
  }
  function noRollback(a,b){
   if(!b?.created)return
+  // Compare different map schemas on copies. Keep the signed-in slot and cloud baseline intact.
+  if(!!a.route48!==!!b.route48){
+   const normalized=d=>{
+    if(d.route48)return d
+    const view={crowns:d.crowns,passes74:d.passes74}
+    check((view.crowns||[]).every(z=>oldMaps48.includes(z))&&Object.entries(view.passes74||{}).every(([z,n])=>oldMaps48.includes(+z)&&Number.isInteger(n)&&n>=0&&n<=5),'舊領地進度需要核對，已保留原檔','progress-regression')
+    migrate48(view)
+    return {...d,crowns:view.crowns,passes74:view.passes74}
+   }
+   a=normalized(a);b=normalized(b)
+  }
   check((a.gearSchema||0)>=(b.gearSchema||0)&&a.xp>=b.xp&&savedRealm(a)>=savedRealm(b)&&
    (b.crowns||[]).every(n=>a.crowns?.includes(n))&&Object.entries(b.passes74||{}).every(([z,n])=>num(a.passes74?.[z])>=n)&&
    (a.highest248||0)>=(b.highest248||0),'發現較高的歷史進度，已保留原檔','progress-regression')
@@ -2910,13 +2921,14 @@ function eraseConfirmed(n){
 }
 
 // Keep this release identifier in sync with release.json when publishing.
-const gameRelease={build:188,version:'2.0.48',title:'雲端戰場'}
+const gameRelease={build:189,version:'2.0.49',title:'雲端戰場'}
 let latestRelease=null,checkingRelease=false,lastReleaseCheck=0
 function releaseNotes(){
  const next=latestRelease
  show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
+ '<h3>2.0.49 ・ 登入修復</h3><p>修正七界換序後核對舊存檔時誤判進度倒退的問題。</p>'+
  '<h3>2.0.48 ・ 七界順行</h3><p>依七界順序推進，原通關數與獎勵保留。調整前期領地王、靈獸、靈石及凝靈砂收益，修正背包顯示。</p>'+
  '<h3>2.0.47 ・ 體魄與抗性</h3><p>劍體直擊吸血5%，劍系道體暴擊額外吸血15%。混元體偷取靈力，生命長河改消耗40%氣血。新增無量靈海經，調整領地王、穿透與獨立毒抗。</p>'+
  '<h3>2.0.46 ・ 戰場同步與裝備比較</h3><p>點冒險上方領地名稱開啟七界山河圖。重連保留戰場畫面，裝備推薦核對實際面板增減。</p>'+
