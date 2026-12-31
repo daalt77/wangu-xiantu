@@ -93,7 +93,9 @@ data.created=true;current=0;document.querySelector('#gate')?.remove();M.hidden=f
  ensure(new Set(low.map(b=>sigText46(b))).size===115&&low.every(b=>passive2(b.id).includes(sigText46(b))),'unique47')
  data.adventure25=null;data.zone=trail[0];data.crowns=[];data.passes74={0:2};data.allRoutes221=true;data.xp=0;data.realmIndex=0;data.realmSchema=11
  ensure(routeOpen(trail[23])&&!routeOpen(trail[24]),'cap47')
- ensure(more().includes('小地圖'),'button47')
+ ensure(more().includes('七界山河圖')&&more().includes('chart46()'),'button47')
+ chart46();ensure(D.querySelectorAll('.big46 .pin46').length===7,'seven worlds')
+ D.querySelector('.top46 button').click();ensure(D.querySelector('.atlas47')?.dataset.zone===String(data.zone),'locate')
  map47()
  ensure(D.querySelectorAll('.stop47').length===6&&D.querySelectorAll('.won47').length===2&&D.querySelectorAll('.atlas47 option').length===112,'map47')
  ensure(D.querySelector('.atlas47').scrollWidth<=D.clientWidth,'width47')

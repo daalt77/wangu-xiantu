@@ -35,11 +35,34 @@ await p.evaluate(()=>{
  remember47({session:'demo',zone:2,pass:5,maxZone47:4})
 })
 await p.locator('#atlas46').click({timeout:3500})
+await p.waitForTimeout(650)
+await p.screenshot({path:"/tmp/world46.png"})
+await p.locator(".sea46 .here46").click({timeout:2000})
+await p.waitForTimeout(650)
+await p.screenshot({path:"/tmp/region46.png"})
+await p.locator(".sea46 .here46").click({timeout:2000})
 await p.evaluate(()=>{
  if(document.querySelectorAll('.trail46 b').length!==6||!document.querySelector('.stop47.now47')?.textContent.includes('領地王'))throw Error('map')
 })
+await p.waitForTimeout(650)
 await p.screenshot({path:'/tmp/atlas46.png'})
 await p.evaluate(()=>{
+ const before=data.zone,seen=new Set()
+ for(let i=0;i<7;i++){
+  chart46(i)
+  const buttons=[...D.querySelectorAll('.pin46')]
+  if(buttons.length!==16)throw Error('count')
+  for(const button of buttons){
+   if(button.scrollWidth>button.clientWidth+1)throw Error('overflow '+button.textContent)
+   button.click()
+   const z=+D.querySelector('.atlas47').dataset.zone
+   if(z>>4!==i||D.querySelectorAll('.stop47').length!==6)throw Error('route')
+   seen.add(z)
+   D.querySelector('.nav46 button').click()
+   if(+D.querySelector('.chart46').dataset.world!==i)throw Error('back')
+  }
+ }
+ if(seen.size!==112||data.zone!==before)throw Error('travel')
  D.close()
  const old={name:'鳳羽衣',q:'史詩',id:'a',instanceId:'a',slot:1,mods:[],v:3}
  const bad={...old,name:'星辰袍',q:'稀有',id:'b',instanceId:'b',v:5}
