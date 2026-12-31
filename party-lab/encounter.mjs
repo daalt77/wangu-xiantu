@@ -17,15 +17,24 @@ export function depth(n,slot){
 }
 const patrolCells=[[],[7],[6,8],[7,3,5],[6,8,3,5],[6,7,3,5,1],[6,3,5,1,7,8],[6,3,5,1,7,8,0]]
 // zone is always a 1-based route number. slot 0 = patrol, 1..5 = pass, 6 = lord.
+export function novice47(z){return z<=14?([.50,.66,.76,.77,.7176][z-1]??(.7176+.2824*(z-5)/9)):1}
+function hp47(z,m){
+ if(z<=14){
+  const single=[1280,2180,3060,3370,3650][z-1]??Math.round(3650*(44000/3650)**((z-5)/9))
+  return Math.round(single*(m===1?1:m+[.30,.345,.39,.38,.48][Math.min(4,z-1)]*Math.min(1,(14-z)/9)))
+ }
+ const ends=[14,24,34,44,54,63,73,83,93,103,112],tops=[44000,76000,115000,194000,318000,560000,1020000,1920000,4800000,7100000,11000000]
+ const i=ends.findIndex(n=>z<=n),lo=i?ends[i-1]+1:1,min=i?tops[i-1]*1.25:12000
+ const hp=Math.round(min*(tops[i]/min)**((z-lo)/(ends[i]-lo)))
+ return Math.round((i>=7&&m!==1?1.90:m)*Math.round(hp*(i>=7?1.15:1)*(i>=8?1.20:1)*(i===8?1.20:1)*(i>=7?1.10:1)))
+}
 export function lordGear44(r){
  const pct=[2,3,4,5,6,8,10,15,20,22,25][r]
- return [{name:'玄武重鎧',stat:'雙防',pct},{name:'長生玉璽',stat:'氣血',pct}]
+ return [{name:'玄武重鎧',stat:'物防與全抗',pct},{name:'長生玉璽',stat:'氣血',pct}]
 }
 export function lordScale44(r){
  // Only territory lords. Realm 8 is 合道. Do not stack another party multiplier.
- const ramp=[0,0,0,0,0,.08,.25,.55,1,1,1][r]||0
- const hp=r<8?(1+5.5*ramp)*(1+[.01,.02,.03,.05,.1,.2,.4,.8][r]):[37,52,80][r-8]
- return [hp*(1+lordGear44(r)[1].pct/100),1+2*ramp]
+ return [1,[1.72,1.68,1.54,1.57,1.52,1.64,1.76,1.75,2.25,2.32,2.4][r]]
 }
 export function encounter(zone,slot,rank,paired,pets,pass,size=6,special41=0){
   const r=realm(zone),[map,name,lord,minis,rite]=route[zone-1]
@@ -56,7 +65,7 @@ export function encounter(zone,slot,rank,paired,pets,pass,size=6,special41=0){
     const early=Math.min(1,d)
     if(chief||elite){
       const pressure=elite?1.05+.10*early:boss?1.15+.30*early:1.10+.20*early
-      max=Math.round(max*pressure*(chief&&boss?lordScale44(r)[0]*1.25*1.033**(zone-1):1))
+      max=chief&&boss?hp47(zone,teamHealth37(paired,true)):Math.round(max*pressure)
     }
     const scale=boss||special41?(k?.54:.94):slot?(k?.62:1.08):.51*6/Math.max(5,size)
     const force=(chief&&boss?lordScale44(r)[1]:1)*(chief?1:difficulty)*scale*(1+.27*d)*(elite?1.2:1)

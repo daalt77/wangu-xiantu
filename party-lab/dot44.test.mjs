@@ -9,7 +9,7 @@ test('offline bundle includes the same rules as the Worker',()=>{
 })
 const ctx={max:1000000,hp:1000000,king:true,realm:0,shred:0,now:0}
 test('full caps, scaling, armor, true damage and aggregate bleed health ceiling',()=>{
- for(const [k,cap,max,n] of [['fire',4,15,10000],['poison',15,30,16350],['bleed',6,20,10800]]){
+ for(const [k,cap,max,n] of [['fire',4,15,10000],['poison',15,30,45000],['bleed',6,20,10800]]){
   const d={values:[]}
   assert.equal(cap44(k,0),cap);assert.equal(cap44(k,100),max)
   add44(d,k,cap,100,value44(k,10000,4,false,0,0),0)
@@ -33,7 +33,7 @@ test('paired bleed keeps each source physical piercing across a JSON restore',()
  for(const physique of [32,0])stack({physique,rank:0},e,'bleed',()=>0,10000)
  const copy=JSON.parse(JSON.stringify(e))
  enemyTurn(copy,{},()=>0,()=>{},()=>{},false,{dot44:a=>context44(a,{traits:[15]},0,0,true)})
- assert.equal(copy.hp,997760);assert.equal(copy.barrier,0)
+ assert.equal(copy.hp,997220);assert.equal(copy.barrier,0)
 })
 test('all 30 traits, cast phases, break, resistance cycle, guards and repeated elements',()=>{
  for(let i=0;i<30;i++)for(const physical of [true,false])for(const broken of [true,false])for(const bypass of [true,false])for(const cast of [null,10,15]){

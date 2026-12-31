@@ -1,5 +1,9 @@
 # 萬古仙途｜01 主程式交接
 
+## 2.0.47 Build 187（2026-12-31）
+
+部署入口 index.html、wifi.html 及分段檔，Worker 2.0.47-team1，協定不變。隔離測試通過，部署狀態依 GitHub 與 Worker 核對。
+
 ## 2.0.46 Build 186 發版紀錄（2026-12-31）
 
 [PR #41](https://github.com/daalt77/wangu-xiantu/pull/41) 合併 0e608e1，本節取代下方測試狀態。正式入口核對 Build 186、Worker 2.0.46-team1。

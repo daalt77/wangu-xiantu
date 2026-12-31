@@ -1,3 +1,4 @@
+import {leechHit47} from './elements47.mjs'
 import {trigger47,ward46,board46,controlled46,venomBurst46} from './path44.mjs'
 import {clampHeal,low46} from './battle-effects.mjs?pets=1'
 import {addVolt44} from './control44.mjs'
@@ -48,7 +49,7 @@ export function speed(c) {
 }
 export const interval=c=>Math.max(1,Math.round(2070/speed(c)))
 export function reset(p){
-  p.hp=p.build.maxHP;p.mp=p.build.maxMP;p.pos=0;p.swings=0;p.fast=false;p.aura=0
+  p.siphon47=[];p.carry47=0;p.hp=p.build.maxHP;p.mp=p.build.maxMP;p.pos=0;p.swings=0;p.fast=false;p.aura=0
   p.stepGuard46=p.guarded46=false;p.saved46=p.purge46=false;p.moves46=0;delete p.toxic46;delete p.renew46
   if(p.build.spring46)ward46(p,p.build.maxHP,0)
   p.fan45=p.gold45=0;p.windEnd44=0;p.burnLog44=[];p.grovePaused44=false;p.thunder44=p.thunderEnd44=0;p.chargeDiv44=0;p.gifts44={};p.evadeDiv44=p.forceDiv44=p.repeatDiv44=false
@@ -91,7 +92,7 @@ export function stats(c,a){
   const card=path44(c.physique),baseAtk=c.attack+(c.gear?.attack||0)
   const projected=id?c.rates42?.[id]?.attack44:null
   const attack=projected!=null?projected+(c.swiftDelta||0):(card.convert&&id&&effects[id]?.[0]==='雷'&&(bone||!/劍|刀|拳|掌|暗器|弓|鎚|槍/.test(school40(c,a)))?
-   baseAtk+Math.max(0,Math.round(1.6*((c.magic||0)-(c.strength||0)))):baseAtk)
+   baseAtk:baseAtk)
   const extra=id&&projected==null?(c.gear?.mods?.legacyArt30||0):0
   const base=!id?46+attack:scope==='單體'?power+attack+extra:
     (46+attack+power+extra)*(['全體','全體轉單體'].includes(scope)?.52:.72)
@@ -134,12 +135,12 @@ function act40(p,party,enemies,rand,mitigate,a){
   if(id&&school40(c,a)!==a.school)a={...a,school:school40(c,a)}
   const kit=c.kit31,s=p.spirit31??={}
   const group37=id&&((c.fist37&&a.school==='拳法')||(c.hidden37&&a.school==='暗器'))
-  const scope=!id&&kit?.levels.佛怒金蓮!=null?'全體':group37||a.scope==='全體'?(c.single30?'全體轉單體':'全體'):a.scope
+  const scope=!id&&kit?.levels.佛怒金蓮!=null?'全體':group37||a.scope==='全體'?(c.single30&&id!==307?'全體轉單體':'全體'):a.scope
   const card=path44(c.physique),gust=gust44(p,p.time29)
   const agi44=Math.round(c.agility*(1+.05*gust)*(1+giftBuff44(p,'agi',p.time29)))
   const physical44=!id||(!(id>=147&&id<219||id>=22&&id<30||id>=252&&id<280)&&/劍|刀|拳|掌|暗器|弓|鎚|槍/.test(a.school))
   // Overflow is shared by every attack; only physical attacks also gain flat AGI.
-  const delta=card.swift?swiftDelta44(c.physique,agi44,c.agility)-(physical44?0:agi44-c.agility):0
+  const delta=card.swift?swiftDelta44(c.physique,agi44,c.agility)-((physical44||effects[id]?.[0]==='風')?0:agi44-c.agility):0
   const powerStats=delta?{...c,attack:c.attack+delta,swiftDelta:delta}:c
   const {base,mult,life,mana,school}=stats(powerStats,group37?{...a,scope}:a)
   const event={id,school,hits:[]}
@@ -153,8 +154,8 @@ function act40(p,party,enemies,rand,mitigate,a){
   const critRate=Math.min(80,(id?card.crit||0:0)+(rates?.crit??kit?.stats.暴擊??0)+(p.eyesUntil37>p.time29?25:0)+(p.pets?.some(u=>u.hp&&u.id===17)?5:0)+100*boost29(p,'crit'))
   const crit=!!(s.crit||(!s.started&&kit?.levels.裂雲長弓>=3)||critRate>0&&rand()*100<critRate)
   if(c.fan45&&id&&effects[id]?.[0]==='風')p.fan45=Math.min(5,(p.fan45||0)+1)
-  const guTargets45=new Set(),sig=trigger47(c.signatures46?.[id],p,p.hp,c.maxHP,p.mp,c.maxMP,p.shield,p.pets?.some(u=>u.hp>0),enemies.filter(e=>e.hp>0).length,enemies.some(e=>e.hp>0&&(e.chief||e.special45))),proc46=new Set()
-  if(c.chess46&&id&&![3,5,7,8,133].includes(id))board46(p,enemies,p.time29||0,Math.max(1,c.attack+(c.gear?.attack||0)+Math.round(1.6*((c.magic||0)-(c.strength||0)))),party.indexOf(p),e=>e.chief||e.special45)
+  const poisonTargets47=new Set(),guTargets45=new Set(),sig=trigger47(c.signatures46?.[id],p,p.hp,c.maxHP,p.mp,c.maxMP,p.shield,p.pets?.some(u=>u.hp>0),enemies.filter(e=>e.hp>0).length,enemies.some(e=>e.hp>0&&(e.chief||e.special45))),proc46=new Set()
+  if(c.chess46&&id&&![3,5,7,8,133].includes(id))board46(p,enemies,p.time29||0,Math.max(1,Math.round((c.attack+(c.gear?.attack||0))*(1+(c.magic||0)/500))),party.indexOf(p),e=>e.chief||e.special45)
   const first=enemies.find(y=>y.hp)
   const ctx={type:'act',attack:![3,8,133].includes(id),basic:!id,el:effects[id]?.[0],group:scope==='全體',crit,mana}
   const target31=e=>({hp:e.hp/e.max,boss:e.chief,weak:e.weak,bleed:e.dots?.bleed?.values.length,poison:e.dots?.poison?.values.length,fire:e.dots?.fire?.values.length,stun:e.ice29>p.time29})
@@ -175,8 +176,8 @@ function act40(p,party,enemies,rand,mitigate,a){
      if(target===p)over42+=excess
     }
   }
-  p.stepGuard46=kind===4||id===13
-  const guarded=party.some(x=>x.hp&&x.stepGuard46)
+  p.stepGuard46=kind===4||id===4||id===13?25:id===29?35:id===21?40:id===5?70:0
+  const guarded=Math.max(0,...party.map(x=>x.hp?Number(x.stepGuard46||0):0))||false
   for(const x of party)x.guarded46=guarded
   p.ward=kind===6
   if(p.guardTurns37>0)p.guardTurns37--
@@ -206,15 +207,20 @@ function act40(p,party,enemies,rand,mitigate,a){
           if(rand()*100<rate){(event.misses42??=[]).push({cell:foe.cell,guard:true});continue}
         }
         if(id===9||kind===13)stack(c,foe,'bleed',rand,raw)
+        if(c.gear?.mods?.dotChance47>0&&rand()*100<c.gear.mods.dotChance47)stack(c,foe,'poison',rand,0,1,3,true)
+        if(id&&c.physique===25&&!poisonTargets47.has(foe)){poisonTargets47.add(foe);foe.poisonLoss47=Math.min(20,(foe.poisonLoss47||0)+5)}
         if(id&&(c.gu45||c.toxin46)&&!guTargets45.has(foe)){guTargets45.add(foe);stack(c,foe,'poison',rand,raw,Number(!!c.gu45)+Number(!!c.toxin46),5,true)}
         const book45=(kind===1&&foe.hp<=foe.max/2?1.5:1)*(c.gu45&&(id===109||effects[id]?.[1]==="中毒")?1.25:1)*(id&&c.river45?1.2:1)*(id&&kind===6&&c.guard37?.strong?1.5:1)*(c.fan45&&(id===247||scatter)?1.12:1)*(c.flame45&&(foe.chief||foe.special45)?1.25:1)
         const rawHit=Math.round((1+(sig.wind||0)/100)*(c.chess46&&controlled46(foe,p.time29)?1.25:1)*(c.awake89?1.25:1)*amount*book45*((rates?.rune44??1)+(foe.hp<=foe.max/2?(rates?.finishRune44||0)/100:0))*beastSkill44(kind,p.pets?.some(u=>u.hp>0))*(rates?.training44??1)*(id?daoFactor42(has42,school,effects[id]?.[0],foe.hp/foe.max,foe.daze||foe.daze29>p.time29,foe.weak,charged44(foe,p.time29)):1)*(kit?bonus31(kit,s,{...ctx,...target31(foe)}):1)*(crit?(rates?.mult??(1.5+(card.burst||0)/100))*(1+boost29(p,'critical')):1)*factor(p,a,foe))
         const pen45=id?manualPen45(has42,school,effects[id]?.[0],foe.hp/foe.max,foe.daze||foe.daze29>p.time29,charged44(foe,p.time29)):null
         if(pen45&&sig.pierce){pen45.phys+=sig.pierce;pen45.magic+=sig.pierce}
-        const hit44=mitigate?mitigate(foe,rawHit,p,pen45?{...a,pen45}:a,event.hits,crit):rawHit
+        const hit44=mitigate?mitigate(foe,rawHit,p,{...a,pen45,main47:true},event.hits,crit):rawHit
         if(id)manualEcho45(has42,foe,school,crit,p.time29,foe.chief||foe.special45)
         const damage=absorb(foe,hit44)
+        if(c.physique===7&&p.hp>0)p.mp=Math.min(c.maxMP,p.mp+Math.floor(Math.min(foe.hp,damage)/2))
         foe.hp-=damage
+        leechHit47(p,p.hp,c.maxHP,damage,c.physique,id?effects[id]?.[0]:c.gear?.element,(id?school:c.weapon)==='劍法',crit,c.leech47,c.blood47)
+
         const burst44=id===11&&foe.hp&&charged44(foe,p.time29)
         if(burst44){
           const burst=discharge44(foe,p.time29,c.attack+(c.gear?.attack||0))
@@ -233,7 +239,7 @@ function act40(p,party,enemies,rand,mitigate,a){
         }
         if(c.toxin46&&foe.hp&&foe.full46!=null){
           delete foe.full46
-          const burst=Math.min(foe.hp,venomBurst46(foe,foe.dots?.poison,p.time29||0))
+          const burst=Math.min(foe.hp,venomBurst46(foe,foe.dots?.poison,p.time29||0,mitigate?.dot44?.(foe)))
           if(burst){foe.hp-=burst;event.hits.push({cell:foe.cell,damage:burst,spirit31:'毒爆'})}
         }
         if(repeatDiv&&foe.hp){

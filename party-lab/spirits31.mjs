@@ -34,7 +34,7 @@ const book31=new Map(`雷獄神劍 暴擊 8/10/12 暴20落雷 暴20感電 暴20�
 千影飛針 招式 8/12/16 普飛針 針暴擊 普3六針
 鳴雷甲 格擋 4/6/8 格落雷 格感電 格連鎖
 血焰衣 氣血 8/12/16 受20點燃 燃虛弱 危護盾
-寒潮鎧 魔防 12/16/20 受寒氣 寒冰緩 受4護盾
+寒潮鎧 全抗 12/16/20 受寒氣 寒冰緩 受4護盾
 孤雲袍 閃避 4/6/8 閃回春 閃回靈 閃2淨化
 山岳甲 物防 12/18/25 格護盾 盾減傷 格反擊
 夜星衣 異抗 10/15/20 受淨化 受蓄勢 受5護體
@@ -67,7 +67,7 @@ const book31=new Map(`雷獄神劍 暴擊 8/10/12 暴20落雷 暴20感電 暴20�
 滄海戒 節靈 5/8/12 招回靈 盈蓄勢 招5免耗
 飛羽戒 攻速 5/8/12 普10追擊 追蓄力 追三刺
 龍骨戒 物攻 8/12/16 普穿透 普破防 弱追擊
-星塵戒 魔攻 8/12/16 暴回靈 暴易傷 暴星爆
+星塵戒 全元素 8/12/16 暴回靈 暴易傷 暴星爆
 冰魄戒 水 10/15/20 暴寒氣 寒蓄勢 暴冰爆
 焚心戒 流血增傷 15/25/35 暴流血 血增層 血斬擊
 青藤戒 回復 10/15/20 招護盾 盾減傷 危援護
@@ -97,8 +97,7 @@ function kit31(items){
   if(book31.has(name))levels[name]=Math.max(levels[name]||0,spiritLevel(a))
  }
  for(const [name,n] of Object.entries(levels)){
-  const {key,values,moves}=book31.get(name)
-  stats[key]=(stats[key]||0)+values[Math.min(2,n)]
+  const {moves}=book31.get(name)
   moves.slice(0,Math.max(0,n-2)).forEach(move=>list.push([name,move]))
  }
  return {levels,stats,list}
@@ -116,9 +115,9 @@ function cap31(k,key){
 }
 function bonus31(k,s,x){
  const v=t=>k.stats[t]||0
- return 1+((x.basic?v('普攻')+v('全體普攻'):v('招式'))+(x.el?v(x.el)+v('屬性')+v('魔攻'):v('物攻')+v('力量'))+
+ return 1+Math.min(45,.7*((x.basic?v('普攻')+v('全體普攻'):v('招式'))+(x.el?v(x.el)+v('屬性'):v('物攻')+v('力量'))+
  v(x.group?'群攻':'單體')+(x.hp>.8?v('高血增傷'):x.hp<.5?v('殘血增傷'):0)+(x.boss?v('首領'):0)+(x.weak?v('易傷增傷'):0)+(x.bleed?v('流血增傷'):0)+(x.crit?v('暴傷'):0)+
- (s.power||0)+(s.pierce||0)+v('破擋'))/100
+ (s.power||0)+(s.pierce||0)+v('破擋')))/100
 }
 // A single pass per owner event. Secondary hits never create another action.
 function pulse31(k,s,x,rng){
@@ -147,7 +146,7 @@ function pulse31(k,s,x,rng){
   const count=[x.stun,x.weak,x.fire,x.bleed,x.poison].filter(Boolean).length
   if(count)add('異');if(count>=3)add('咒')
   out.hp+=v('行動回血');out.leech=v('吸血')
-  if(x.basic&&v('蓄力')&&rng()*100<v('蓄力'))out.charge++
+  if(x.basic&&v('蓄力')&&rng()*100<v('蓄力')&&!(s.ready47蓄力>x.now)){out.charge++;if(x.now!=null)s.ready47蓄力=x.now+2000}
  }else if(hurt){
   add('受');if(x.low&&!s.half){s.half=true;add('半')}
   if(x.dead&&!s.saved)add('死')
@@ -159,6 +158,11 @@ function pulse31(k,s,x,rng){
   if(n>=10&&n!==18){if(rng()*100>=n)continue}
   else if(n){const id=name+m;s[id]=(s[id]||0)+1;if(s[id]%n)continue}
   if(e==='殺爆'&&!x.kill)continue
+  if(x.now!=null&&(e==='加速'||e==='穿透'||e==='蓄力')){
+   const cd='ready47'+e
+   if(s[cd]>x.now)continue
+   s[cd]=x.now+(e==='加速'?5000:e==='穿透'?3000:2000)
+  }
   const next={地震:'震',免耗:'免',追刺:'刺',飛針:'針',冰刺:'冰',追擊:'追',落雷:'幡',點燃:'燈',群療:'珠',群緩:'鐘',朱雀:'雀',星擊:'星',星隕:'隕'}[e]
   if(next)tags.add(name+next)
   const visual=/雷/.test(e)?'雷':/炎|火|朱雀|殺爆/.test(e)?'火':/冰/.test(e)?'冰':/風/.test(e)?'風':/毒/.test(e)?'毒':/震/.test(e)?'土':/星|虛空|咒/.test(e)?'星':'金'
@@ -196,6 +200,7 @@ function pulse31(k,s,x,rng){
   if(s.shieldReady31>x.now)out.shield=0
   else s.shieldReady31=x.now+3000
  }
+ for(const key of ['hp','leech','shield','groupShield','ally','groupHP','revive'])if(out[key])out[key]*=.9
  return out
 }
 function effects31(out,foes,first,amount,damage,dot,clock,dazeTurns=3){
@@ -216,7 +221,7 @@ function effects31(out,foes,first,amount,damage,dot,clock,dazeTurns=3){
   }
  }
  for(const e of live){
-  const value=Math.round(amount*(out.all+(e===main?out.one:0))/100)
+  const value=Math.round(.7*.85*amount*(out.all+(e===main?out.one:0))/100)
   if(value>0)damage(e,value,(e===main&&out.single31)||out.area31||"金")
  }
 }

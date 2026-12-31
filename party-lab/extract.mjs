@@ -34,7 +34,7 @@ export function original(path){
  let data={boneLevels:[]}
  prepareVolumes();initExtraBones()
  const all=[],effects={}
- for(let id=0;id<=306;id++){
+ for(let id=0;id<=307;id++){
   if([5,7].includes(id)||id>=234&&id<=246||id>=252&&id<280)continue
   const a=id>=30?combatArt(id):null,body=id>=22?boneArts[id-22]:bloodArts[id-14]
   const name=a?.move??a?.name??body?.[0]??skills[id]?.[0]

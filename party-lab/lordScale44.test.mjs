@@ -1,16 +1,21 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {encounter,lordScale44} from './encounter.mjs'
+import {encounter,lordScale44,realm} from './encounter.mjs'
 import {arts,stats,sample} from './hero.mjs'
 test('late lord multipliers apply to the chief, not guards or patrols',()=>{
- for(let r=0;r<5;r++)assert.ok(lordScale44(r,r)[0]>1)
- assert.deepEqual(lordScale44(8,8),[37*1.2,3])
- assert.deepEqual(lordScale44(9,8),[63.44,3])
- assert.deepEqual(lordScale44(10,8),[100,3])
+ let prev=0
+ for(let z=1;z<=112;z++){
+  const hp=encounter(z,6,realm(z),false,2,5).enemies[0].max
+  assert.ok(hp>prev)
+  if(z>1&&realm(z-1)!==realm(z))assert.equal(hp,Math.round(prev*1.25*(z===74?1.15*1.1:z===84?1.44:z===94?1/1.2:1)))
+  assert.equal(encounter(z,6,realm(z),true,2,5).enemies[0].max,Math.round(hp*(z>=74?1.90:1.65+[.30,.345,.39,.38,.48][Math.min(4,z-1)]*Math.max(0,Math.min(1,(14-z)/9)))))
+  prev=hp
+ }
+ assert.equal(prev,16698000)
  assert.deepEqual(lordScale44(10,0),lordScale44(10,8))
  for(const n of [93,103,112]){
   const a=encounter(n,6,8,false,2,5),b=encounter(n,6,8,true,2,5)
-  assert.ok(Math.abs(b.enemies[0].max/a.enemies[0].max-1.65)<.002)
+  assert.ok(Math.abs(b.enemies[0].max/a.enemies[0].max-1.90)<.002)
   assert.ok(Math.abs(b.enemies[0].basic/a.enemies[0].basic-1.05)<.002)
   for(let rank=0;rank<=10;rank++)assert.deepEqual(a.enemies,encounter(n,6,rank,false,2,5).enemies)
   for(let i=0;i<6;i++)assert.deepEqual(encounter(n,i,7,false,2,0).enemies,encounter(n,i,8,false,2,0).enemies)
@@ -55,7 +60,7 @@ test('體擊術每5000毫秒全體結算一次，重連保留剩餘時間，死�
  const strikes=()=>r.events.filter(e=>e.name==='體擊術')
  assert.equal(strikes().length,1)
  assert.equal(strikes()[0].hits.length,r.fight.enemies.length)
- assert.ok(strikes()[0].hits.every(x=>x.damage>0&&x.damage<=500))
+ assert.ok(strikes()[0].hits.every(x=>x.damage>0&&x.damage<=600))
  advance(r,10000)
  assert.equal(strikes().length,2)
  r.players[0].hp=0
@@ -71,4 +76,14 @@ test('神行動態身法補入物理快照一次，保留攻速溢出',()=>{
  const c=sample(0),a=arts.get(2)
  const v={...c,rates42:{2:{attack44:500}}}
  assert.equal(stats({...v,swiftDelta:100},a).base-stats(v,a).base,100)
+})
+import {novice47} from './encounter.mjs'
+test('novice lord curve returns to standard at 14',()=>{
+ for(let z=1;z<=112;z++){
+  if(z<=5)assert.equal(encounter(z,6,0,false,1,5).enemies[0].max,[1280,2180,3060,3370,3650][z-1])
+  assert.ok(novice47(z)<=1&&novice47(z)>0)
+  if(z>1&&z!==5)assert.ok(novice47(z)>=novice47(z-1))
+  if(z===5)assert.equal(novice47(z),.7176)
+  if(z>=14)assert.equal(novice47(z),1)
+ }
 })

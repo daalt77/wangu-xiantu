@@ -4,15 +4,15 @@ import {divineTurn44,giftBuff44} from './divine44.mjs'
 import {defend37} from './battle-effects.mjs'
 import {path44} from './path44.mjs'
 test('道體神行百變 trades speed for temporary dodge above capped base',()=>{
- const p={chargeDiv44:3,build:{physique:30,agility:760,guard37:{dodge:.6,base:0,limit:75,physical:0,magical:0},maxHP:1000,attack:10},pets:[],hp:1000,time29:100}
+ const p={chargeDiv44:3,build:{physique:30,agility:760,guard37:{dodge:.75,base:0,limit:75,physical:0,magical:0},maxHP:1000,attack:10},pets:[],hp:1000,time29:100}
  const e={hp:5000,max:5000}
  divineTurn44(p,true,{id:30,now:100,foes:[e],rng:()=>.5,hp:1000,max:1000,mp:100,atk:10,magic:10,def:10,hit:1,crit:0,mult:1.5,alive:()=>true,defense:()=>({dodge:0,guard:0}),element:()=>0,damage:()=>{}})
  assert.equal(giftBuff44(p,'speed',8099),.1)
  assert.equal(giftBuff44(p,'windDodge',8099),.1)
  assert.equal(giftBuff44(p,'windDodge',8100),0)
- defend37(e,p,100,()=>.65,()=>{})
+ defend37(e,p,100,()=>.80,()=>{})
  assert.equal(p.hp,1000)
- p.time29=8100;defend37(e,p,100,()=>.65,()=>{})
+ p.time29=8100;defend37(e,p,100,()=>.80,()=>{})
  assert.ok(p.hp<1000)
 })
 test('six-stat bonus is limited to 太極體',()=>{

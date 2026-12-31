@@ -55,7 +55,7 @@ test('毒經每招每敵必疊一次，離火僅對首領追加倍率',()=>{
   stack({gu45:true,flame45:true,rank:0},t,key,()=>0,800,1,3,true)
   return t.dots[key].values[0]
  }
- assert.equal(dot('poison'),138);assert.equal(dot('fire'),300);assert.equal(dot('fire',true),375)
+ assert.equal(dot('poison'),300);assert.equal(dot('fire'),300);assert.equal(dot('fire',true),375)
  assert.ok(Math.abs(cast(291,{flame45:true},{...foe(),chief:true})/cast(291)-1.25)<.01)
 })
 
@@ -120,8 +120,8 @@ test('雙人棋局第三次施招，王三秒與普通六秒，暫停後精確�
   p.swings=3;act(p,r.players,es,()=>.1)
   assert.equal(!!es[0].board46,n===3)
  }
- const stats={def:100,mdef:200,dodge:.12}
- assert.equal(boardStats46(es[1],stats,1).mdef,160)
+ const stats={def:100,res47:{木:35},dodge:.12}
+ assert.equal(boardStats46(es[1],stats,1).res47.木,25)
  assert.equal(boardStats46(es[1],stats,1).def,80)
  assert.ok(Math.abs(boardStats46(es[1],stats,1).dodge-.02)<1e-6)
  const before=es.map(e=>e.hp)

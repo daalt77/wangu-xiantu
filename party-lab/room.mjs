@@ -1,10 +1,13 @@
+import {leechTime47,elementHit47} from './elements47.mjs'
+import {novice47} from './encounter.mjs'
 import {venomBurst46,boardStats46,resolve46,ward46} from './path44.mjs'
+import {effects as effects47} from './catalog.mjs'
 import {divineShield45,bodyStrike44,grove44,wardLeft44,fireHeal44} from './path44.mjs'
 import {divineTurn44,giftBuff44,giftSpeed44} from './divine44.mjs'
 import {clampHeal,low46,stack,absorb} from './battle-effects.mjs?pets=1'
 import {path44,gust44,swiftDelta44,thunderWard44} from './path44.mjs'
 import {monster44,foeRating44,foePierce44,charged44,drain44,hard44,resistance44,speed44,shred44} from './control44.mjs'
-import {context44,tick44} from './dot44.mjs'
+import {pulsePoison47,context44,tick44,bossRes47} from './dot44.mjs'
 import {foeDefense37} from './rules37.mjs'
 import {teamPeriod33} from './encounter.mjs'
 import {incoming,chiefState,chiefTurn,checkPhase,field,reply,cancel,intervalBoss44} from './bosses.mjs'
@@ -136,7 +139,7 @@ function attack(r) {
     for(const e of enemies)if(e.full46!=null){
       const owner=e.full46
       delete e.full46
-      const damage=Math.min(e.hp,venomBurst46(e,e.dots?.poison,r.battleMs))
+      const damage=Math.min(e.hp,venomBurst46(e,e.dots?.poison,r.battleMs,mitigate.dot44(e)))
       if(damage>0){
         e.hp-=damage
         r.events.push({actor:owner,serial:++r.serial,wave:r.wave,name:'毒爆',counter:true,hits:[{cell:e.cell,damage,spirit31:'毒爆'}]})
@@ -153,6 +156,7 @@ function attack(r) {
   }
   const b=r.fight.boss,chief=enemies[0]
   const mitigate=(e,d,p,a,hits,crit=false)=>{
+
    const now=r.battleMs
    const raw=Math.round(d*(1+Math.max(e.weak?.2:0,e.vulnDiv44>now?e.vulnPct44:0)+charged44(e,now)*.05)*(e.ice29>now&&e.frost29>now?1.3:1))
    const shred=shred44(e,e===chief?b:null,now)
@@ -160,11 +164,14 @@ function attack(r) {
    const cut=physical?path44(p?.build.physique).pierce||0:0
    const gear=a&&!a.secondary44&&!a.pet44?(a.divine44?p?.build.other40:p?.build.gear?.mods):null
    const pen=Math.min(100,(a?.pen45?.[physical?"phys":"magic"]||0)+foePierce44(physical,gear?.pierce,gear?.[physical?'physPen':'magicPen'],cut))
-   const adjusted=foeDefense37(raw,foeRating44(defense(e),physical),shred,pen)
+   const el=(a?.element??(!a||a.secondary44?'':a.id?effects47[a.id]?.[0]:p?.build.gear?.element))||(!physical?'空間':'')
+   const phys47=a?.main47&&p?.build.physique===4?Math.round(raw*(1+Math.max(0,p.build.root||0)/2000)):raw
+   const stats47=defense(e),bonus47=e===chief&&b?.lord?bossRes47(b,!el,now,enemies.slice(1).filter(x=>x.hp).length,el):0
+   const adjusted=el?elementHit47(raw,el,{res47:{[el]:(stats47.res47[el]||0)+bonus47}},e,gear?Math.min(100,(a.pen45?.magic||0)+(gear.magicPen||0)+(gear.pierce||0)):0,(p?.build.ele47||0)+(el==='土'&&p?.build.physique===4?(p.build.root||0)/10:0)):foeDefense37(phys47,foeRating44(stats47,true)+bonus47,shred,pen)
    return incoming(r,e,adjusted,p,a,rand,hits,crit)
   }
   mitigate.phase44=()=>checkPhase(r)
-  mitigate.dot44=e=>({...context44(e,e===chief&&b?.lord?b:null,r.battleMs,r.fight.realm,!!(e.chief||e===chief&&r.fight.special41)),monster:defense(e)})
+  mitigate.dot44=e=>({...context44(e,e===chief&&b?.lord?b:null,r.battleMs,r.fight.realm,!!(e.chief||e===chief&&r.fight.special41)),monster:defense(e),guards47:enemies.slice(1).filter(x=>x.hp).length,bonus47:e===chief&&b?.lord?bossRes47(b,false,r.battleMs,enemies.slice(1).filter(x=>x.hp).length,"",false):0})
   mitigate.foes=enemies
   mitigate.burn44=d=>{
     if(!d.pureLoss44)return
@@ -178,8 +185,16 @@ function attack(r) {
   }
   mitigate.slot44=p=>r.players.indexOf(p)
   const defense=e=>boardStats46(e,monster44(r.zone,r.fight.realm,slot,r.fight.special41,enemies.indexOf(e),enemies.length,e.title),r.battleMs)
-  mitigate.monster=defense
+  mitigate.monster=defense;mitigate.novice=slot===6?novice47(r.zone):1
   mitigate.petAgi44=p=>Math.round((p.build.agility||0)*(1+.05*gust44(p,r.battleMs))*(1+giftBuff44(p,'agi',r.battleMs)))
+  for(const e of enemies){
+   e.now47=r.battleMs
+   const dot=e.dots?.poison
+   if(!e.hp||!dot?.next47?.includes(r.battleMs))continue
+   const damage=pulsePoison47(dot,r.battleMs,mitigate.dot44(e))
+   if(!dot.values.length)delete e.dots.poison
+   if(damage){e.hp-=damage;emit({dot:'poison',hits:[{cell:e.cell,damage}]},null);checkPhase(r)}
+  }
   mitigate.guard42=e=>defense(e).guard
   mitigate.evasion44=e=>defense(e).dodge
   for(const p of r.players){
@@ -197,7 +212,7 @@ function attack(r) {
     for(const [index,p] of r.players.entries()){
       if(!p.hp||p.build.physique!==4)continue
       const g=p.build.guard37
-      const raw=bodyStrike44(g?.def??102+(p.build.root||0),g?.mdef??65+(p.build.magic||0)+Math.floor(Math.max(0,102+(p.build.root||0))/10))
+      const raw=bodyStrike44(g?.def??102+(p.build.root||0),g?.def??102+(p.build.root||0))
       const hits=[]
       for(const e of enemies)if(e.hp){
         const damage=absorb(e,mitigate(e,raw,p,{id:1,school:'體擊術',secondary44:true},hits))
@@ -208,14 +223,19 @@ function attack(r) {
   }
   if(r.grove44?.wait===0){
     r.grove44.wait=1000
+    const roots47=r.players.filter(p=>p.hp>0&&p.build.physique===12)
+
+    if(roots47.length)for(const e of enemies)if(e.hp>0)e.woodLoss47=Math.min(30,(e.woodLoss47||0)+2*roots47.length)
     for(const p of r.players){
-      const pulse=p.build.physique===12&&grove44(p.hp,p.build.maxHP,p.build.rank,p.build.wood44,p)
+      const pulse=p.build.physique===12&&grove44(p.hp,p.build.maxHP,p.build.rank,p.build.wood44,p,p.build.groveFire47)
       if(!pulse||!enemies.some(e=>e.hp))continue
       p.hp-=pulse.cost
       const hits=[]
       for(const e of enemies)if(e.hp){
-        const damage=absorb(e,mitigate(e,pulse.damage,p,{id:1,school:'焚生',element:'木',secondary44:true},hits))
+        e.fireLoss48=Math.min(10,(e.fireLoss48||0)+1)
+    const damage=absorb(e,mitigate(e,Math.round(pulse.damage*(1+Math.min(15,e.dots?.poison?.values.length||0)*.02)),p,{id:1,school:'焚生',element:'木',secondary44:true},hits))
         e.hp-=damage;hits.push({cell:e.cell,damage,grove44:true});checkPhase(r)
+        if(e.hp&&rand()<.5)stack(p.build,e,"poison",rand,0,1,3,true)
       }
       emit({name:'長青焚生',hits},r.players.indexOf(p))
     }
@@ -378,10 +398,15 @@ export function advance(r, now) {
     if(r.grove44)actors.push(r.grove44)
     if(r.fight.boss?.lord)actors.push(r.fight.boss)
     const due46=r.fight.enemies.flatMap(e=>e.hp?(e.board46||[]).map(x=>x.end-r.battleMs):[]).filter(n=>n>0)
+    for(const e of r.fight.enemies)if(e.hp)for(const t of e.dots?.poison?.next47||[])if(t>r.battleMs)due46.push(t-r.battleMs)
     const delay=Math.min(remaining,...actors.map(p=>p.wait),...due46)
     valid(Number.isSafeInteger(delay)&&delay>0)
     for(const p of actors)p.wait-=delay
     remaining-=delay
+    for(const p of r.players)if(p.siphon47?.length){
+     const gain=leechTime47(p,p.hp,p.build.maxHP,delay,p.build.physique)
+     if(gain&&p.hp)clampHeal(p,gain)
+    }
     r.battleMs+=delay
     for(const p of r.players)if(p.build.spring46)ward46(p,p.build.maxHP,r.battleMs)
     if(actors.some(p=>!p.wait)||due46.includes(delay))attack(r)
@@ -514,7 +539,7 @@ function castDiv44(r,p,event,rand,mitigate){
  const extra=path44(id).swift?swiftDelta44(id,agi,c.agility):0
  const hits=[],misses42=[],atk=c.attack+(c.gear?.attack||0)+extra,max=c.maxHP,mp=c.maxMP
  const name=divineTurn44(p,event.id===0,{
-  id,now,foes,rng:rand,rank:c.rank,currentMP:p.mp,hp:p.hp,max,mp,atk,magic:Math.max(1,atk+Math.round(1.6*((c.magic||0)-(c.strength||0)))),def:c.guard37?.def??102+(c.root||0),
+  id,now,foes,rng:rand,rank:c.rank,currentMP:p.mp,all47:c.all47,hp:p.hp,max,mp,atk,magic:Math.max(1,Math.round(atk*(1+(c.magic||0)/500))),def:c.guard37?.def??102+(c.root||0),
   hit:(rate.hit??.95)+(rate.reserve44||0)+boost29(p,'aim'),crit:rate.crit??5,mult:(rate.mult??(1.5+(path44(id).burst||0)/100))*(1+boost29(p,'critical')),
   element:el=>((c.other40||c.gear?.mods)?.['e79'+el]||0)/100,alive:e=>e.hp>0,
   defense:e=>({dodge:mitigate.evasion44(e),guard:mitigate.guard42(e)}),miss:(e,guard)=>misses42.push({cell:e.cell,guard}),
@@ -524,6 +549,7 @@ function castDiv44(r,p,event,rand,mitigate){
    if(c.awake89&&!overflow)n=Math.round(n*1.25)
    const a={id:1,school:physical?'拳法':'神通',divine44:true,element,sword44:id>=41&&id<=43}
    const damage=absorb(e,mitigate(e,n,p,a,hits,crit))
+
    e.hp-=damage;hits.push({cell:e.cell,damage,crit});mitigate.phase44()
   },
   team:(j,n)=>{

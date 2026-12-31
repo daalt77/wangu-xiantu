@@ -69,11 +69,12 @@ test('automatic push stops before lord and requires a new command',()=>{
   assert.equal(r.cleared,false)
   assert.throws(()=>send(r,'a','next',120000))
   const fragile=structuredClone(r);for(const p of fragile.players)p.hp=p.build.maxHP=1;const weak=send(fragile,'a','push',120000);let lost=weak;for(let i=13;i<=16;i++)lost=send(lost,'a','sync',i*10000);assert.equal(lost.cleared,false);assert.equal(lost.push,false)
-  for(const p of r.players)p.build.attack=600
+  // Keep the victory path deterministic with the new first lord HP.
+  for(const p of r.players)p.build.attack=3000
   r=send(r,'a','push',120000)
-  for(let i=13;i<=16;i++) r=send(r,'a','sync',i*10000)
+  for(let i=13;i<=32&&!r.cleared;i++) r=send(r,'a','sync',i*10000)
   assert.equal(r.cleared,true)
-  r=send(r,'a','next',160000)
+  r=send(r,'a','next',r.at+1)
   assert.equal(r.zone,2)
   assert.equal(r.pass,0)
 })
