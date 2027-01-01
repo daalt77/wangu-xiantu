@@ -330,3 +330,4 @@ node party-lab/compare-heroes.mjs index.html
 ## 招式重編 303 招・隔離草稿
 
 以 ee98b85（#50）為底整合 #49 的流派及元素拆分。未改 release 版號，禁止當成正式版。39 招在測試分支預設可選，未定正式取得來源。舊編號、裝備識別碼及強化沿用。先跑 node --test party-lab/skills73.test.mjs、node party-lab/compare-heroes.mjs index.html、node party-lab/cloud/check-party.mjs。改動共用規則需同步 index.html 內嵌段及重建 Wi-Fi 包。
+第二輪新增 606 次受控施放，含低血、護盾、控場、異常。52 項測試在本次工作區通過，未驗證完整遠端 CI。舊招的全部連動仍需逐條驗收。

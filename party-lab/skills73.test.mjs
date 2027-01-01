@@ -75,7 +75,7 @@ assert.equal(fire(319).p.shield,1000)
 assert.equal(fire(337).p.shield,1500)
 for(const [i,k,t] of [[319,'riposte',2],[325,'spear',2],[333,'guard',2],[334,'monk',3],[335,'mirror',1],[336,'tai',2],[337,'blast',1],[338,'blade',2]])assert.equal(fire(i).p.s73[k],t)
 for(const [i,pre,change] of [[314,{hp:20000},{}],[325,{},{s73:{evaded:2}}],[339,{},{s73:{blocked:3}}],[341,{},{hp:4000}],[344,{},{hp:4000}]])assert(fire(i,change,pre).z.hits[0].damage>fire(i).z.hits[0].damage,String(i))
-for(const [i,v] of [[324,200],[332,250],[333,500],[342,900]])assert.equal(damage73(i,100,{},10000,10000,200,100,100,2000,false),v)
+for(const [i,v] of [[333,500],[342,900]])assert.equal(damage73(i,100,{},10000,10000,200,100,100,2000,false),v)
 assert.equal(pen73(326,{},'金'),20)
 assert.equal(pen73(0,fire(323).e,'毒素'),10)
 for(const id of [334,335,336,337,338]){
@@ -131,3 +131,50 @@ for(let i=308;i<=346;i++){
 assert.equal(movies.size,39)
 `,scene)
 console.log('old inventory and 39 motion dispatches passed')
+import {wardSplit73,resetShortest73,revivePet73,enemyTick73} from './skills73.mjs'
+assert.deepEqual(wardSplit73(147,100,500),{blocked:90,loss:10})
+assert.deepEqual(wardSplit73(324,100,500),{blocked:200,loss:0})
+assert.deepEqual(wardSplit73(332,100,500),{blocked:250,loss:0})
+assert.deepEqual(wardSplit73(324,100,80),{blocked:80,loss:60})
+const cooldown=[0,4,2,3];assert(resetShortest73(cooldown));assert.deepEqual(cooldown,[0,4,0,3])
+const companion={hp:100,max:100},owner={reviveArmed:true}
+revivePet73(owner,[companion]);assert(!owner.revived)
+companion.hp=0;revivePet73(owner,[companion]);assert.equal(companion.hp,20)
+companion.hp=0;revivePet73(owner,[companion]);assert.equal(companion.hp,0)
+const foe={delay73:'daze',daze:1};let lag=0
+for(const n of [1,0,0]){foe.daze=n;enemyTick73(foe,0,null,f=>lag+=f)}
+assert.equal(lag,.10)
+// Exercise every ID with an injured companion, low target, shield, charge,
+// elemental ailments and opposing controls. A cast alone is insufficient.
+for(const k of Object.keys(rules73)){
+ const i=+k
+ for(const mode of [0,1]){
+  const c=profile({...sample(0),maxHP:20000,maxMP:20000,moves:[i,-1,-1,-1],unlocked:[i],companions:[2,5],physique:4,guard37:{def:250,base:20,physical:30,limit:75},rates42:{[i]:{hit:1.5,crit:mode?80:0}}})
+  const p={build:c},q={build:structuredClone(c)}
+  reset(p);reset(q)
+  for(const u of [p,q]){u.hp=mode?5800:19000;u.mp=16000;u.time29=1000;u.shield=400;u.swings=3;u.s73={blocked:3,evaded:2,previous:0,basics:2};for(const pet of u.pets)pet.hp=Math.round(pet.max/2)}
+  const enemies=[4,1,3,5,7].map(cell=>({hp:mode?22000:100000,max:100000,cell,barrier:mode?40:0,weak:mode,daze:mode,ice:mode,volt44:3,voltEnd44:11000,charge84:2,cold29:3,coldEnd29:11000,dots:Object.fromEntries(['bleed','fire','poison'].map(key=>[key,{values:[15,15,15],left:3,cap:4}]))}))
+  const event=act(p,[p,q],enemies,()=>mode?.12:.55)
+  assert.equal(event.id,i)
+  assert([p.hp,p.mp,p.shield,q.hp,...enemies.map(e=>e.hp)].every(Number.isFinite),String(i))
+  if(![3,8,133].includes(i))assert(enemies.some(x=>x.hp<(mode?22000:100000)),i+' no effective damage')
+  if(i===3||i===133)assert(p.hp>5800||p.pets.some(x=>x.hp>x.max*.51))
+  if(i===8)assert(p.aura>0)
+ }
+}
+console.log('606 additional controlled casts passed')
+const hitProbe=(i,roll,guard=0,hit=1)=>{
+ const p={build:profile({...sample(0),maxMP:5000,maxHP:5000,physique:-1,moves:[i,-1,-1,-1],unlocked:[i],rates42:{[i]:{hit,crit:0}}})}
+ reset(p);p.swings=3
+ const e={cell:4,hp:100000,max:100000}
+ const reduce=Object.assign((e,n)=>n,{evasion44:()=>.35,guard42:()=>guard})
+ return act(p,[p],[e],()=>roll,reduce)
+}
+assert(hitProbe(308,.73).hits.length)
+assert(!hitProbe(311,.73).hits.length)
+assert(hitProbe(324,.99).hits.length)
+assert(!hitProbe(311,.15,40).hits.length)
+assert(hitProbe(314,.15,40).hits.length)
+for(const i of [318,330])assert(!fire(i,{},{},()=>.6).e.stun37)
+const data73=readFileSync(new URL('./skills73.mjs',import.meta.url),'utf8')
+assert(src.includes(data73.replaceAll('export ','')))

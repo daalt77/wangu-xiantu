@@ -1,4 +1,4 @@
-import {enemyTick73,tickArt73,pen73} from './skills73.mjs'
+import {revivePet73,enemyTick73,tickArt73,pen73} from './skills73.mjs'
 import {qi59} from './rules37.mjs'
 import {leechTime47,elementHit47} from './elements47.mjs'
 import {dexBreak52,opposed52,dexAim52} from './rules37.mjs'
@@ -221,6 +221,7 @@ function attack(r) {
   mitigate.evasion44=e=>defense(e).dodge
   for(const p of r.players){
     p.time29=r.battleMs
+    revivePet73(p.s73,p.pets||[])
     const max=p.build.maxHP
     if(p.hp&&p.s73?.sun&&p.hp<max*.2){p.s73.sun=false;p.s73.sunUsed=true;p.fire=0;p.hp+=Math.round(max*.1)}
     if(p.hp)tickArt73(p,r.battleMs,v=>p.hp=Math.min(max,p.hp+Math.round(max*v)),v=>p.shield=(p.shield||0)+Math.round(max*v),()=>{if(p.daze){p.daze=0;return true}})
@@ -357,7 +358,7 @@ function attack(r) {
     r.players[target].absorbed50=0
     enemyTurn(e,r.players[target],rand,event=>emit(event.counter?event:{...event,victim:target},event.counter?target:null),handler,!!handler&&b.cast!==null,mitigate)
     if(!(b&&e===chief&&b.cast!==null)){
-      e.wait=Math.max(1,Math.round(e.wait/speed44(e,r.battleMs)))
+      e.wait=Math.max(1,Math.round(e.wait/speed44(e,r.battleMs)/(e.slow73?1-(e.slowPct73||.15):1)))
       if(!cast44&&e.age>0)e.age--
     }
     burst46()

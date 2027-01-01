@@ -388,7 +388,7 @@ export function incoming(r,e,d,actor,art,rng,hits,crit=false){
  const b=r.fight.boss,now=r.battleMs
  if(!b?.lord||e!==r.fight.enemies[0])return d
  const has=i=>b.traits.includes(i),guards=r.fight.enemies.slice(1).filter(x=>x.hp)
- const physical=!!art&&(!art.id||(!(art.id>=147&&art.id<=218||art.id>=22&&art.id<=29)&&/劍|刀|拳|掌|暗器|弓|鎚|槍/.test(art.school)))
+ const physical=!!art&&(!art.id||(!(art.id>=147&&art.id<=218||art.id>=22&&art.id<=29)&&/劍|刀|拳|掌|暗器|弓|鎚|槍|棍/.test(art.school)))
  const direct=actor&&art&&!art.secondary44&&!art.pet44
  const el=art?.element??(!art||art.secondary44?'':art.id?effects[art.id]?.[0]:actor?.build.gear?.element)
  if((direct||art?.pet44)&&weakHit44(weak44[r.zone-1],el,art?.sword44||(!art?.divine44&&(art?.id?art.school:actor?.build.weapon)==='劍法')))d=Math.round(d*1.3)

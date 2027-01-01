@@ -318,8 +318,7 @@ export function damage73(i,n,s,h,max,def,hp,cap,shield,alone){
  if(i===339&&s.blocked)value+=def*6
  if(i===342)value+=max*.08
  if(i===344)value+=(max-h)*.2
- const bonus=i===324?1:i===332?1.5:0
- return Math.round(value+Math.min(value*bonus,(shield||0)*bonus/(1+bonus)))
+ return Math.round(value)
 }
 export function hit73(i,e,now,rand,dot,volt,daze){
  if(i===309)e.slow73=2,e.slowPct73=.15
@@ -405,7 +404,7 @@ export function artTurn73(i,s,io){
   const fire=layers73(e,'fire'),poison=layers73(e,'poison'),bar=io.bar(e)
   if(e.expose73){a+=e.expose73;e.expose73=0}
   if(i===13&&!first)a+=.20
-  if(i===147&&bar)io.drain(e,Math.min(bar,Math.round(n*.1)))
+  
   if(i===164&&crit){const next=live[live.indexOf(e)+1];if(next)next.expose73=Math.min(.2,(next.expose73||0)+.05)}
   if(i===174)e.lessGuard73=true
   if(i===219)s.critChance=Math.min(12,(s.critChance||0)+4)
@@ -414,7 +413,7 @@ export function artTurn73(i,s,io){
   if(i===171&&s.lastCell===e.cell&&s.run>=2)s.guarantee=true
   
  if(i===11&&shocked(e)&&e===target)a+=.45
-  if(i===17&&bar)flat+=Math.min(bar*.7/1.7,n*.7)
+  
   if(i===21)flat+=def*1.5
   if(i===28)a+=layers73(e,'fire',3)*.35
   if(i===36&&live.length===1)a+=.35
@@ -483,7 +482,7 @@ export function artTurn73(i,s,io){
   if(i===118&&!alive(e)&&next&&(e.ice||e.ice55||e.ice29>now))ice(next,2)
   if(i===124)e.iceEnd73=1
   if(i===126&&!e.chief||i===148)e.noBuff73=i
-  if(i===153&&e.daze)e.delay73='daze'
+  if(i===153)e.delay73='daze'
   if(i===183)e.rootHeal73=true
   if(i===210)e.weakWard73=true
   if(i===214)e.taunt=now+2000
@@ -632,7 +631,7 @@ export function artTurn73(i,s,io){
  if(i===185){const x=low();x.shield(x.max*.06)}
  if(i===186)s.healBlock=3
  if(i===189)team.forEach(x=>{if(clean(x,'bleed'))x.heal(.03*x.max)})
- if(i===191&&!s.revived){const x=team.find(x=>x.pet&&!alive(x));if(x){x.revive();s.revived=true}}
+ if(i===191&&!s.revived){s.reviveArmed=true;revivePet73(s,team.filter(x=>x.pet))}
  if(i===193)shield(Math.min(.06,n*.01)*max)
  if(i===194)team.forEach(x=>{x.state.regen73=now+3000;x.state.pulses73=0})
  if(i===195)s.wardReturn=true
@@ -658,7 +657,7 @@ export function artTurn73(i,s,io){
 export function guardArt73(s,evade,block,loss,absorbed,atk,def,max,now,io){
  if(evade){
   if(s.splitOnDodge){s.split=true;s.splitOnDodge=false}
-  if(s.resetReady&&!s.resetUsed){s.resetUsed=true;s.resetReady=false;s.charge=true}
+  if(s.resetReady&&!s.resetUsed&&io.reset?.()){s.resetUsed=true;s.resetReady=false}
  if(s.evadeArt){const id=s.evadeArt;s.evadeArt=0;io.send(id,atk*({14:.9,22:1,99:.8,305:1})[id])}
   if(s.evadePoison){s.evadePoison=false;io.dot('poison',2)}
   if(s.evadeMana){io.mana(s.evadeMana);s.evadeMana=0}
@@ -716,6 +715,26 @@ export function saveArt73(s,h,d,mp,max,spend){
   s.save=false;s.saved=true;spend(Math.ceil(max*.15));return h-1
  }
  return d
+}
+export function revivePet73(s,pets){
+ if(!s?.reviveArmed||s.revived)return
+ const unit=pets.find(x=>x&&x.hp===0&&x.max>0)
+ if(!unit)return
+ if(unit.revive)unit.revive();else unit.hp=Math.ceil(unit.max*.2)
+ s.revived=true;s.reviveArmed=false
+}
+export function resetShortest73(cds){
+ if(!cds)return false
+ let best=-1
+ for(const k of Object.keys(cds))if(cds[k]>0&&(best===-1||cds[k]<cds[best]))best=k
+ if(best===-1)return false
+ cds[best]=0;return true
+}
+export function wardSplit73(i,n,shield){
+ const bypass=i===147?Math.round(.1*n):0
+ const factor=i===324?2:i===332?2.5:i===17?1.7:1
+ const blocked=Math.min(Math.round((n-bypass)*factor),shield||0)
+ return {blocked,loss:Math.max(0,n-Math.round(blocked/factor))}
 }
 export function blockArt73(e,n){if(e.counterBoost73){e.counterBoost73=false;return Math.round(n*1.3)}return n}
 export function discount73(s,i){return i?Math.max(s?.rebate||0,s?.music&&rules73[i]?.school==='琴法'?.1:0):0}

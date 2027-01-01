@@ -1,4 +1,4 @@
-import {discount73,artTurn73,rules73,turns73,life73,hits73,damage73,hit73,finish73,scale73,pen73} from './skills73.mjs'
+import {wardSplit73,discount73,artTurn73,rules73,turns73,life73,hits73,damage73,hit73,finish73,scale73,pen73} from './skills73.mjs'
 import {daze44} from './control44.mjs'
 import {dexBreak52,opposed52} from './rules37.mjs'
 import {leechHit47} from './elements47.mjs'
@@ -52,7 +52,7 @@ export function speed(c) {
 }
 export const interval=c=>Math.max(1,Math.round(2070/speed(c)))
 export function reset(p){
-  p.s73={};p.regen51=p.drain51=0;p.siphon47=[];p.carry47=0;p.hp=p.build.maxHP;p.mp=p.build.maxMP;p.pos=0;p.swings=0;p.fast=false;p.aura=0
+  p.s73={};p.cooldown73={};p.regen51=p.drain51=0;p.siphon47=[];p.carry47=0;p.hp=p.build.maxHP;p.mp=p.build.maxMP;p.pos=0;p.swings=0;p.fast=false;p.aura=0
   p.stepGuard46=p.guarded46=false;p.saved46=p.purge46=false;p.moves46=0;delete p.toxic46;delete p.renew46
   if(p.build.spring46)ward46(p,p.build.maxHP,0)
   p.fan45=p.gold45=0;p.windEnd44=0;p.burnLog44=[];p.grovePaused44=false;p.thunder44=p.thunderEnd44=0;p.chargeDiv44=0;p.gifts44={};p.evadeDiv44=p.forceDiv44=p.repeatDiv44=false
@@ -183,9 +183,9 @@ function act40(p,party,enemies,rand,mitigate,a){
   p.mp=Math.min(c.maxMP,p.mp-mana+(!id?basicMana(c):0))
   const mpHit44=p.mp,style73=cloudTurn73(id,st,p,c,party,enemies,event,rand,mitigate,mana,()=>over42)
   if(id){
-    p.pos++;p.swings=0
+    p.pos++;p.swings=0;(p.cooldown73??={})[id]=3
     p.fast=rand()<Math.min(.95,(c.haste79||0)/100)||kind===14||id===23
-  }else {p.swings+=st.charge?2:1;st.charge=false}
+  }else {for(const k in p.cooldown73)if(p.cooldown73[k]>0)p.cooldown73[k]--;p.swings+=st.charge?2:1;st.charge=false}
   const spring=c.gear?.mods?.heal||0
   let activeHeal=false
   const heal=(target,value)=>{
@@ -243,7 +243,9 @@ function act40(p,party,enemies,rand,mitigate,a){
         const amount73=damage73(id,style73.power(foe,weakBlock73?rawHit*.15:rawHit,crit,i),st,p.hp,c.maxHP,c.guard37?.def||0,foe.hp,foe.max,foe.barrier,live.length===1)
         const hit44=mitigate?mitigate(foe,amount73,p,{...a,pen45,main47:true},event.hits,crit):amount73
         if(id)manualEcho45(has42,foe,school,crit,p.time29,foe.chief||foe.special45)
-        const damage=absorb(foe,hit44)
+        const split73=wardSplit73(id,hit44,foe.barrier)
+        if(split73.blocked)foe.barrier-=split73.blocked
+        const damage=Math.min(foe.hp,split73.loss)
         if(c.physique===7&&p.hp>0)p.mp=Math.min(c.maxMP,p.mp+Math.floor(Math.min(foe.hp,damage)/2))
         if(id>=308){
           count73++;loss73+=Math.min(foe.hp,damage)
