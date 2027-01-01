@@ -206,7 +206,7 @@ function act40(p,party,enemies,rand,mitigate,a){
   if(id===129)p.guardTurns37=3
   if(id===265||id===254)p[id===265?'blockUntil37':'eyesUntil37']=(p.time29||0)+10000*(1+.05*((c.levels?.[id]||1)-1))
   if(id===8)p.aura=3
-  else if(id===3)style73.cure(135+(c.gear?.mods?.jadeHeal30||0))
+  else if(id===3)style73.cure(Math.round((135+spring+(c.gear?.mods?.jadeHeal30||0))*(1+(kit?.stats.治療||0)/100)*(1+(card.heal||0)/100)*(c.spring46?1.3:1)))
   else if(id===133)heal(p,c.maxHP*.30)
   else {
     // Mirror the independent area status roll in solo before direct damage.

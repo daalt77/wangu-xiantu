@@ -477,7 +477,7 @@ export function artTurn73(i,s,io){
   marks.add(e);loss+=d;if(bleed)bleeders++;if(fire)scorched++
   s.run=s.lastCell===e.cell?Math.min(3,(s.run||0)+1):1;s.lastCell=e.cell
   if(i===67)e.venomSkill73=now+3000
-  if(i===108&&e.daze){e.counter=0;e.sealCounter73=2}
+  if(i===108&&e.daze)e.sealCounter73=2
   if(i===110){e.mist73=now+1000;e.mistN73=3;e.mistDamage73=Math.round(atk*.2)}
   if(i===118&&!alive(e)&&next&&(e.ice||e.ice55||e.ice29>now))ice(next,2)
   if(i===124)e.iceEnd73=1

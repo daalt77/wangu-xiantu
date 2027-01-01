@@ -60,7 +60,8 @@ test('金身鎮岳 guarantees three rounds and clears on a new fight',()=>{
   assert.equal(p.hp,build.maxHP-8*(turn+1))
   act(p,[p],[e],rng)
  }
- assert.equal(events.length,3)
+ assert.equal(events.filter(x=>x.guard37).length,3)
+ assert.equal(events.filter(x=>x.name==='金身鎮岳').length,2)
  defend37(e,p,100,rng,ev=>events.push(ev))
  assert.equal(p.hp,build.maxHP-24-90)
  reset(p);assert.equal(p.guardTurns37,0);assert.equal(p.ward,false)

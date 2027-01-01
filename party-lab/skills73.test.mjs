@@ -182,3 +182,15 @@ import {replyTargets73} from './skills73.mjs'
 const grid=Array.from({length:9},(_,cell)=>({cell,hp:cell?100:0}))
 assert.deepEqual(replyTargets73(104,grid[4],grid).map(x=>x.cell),[1,3,4,5,7])
 assert.deepEqual(replyTargets73(305,grid[7],grid).map(x=>x.cell),[1])
+
+import {artTurn73 as checkMirror53,enemy73 as turnMirror53} from './skills73.mjs'
+test('靈鏡囚魂僅在失神時標記兩回合，保留我方反制',()=>{
+ for(const daze of [0,1]){
+  const e={cell:0,hp:100,max:100,daze,counter:6000}
+  checkMirror53(108,{}, {self:{max:100,mp:100},team:[],foes:[e],now:0}).land(e,5,false,0,0)
+  assert.equal(e.counter,6000)
+  assert.equal(e.sealCounter73||0,daze*2)
+  turnMirror53(e);assert.equal(e.sealCounter73||0,daze)
+  turnMirror53(e);assert.equal(e.sealCounter73||0,0)
+ }
+})
