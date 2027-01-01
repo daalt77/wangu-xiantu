@@ -18724,7 +18724,7 @@ function tile223(a,i){
  let score='—',up=false
  try{
   score=score66(a)
-  if(active)up=improves46(a,slot,active)
+  if(active&&score>score66(active))up=assessGear55(a,slot,active)?.safe
  }catch(error){
   console.warn('背包略過單件裝備評分或推薦',error)
  }
@@ -19533,8 +19533,8 @@ function findGear(i){
  const a=worn(i),unit=[1,3,4,5,6].includes(i)?'%':'',label=gearLabels188[i]
  const options=data.items.map((x,k)=>({x,k})).filter(({x})=>fitsSlot(x,i)&&!equipped(x)).sort((a,b)=>compare63(a.x,b.x))
  const rows=options.map(({x,k})=>{
- const diff=+(value10(x,i)-value10(a,i)).toFixed(2)
- return '<div class="swapRow" style="border-color:'+tint223(x)+'!important">'+btn('<b>'+qualityName71(x)+weaponNote110(x)+'</b><br><small>'+gearName77(x)+' '+xpText94(x)+'・評分 '+score66(x)+'　'+label+' ＋'+value10(x,i)+unit+(a?'　差值 '+(diff>0?'+':'')+diff+unit:'')+'</small><br><b style="color:#ffda84;pointer-events:none">查看明細 ›</b>','heroInspect('+k+')')+(gearTier77(x)>rank()?'<button disabled>需達'+gearName77(x)+'</button>':btn(a?'換上':'穿戴','heroEquip('+k+')','gold'))+'</div>'
+ const diff=+(value10(x,i)-value10(a,i)).toFixed(3),sd=score66(x)-score66(a),review=a?assessGear55(x,i,a):null
+ return '<div class="swapRow" style="border-color:'+tint223(x)+'!important">'+btn('<b>'+qualityName71(x)+weaponNote110(x)+'</b><br><small>'+gearName77(x)+' '+xpText94(x)+'・評分 '+score66(x)+'　'+label+' ＋'+value10(x,i)+unit+(a?'<br>評分差 '+(sd>0?'+':'')+sd+' ・ '+label+' '+(diff>0?'+':'')+diff+(unit?' 個百分點':'')+'<br>'+(review?.note||'暫不可比較'):'')+'</small><br><b style="color:#ffda84;pointer-events:none">查看明細 ›</b>','heroInspect('+k+')')+(gearTier77(x)>rank()?'<button disabled>需達'+gearName77(x)+'</button>':btn(a?'換上':'穿戴','heroEquip('+k+')','gold'))+'</div>'
  }).join('')
  show('<h2>更換'+slotTitle(i)+'</h2>'+(a?'<div class="swapRow" style="border-color:'+tint223(a)+'!important">'+btn('現裝・'+qualityName71(a)+weaponNote110(a)+'<br><small>'+gearName77(a)+' '+xpText94(a)+'・評分 '+score66(a)+'　'+label+' ＋'+value10(a,i)+unit+'</small><br><b style="color:#ffda84;pointer-events:none">查看明細 ›</b>','heroInspect('+data.items.indexOf(a)+')')+btn('卸下','heroEquip(-1)')+'</div>':'<p>尚未穿戴</p>')+'<h3>背包可選・'+options.length+' 件</h3>'+(rows||'<p>背包暫無可替換的'+types[i]+'。</p>'))
 }
@@ -19783,35 +19783,54 @@ function drawXP63(){
 
 }
 function compare63(a,b){return score66(b)-score66(a)||scaled30(b,0)-scaled30(a,0)||grade(b)-grade(a)}
-function improves46(a,i,old=worn(i)){
- if(!old)return true
- if(score66(a)<=score66(old)||gearTier77(a)>rank()||!fitsSlot(a,i)||a.pendingRune||a.repairPending)return false
- const saved=data.worn,base=values30(),xp=mod('xp79')
+function assessGear55(a,i,old=worn(i)){
+ if(!a||!fitsSlot(a,i)||gearTier77(a)>rank()||a.pendingRune||a.repairPending||equipped(a))return null
+ if(!old)return {safe:true,net:0,note:'空欄可穿戴',offer:true}
+ const score=score66(a)-score66(old),main=value10(a,i)-value10(old,i)
+ const saved=data.worn,base=values30(),xp=mod('xp79'),path=path44(id49())
+ let net=0,gain=false,loss=[]
  try{
   data.worn={...saved,[i]:a.id}
-  if(mod('xp79')<xp)return false
-  const after=values30()
-  let gain=false
+  const after=values30(),newXP=mod('xp79')
+  if(after.length!==base.length||!Number.isFinite(newXP-xp))return null
   for(const [k,[key,n,unit,lower]] of base.entries()){
-   if(after[k]?.[0]!==key||!Number.isFinite(n)||!Number.isFinite(after[k][1]))return false
-   const delta=(Number(after[k][1].toFixed(2))-Number(n.toFixed(2)))*(lower?-1:1)
-   if(!Number.isFinite(delta)||delta<0)return false
-   if(delta>0)gain=true
+   if(after[k]?.[0]!==key||!Number.isFinite(n)||!Number.isFinite(after[k][1]))return null
+   const delta=(+after[k][1].toFixed(2)- +n.toFixed(2))*(lower?-1:1)
+   if(!delta)continue
+   if(delta<0)loss.push(key)
+   else gain=true
+   let w=1
+   if(key==='靈力上限'&&path.noGuard||key==='氣血上限'&&path.hpHit||key==='DEF 物防'&&path.guard||key==='暴擊'&&path.sword||key==='閃避'&&path.agi||key.includes('治療')&&path.heal||key.endsWith('系增傷')&&path[key.slice(0,-3)])w=2
+   if(key==='直擊格擋'&&path.noGuard)w=0
+   if(key.endsWith('抗性')&&key!=='物理抗性'&&key!=='毒素抗性')w=.15
+   net+=w*delta/Math.max(Math.abs(n),unit==='%'?25:lower?1:100)
   }
-  return gain
+  if(newXP<xp)loss.push('戰鬥經驗')
  }finally{data.worn=saved}
+ const special=old.q==='傳說'||old.setId!=null||old.skill||old.proc!=null||special78(old)
+ const safe=score>0&&main>=0&&gain&&!loss.length&&!special
+ const note=[net>.00001?'面板估算提升':net<-.00001?'面板估算下降':'面板估算持平',loss.length?'下降：'+loss.slice(0,3).join('、')+(loss.length>3?'等':''):'',special?'請確認現裝特殊效果或套裝':''].filter(Boolean).join('・')
+ return {safe,net,note,offer:safe||score>0&&(main>0||net>.00001)}
 }
+function improves46(a,i,old=worn(i)){return !!assessGear55(a,i,old)?.offer}
 function better63(only){
- const level=rank()
- const pool=data.items.filter(a=>a.instanceId&&!a.repairPending&&(gearTier77(a)<=level)&&(!only||a===only)&&!equipped(a)&&!a.pendingRune).sort(compare63)
+ const pool=data.items.filter(a=>a.instanceId&&(!only||a===only)&&!equipped(a)).sort(compare63)
  const rows=[]
  for(const i of [0,1,2,3,4,...[5,6].sort((a,b)=>score66(worn(a))-score66(worn(b)))]){
- const old=worn(i)
- const other=i>=5?(rows.find(row=>row.i===11-i)?.a||worn(11-i)):null
- const j=pool.findIndex(a=>fitsSlot(a,i)&&!duplicateRelic33(a,other)&&improves46(a,i,old))
- if(j<0)continue
- const a=pool.splice(j,1)[0]
- rows.push({i,a,old,id:a.instanceId,oldId:old?.id})
+  const old=worn(i),other=i>=5?(rows.find(row=>row.i===11-i)?.a||worn(11-i)):null
+  const options=[]
+  for(const a of pool){
+   if(!fitsSlot(a,i)||duplicateRelic33(a,other)||old&&score66(a)<=score66(old))continue
+   const r=assessGear55(a,i,old)
+   if(r?.offer)options.push({i,a,old,id:a.instanceId,oldId:old?.id,...r})
+  }
+  options.sort((a,b)=>Number(b.safe)-Number(a.safe)||b.net-a.net)
+  const best=options[0]
+  if(best){pool.splice(pool.indexOf(best.a),1);rows.push(best)}
+  if(i<5&&best){
+   const alt=old&&options.filter(x=>!x.safe&&value10(x.a,i)>value10(old,i)).sort((x,y)=>compare63(x.a,y.a))[0]
+   if(alt&&alt!==best)rows.push(alt)
+  }
  }
  return rows
 }
@@ -19845,20 +19864,21 @@ function open63(only){
   row.xpBefore=mod('xp79')
   try{data.worn={...saved,[row.i]:row.a.id};row.xpAfter=mod('xp79')}finally{data.worn=saved}
  }
- if(!plan63.length)return show('<h2>裝備比較</h2>目前沒有可直接提升的裝備。有升有降或僅改變詞綴的裝備可在背包手動比較。')
+ if(!plan63.length)return show('<h2>裝備比較</h2>目前沒有符合推薦條件的裝備。可點選各部位查看評分差、主屬性與面板增減。')
  const line=(x,i)=>x?qualityName71(x)+'〔'+score66(x)+' 分〕 ＋'+value10(x,i)+gearUnit10(i):'未裝備'
  const traits=x=>{
  if(!x)return ''
  const art=x.q==='傳說'&&relicArts.find(a=>a.name===legendName(x))
  return sealNote(x)+(art?'<p>專屬招式・'+art.move+'</p>':'')+setText(x.setId)+echoText(x)+imprint(x)+runes(x)
  }
- show('<h2>'+(only?'發現更好的裝備':'一鍵穿裝')+'</h2><small>推薦時逐件確認面板有提升且無下降，空欄可直接穿戴。評分不含強化，數值已計入換裝後的欄位加成。依主屬性、天生效果、詞綴及特殊效果估分，不代表實戰傷害。請確認套裝、流派與綁定招式，主屬性或戰鬥經驗加成下降時預設不勾選。</small>'+
- plan63.map(({i,a,old,xpBefore,xpAfter},j)=>'<div class="fit63"><label><input type="checkbox" '+(xpAfter>=xpBefore&&value10(a,i)>=value10(old,i)?'checked':'')+' id="use63_'+j+'"> '+slotTitle(i)+'　'+gearLabels188[i]+(value10(a,i)>value10(old,i)?' ＋':' ')+ +(value10(a,i)-value10(old,i)).toFixed(2)+gearUnit10(i)+'<small>'+line(old,i)+'</small><b>→ '+line(a,i)+'</b>'+(xpAfter<xpBefore?red66('戰鬥經驗加成 '+xpBefore+'% → '+xpAfter+'%（預設保留現裝）'):'')+'</label><details><summary>查看單件換裝增減</summary>'+swapSheet30(a,i)+'</details><details><summary>比較特殊效果</summary>現裝'+(traits(old)||'・無')+'<hr>新裝'+(traits(a)||'・無')+'</details></div>').join('')+btn('取消換裝','pop.close()','gearline')+btn(only?'立即穿上':'一鍵穿上勾選裝備','apply63()','gold action gearline'))
+ show('<h2>'+(only?'新裝備比較':'一鍵穿裝')+'</h2><small>各部位優先列出穩定提升，另列可比較的取捨。同部位只能選一件。面板依體魄加權估算，未計入條件觸發效果。換下傳說或有能力下降時請手動勾選。</small>'+
+ plan63.map(({i,a,old,xpBefore,xpAfter,safe,note},j)=>'<div class="fit63"><label><input type="checkbox" '+(safe?'checked':'')+' id="use63_'+j+'" onchange="if(this.checked)plan63.forEach((r,k)=>{if(r.i==='+i+'&&k!=='+j+')document.getElementById(\'use63_\'+k).checked=false})"> '+(safe?'推薦・':'手動比較・')+slotTitle(i)+'　'+gearLabels188[i]+(value10(a,i)>value10(old,i)?' ＋':' ')+ +(value10(a,i)-value10(old,i)).toFixed(2)+gearUnit10(i)+'<small>'+line(old,i)+'</small><b>→ '+line(a,i)+'</b><small>'+note+'</small>'+(xpAfter<xpBefore?red66('戰鬥經驗加成 '+xpBefore+'% → '+xpAfter+'%（預設保留現裝）'):'')+'</label><details><summary>查看單件換裝增減</summary>'+swapSheet30(a,i)+'</details><details><summary>比較特殊效果</summary>現裝'+(traits(old)||'・無')+'<hr>新裝'+(traits(a)||'・無')+'</details></div>').join('')+btn('取消換裝','pop.close()','gearline')+btn(only?'立即穿上':'一鍵穿上勾選裝備','apply63()','gold action gearline'))
 }
 function apply63(){
  if(!D.open)return
  if(busy||gearSaving||echo86)return show('正在同步，未換裝。請稍後重新比較。')
  const chosen=plan63.filter((_,j)=>$('use63_'+j)?.checked)
+ if(new Set(chosen.map(r=>r.i)).size!==chosen.length)return open63()
  if(!chosen.length){
   if(!$('empty34'))D.querySelector('.popBody').insertAdjacentHTML('afterbegin','<p role="status" id="empty34">尚未勾選任何裝備，已保留現裝。</p>')
   $('empty34').scrollIntoView({block:'nearest'});return
