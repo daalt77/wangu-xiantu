@@ -88,7 +88,7 @@ export function chiefState(r){
   wait:1000,depth:depth(r.zone,slot)}
 }
 export const intervalBoss44=b=>b.lord?Math.round((b.id===10?1550:2250)/2/1.1025/(1+.08*b.rush+(b.id===10&&b.phase?.25:0)+(b.phase===2?.2:0))):875
-function shield(b,e,p){
+function shield(b,e,p){if(e.noBuff73){if(e.noBuff73===148)e.daze=Math.max(e.daze||0,1);e.noBuff73=0;return}
  if(b.lord&&b.zone48<=34)p=Math.min(p,.005)
  e.barrier=Math.min(Math.ceil(e.max*(10+2*b.t)/100),(e.barrier||0)+Math.ceil(e.max*p))
 }
@@ -99,7 +99,7 @@ function heal(b,e,amount,now){
  if(!e.hp||b.stop>now||amount<=0||e.hp>=e.max)return
  if(b.lord&&b.zone48<=34)amount=Math.min(amount,e.max*.01)
  const old51=e.hp
- e.hp=Math.min(e.max,e.hp+healBudget53(b,e.max,Math.round(amount*(b.wound>now?.5:1))))
+ e.hp=Math.min(e.max,e.hp+healBudget53(b,e.max,Math.round(amount*(b.wound>now?.5:e.wound73?1-(e.woundPct73||.4):1))))
  if(e.hp===old51)return
  b.healed53=(b.healed53||0)+e.hp-old51
  e.regen51=(e.regen51||0)+e.hp-old51
@@ -295,7 +295,7 @@ function erosion(r,emit){
    const u=r.players[i],c=u.build
    if(slot<0&&now>=d.until-(d.until-d.start44)*(c.gear?.mods?.short59||0)/100)return {i,slot,damage:0}
    const extra=(u.guarded46===true?25:u.guarded46||0)+100*(slot<0?boost29(u,'armor'):petBonus50(p,'armor',r.battleMs))+(u.spirit31?.guard?10:0)+(c.kit31?.stats?.減傷||0)
-   const pts=(key==='poison'?c.toxinRes47:key==='burn'?c.res47?.火:c.guard37?.physical)||0
+   const pts=(key==='poison'?(c.toxinRes47||0)+(p.toxinWard73>now?10:0):key==='burn'?c.res47?.火:c.guard37?.physical)||0
    const factor=1-Math.max(-100,Math.min(75,pts+extra))/100
    const damage=Math.min(p.hp+(slot<0?0:p.shield31||0),Math.round((b.t<=3?.5:1)*1.386*d.count*factor*(key==='poison'?poison55(b)*(30+15*b.t):Math.max(1,Math.round(key==='burn'?d.power*.2:max*.01)))))
    const taken=slot<0?damage:petBonus50(p,'immune',r.battleMs)?0:petAbsorb50(p,damage)
@@ -313,7 +313,7 @@ export function field(r,emit,rng,mitigate){
  if(b.venom56){
   const incoming=[]
   for(const {i,slot,p,max} of units(r)){
-   const loss=bookTick56(b,i+'_'+slot,r.battleMs,p.hp,max,r.players[i].build.toxinRes47)
+   const loss=bookTick56(b,i+'_'+slot,r.battleMs,p.hp,max,(r.players[i].build.toxinRes47||0)+(p.toxinWard73>r.battleMs?10:0))
    if(!loss||p.buff29?.immune?.end>r.battleMs)continue
    const damage=Math.min(p.hp,slot<0?loss:petAbsorb50(p,loss))
    p.hp-=damage;incoming.push({i,slot,damage})
@@ -388,7 +388,7 @@ export function incoming(r,e,d,actor,art,rng,hits,crit=false){
  const b=r.fight.boss,now=r.battleMs
  if(!b?.lord||e!==r.fight.enemies[0])return d
  const has=i=>b.traits.includes(i),guards=r.fight.enemies.slice(1).filter(x=>x.hp)
- const physical=!!art&&(!art.id||(!(art.id>=147&&art.id<=218||art.id>=22&&art.id<=29)&&/劍|刀|拳|掌|暗器|弓|鎚|槍/.test(art.school)))
+ const physical=!!art&&(!art.id||(!(art.id>=147&&art.id<=218||art.id>=22&&art.id<=29)&&/劍|刀|拳|掌|暗器|弓|鎚|槍|棍/.test(art.school)))
  const direct=actor&&art&&!art.secondary44&&!art.pet44
  const el=art?.element??(!art||art.secondary44?'':art.id?effects[art.id]?.[0]:actor?.build.gear?.element)
  if((direct||art?.pet44)&&weakHit44(weak44[r.zone-1],el,art?.sword44||(!art?.divine44&&(art?.id?art.school:actor?.build.weapon)==='劍法')))d=Math.round(d*1.3)

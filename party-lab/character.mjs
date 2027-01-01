@@ -43,6 +43,9 @@ export function character(uid,{owner,record,calculated:c}){
  const moves=list(a.moves,4),slots=list(a.slots,3),sequence=list(a.sequence??[],7)
  check(moves.length===4)
  const unlocked=[...moves,...slots].filter(i=>arts.has(i)&&c.unlocked.includes(i))
+ for(const x of a.items)if(x.slot===0&&x.weaponSchool==='杖法'){
+  x.weaponSchool='棍法';x.name=({霜汐法杖:'定海神針',萬木靈杖:'通天神木棍',焚天炎杖:'乾坤伏魔棍'})[x.name]||x.name?.replaceAll('杖','棍')
+ }
  const weapon=a.worn?.[0]==null?null:a.items.find(x=>x.id===a.worn[0])
  if(a.worn?.[0]!=null)check(weapon?.slot===0&&!weapon.repairPending&&(weapon.equipmentType??0)===0)
  const equippedSlots=Array.from({length:7},(_,i)=>a.items.find(x=>x.id&&x.id===a.worn?.[i]&&!x.repairPending&&x.q==='傳說'&&(x.slot===i||i>=5&&[5,6].includes(x.slot)&&(x.equipmentType??5)===5))).filter(Boolean)

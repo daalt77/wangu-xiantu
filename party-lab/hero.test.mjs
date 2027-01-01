@@ -12,9 +12,9 @@ function cast(id,overrides={},state={}){
  return {event,p,enemies}
 }
 test('all catalog rows resolve with finite resources and recorded damage',()=>{
- assert.equal(arts.size,265)
+ assert.equal(arts.size,304)
  for(const id of arts.keys()){
-   const {event,p,enemies}=cast(id)
+   const {event,p,enemies}=cast(id,{maxMP:10000})
    assert.equal(event.id,id)
    assert.ok(Number.isFinite(p.hp)&&Number.isFinite(p.mp)&&p.mp>=0)
    assert.equal(event.hits.reduce((n,e)=>n+e.damage,0),enemies.reduce((n,e)=>n+100000-e.hp,0))
@@ -25,7 +25,8 @@ test('rows, columns, focus, triple attack and empty hand',()=>{
  assert.deepEqual(cells(281),[0,3,6])
  assert.deepEqual(cells(285),[0,1,2])
  assert.deepEqual(cells(306),[0])
- assert.equal(cast(307,{single30:true}).event.hits.length,9)
+ assert.equal(cast(307,{single30:true,maxMP:150}).event.hits.length,9)
+ assert.equal(cast(307,{maxMP:149}).event.id,0)
  assert.equal(cells(247).length,27)
  assert.equal(cast(0,{weapon:null}).event.school,'拳法')
 })

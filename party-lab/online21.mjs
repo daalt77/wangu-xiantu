@@ -1,7 +1,7 @@
 import {step,view} from './room.mjs?pets=1'
 import {profile,arts} from './hero.mjs?pets=1'
 const realms='練皮 健體 鍛骨 練神 金丹 元嬰 大成 洞虛 合道 渡劫 至尊'.split(' ')
-const mods=['art79','basic79','opening79','boss79','weak79','bone79','blood79','spell184','petAtk79','petLife79','petHeal79',...'空間 風 雷 金 木 水 火 土'.split(' ').map(e=>'e79'+e),'heal','jadeHeal30','legacyArt30']
+const mods=['art79','basic79','opening79','boss79','weak79','bone79','blood79','staffCounter73','petAtk79','petLife79','petHeal79',...'空間 風 雷 金 木 水 火 土'.split(' ').map(e=>'e79'+e),'heal','jadeHeal30','legacyArt30']
 const int=(x,lo,hi)=>Number.isFinite(x)?Math.trunc(Math.min(hi,Math.max(lo,x))):lo
 const list=(x,n)=>Array.isArray(x)?x.slice(0,n):[]
 function unpack(v){
