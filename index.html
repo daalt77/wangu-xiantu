@@ -17341,7 +17341,7 @@ const signs65={
  星棋:'<path fill="none" d="M-30 -30H30V30H-30ZM-30 0H30M0 -30V30"/><circle r="9"/><circle cx="30" cy="-30" r="8" fill="#16182b"/>',
  輪迴:'<circle r="32" fill="none"/><path d="M0 -32A32 32 0 0 0 0 32A16 16 0 0 1 0 0A16 16 0 0 0 0 -32"/><circle cy="-16" r="4"/><circle cy="16" r="4"/>'
 }
-function play65(host,kind,src,target,lead,compact,tint){
+function play65(host,kind,src,target,lead,compact,tint,id){
  const [x,y]=point226(src),[tx,ty]=point226(target),ms=contact28.skill
  const c=({琴癒:'#68ffb5',琴縛:'#c897ff',金蟬:'#ffd250',甘雨:'#6cdcfe',回春:'#8fffa0',血蠱:'#ff4256',毒霧:'#a9e851',炎印:'#ff6633',護身:'#ffe186'})[kind]||tint
  function draw(svg,u,v,size,frames,duration,delay=0){
@@ -17353,7 +17353,7 @@ function play65(host,kind,src,target,lead,compact,tint){
  if(lead&&kind.startsWith('琴'))draw(lute65,x,y+14,98,[pose226(0,6,.6,0,0),pose226(0,0,1),pose226(0,-6,1.02,0,0)],820)
  const heal=['琴癒','回春','甘雨','金蟬'].includes(kind),bind=kind==='琴縛',wide=kind==='琴潮'
  const aid=heal||kind==='護身'
- if(lead&&aid)draw(signs65[kind],x,y,82,[pose226(0,23,.5,0,0),pose226(0,0,1),pose226(0,-42,.8,12,0)],660,ms-240)
+ if(lead&&aid&&id!==129)draw(signs65[kind],x,y,82,[pose226(0,23,.5,0,0),pose226(0,0,1),pose226(0,-42,.8,12,0)],660,ms-240)
  const glyph=aid?(kind==='琴癒'?notes65:kind==='護身'?waves65:signs65[kind]):signs65[kind]
  const stationary=bind||['甘雨','毒霧','護身','鐘鳴','輪迴'].includes(kind)
  const dx=stationary?0:x-tx,dy=stationary?(kind==='甘雨'?-48:0):y-ty
@@ -17544,16 +17544,36 @@ function art66(id,element){
  const shape=specials66[id-220]
  return shape?[shape,spec?.[1]||({空間:'空',毒素:'毒'})[element]|| (tint66[element]?element:'金'),spec?.[2]||['rise','spin','fall','sweep','lock'][id%5]]:spec
 }
+// One translucent bell on the caster. The target animation still owns hit timing.
+function bell68(host,src){
+ const r=src.getBoundingClientRect()
+ if(!r.width||!r.height)return
+ const size=Math.min(152,r.width*.93,r.height*.56)
+ const node=document.createElement('div')
+ node.style.cssText='width:'+size+'px;height:'+size+'px;pointer-events:none;contain:layout paint'
+ node.innerHTML='<svg aria-hidden="true" viewBox="0 0 120 120" width="100%" height="100%" fill="none" stroke="#ffdc72" stroke-linejoin="round">'+
+ '<ellipse cx="60" cy="97" rx="57" ry="14" stroke-dasharray="19 3 2 3"/><ellipse cx="60" cy="97" rx="49" ry="10" stroke="#fff6bc" stroke-width="2"/>'+
+ '<path d="M53 16a7 7 0 1 1 14 0M44 21Q60 5 76 21" stroke-width="3"/>'+
+ '<path d="M11 96C36 78 8 24 60 19C112 24 84 78 109 96Q60 115 11 96Z" fill="#ffbe2b" fill-opacity=".13" stroke="#ffb732" stroke-width="4"/>'+
+ '<path d="M14 95C39 75 13 25 60 20C107 25 81 75 106 95M27 42Q60 32 93 42M25 80Q60 91 95 80M21 87Q60 99 99 87" stroke="#fff5b5" stroke-width="1.7"/>'+
+ '<path d="M38 38Q60 19 82 38M46 36L60 25L74 36M32 50L38 59L32 68L26 59ZM88 50L94 59L88 68L82 59ZM45 88L60 77L75 88L60 99Z" fill="#ffc442" fill-opacity=".38"/>'+
+ '<path d="M11 38L13 47L20 49L13 51L11 60L9 51L2 49L9 47ZM103 18L105 26L112 28L105 30L103 38L101 30L94 28L101 26Z" fill="#fffce1"/></svg>'
+ const frame=(offset,dy,scale,alpha)=>({...pose226(0,dy,scale,0,alpha),offset})
+ src.bell68?.remove()
+ src.bell68=layer226(host,'bell68',r.left+r.width/2,r.top+r.height*.49,'#ffdb72',
+  [frame(0,-size*.16,.74,0),frame(.21,0,.97,.93),frame(.48,0,.94,.68),frame(.65,0,1,1),frame(.82,0,.97,.77),frame(1,0,1.07,0)],1460,contact28.skill-949,node)
+}
 function cast226(i,src,targets,label,k,host=document.body,override='',flight=null,eventSchool=null){
  const native=schoolBase40(i),school=eventSchool?(eventSchool==='劍法'?'劍法':native):school226(i,k)
  const scope=range226(i),element=element41(school)||override||moveElement(i),[c,hue]=palette226[element]||['#ffe6a5',42]
  banner226(src,label,[element,school,scope],c,host)
  if(reduced.matches)return
+ if(i===129)bell68(host,src)
  const kind=style65(i,school),accent=art66(i,element)
  const hits=targets.length?targets:[src]
  // Limit graphical repeats only. Damage and floating numbers still use every cell.
  hits.slice(0,element41(school)?2:4).forEach((el,j)=>{
-  const motion=kind?play65(host,kind,src,el,j===0,hits.length>1,c):element41(school)?castElement41(host,element,src,el,c,i+j):weapon226(host,school,src,el,c,hue,scope==='全體',j===0)
+  const motion=kind?play65(host,kind,src,el,j===0,hits.length>1,c,i):element41(school)?castElement41(host,element,src,el,c,i+j):weapon226(host,school,src,el,c,hue,scope==='全體',j===0)
   if(accent){
    if(j<3)flash66(host,el,accent,contact28.skill,-1,j>0)
   }else if((!kind||kind.startsWith('琴'))&&j<3)impact64(host,el,element,c,hits.length>1)
