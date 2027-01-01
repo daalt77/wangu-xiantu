@@ -35,3 +35,17 @@ test('登入和回前景時清除綠框，報告內不疊提示，關閉後恢�
  ctx.resume.waiting=true;ctx.quietReport61();ctx.reportB();assert.ok(el.hidden)
  ctx.resume.waiting=false;ctx.reportB();assert.equal(el.hidden,false)
 })
+
+test('鎖屏26分鐘回到背包，先等雲端收據入帳才顯示本輪報告',()=>{
+ let text='',timer,receipt=false,open=false
+ const data={created:true,idleLog28:{xp:100,clears:3,stones:50,loot:{舊物:1}}}
+ const ctx={data,saveKey:'slot1',atGate:false,busy:false,echo86:false,document:{hidden:false},D:{get open(){return open}},resume:{waiting:false},
+  Party246:{bound:()=>false,active25:()=>true,reportReady72:()=>receipt},setTimeout:f=>timer=f,clearTimeout(){},plain73:String,$:()=>null,btn:x=>x,show:x=>{text=x;open=true},upgrades41:()=>[]}
+ vm.runInNewContext(html.slice(html.indexOf('function idleLog28()'),html.indexOf('function resetLog28()')),ctx)
+ ctx.prepare47();ctx.queueReport47();timer()
+ assert.equal(text,'','不得用固定計時器顯示尚未入帳的零收益')
+ assert.equal(data.idleLog28.base47.xp,100)
+ ctx.creditLog28(1260,2,1000);ctx.treasure28('乘風靴');receipt=true;timer()
+ assert.match(text,/1,260/);assert.match(text,/1,000/);assert.match(text,/2 關/);assert.match(text,/乘風靴/)
+ assert.equal(data.idleLog28.base47.xp,1360)
+})

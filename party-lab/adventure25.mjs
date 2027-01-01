@@ -534,7 +534,7 @@ export function connect(api){
  const main=root.closest('main'),dialog=document.getElementById('pop'),drops=document.getElementById('dropPanel33')
  const away35=()=>document.hidden||main?.classList.contains('reading')||dialog?.open||!!(drops&&!drops.hidden)||!!root.querySelector('.team33')
 // A round trip can outlive an entire visit to inventory.
- let generation38=0,paused35=away35()
+ let generation38=0,paused35=away35(),hidden35=document.hidden,netGeneration72=0
  const observer35=new MutationObserver(visible)
  for(const [el,key] of [[main,'class'],[dialog,'open'],[drops,'hidden']]){
   if(el)observer35.observe(el,{attributeFilter:[key]})
@@ -631,7 +631,7 @@ export function connect(api){
   update38(actions.lastChild,'textContent','經驗 +'+v.xp+'\n靈石 +'+v.stones)
 
  }
- function retry(ms=5000){clearTimeout(timer);if(!paused35&&!stopped)timer=setTimeout(()=>{if(!away35())send(room&&!recovering46?'sync':'open')},ms)}
+ function retry(ms=5000){clearTimeout(timer);if(!document.hidden&&!stopped)timer=setTimeout(()=>{if(!document.hidden)send(room&&!recovering46?'sync':'open')},ms)}
  async function send(action,invite){
   if(stopped)return
   if(busy){
@@ -641,9 +641,11 @@ export function connect(api){
    }
    return
   }
-  const sent35=performance.now(),generation=generation38
+  const sent35=performance.now(),generation=generation38,network=netGeneration72,requestedAt=Date.now()
   const passive=action==='open'||action==='sync'
-  const stale=()=>passive&&(generation!==generation38||away35())
+  // Visual panels suppress animation, not receipt collection.
+  const stale=()=>passive&&(network!==netGeneration72||document.hidden)
+  if(passive&&(document.hidden||api.canSync72?.()===false)){retry(750);return}
   busy=true;clearTimeout(timer)
   const start=['create','join'].includes(action)
   try{
@@ -678,7 +680,11 @@ export function connect(api){
    }
    if(v.resynced46)record46('snapshot',action)
    else if(body.calculated)lastBuild=signature
+   // An inventory transaction may start while the request is in flight.
+   // Reopen later and use the same cumulative receipt; never race the save.
+   if(api.canSync72?.()===false){recovering46=true;retry(750);return}
    await apply(v,delta)
+   root.receiptAt72=requestedAt
    if(recovering46)record46('restored',action)
    recovering46=false
    if(action!=='open'||!room)failures46=0
@@ -712,27 +718,30 @@ export function connect(api){
     const job=pending;pending=null
     if(job.action==='leave'||(room.zone===job.zone&&room.pass===job.pass&&(job.action==='retreat'?room.push&&room.wave===job.wave:!room.push)))return send(job.action)
    }
-   if(queued&&!stopped){queued=false;clearTimeout(timer);if(!away35())return send('open')}}
+   if(queued&&!stopped){queued=false;clearTimeout(timer);if(!document.hidden)return send('open')}}
  }
  function visible(){
   const away=away35()
-  if(stopped||paused35===away)return
-  arena.generation38=++generation38
-  paused35=away
-  clearTimeout(timer)
-  clearInterval(clock35);clock35=null
-  if(away){
-   queued=false
-   delete arena.serial26
-   return
+  if(stopped)return
+  const changed=hidden35!==document.hidden,visualChanged=paused35!==away
+  if(changed){hidden35=document.hidden;netGeneration72++;clearTimeout(timer)}
+  if(paused35!==away){
+   arena.generation38=++generation38
+   paused35=away
+   clearInterval(clock35);clock35=null
+   if(away)delete arena.serial26
   }
+  if(document.hidden){queued=false;return}
   if(!load())return
-  if(busy)queued=true
-  else send('open')
+  // Reconnect even when the player returns to the bag or a report dialog.
+  if(changed||visualChanged&&!away){
+   if(busy)queued=true
+   else send('open')
+  }
  }
  function stop(){stopped=true;arena.generation38=++generation38;observer35.disconnect();clearInterval(clock35);clearTimeout(timer);document.removeEventListener('visibilitychange',visible)}
  document.addEventListener('visibilitychange',visible)
- if(load()){note.textContent='正在同步戰場…';if(!paused35)send('open')}
+ if(load()){note.textContent='正在同步戰場…';if(!document.hidden)send('open')}
  else if(api.friendAction)send(api.friendAction.op==='host'?'create':'join')
  else lobby()
  return stop
