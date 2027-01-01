@@ -416,7 +416,7 @@ function draw26(root,arena,v,api){
   update38(mp,'value',b?.spirit??e.spirit??mp.max)
   update38(mp,'title','靈力 '+mp.value+' / '+mp.max)
 
-  api.shieldBar50?.(n,e.barrier,e.max,true)
+  api.shieldBar50?.(n.querySelector('progress'),e.barrier,e.max,e.hp)
   if(n.barrier50>e.barrier&&e.hp&&e.cell===chief&&boss)api.shieldHit50?.(boss,n.barrier50-e.barrier)
   n.barrier50=e.barrier||0
   const last51=arena.foes51[e.cell]||0
@@ -438,7 +438,7 @@ function draw26(root,arena,v,api){
   const stat=Number.isSafeInteger(p.xp32)&&api.xpStats?.(p.xp32,p.rank)
   update38(labels[0],'textContent',stat?.realm||'練皮 健體 鍛骨 練神 金丹 元嬰 大成 洞虛 合道 渡劫 至尊'.split(' ')[p.rank]+'境')
   update38(labels[1],'textContent','氣血 '+api.points10(p.hp)+'/'+api.points10(p.maxHP)+(p.shield?' 盾'+api.points10(p.shield):''))
-  api.shieldBar50?.(labels[1],p.shield,p.maxHP)
+  api.shieldBar50?.(labels[1],p.shield,p.maxHP,p.hp)
   update38(labels[2],'textContent','靈力 '+p.mp+'/'+p.maxMP)
   update38(labels[3],'textContent',stat?.label||'同行經驗 +'+(p.earned32||0))
   ;[100*p.hp/p.maxHP,100*p.mp/p.maxMP,stat?.pct||0].forEach((pct,j)=>labels[j+1].style.setProperty('--fill',pct+'%'))
@@ -447,7 +447,7 @@ function draw26(root,arena,v,api){
    const token51=i+'pet'+j,prev51=arena.totals51[token51]||0
    if(serial!==Infinity&&u.regen51>prev51)api.healPop50?.(pet,u.regen51-prev51,'回血')
    arena.totals51[token51]=u.regen51||0
-   api.shieldBar50?.(pet,u.shield31,u.max,true)
+   api.shieldBar50?.(hp,u.shield31,u.max,u.hp)
    update38(hp,'max',u.max);update38(hp,'value',u.hp);update38(hp,'title','氣血 '+api.points10(u.hp)+' / '+api.points10(u.max))
    update38(charge,'max',u.goal42||3);update38(charge,'value',u.charge);update38(charge,'title','蓄力 '+u.charge+' / '+(u.goal42||3))
    pet.style.opacity=u.hp?'1':'.45'

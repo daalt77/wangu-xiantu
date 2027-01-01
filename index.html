@@ -1801,7 +1801,7 @@ const Party246=(()=>{
   if($('live25'))return
   loadingAdventure=true
   try{
-   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=scene62'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
+   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=shield63'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
    const info=await health.json()
    if(!health.ok||info.service!=='wangu-beta'||info.version!==25||info.adventure!==26)throw Error('server')
    if(uid!==who||atGate||rid||fieldActive())return
@@ -2936,7 +2936,7 @@ function releaseNotes(){
  show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
- '<h3>2.0.51 ・ 掛機報告</h3><p>登入與返回遊戲時保留掛機報告，綠色獲得提示不再遮住結算內容。恢復領地場景，角色卡採玻璃底板，王的招式改在立繪下方顯示金字。</p>'+
+ '<h3>2.0.51 ・ 掛機報告</h3><p>登入與返回遊戲時保留掛機報告，綠色獲得提示不再遮住結算內容。恢復領地場景，角色卡採玻璃底板，王的招式改在立繪下方顯示金字。灰色護盾接在氣血條內，滿血時按比例顯示。</p>'+
  '<h3>2.0.50 ・ 戰甲異能與攻防</h3><p>戰甲加入七種異能，太極體新增卸力。直擊共用格擋，先消減抗性再封頂，最後扣穿透。更新王的功法、命中與戰鬥提示，調整全體治療與靈獸回血。</p>'+
  '<h3>2.0.49 ・ 登入修復</h3><p>修正七界換序後核對舊存檔時誤判進度倒退的問題。</p>'+
  '<h3>2.0.48 ・ 七界順行</h3><p>依七界順序推進，原通關數與獎勵保留。調整前期領地王、靈獸、靈石及凝靈砂收益，修正背包顯示。</p>'+
@@ -3938,7 +3938,7 @@ function clear74(){
 }
 function start(first,mode=0){begin183();reset89();pos84=charge84=0;auto=true;if(duo68?.host){duo68.round=0;duo68.waiting=false}M.querySelectorAll('.loss.critical').forEach(old=>old.remove());signUsed=false;signMessage="";clearRelicSlots();phoenixUsed=false;setTurns.fill(0);echoTimers={};battle=mode===-1?0:mode||elite(data.zone);if(data.pendingMoves){data.moves=data.pendingMoves;delete data.pendingMoves;save()}if(data.nextSlots){data.slots=data.nextSlots;delete data.nextSlots;save()}aura=0;last=Date.now();cd=limits.map(()=>0);turn=1;end=false;h=hpMax();m=mpMax();t=0;en=Array.from({length:first?4:1+Math.floor(R()*4)},(_,i)=>({n:data.zone?[['野狼','石狼','山賊','散修'],['影犬','幽狼','獵戶','幽修'],['石獸','岩狼','採藥人','藥師'],['靈狐','青狼','羽衛','符師'],['鐵獸','銅狼','守兵','武僧'],['沙狐','沙狼','馬賊','巫師'],['魔犬','魔狼','魔弓手','魔修']][Math.floor(data.zone/16)][i]:['灰狼甲','灰狼乙','山賊弓手','邪道修士'][i],v:130+i*20+data.zone%16*9,max:130+i*20+data.zone%16*9}));deploy(first);formation();if(mode===-1)make74();newFight();logG('◇ '+areas[data.zone][1]+' ・ '+(en[0]?.n||'迎戰'));$('msg').textContent='全自動戰鬥・普攻蓄力';draw()}
 function draw(){if(clock89.fx||current)return;
- shieldBar50($('life')?.parentElement,shield45+(clock89?.toxic46||0)+wardLeft44(clock89,clock89?.ms),hpMax());backdrop202();banner128();drawXP63();objective66();$('fightRows').hidden=false;$("loot").classList.remove("rise");$("loot").textContent='推圖';$('loot').classList.toggle('new',teamStage80()>=5);
+ shieldBar50($('life')?.parentElement,shield45+(clock89?.toxic46||0)+wardLeft44(clock89,clock89?.ms),hpMax(),h);backdrop202();banner128();drawXP63();objective66();$('fightRows').hidden=false;$("loot").classList.remove("rise");$("loot").textContent='推圖';$('loot').classList.toggle('new',teamStage80()>=5);
 $('round').textContent='即時戰鬥　'+(clock89.ms/1000).toFixed(1)+' 秒'
 grid()
 $('hp').textContent=points10(h)+' / '+points10(hpMax())+((shield45+(clock89?.toxic46||0)+wardLeft44(clock89,clock89?.ms))?' 盾'+points10(shield45+(clock89?.toxic46||0)+wardLeft44(clock89,clock89?.ms)):'');$('mp').textContent=m+' / '+mpMax();$('life').style.width=100*h/hpMax()+'%';$('mana').style.width=100*m/mpMax()+'%'
@@ -6791,7 +6791,7 @@ function renderTeam(){
  if(front.html28!==html28){front.innerHTML=html28;front.html28=html28}
  for(const j of [1,2]){
   const u=team[j]
-  if(u)shieldBar50(front.querySelector('[data-unit="'+j+'"] i'),u.shield31,u.max,true)
+  if(u)shieldBar50(front.querySelector('[data-unit="'+j+'"] i'),u.shield31,u.max,u.hp)
  }
  front.querySelectorAll('.idleG').forEach(n=>n.setAttribute('aria-label','出戰靈獸'))
 }
@@ -10550,12 +10550,16 @@ function bossCue50(source,name,left=0,duration=1,casting=false){
  }
  tag.hide50=setTimeout(()=>tag.remove(),casting?400:basic?540:1000)
 }
-function shieldBar50(node,n,max,pet=false){
+function shieldBar50(node,n,max,hp=max){
  if(!node)return
  const pct=Math.min(100,100*(n||0)/Math.max(1,max))
  node.classList.toggle('wardBar50',!!pct)
  node.style.setProperty('--ward50',pct+'%')
- node.style.setProperty('--thick50',pet?'3px':'4px')
+ if(pct){
+  const life=Math.max(0,Math.min(max,hp)),total=life+n,scale=Math.max(max,total,1)
+  node.style.setProperty('--hp63',100*life/scale+'%')
+  node.style.setProperty('--end63',100*total/scale+'%')
+ }
  if(pct)node.title='護盾 '+points10(n)
  else if(node.title?.startsWith('護盾 '))node.removeAttribute('title')
 }
@@ -16906,7 +16910,7 @@ function panel201(){
  const need=needLord128(b),cast=b.cast!=null,left=Math.max(0,(clock89.due.e0||ms)-ms)
  const progress=cast?(b.pulses?1:1-left/rites128[b.cast][1]):0
  $('gold201').style.width=100*Math.min(1,((cast?need:Math.min(need,a.charge84||0))+Math.max(0,progress))/(need+1))+'%'
- shieldBar50($('red201').parentElement,b.shield,a.max)
+ shieldBar50($('red201').parentElement,b.shield,a.max,a.v)
  if(cast&&!b.pulses)bossCue50($('beast201'),rites128[b.cast][0],left,rites128[b.cast][1],true)
  $('cast201').textContent=(cast?rites128[b.cast][0]:'普攻 '+(a.charge84||0)+'/'+need)+(cast&&!b.pulses?' '+(left/1000).toFixed(1)+'s':'')
  $('phase201').dataset.raging=String(ms>=180000)
@@ -18758,11 +18762,18 @@ body main #battleB :is(#party93,#live25.play26 .hero21) .sceneC{background:trans
 #bossCue50{position:fixed;z-index:122;pointer-events:none;transform:translate(-50%,-50%);width:max-content;max-width:calc(100vw - 16px);text-align:center;white-space:nowrap;background:transparent;border:0;box-shadow:none;color:#ffdd79;font:900 clamp(22px,6.3vw,32px)/1.18 "Songti TC","Noto Serif TC",serif;letter-spacing:.055em;text-shadow:0 2px 3px #100800,0 0 5px #170c01,0 0 12px #704000;paint-order:stroke fill;-webkit-text-stroke:2px #392007}
 #bossCue50.basic62{font-size:17px;color:#ffebad}
 #bossCue50 small{font:700 .65em/1 system-ui;letter-spacing:0;color:#ffedb4}
-body main #battleB .wardBar50:not(i):not(.pet26):not(.enemy26){position:relative!important}
-body main #battleB #live25.play26 .hero21 article>small.stat33.wardBar50{position:relative!important;padding-top:3px!important;font-size:clamp(8px,2.25vw,12px)!important}
 body main #battleB #live25.play26 .hero21 article>small.stat33{min-height:16px!important}
-body main #battleB .wardBar50.pet26::after{top:auto;bottom:1px}
-body main #battleB .wardBar50::after{content:"";position:absolute;left:0;top:0;width:var(--ward50);height:var(--thick50);background:#70eaff;box-shadow:0 0 5px #30abe2;z-index:9;pointer-events:none}
-body main #battleB .hero21 .wardBar50.stat33{font-size:clamp(8px,2.25vw,12px)!important}
+body main #battleB #live25.play26 .hero21 article>small.stat33.wardBar50,
+body main #battleB #live25.play26 progress.wardBar50,
+body main #battleB i.wardBar50,body main #battleB .blood201.wardBar50{
+ background:linear-gradient(to right,#b83630 0 var(--hp63),#a4adba var(--hp63) var(--end63),#191d29 var(--end63) 100%)!important;
+ text-shadow:0 1px 2px #000,0 0 3px #000!important
+}
+body main #battleB #live25.play26 .hero21 article>small.stat33.wardBar50{font-size:clamp(8px,2.25vw,12px)!important}
+body main #battleB i.wardBar50>b,body main #battleB .wardBar50>#red201{opacity:0!important}
+body main #battleB #live25.play26 progress.wardBar50{-webkit-appearance:none;appearance:none}
+body main #battleB #live25.play26 progress.wardBar50::-webkit-progress-bar,
+body main #battleB #live25.play26 progress.wardBar50::-webkit-progress-value{background:transparent!important}
+body main #battleB #live25.play26 progress.wardBar50::-moz-progress-bar{background:transparent!important}
 #clear50::backdrop{background:#020810a8}
 </style>
