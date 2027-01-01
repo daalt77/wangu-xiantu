@@ -10154,6 +10154,7 @@ function detailStyle23(){
  #pop .ink23 .chips23 span{text-align:center;background:#0b111a;border:1px solid #9c804666;padding:6px 0;border-radius:6px;font-size:14px}
  #pop .ink23 details{border-top:1px solid #a98a4c70;margin:6px 0}
  #pop .ink23 summary{padding:10px 0;cursor:pointer;font-weight:bold}
+ #pop .ink23 .moveName54{display:block;color:#ffe19a;font-size:18px;line-height:1.4;margin-top:4px;white-space:normal;overflow-wrap:anywhere}
  #pop .ink23 p{margin:5px 0}
  #pop .ink23 .row23{width:100%;display:block;text-align:left;margin:6px 0;padding:8px 11px;white-space:normal}
  #pop .ink23 .row23 small{display:block;color:#d2dadb;line-height:1.4;font-size:14px}
@@ -10185,7 +10186,7 @@ function bookInfo(i){
  <p>主修　${b.main} +${4*v}　${b.sub} +${v}</p>
  ${daoInfo42(i)}${own&&grade2(i)>b.grade?'<p>升品成長 ＋'+10*(grade2(i)-b.grade)+'% ・ 已解鎖階段保留</p>':''}
  ${actions}${promotion2(i)}
- <details><summary>招式與修習・${how}</summary>${effect242(s)}<p>${tagsFor(s).join('・')}</p><p>${cost56(s)}・第 ${need84(s)} 下出招</p>
+ <details><summary>招式與修習・${how}<span class="moveName54">${skills[s][0]}</span></summary>${effect242(s)}<p>${tagsFor(s).join('・')}</p><p>${cost56(s)}・第 ${need84(s)} 下出招</p>
  <p>修習 ${data.practice[i]||0} / ${studyCap(i)} 點。轉修保留已學招式。</p>${i===0?thunderLesson():extraLesson(i)}${summonLinks57(i)}</details>
  <details><summary>被動與屬性</summary>輔修屬性減半，合計後取整。${passiveText188(i)}${passiveText[i]?artMatches(i):''}</details>
  <details><summary>功法來歷${b.grade>=2?'與領地掉落':''}</summary>${manualStory(b)}${b.grade>=2?lordInfo187():''}</details></div>`)

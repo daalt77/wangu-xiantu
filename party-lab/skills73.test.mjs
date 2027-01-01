@@ -5,7 +5,7 @@ import vm from 'node:vm'
 import {createRequire} from 'node:module'
 import {fileURLToPath} from 'node:url'
  const boot=readFileSync(new URL('check-affixes57.cjs',import.meta.url),'utf8').split('p.evaluate(()=>')[0]
- const ctx=vm.createContext({assert,console,require:createRequire(import.meta.url),__dirname:fileURLToPath(new URL('.',import.meta.url)),setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){},URL,performance,TextEncoder,TextDecoder,structuredClone,atob,btoa,crypto})
+ const ctx=vm.createContext({assert,console,require:createRequire(import.meta.url),__dirname:fileURLToPath(new URL('.',import.meta.url)),setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){},URL,Blob,performance,TextEncoder,TextDecoder,structuredClone,atob,btoa,crypto})
  ctx.global=ctx
  ctx.require=((r)=>name=>name==='vm'?{runInThisContext:s=>vm.runInContext(s,ctx)}:r(name))(ctx.require)
  vm.runInContext("Math.random=()=>.45",ctx)
@@ -193,4 +193,28 @@ test('靈鏡囚魂僅在失神時標記兩回合，保留我方反制',()=>{
   turnMirror53(e);assert.equal(e.sealCounter73||0,daze)
   turnMirror53(e);assert.equal(e.sealCounter73||0,0)
  }
+})
+
+test('功法修習摘要顯示對應招名，含已領悟與未領悟',()=>{
+ vm.runInContext(`(()=>{
+ const oldShow=show, oldLearned=learned
+ let page='',count=0
+ try{
+ show=s=>page=s
+ for(const known of [false,true]){
+ learned=()=>known
+ for(const [i,b] of library.entries()){
+ if(!b)continue
+ bookInfo(i)
+ const title=page.match(/<summary>招式與修習・([^<]*)<span class="moveName54">([^<]+)/)
+ assert.ok(title,b.name)
+ assert.equal(title[2],skills[b.skill][0])
+ assert.equal(title[1]==='已領悟',known)
+ if(i===112)assert.equal(title[2],'萬火歸燼')
+ count++
+ }
+ }
+ console.log('book displays',count)
+ }finally{show=oldShow;learned=oldLearned}
+ })()`,ctx)
 })
