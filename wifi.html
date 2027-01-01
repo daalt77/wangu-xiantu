@@ -4,7 +4,7 @@
 <h1>萬古仙途</h1><progress value="0"></progress><p role="status">準備載入</p><button hidden>重新載入</button>
 <script>
 (()=>{
- const files=["08bba78efd44e588c3b23b923b95622412a7fd0c7f53378270ae9398ce332277.bin","921a067608cb71990b61d26aee98e16f5ba18ce63ee03ba86fa1210040fd852d.bin","42665d45645219d321c3a426276ffa9656c84ac3d320ec8f5fc7cea1f0f2a3d5.bin","77c7f401c91eff397c0d4e83996655c516746050e99792988a0939baab236649.bin","5cb91d7f1e0344863e3a5490680835a1b8665c7ae7424d9f7a87578af628d78f.bin","27aeb49c8e89e2d0e9d5feb8cf56d5442e616f8d9a8ced589994a0be0dcad09f.bin","a635f526b2df600e6479430cc483aee9c1b6ee5f67ffcbec38620a81aa8684f5.bin","56439a5fc55bea6b8d8aa2438430eb3253f585f8541d5deafcd1e660241d5684.bin","216273922dcb8757c05d970b52797006fefaeaa1afcff0ed21c2e9116e891cb8.bin","c6a94b7ae6df93174b4288bd971d68865dabf5d0fb33989c4870fb1eb08f1cd4.bin"],parts=[],bar=document.querySelector('progress'),msg=document.querySelector('p'),retry=document.querySelector('button')
+ const files=["147a95e4147776d207c73ed6e95d5b613bc85dccb28eb3753dbeeb2e8257cc60.bin","b4f6c605d541e5485cec9de263a4f4242fb2f1885f0113c06815711fc8f2381e.bin","591beef04e7ddcb57c1e69863b93105dfc27ff854fc427c6f0436ae062a54ba9.bin","11f8df36320e6fac052a47f05c073b5abc9905027f2f70145fae9398729a5ca4.bin","89aa79863f25e2bd5b2ccda7b4e57564702974fe1c09fdd34a500a5641423861.bin","c9438321b6bb80a9307e625e4476c5c5081e3b933fe1e389a38ab68dd2b3ea08.bin","28abc8a38f41dfd87ac240fb0f30ae77fecc1335c559ea0c43d01546ffe82b7f.bin","4c43f5b44b61af067e4aa92061f773db95600f4e76cec29c871f3038c703b15a.bin","ccf16eec4d401dc972b5f1ac109750c48f38de12a461d3ca96c14676e4ac57ec.bin","e7d9a3af1676654f78c6d7437225fedebe322c6fae6512b5466ce610b1985bec.bin"],parts=[],bar=document.querySelector('progress'),msg=document.querySelector('p'),retry=document.querySelector('button')
  bar.max=files.length
  async function read(file){
   const c=new AbortController(),timer=setTimeout(()=>c.abort(),12000)
@@ -36,3 +36,4 @@
  start()
 })()
 </script></html>
+

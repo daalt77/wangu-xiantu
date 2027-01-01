@@ -623,12 +623,12 @@ export function connect(api){
    button(v.push?'撤退':v.cleared?(v.zone>=(v.maxZone47??112)&&v.zone<112?'隊伍境界上限':v.zone<112?'下一領地':'已通關'):'推圖',()=>send(v.push?'retreat':v.cleared?'next':'push'))
    actions.lastChild.className='push34'
    actions.lastChild.disabled=v.cleared&&v.zone>=(v.maxZone47??112)
-   button('報告',()=>api.report?.())
+   button('收益明細',()=>api.detail53?api.detail53():api.report?.())
    actions.lastChild.className='report34'
   }
   actions.querySelector(".push34").disabled=!!(v.cleared&&v.zone>=(v.maxZone47??112))
   tick35()
-  update38(actions.lastChild,'textContent','經驗 +'+v.xp+'\n靈石 +'+v.stones)
+  update38(actions.lastChild,'textContent',api.rate53?.()??'收益明細')
 
  }
  function retry(ms=5000){clearTimeout(timer);if(!document.hidden&&!stopped)timer=setTimeout(()=>{if(!document.hidden)send(room&&!recovering46?'sync':'open')},ms)}
