@@ -7734,7 +7734,7 @@ function baseText184(a){
 }
 function score184(a){
  if(!a)return 0
- let s=(a.slot?18:4)*a.v+(record31(a)?14+spiritLevel(a)*5:(special78(a)?14:0)+(a.skill?8:0)+(a.proc!=null?9:0))+(a.setId!=null?10:0)
+ let s=(a.slot?18:4)*scaled30(a,0)+(record31(a)?14+spiritLevel(a)*5:(special78(a)?14:0)+(a.skill?8:0)+(a.proc!=null?9:0))+(a.setId!=null?10:0)
  const b=a.native184&&innate184[a.native184[0]]
  if(b)s+=12*a.native184[1]/b[4]
  if(a.implicitRolls)baseOf(a)?.implicitAffixes.forEach((x,i)=>{s+=12*(a.implicitRolls[i]||0)/x.max})
@@ -8511,7 +8511,7 @@ function character(){
 }
 function grade(a){return ['普通','精良','稀有','史詩','傳說','套裝','特殊至寶'].indexOf(a.q)}
 function stock(){
- return data.items.filter(a=>!equipped(a)&&a.slot!==7&&(filter188<0||Math.min(5,a.slot)===filter188)&&(tab===0||tab===1&&[5,6].includes(a.slot)||tab===3&&a.lock)).sort((a,b)=>sort188?score66(b)-score66(a):grade(b)-grade(a)||Number(!!b.fresh)-Number(!!a.fresh))
+ return data.items.filter(a=>!equipped(a)&&a.slot!==7&&(filter188<0||Math.min(5,a.slot)===filter188)&&(tab===0||tab===1&&[5,6].includes(a.slot)||tab===3&&a.lock)).sort((a,b)=>sort188?compare63(a,b):grade(b)-grade(a)||compare63(a,b))
 }
 function flip(n){scroll.scrollTop=0;part+=n;sel=null;panel(3,true)}
 function legendArt(x){
@@ -9492,7 +9492,7 @@ function slot30(a){
  const i=[5,6].find(i=>a&&a.id!=null&&data.worn?.[i]===a.id&&[5,6].includes(a.slot))
  return i??(a&&[5,6].includes(a.slot)?gearTarget(a):a?.slot)
 }
-function scaled30(a,n){return a?Math.round(a.v*(1000+18*n)*({普通:.55,精良:.7,稀有:.85,史詩:1,傳說:1.1}[a.q]??1)*(1+[0,0,0,0,0,.04,.10,.20,.32,.48,.66][a.gearTier77??0]))/1000:0}
+function scaled30(a,n){return a?Math.round(a.v*(1000+18*n)*({普通:.55,精良:.7,稀有:.85,史詩:1,傳說:1.1}[a.q]??1)*([1,1.25,1.6,2.05,2.6,3.3,4.15,5.2,6.5,8.1,10][a.gearTier77??0]??1))/1000:0}
 function gearValue(a,i=slot30(a)){return scaled30(a,level30(i))}
 function activeGear(a){return a||null}
 function sealNote(){return ''}
@@ -12208,7 +12208,7 @@ function rules66(){
  ['功法與體魄','主輔修入門後提供被動。圓滿後可選擇傳承，最多六格，合計九個被動。主輔修決定修習與屬性加成。每勝主輔修各加 1 點。進度條顯示本階點數，升階後重新起算，總點數保留在功法詳情。體魄每勝增加 20 點及悟性加成，首勝另計。首戰抽取時同屬性地品 1%、玄品 8%，無可選則回到黃品。進化使用體膏。'],
  ['裝備詞綴','普通 0、精良 1、稀有 2、史詩 3、套裝 2、傳說 3 條。傳說另有一條依部位固定的特殊詞綴。裝備達鍛骨、金丹、大成各多一條一般詞綴，直接掉落與吞噬升境相同。領地王至寶維持原有固定效果。'],
  ['裝備升境','裝備依掉落領地決定境界。點選裝備後，可吞噬其他部位的備品。經驗滿且角色達到下一境，便可手動升境。武器每境傷害加 5，其餘每境減傷加 1 個百分點。招式、強化、套裝與詞綴保留。領地王至寶不參與吞噬。'],
- ['戰鬥與裝備','背包點 ⇅ 可依評分排序，綠箭頭表示評分提高、面板有提升且沒有下降，條件效果需另行比較。武器每點傷害 4 分，其他裝備每點減傷 18 分。詞綴依數值占比與階級估分，天生效果、異能、傳說特效與套裝另計。可邀一名仙友、兩隻召喚獸。召喚獸隨角色素質與功法熟練度成長。一鍵穿裝推薦評分較高的裝備，主屬性下降時請自行勾選。'],
+ ['戰鬥與裝備','背包預設依評分由高至低，點 ⇅ 可切換品質排序。綠箭頭表示評分提高、面板有提升且沒有下降，條件效果需另行比較。評分主屬性含品質與境界倍率，不含欄位強化。武器每基礎戰鬥單位 4 分，其他裝備 18 分。詞綴依數值占比與階級估分，天生效果、異能、傳說特效與套裝另計。可邀一名仙友、兩隻召喚獸。召喚獸隨角色素質與功法熟練度成長。一鍵穿裝推薦評分較高的裝備，主屬性下降時請自行勾選。'],
  ['骨文與寶術','同屬性骨文 10 枚可領悟一次，可能重複。寶術有獨立的一格，可自由調整出招順序。']
  ].map(([a,b])=>'<details><summary>'+a+'</summary><p>'+b+'</p></details>').join('')+btn('返回仙途','panel(5)'))
 }
@@ -14664,7 +14664,7 @@ function equippedRow29(i){
  const a=worn(i)
  if(!a)return btn(slotTitle(i)+'　未穿戴','findGear('+i+')','gearline')
  const max=level30(i)>=cap30(),full=full77(a)||gearTier77(a)>=levels.length-1
- return '<div class="gearRow29"><button class="item29" onclick="findGear('+i+')"><strong>'+slotTitle(i)+'　'+plain73(a.name)+'</strong><small>'+gearName77(a)+' · '+gearLabels188[i]+' +'+value10(a)+gearUnit10(i)+'</small><span style="color:'+(full?'#83f0c4':'#d1def0')+'">'+gearProgress29(a)+'</span></button><button class="forge29" onclick="quickForge29('+i+')"><strong style="color:'+(level30(i)>=50?'#ffd465':level30(i)>=40?'#df94ff':level30(i)>=25?'#8ecbff':level30(i)>=10?'#84ebb2':'#fff')+'">'+forgeText29(a)+'</strong><small>'+(max?'查看鍛造':'前往強化 ›')+'</small></button></div>'
+ return '<div class="gearRow29"><button class="item29" style="border-color:'+tint223(a)+'!important" onclick="findGear('+i+')"><strong>'+slotTitle(i)+'　'+qualityName71(a)+'</strong><small>'+gearName77(a)+' · '+gearLabels188[i]+' +'+value10(a,i)+gearUnit10(i)+' · 評分 '+score66(a)+'</small><span style="color:'+(full?'#83f0c4':'#d1def0')+'">'+gearProgress29(a)+'</span></button><button class="forge29" onclick="quickForge29('+i+')"><strong style="color:'+(level30(i)>=50?'#ffd465':level30(i)>=40?'#df94ff':level30(i)>=25?'#8ecbff':level30(i)>=10?'#84ebb2':'#fff')+'">'+forgeText29(a)+'</strong><small>'+(max?'查看鍛造':'前往強化 ›')+'</small></button></div>'
 }
 function quickForge29(i){
  const a=worn(i)
@@ -14683,7 +14683,7 @@ function page188(){
  return top+statsUI(v,effects)+btn('神骨・'+bone,'chooseGift188()','gold action')+'<details><summary>體魄與境界</summary>'+sheet49()+'<div class="box sheet"><h3>'+layer()+'</h3>'+layerLeft()+'<p>累積經驗 '+data.xp+'，經驗條計本層。練皮境起始 12 點，同境每升一層自由點 +2。每突破一境，全屬性 +4%，自由點 +12。</p>'+next188()+'<p>剩餘 '+remain188()+' 點・每提升 10 點增加 1 點消耗</p>'+'<p>普攻基準 '+points10(round188(base122(0,46)))+'</p><p>每 20 點物防增加 1% 物理減傷，最高 45%。元素傷害依各系抗性結算，上限 75%。</p>'+[data.master,...data.support].map((i,j)=>'<p>'+['主修','輔修一','輔修二'][j]+' '+(i==null?'無':books[i]+' '+bookPct(i)+'%')+'</p>').join('')+'每門分別累積，百分比為各自至臻進度。'+'</div>'+'</details>'
 }
 const round188=Math.round,gearLabels188=['攻擊','格擋','身法','屬性傷害','暴擊','傷害','傷害']
-let tab188=0,filter188=-1,sort188=false
+let tab188=0,filter188=-1,sort188=true
 function clearNews188(){for(const a of [...data.items,...data.stash])a.fresh=false;data.newDrop=false;save();panel(3,true)}
 function bagTools188(){return '<div class="ribbon"><select onchange="filter188=+this.value;part=0;panel(3,true)">'+['全部部位',...types.slice(0,6)].map((s,i)=>'<option value="'+(i-1)+'" '+(filter188===i-1?'selected':'')+'>'+s+'</option>').join('')+'</select>'+btn(sort188?'依品階':'評分排序','sort188=!sort188;part=0;panel(3,true)')+btn('清除全部新標記','clearNews188()')+'</div>'}
 function icon188(a){return symbol223(a)}
@@ -17783,8 +17783,9 @@ function select224(j){
 let visible223=[]
 const low223=['普通','精良','稀有','史詩']
 function tint223(a){
- return ({普通:'#9ba8b7',精良:'#59ce99',稀有:'#57b7fe',史詩:'#c087ff',傳說:'#ffd15a',地品:'#ffd15a',神話:'#ff6950',天品:'#ff6950',套裝:'#ffad52'})[a.q]||'#ffd59a'
+ return ({普通:'#c2cbd7',精良:'#66e0a0',稀有:'#72bfff',史詩:'#d3a2ff',傳說:'#ffd15a',套裝:'#62e0db',特殊至寶:'#ff8f83',地品:'#ffd15a',神話:'#ff8f83',天品:'#ff8f83'})[a.q]||'#e8d5ac'
 }
+function qualityName71(a,showQuality=true){return '<span class="gearQuality71" style="color:'+tint223(a)+'!important">'+(showQuality?plain73(a.q||'普通')+'・':'')+plain73(a.name)+'</span>'}
 function tile223(a,i){
  const slot=gearTarget(a),active=worn(slot),name=plain73(a.name)
  let score='—',up=false
@@ -17796,7 +17797,7 @@ function tile223(a,i){
  }
  return `<button class="tile223" style="--rarity:${tint223(a)}" onclick="pick223(${i})" aria-label="${a.q} ${name} 評分 ${score}${a.lock?' 已鎖定':''}">
  ${up?'<em class="up223">▲</em>':a.fresh?'<em>新</em>':''}${a.lock?'<i class="locked223" aria-label="鎖定"></i>':''}
- ${symbol223(a)}<span>${name}</span><b>${score}</b></button>`
+ ${symbol223(a)}${qualityName71(a,false)}<b>${score}</b></button>`
 }
 function pick223(i){
  if(current!==3)return
@@ -17858,7 +17859,7 @@ function describeGear(a){
  '<br>武器流派　'+(a.weaponSchool||'無')+'<br>境界　'+gearName77(a)+'　評分 '+score66(a)+
  '<h4>基礎屬性</h4>'+gearLabels188[a.slot]+' ＋'+fmt(a.v)+(a.roll184?'　初始 '+fmt(a.baseRoll)+'（'+fmt(a.roll184[1])+'～'+fmt(a.roll184[2])+'）':'・舊裝原值')+
  (a.slot===0&&a.roll184?'<br>境界攻擊 +'+fmt(gearTier77(a)*statStep77(a)):'')+
- (a.slot<7?'<br>'+slotTitle(slot30(a))+'欄強化 +'+level30(slot30(a))+'（+'+pct30(level30(slot30(a)))+'%）　套用後 '+fmt(gearValue(a)):'')+
+ (a.slot<7?'<br>'+slotTitle(slot30(a))+'欄強化 +'+level30(slot30(a))+'（+'+pct30(level30(slot30(a)))+'%）　套用後 '+fmt(gearValue(a))+'<br>境界倍率 × '+([1,1.25,1.6,2.05,2.6,3.3,4.15,5.2,6.5,8.1,10][gearTier77(a)]??1):'')+
  '<h4>天生固定屬性</h4>'+(innate.join('<br>')||'舊裝原值保留')+
  '<h4>隨機詞綴</h4>'+rolls(a.explicitAffixes)+'<h4>境界詞綴</h4>'+rolls(a.realmAffixes)+
  (a.q==='傳說'?'<h4>傳說專屬</h4>'+fixedText78(a)+echoText(a)+imprint(a)+relicPanel(a)+(fixedCount(a)?rolls(a.mods.slice(0,1)):''):'')+
@@ -17933,7 +17934,7 @@ function inventory(){
  const nav=`<div class="nav223"><button onclick="flip(-1)" ${!part?'disabled':''} aria-label="上頁">‹</button><select aria-label="跳至背包頁碼" onchange="flip(Number(this.value)-part)">${Array.from({length:pages},(_,i)=>'<option value="'+i+'" '+(part===i?'selected':'')+'>'+(i+1)+' / '+pages+'</option>').join('')}</select><button onclick="flip(1)" ${part===pages-1?'disabled':''} aria-label="下頁">›</button></div>`
  return `<div id="bag223">
  <div class="tabs223">${tabs}</div>
- ${tab===2?materials:`<div class="filters223">${filters}<button class="${sort188?'on223':''}" aria-label="依評分排序" aria-pressed="${sort188}" onclick="sort188=!sort188;bagFilter223(tab,filter188)">⇅</button></div>
+ ${tab===2?materials:`<div class="filters223">${filters}<button class="${sort188?'on223':''}" aria-label="${sort188?'目前依評分排序，切換品質排序':'目前依品質排序，切換評分排序'}" aria-pressed="${sort188}" onclick="sort188=!sort188;bagFilter223(tab,filter188)">⇅</button></div>
  ${visible223.length?'<div class="grid223">'+visible223.map(tile223).join('')+'</div>':'<div class="empty223">沒有符合條件的裝備</div>'}`}
  <div class="foot223"><div class="line223"><span>背包 ${500-bagSpace()}/500</span><b>靈石 ${data.g.toLocaleString('en-US')}</b>${tab===2?'':nav}</div>
  ${tab===2?'':`<div class="sell223">${btn('自動出售'+(data.sell.length?'・開':''),'sellMenu()')}${btn('一鍵出售（史詩及以下）','offer223(true)')}</div>`}
@@ -18029,14 +18030,14 @@ function offer223(bulk){
 function detail223(a,bag=false){
  const active=worn(gearTarget(a)),on=equipped(a),compare=!on&&active,delta=score66(a)-score66(active)
  const slot=on?Number(Object.keys(data.worn).find(i=>data.worn[i]===a.id)):gearTarget(a)
- const col=(x,label)=>'<div><small>'+label+' · '+gearName77(x)+'</small><b>'+plain73(x.name)+'</b>'+gearLabels188[x.slot]+' +'+value10(x)+gearUnit10(x.slot)+'<br>評分 '+score66(x)+'</div>'
+ const col=(x,label)=>'<div style="border-color:'+tint223(x)+'!important"><small>'+label+' · '+gearName77(x)+'</small><b>'+qualityName71(x)+'</b>'+gearLabels188[x.slot]+' +'+value10(x,slot)+gearUnit10(x.slot)+'<br>評分 '+score66(x)+'</div>'
  const equip=on?(active!==a&&current!==1?'請至角色頁更換':btn('更換','findGear('+slot+')','gold')):gearTier77(a)>rank()?'<button disabled>需達'+gearName77(a)+'</button>':btn(active?'換上':'穿戴','wear()','gold')
  const sale=!bag?'':tradeable223(a)?btn('出售 ＋'+saleTotal([a])+' 靈石','offer223(false)'):'<button disabled>'+(a.lock?'已鎖定':saleHold18(a)||'特殊品質')+'</button>'
- const diff=+(value10(a)-value10(active)).toFixed(2)
+ const diff=+(value10(a,slot)-value10(active,slot)).toFixed(2)
  const signed=(x,unit='')=>'<b style="color:'+(x>0?'#82eeb2':x<0?'#ff968a':'#d5dae3')+'">'+(x>0?'+':'')+x+unit+'</b>'
  const summary=compare?'<div class="compare223">'+col(active,'現裝')+col(a,'選取')+'</div><p>評分 '+signed(delta)+'　'+gearLabels188[a.slot]+' '+signed(diff,gearUnit10(a.slot))+'</p>':''
  const back=current===1?btn('‹ 返回'+slotTitle(heroSlot)+'清單','findGear('+heroSlot+')','gearline'):bag?btn('‹ 返回背包','pop.close()','gearline'):''
- show('<div id="detail223" class="gearDetail"><h2>'+a.q+'・'+plain73(a.name)+'</h2>'+
+ show('<div id="detail223" class="gearDetail"><h2>'+qualityName71(a)+'</h2>'+
  '<div class="status37">'+xpText94(a)+'</div>'+summary+swapSheet30(a)+
  '<div class="actions223" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+equip+btn(a.lock?'解鎖':'鎖定','lock()')+'</div>'+
  sealNote(a)+describeGear(a)+(compare?'<details><summary>比較現裝・'+plain73(active.name)+'</summary>'+describeGear(active)+'</details>':'')+
@@ -18599,10 +18600,10 @@ function findGear(i){
  const a=worn(i),unit=[1,3,4,5,6].includes(i)?'%':'',label=gearLabels188[i]
  const options=data.items.map((x,k)=>({x,k})).filter(({x})=>fitsSlot(x,i)&&!equipped(x)).sort((a,b)=>compare63(a.x,b.x))
  const rows=options.map(({x,k})=>{
- const diff=+(value10(x)-value10(a)).toFixed(2)
- return '<div class="swapRow">'+btn('<b style="color:'+tint84(x)+'">'+x.q+'・'+x.name+weaponNote110(x)+'</b><br><small>'+gearName77(x)+' '+xpText94(x)+'・評分 '+score66(x)+'　'+label+' ＋'+value10(x)+unit+(a?'　差值 '+(diff>0?'+':'')+diff+unit:'')+'</small><br><b style="color:#ffda84;pointer-events:none">查看明細 ›</b>','heroInspect('+k+')')+(gearTier77(x)>rank()?'<button disabled>需達'+gearName77(x)+'</button>':btn(a?'換上':'穿戴','heroEquip('+k+')','gold'))+'</div>'
+ const diff=+(value10(x,i)-value10(a,i)).toFixed(2)
+ return '<div class="swapRow" style="border-color:'+tint223(x)+'!important">'+btn('<b>'+qualityName71(x)+weaponNote110(x)+'</b><br><small>'+gearName77(x)+' '+xpText94(x)+'・評分 '+score66(x)+'　'+label+' ＋'+value10(x,i)+unit+(a?'　差值 '+(diff>0?'+':'')+diff+unit:'')+'</small><br><b style="color:#ffda84;pointer-events:none">查看明細 ›</b>','heroInspect('+k+')')+(gearTier77(x)>rank()?'<button disabled>需達'+gearName77(x)+'</button>':btn(a?'換上':'穿戴','heroEquip('+k+')','gold'))+'</div>'
  }).join('')
- show('<h2>更換'+slotTitle(i)+'</h2>'+(a?'<div class="swapRow">'+btn('現裝・'+a.name+weaponNote110(a)+'<br><small>'+gearName77(a)+' '+xpText94(a)+'・評分 '+score66(a)+'　'+label+' ＋'+value10(a)+unit+'</small><br><b style="color:#ffda84;pointer-events:none">查看明細 ›</b>','heroInspect('+data.items.indexOf(a)+')')+btn('卸下','heroEquip(-1)')+'</div>':'<p>尚未穿戴</p>')+'<h3>背包可選・'+options.length+' 件</h3>'+(rows||'<p>背包暫無可替換的'+types[i]+'。</p>'))
+ show('<h2>更換'+slotTitle(i)+'</h2>'+(a?'<div class="swapRow" style="border-color:'+tint223(a)+'!important">'+btn('現裝・'+qualityName71(a)+weaponNote110(a)+'<br><small>'+gearName77(a)+' '+xpText94(a)+'・評分 '+score66(a)+'　'+label+' ＋'+value10(a,i)+unit+'</small><br><b style="color:#ffda84;pointer-events:none">查看明細 ›</b>','heroInspect('+data.items.indexOf(a)+')')+btn('卸下','heroEquip(-1)')+'</div>':'<p>尚未穿戴</p>')+'<h3>背包可選・'+options.length+' 件</h3>'+(rows||'<p>背包暫無可替換的'+types[i]+'。</p>'))
 }
 function heroInspect(k){
  const uid=heroIds[k],id=inspectIds36[k]
@@ -18847,7 +18848,7 @@ function drawXP63(){
  $('exp63').textContent=label
 
 }
-function compare63(a,b){return score66(b)-score66(a)||b.v-a.v}
+function compare63(a,b){return score66(b)-score66(a)||scaled30(b,0)-scaled30(a,0)||grade(b)-grade(a)}
 function improves46(a,i,old=worn(i)){
  if(!old)return true
  if(score66(a)<=score66(old)||gearTier77(a)>rank()||!fitsSlot(a,i)||a.pendingRune||a.repairPending)return false
@@ -18911,7 +18912,7 @@ function open63(only){
   try{data.worn={...saved,[row.i]:row.a.id};row.xpAfter=mod('xp79')}finally{data.worn=saved}
  }
  if(!plan63.length)return show('<h2>裝備比較</h2>目前沒有可直接提升的裝備。有升有降或僅改變詞綴的裝備可在背包手動比較。')
- const line=(x,i)=>x?x.q+'・'+x.name+'〔'+score66(x)+' 分〕 ＋'+value10(x,i)+gearUnit10(i):'未裝備'
+ const line=(x,i)=>x?qualityName71(x)+'〔'+score66(x)+' 分〕 ＋'+value10(x,i)+gearUnit10(i):'未裝備'
  const traits=x=>{
  if(!x)return ''
  const art=x.q==='傳說'&&relicArts.find(a=>a.name===legendName(x))
