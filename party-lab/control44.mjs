@@ -97,9 +97,15 @@ export function monster44(zone,realm,slot,special,k,count,name){
  const lateLord47=lord&&r>=7,pen47=lateLord47?Math.round(5+10*(Math.min(10,r)-7)/3):0
  const baseDef47=Math.round((20*r*(1+.12*type)+quality)*armor*armorBonus)
  const elemental47=Math.min(60,Math.round((r*2+quality)*armorBonus))+(lateLord47?8:0)
- return {pen47,poisonRes47:Math.min(75,2*r+quality+(lateLord47?5:0)),base,str:Math.round((base+3*type)*atk*attack47),int:Math.round((base-3*type)*atk*attack47),
+ const stats={pen47,poisonRes47:Math.min(75,2*r+quality+(lateLord47?5:0)),base,str:Math.round((base+3*type)*atk*attack47),int:Math.round((base-3*type)*atk*attack47),
   def:lateLord47?Math.round(baseDef47*1.2):baseDef47,allRes47:elemental47,res47:Object.fromEntries(["空間","風","雷","金","木","水","火","土"].map((el,j)=>[el,Math.min(75,elemental47+(j===(z+k)%8?8:0))])),
   gear,agi,dex:Math.round((r*4+quality*2)*aim),guard:initial.guard,dodge:agi/1000}
+ if(!slot&&!special){
+  for(const key of ['str','int','def','agi','dex','guard','allRes47','poisonRes47'])stats[key]*=1.05
+  stats.dodge=stats.agi/1000
+  for(const key in stats.res47)stats.res47[key]=Math.min(75,stats.res47[key]*1.05)
+ }
+ return stats
 }
 export function foePower44(d,m,magic){
  // Map scaling already includes level and class. Apply specialization and the intrinsic lord multiplier once.
