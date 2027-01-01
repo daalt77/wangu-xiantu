@@ -22,3 +22,16 @@ test('單人卡置中，雙人保留隊伍，仙途可開組隊',()=>{
  assert.match(html,/party93:not\(.paired93\)>#self93/)
  assert.match(html,/mapButton47\(\)}.*仙友錄・組隊/)
 })
+test('登入和回前景時清除綠框，報告內不疊提示，關閉後恢復',()=>{
+ const el={hidden:false,textContent:'舊提示'},log=[],data={created:true,zone:0,knownBooks:[],items:[],stash:[],jewels:[]}
+ let timer,dialog=false,gain=[]
+ const ctx={data,saveKey:'slot1',atGate:false,busy:false,echo86:false,offline45:false,document:{hidden:false,body:{appendChild(){}}},resume:{waiting:false},Party246:{bound:()=>true},D:{open:false,querySelector:()=>dialog,appendChild(){}},$:id=>id==='inkToast'?el:{textContent:'勝利'},setTimeout:f=>timer=f,clearTimeout(){},areas:[['','山門']],logG:x=>log.push(x),lootState:()=>new Set(gain),previousLoot:new Set(),plain73:x=>x,btn:x=>x,show:()=>{dialog=ctx.D.open=true},upgrades41:()=>[],toastTimer:null}
+ for(const [a,b] of [['function idleLog28()','function resetLog28()'],['function notifyLoot()','const realmStory='],['function reportB()','function summary188()']])vm.runInNewContext(html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a))),ctx)
+ ctx.prepare47();ctx.queueReport47();assert.ok(el.hidden)
+ gain=['靈草'];ctx.notifyLoot();assert.ok(el.hidden);timer();assert.ok(dialog)
+ ctx.reportB();gain.push('寶物');ctx.notifyLoot();assert.ok(el.hidden);assert.equal(log.length,1)
+ ctx.D.open=dialog=false;ctx.notifyLoot();assert.ok(el.hidden)
+ gain.push('新物品');ctx.notifyLoot();assert.equal(el.textContent,'獲得　新物品');assert.equal(el.hidden,false)
+ ctx.resume.waiting=true;ctx.quietReport61();ctx.reportB();assert.ok(el.hidden)
+ ctx.resume.waiting=false;ctx.reportB();assert.equal(el.hidden,false)
+})

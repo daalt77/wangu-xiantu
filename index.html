@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.50</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.51</title><style>
 #foes.hasMiniD{position:relative}
 #foes.hasMiniD::before{content:"";position:absolute;inset:1% 16% 33.6%;background:var(--miniD) center bottom/contain no-repeat;pointer-events:none;z-index:1;filter:drop-shadow(0 4px 4px #080811cc) drop-shadow(0 0 6px #ffc46270);animation:miniBreathD 3.6s ease-in-out infinite;transform-origin:bottom center;transition:opacity .35s}
 #foes.hasMiniD.downMiniD::before{opacity:0}
@@ -2867,6 +2867,8 @@ async function loginSlot(n){
  atGate=false
  if(data.created){
   const before=data.xp,coins=data.g
+  quietReport61()
+  if(!newOrigin())queueReport47.pending=saveKey
   prepare47();tick242(true);delete data.away;data.rest242=false;save()
   if(data.xp>before||data.g>coins)cloud245.receipt='掛機所得・經驗 ＋'+(data.xp-before)+'　靈石 ＋'+(data.g-coins)
   push245();clock89.wall=Date.now()
@@ -2927,13 +2929,14 @@ function eraseConfirmed(n){
 }
 
 // Keep this release identifier in sync with release.json when publishing.
-const gameRelease={build:190,version:'2.0.50',title:'雲端戰場'}
+const gameRelease={build:191,version:'2.0.51',title:'雲端戰場'}
 let latestRelease=null,checkingRelease=false,lastReleaseCheck=0
 function releaseNotes(){
  const next=latestRelease
  show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
+ '<h3>2.0.51 ・ 掛機報告</h3><p>登入與返回遊戲時保留掛機報告，綠色獲得提示不再遮住結算內容。</p>'+
  '<h3>2.0.50 ・ 戰甲異能與攻防</h3><p>戰甲加入七種異能，太極體新增卸力。直擊共用格擋，先消減抗性再封頂，最後扣穿透。更新王的功法、命中與戰鬥提示，調整全體治療與靈獸回血。</p>'+
  '<h3>2.0.49 ・ 登入修復</h3><p>修正七界換序後核對舊存檔時誤判進度倒退的問題。</p>'+
  '<h3>2.0.48 ・ 七界順行</h3><p>依七界順序推進，原通關數與獎勵保留。調整前期領地王、靈獸、靈石及凝靈砂收益，修正背包顯示。</p>'+
@@ -5153,17 +5156,31 @@ function prepare47(){
   r.base47={xp:r.xp,clears:r.clears,stones:r.stones||0,loot:{...r.loot},at:r.since47}
  }
 }
+function quietReport61(){
+ const el=$('inkToast')
+ if(el){el.hidden=true;el.textContent=''}
+}
+function reportActive61(){
+ return (queueReport47.pending!=null&&queueReport47.pending===saveKey)||resume.waiting||!!(D.open&&D.querySelector('.idle28'))
+}
 function queueReport47(){
+ quietReport61()
+ queueReport47.pending=saveKey
  const slot=saveKey
  clearTimeout(queueReport47.timer)
  function open(){
-  if(slot!==saveKey||atGate||document.hidden||!data.created)return
+  if(slot!==saveKey||atGate||document.hidden||!data.created){
+   if(queueReport47.pending===slot)delete queueReport47.pending
+   return
+  }
   if(D.open||busy||echo86){queueReport47.timer=setTimeout(open,650);return}
+  delete queueReport47.pending
   idleReport28(true)
  }
  queueReport47.timer=setTimeout(open,Party246.bound()||Party246.active25()?2500:550)
 }
 function idleReport28(arrived=false){
+ quietReport61()
  const r=idleLog28(),fmt=n=>Number(n||0).toLocaleString('zh-TW')
  const base=arrived?r.base47||{}:{},now=Date.now()
  const time=t=>new Date(t).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})
@@ -8106,7 +8123,7 @@ function away(){
 }
 async function resume(){
  if(resume.waiting||atGate||document.hidden||!data.away)return
- resume.waiting=true;try{
+ resume.waiting=true;quietReport61();try{
  if(!cloudMode){await reconcile245();if(movingSlot||atGate||!data.away)return}
  if(cloudMode&&(document.hidden||!data.away||!await inkCloud.patrol()))return
  if(!document.hidden){const earned=settle221();if(cloudMode){if(friend66?.trust73)friend66.trust73.refresh185=0;act67('roster')};clock89.wall=Date.now();save();push245();draw();if(current&&!D.open)panel(current,true);if(earned)showTrip45();queueReport47()}
@@ -10923,6 +10940,7 @@ function notifyLoot(){
  previousLoot=now
  if(!gain.length)return
  if(atGate||document.hidden||offline45){data.trip=(data.trip||'')+'<br>'+gain.join('、');return}
+ if(reportActive61())return
  const el=$('inkToast')||document.createElement('div');el.id='inkToast';(D.open?D:document.body).appendChild(el);el.textContent='獲得　'+gain.join('、');el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,4300)
 }
 const realmStory=[
@@ -14953,6 +14971,7 @@ function reportB(){
  const note=data.notice188||'',text=areas[data.zone][1]+'・'+$('msg').textContent+(note?'　'+note.replace(/<br>/g,'　'):'')
  delete data.notice188
  logG(text)
+ if(reportActive61())return
  const el=$('inkToast')
  if(!el||document.hidden)return
  ;(D.open?D:document.body).appendChild(el)
