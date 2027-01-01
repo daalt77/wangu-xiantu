@@ -2936,7 +2936,7 @@ function releaseNotes(){
  show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
- '<h3>2.0.51 ・ 掛機報告</h3><p>登入與返回遊戲時保留掛機報告，綠色獲得提示不再遮住結算內容。恢復領地場景，角色卡採玻璃底板，王的招式改在立繪下方顯示金字。灰色護盾接在氣血條內，滿血時按比例顯示。</p>'+
+ '<h3>2.0.51 ・ 掛機報告</h3><p>登入與返回遊戲時保留掛機報告，綠色獲得提示不再遮住結算內容。恢復領地場景，角色卡採玻璃底板，王的招式改在立繪下方顯示金字。新增金、木、水、土、風、空間招式命中特效。灰色護盾接在氣血條內，滿血時按比例顯示。</p>'+
  '<h3>2.0.50 ・ 戰甲異能與攻防</h3><p>戰甲加入七種異能，太極體新增卸力。直擊共用格擋，先消減抗性再封頂，最後扣穿透。更新王的功法、命中與戰鬥提示，調整全體治療與靈獸回血。</p>'+
  '<h3>2.0.49 ・ 登入修復</h3><p>修正七界換序後核對舊存檔時誤判進度倒退的問題。</p>'+
  '<h3>2.0.48 ・ 七界順行</h3><p>依七界順序推進，原通關數與獎勵保留。調整前期領地王、靈獸、靈石及凝靈砂收益，修正背包顯示。</p>'+
@@ -17257,6 +17257,38 @@ function castElement41(host,el,src,target,c,seed){
  }
  return shot.motion28
 }
+// The weapon owns hit timing. Element layers share its contact frame.
+const motifs64={
+ 金:['<circle r="41" fill="none" stroke-dasharray="15 4"/>',
+    Array.from({length:6},(_,i)=>'<g transform="rotate('+i*60+')"><path d="M0 -7L-3 -31L0 -38L3 -31Z M-6 -34H6M0 -35V-44"/><path fill="white" d="M0 -10V-30"/></g>').join(''),[1.25,.94,.58,30,0,0]],
+ 木:['<path fill="none" stroke-width="3" d="M-38 34Q-53 -9 -18 -27T29 -36M38 32Q54 -4 26 -24"/>',
+    '<path fill="none" stroke-width="4" d="M-30 42C57 13 -53 4 19 -36M29 42C-43 11 48 -1 -14 -40"/><path d="M-10 29Q-35 30 -37 9Q-15 12 -10 29M10 17Q17 -8 36 -7Q32 12 10 17M-5 -12Q-25 -10 -27 -29Q-8 -27 -5 -12"/>',[.25,1,1.08,-22,0,35]],
+ 水:['<path d="M-43 14A44 44 0 1 1 39 21Q50 -13 18 -11L26 -17Q-15 -40 -43 14Z"/><path fill="none" d="M-38 26Q0 43 38 26M-31 34Q0 47 31 34"/>',
+    Array.from({length:7},(_,i)=>'<path transform="rotate('+i*360/7+')" d="M0 -14L-4 -25L0 -42L4 -25Z"/>').join(''),[.24,.82,1.3,-85,28,0]],
+ 土:['<path fill="none" stroke-width="2" d="M0 8L-16 19L-31 15L-48 24M0 8L16 14L25 9L48 21M0 8L-5 27L4 33L-2 47"/>',
+    '<path d="M-23 19L-39 -9L-30 -20L-13 -10L-7 19ZM9 17L17 -18L35 -25L39 -9L23 17ZM-12 21L-16 -27L-5 -44L12 -35L16 20Z"/><path fill="none" d="M-16 -27L2 -19L12 -35M2 -19V19M-30 -20L-22 -6L-13 -10"/>',[.6,1,1,0,0,38]],
+ 風:['<path fill="none" stroke-width="2" d="M-47 -13C-37 -47 54 -44 43 -18S-47 3 -32 21S24 10 11 44"/>',
+    '<path d="M-47 -9Q-33 -45 47 -23Q-30 -33 -47 -9M44 -10Q49 9 -37 8Q31 2 44 -10M-27 20Q17 23 25 8Q22 29 -27 20M-9 42Q13 28 -17 26Q3 30 -9 42"/>',[.28,1,.74,-145,155,8]],
+ 空間:['<g fill="none"><ellipse rx="45" ry="20" transform="rotate(-30)"/><ellipse rx="41" ry="16" transform="rotate(30)" stroke-dasharray="13 4"/></g>',
+    '<path fill="#160e35" d="M23 -47L1 -12L12 -16L-23 47L-5 8L-17 14Z"/><path fill="none" stroke-width="2" d="M23 -47L-17 14L-5 8L-23 47M-12 6L-27 3L-38 -17M7 -6L26 -3L32 14"/>',[.04,1,.03,-20,12,0]]
+}
+function impact64(host,target,element,color,compact){
+ const spec=motifs64[element]
+ if(!spec)return
+ const [x,y]=point226(target),size=compact?72:108
+ const [a,b,d,r,t,dy]=spec[2]
+ for(let j=0;j<2;j++){
+  const node=document.createElement('div')
+  node.style.cssText='width:'+size+'px;height:'+size+'px;filter:drop-shadow(0 0 3px '+color+')'
+  node.innerHTML='<svg width="100%" height="100%" viewBox="-50 -50 100 100" fill="'+color+'" fill-opacity=".72" stroke="'+(j?'#fffce6':color)+'" stroke-linejoin="round">'+spec[j]+'</svg>'
+  const pre=j?175:275,ms=pre+(j?355:285)
+  layer226(host,'impact64',x,y,color,[
+   pose226(0,j?dy:0,j?a:.45,j?r:-r,0),
+   {...pose226(0,0,j?b:1,0,j?1:.8),offset:pre/ms},
+   pose226(0,0,j?d:1.22,j?t:-t,0)
+  ],ms,contact28.skill-pre,node)
+ }
+}
 function cast226(i,src,targets,label,k,host=document.body,override='',flight=null,eventSchool=null){
  const native=schoolBase40(i),school=eventSchool?(eventSchool==='劍法'?'劍法':native):school226(i,k)
  const scope=range226(i),element=element41(school)||override||moveElement(i),[c,hue]=palette226[element]||['#ffe6a5',42]
@@ -17265,6 +17297,7 @@ function cast226(i,src,targets,label,k,host=document.body,override='',flight=nul
  const hits=targets.length?targets:[src]
  hits.forEach((el,j)=>{
   const motion=element41(school)?castElement41(host,element,src,el,c,i+j):weapon226(host,school,src,el,c,hue,scope==='全體',j===0)
+  impact64(host,el,element,c,hits.length>1)
   if(!j&&flight)flight.animation=motion
  })
  const [x,y]=point226(hits[0])
