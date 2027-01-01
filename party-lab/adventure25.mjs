@@ -299,11 +299,13 @@ function taunt37(arena,v,api,now){
   const label=node.querySelector('em')
   const goal50=b?.lord&&b.phase&&(b.id===10||b.t<4)?2:3
   const text=b?.cast!=null?(b.pulses?'連續施放':'蓄力中'):b?'普攻 '+Math.min(goal50,b.charge)+'/'+goal50:'普攻'
-  if(b&&b.cast!=null&&!b.pulses){
+  const action69=b?.cue69
+  const fresh69=action69&&now-action69.at<1650
+  if(b?.cast!=null){
    const left=Math.max(0,e.wait-(now-v.battleMs))
-   api.bossCue50?.(arena.querySelector('.boss26')||node,rites50[b.cast]?.[0],left,rites50[b.cast]?.[1],true)
+   api.bossCue50?.(arena.querySelector('.boss26')||node,rites50[b.cast]?.[0],left,rites50[b.cast]?.[1],true,!!b.pulses)
   }
-  update38(label,'textContent',text)
+  update38(label,'textContent',fresh69?action69.name:b?.cast!=null?rites50[b.cast]?.[0]||text:text)
 
   badges43(node,list,e.title,i===0&&!!v.fight.slot)
   if(sec){
@@ -454,10 +456,14 @@ function draw26(root,arena,v,api){
   })
  })
  taunt37(arena,v,api,v.battleMs)
+ const missed69=v.fight.boss?.cue69
+ if(missed69&&missed69.serial>serial&&v.battleMs-missed69.at<1650&&!events.some(e=>e.serial===missed69.serial))
+  api.bossCue50?.(dest(chief),missed69.name)
  events.forEach((e,i)=>setTimeout(()=>{
   if(generation!==arena.generation38||!arena.isConnected||arena.dataset.match!==key||document.hidden||!arena.offsetWidth)return
   const p=v.party[e.actor],card=arena.children[2].children[order.indexOf(p)]
-  if(v.fight.slot&&e.enemy===chief&&e.incoming)api.bossCue50?.(boss||cells.get(chief),e.name||'普攻')
+  if(v.fight.slot&&e.enemy===chief&&e.incoming&&e.name!=='功法中毒')
+   api.bossCue50?.(dest(chief),e.name||rites50[e.rite]?.[0]||'普攻')
   if(p&&card&&e.guard37)api.pulse37?.(card,dest(e.hits.at(-1)?.cell),true)
   if(p&&card&&(e.reply==='嘲諷'||e.pet===5&&e.name!=='普攻'))api.pulse37?.(card)
   const name=e.name||arts.get(e.id)?.name
