@@ -477,7 +477,7 @@ export function artTurn73(i,s,io){
   marks.add(e);loss+=d;if(bleed)bleeders++;if(fire)scorched++
   s.run=s.lastCell===e.cell?Math.min(3,(s.run||0)+1):1;s.lastCell=e.cell
   if(i===67)e.venomSkill73=now+3000
-  if(i===108&&e.daze){e.counter=0;e.sealCounter73=2;e.weakenDiv44=now+4000;e.weakenPct44=Math.max(.10,e.weakenPct44||0)}
+  if(i===108&&e.daze){e.counter=0;e.sealCounter73=2}
   if(i===110){e.mist73=now+1000;e.mistN73=3;e.mistDamage73=Math.round(atk*.2)}
   if(i===118&&!alive(e)&&next&&(e.ice||e.ice55||e.ice29>now))ice(next,2)
   if(i===124)e.iceEnd73=1
@@ -653,6 +653,12 @@ export function artTurn73(i,s,io){
  if(i===304)team.forEach(x=>x.shield(Math.min(x.max*.1,def*1.2)))
  }
  }
+}
+export function replyTargets73(id,source,foes){
+ const live=foes.filter(x=>(x.hp??x.v)>0)
+ if(id===104)return live.filter(x=>Math.abs(x.cell%3-source.cell%3)+Math.abs(Math.floor(x.cell/3)-Math.floor(source.cell/3))<=1)
+ if(id===305)return live.sort((a,b)=>a.cell-b.cell).slice(0,1)
+ return live.includes(source)?[source]:[]
 }
 export function guardArt73(s,evade,block,loss,absorbed,atk,def,max,now,io){
  if(evade){

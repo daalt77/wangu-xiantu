@@ -178,3 +178,7 @@ assert(hitProbe(314,.15,40).hits.length)
 for(const i of [318,330])assert(!fire(i,{},{},()=>.6).e.stun37)
 const data73=readFileSync(new URL('./skills73.mjs',import.meta.url),'utf8')
 assert(src.includes(data73.replaceAll('export ','')))
+import {replyTargets73} from './skills73.mjs'
+const grid=Array.from({length:9},(_,cell)=>({cell,hp:cell?100:0}))
+assert.deepEqual(replyTargets73(104,grid[4],grid).map(x=>x.cell),[1,3,4,5,7])
+assert.deepEqual(replyTargets73(305,grid[7],grid).map(x=>x.cell),[1])

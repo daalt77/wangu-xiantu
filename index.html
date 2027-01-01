@@ -3636,7 +3636,7 @@ function artTurn73(i,s,io){
   marks.add(e);loss+=d;if(bleed)bleeders++;if(fire)scorched++
   s.run=s.lastCell===e.cell?Math.min(3,(s.run||0)+1):1;s.lastCell=e.cell
   if(i===67)e.venomSkill73=now+3000
-  if(i===108&&e.daze){e.counter=0;e.sealCounter73=2;e.weakenDiv44=now+4000;e.weakenPct44=Math.max(.10,e.weakenPct44||0)}
+  if(i===108&&e.daze){e.counter=0;e.sealCounter73=2}
   if(i===110){e.mist73=now+1000;e.mistN73=3;e.mistDamage73=Math.round(atk*.2)}
   if(i===118&&!alive(e)&&next&&(e.ice||e.ice55||e.ice29>now))ice(next,2)
   if(i===124)e.iceEnd73=1
@@ -3812,6 +3812,12 @@ function artTurn73(i,s,io){
  if(i===304)team.forEach(x=>x.shield(Math.min(x.max*.1,def*1.2)))
  }
  }
+}
+function replyTargets73(id,source,foes){
+ const live=foes.filter(x=>(x.hp??x.v)>0)
+ if(id===104)return live.filter(x=>Math.abs(x.cell%3-source.cell%3)+Math.abs(Math.floor(x.cell/3)-Math.floor(source.cell/3))<=1)
+ if(id===305)return live.sort((a,b)=>a.cell-b.cell).slice(0,1)
+ return live.includes(source)?[source]:[]
 }
 function guardArt73(s,evade,block,loss,absorbed,atk,def,max,now,io){
  if(evade){
@@ -7995,7 +8001,7 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  if(a.weakWard73&&a.frail55)shield45+=Math.round(hpMax()*.01)
  }
  if(j===3&&clock89.s73)guardArt73(clock89.s73,evade,guardSign==='格擋',d,Math.max(0,shield73-shield45),atk(0),defenseRating188(false),hpMax(),clock89.ms,{
-   shield:shield45,reset:()=>resetShortest73(cd),send:(id,n)=>{if(a.v)strike(k,Math.round(n),rules73[id].name)},heal:n=>{if(h)h=Math.min(hpMax(),h+Math.round(n))},mana:n=>m=Math.min(mpMax(),m+n),dot:(key,n)=>stack124(a,key==='poison'?'poison55':key,n,3,data.name,atk(0),true),cold:()=>{a.cold29=Math.min(5,(a.coldEnd29>clock89.ms?a.cold29:0)+1);a.coldEnd29=clock89.ms+8000}
+   shield:shield45,reset:()=>resetShortest73(cd),send:(id,n)=>{for(const x of replyTargets73(id,a,en))strike(en.indexOf(x),Math.round(n),rules73[id].name)},heal:n=>{if(h)h=Math.min(hpMax(),h+Math.round(n))},mana:n=>m=Math.min(mpMax(),m+n),dot:(key,n)=>stack124(a,key==='poison'?'poison55':key,n,3,data.name,atk(0),true),cold:()=>{a.cold29=Math.min(5,(a.coldEnd29>clock89.ms?a.cold29:0)+1);a.coldEnd29=clock89.ms+8000}
  })
  if(j===3&&clock89.s73)respond73(clock89.s73,evade,guardSign==='格擋',d,atk(0),defenseRating188(false),hpMax(),shield73>0&&!shield45,(id,n)=>{
  if(id===336)a.confuse188=clock89.ms+2000

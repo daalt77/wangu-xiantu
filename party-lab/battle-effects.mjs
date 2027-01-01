@@ -1,4 +1,4 @@
-import {resetShortest73,saveArt73,blockArt73,guardArt73,petPower73,rules73,respond73,enemy73} from './skills73.mjs'
+import {replyTargets73,resetShortest73,saveArt73,blockArt73,guardArt73,petPower73,rules73,respond73,enemy73} from './skills73.mjs'
 import {leechHit47,spellElement47,resist47} from './elements47.mjs'
 import {spring46,toxic46,rescue46} from './path44.mjs'
 import {giftBuff44} from './divine44.mjs'
@@ -227,7 +227,14 @@ export function defend37(e,p,d,rng,emit,name='',mitigate,single=true){
  const state73=p.s73??={},shield73=p.shield
  const respond=(evade,block,loss)=>{
   guardArt73(state73,evade,block,loss,Math.max(0,(shield73||0)-(p.shield||0)),p.build.attack+(p.build.gear?.attack||0),g?.def||0,p.build.maxHP,now,{
-   shield:p.shield,reset:()=>resetShortest73(p.cooldown73),send:(id,n)=>counterDiv(Math.round(n),rules73[id].name),heal:n=>{if(p.hp)clampHeal(p,Math.round(n))},mana:n=>mana(p,n),dot:(key,n)=>stack(p.build,e,key,rng,p.build.attack,n,3,true),cold:()=>{e.cold29=Math.min(5,(e.coldEnd29>now?e.cold29:0)+1);e.coldEnd29=now+8000}
+   shield:p.shield,reset:()=>resetShortest73(p.cooldown73),send:(id,n)=>{
+    const hits=[]
+    for(const foe of replyTargets73(id,e,mitigate?.foes||[e])){
+     const damage=absorb(foe,mitigate?mitigate(foe,Math.round(n),p,null,hits):Math.round(n))
+     foe.hp-=damage;hits.push({cell:foe.cell,damage})
+    }
+    if(hits.length)emit({counter:true,name:rules73[id].name,hits})
+   },heal:n=>{if(p.hp)clampHeal(p,Math.round(n))},mana:n=>mana(p,n),dot:(key,n)=>stack(p.build,e,key,rng,p.build.attack,n,3,true),cold:()=>{e.cold29=Math.min(5,(e.coldEnd29>now?e.cold29:0)+1);e.coldEnd29=now+8000}
   })
   respond73(state73,evade,block,loss,p.build.attack+(p.build.gear?.attack||0),g?.def||0,p.build.maxHP,shield73>0&&!p.shield,(id,n)=>{
   if(id===336)e.confuse188=now+2000
