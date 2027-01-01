@@ -463,9 +463,13 @@ function draw26(root,arena,v,api){
   const name=e.name||arts.get(e.id)?.name
   if(p&&card&&e.pet!=null&&name&&name!=='普攻')api.petLabel29?.(card.querySelectorAll('.pet26')[e.slot],name,p.pets[e.slot]?.stage29)
   if(p&&card&&e.divine44)api.cast?.(card,"本命・"+name)
-  if(p&&card&&name&&e.id&&e.pet==null&&!e.hits?.some(h=>h.damage))api.cast?.(card,name)
+  if(p&&card&&name&&e.id&&e.pet==null&&!e.divine44&&!e.hits?.some(h=>h.damage)){
+   if(!e.misses42?.length&&!e.guard37&&!e.dot)api.fx(card,card,p,{...e},0,name,[card])
+   else api.cast?.(card,name)
+  }
   const hits=(e.hits||[]).filter(h=>h.damage&&dest(h.cell))
   const targets=[...new Set(hits.map(h=>dest(h.cell)))]
+  if(p&&card&&e.divine44)api.god66?.(card,targets[0]||dest(chief),p.physique)
   for(const miss of e.misses42||[]){
    const target=dest(miss.cell)
    if(!target)continue

@@ -1801,7 +1801,7 @@ const Party246=(()=>{
   if($('live25'))return
   loadingAdventure=true
   try{
-   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=shield63'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
+   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=arts66'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
    const info=await health.json()
    if(!health.ok||info.service!=='wangu-beta'||info.version!==25||info.adventure!==26)throw Error('server')
    if(uid!==who||atGate||rid||fieldActive())return
@@ -1812,7 +1812,7 @@ const Party246=(()=>{
    stop25=client.connect({root,pulse37,tankMark37,friendAction,oldReceipt:!!data.pendingSettlement?.length,xpStats:(xp,r)=>{r=savedRealm({xp,realmIndex:r});return {...progress63(r,xp),realm:levels[r]+'・第'+(floor73(r,xp)+1)+'層'}},invite33:tag=>callFriends33("invite",tag),petSrc,petLabel29,points10,xpLine32:(xp,realmIndex)=>{
      const r=savedRealm({xp,realmIndex})
      return levels[r]+'・第'+(floor73(r,xp)+1)+'層　'+progress63(r,xp).label
-    },map47:remember47,scene62:backdrop202,progress:()=>progress63(rank(),data.xp).label,controlFX51,rune51,healPop50,shieldBar50,shieldHit50,bossCue50,fx:cloudFx26,report:idleReport28,cast:(card,name)=>banner226(card,name,[],'#ffe292',document.body),
+    },map47:remember47,scene62:backdrop202,god66,progress:()=>progress63(rank(),data.xp).label,controlFX51,rune51,healPop50,shieldBar50,shieldHit50,bossCue50,fx:cloudFx26,report:idleReport28,cast:(card,name)=>banner226(card,name,[],'#ffe292',document.body),
     signature:()=>JSON.stringify([data.name,data.race,data.gender188,data.form49,rank(),data.moves,data.slots,data.sequence,data.master,data.support,data.inherit30,data.pet,data.pet2,data.evo29,data.slotForge30,data.basicOnlyG,data.worn,data.items.filter(equipped),data.points188,data.moveRanks,data.bookRanks,[data.master,...(data.support||[])].map(i=>library[i]?bookStage(i):0),projectedGuard37()]),
     refresh:async()=>{
      authOK()
@@ -2936,7 +2936,7 @@ function releaseNotes(){
  show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
- '<h3>2.0.51 ・ 掛機報告</h3><p>登入與返回遊戲時保留掛機報告，綠色獲得提示不再遮住結算內容。恢復領地場景，角色卡採玻璃底板，王的招式改在立繪下方顯示金字。新增金、木、水、土、風、空間招式命中特效，琴法依攻擊、治療、控制與全體分流，獸吼、鐘鳴等招式另有專屬演出。灰色護盾接在氣血條內，滿血時按比例顯示。</p>'+
+ '<h3>2.0.51 ・ 掛機報告</h3><p>登入與返回遊戲時保留掛機報告，綠色獲得提示不再遮住結算內容。恢復領地場景，角色卡採玻璃底板，王的招式改在立繪下方顯示金字。本命神通、傳說武器、特殊招式與狀態新增獨立演出，冰水分流。新增金、木、水、土、風、空間招式命中特效，琴法依攻擊、治療、控制與全體分流，獸吼、鐘鳴等招式另有專屬演出。灰色護盾接在氣血條內，滿血時按比例顯示。</p>'+
  '<h3>2.0.50 ・ 戰甲異能與攻防</h3><p>戰甲加入七種異能，太極體新增卸力。直擊共用格擋，先消減抗性再封頂，最後扣穿透。更新王的功法、命中與戰鬥提示，調整全體治療與靈獸回血。</p>'+
  '<h3>2.0.49 ・ 登入修復</h3><p>修正七界換序後核對舊存檔時誤判進度倒退的問題。</p>'+
  '<h3>2.0.48 ・ 七界順行</h3><p>依七界順序推進，原通關數與獎勵保留。調整前期領地王、靈獸、靈石及凝靈砂收益，修正背包顯示。</p>'+
@@ -5839,6 +5839,10 @@ function emit(peer,event,style=null,from26,to26){
  }
  }
  const primary=!shots.some(x=>x.actor===actor&&!!x.style===!!style&&time-x.time<60)
+ if(primary&&!style&&!from26&&!peer){
+  const item=worn(0)
+  if(item?.q==='傳說'&&!item.repairPending)legend66(actor,node,legendName(item),first*1000)
+ }
  if(style&&primary&&!reduced.matches){
   if(k===7)actor.animate?.([{translate:'0 0'},{translate:((b.left+b.width/2-a.left-a.width/2)*.12)+'px '+((b.top+b.height/2-a.top-a.height/2)*.12)+'px',offset:.57},{translate:'0 0'}],{duration:470})
  }
@@ -6432,6 +6436,7 @@ function cloudFx26(actor,target,p,event,damage,name,targets,spirit31){
    }
    float(event.flight28,event.crit?'暴擊 ':'','#ffdb57',!!event.crit)
    }else{
+    if(event.id===0&&!event.counter&&!event.reply)legend66(actor,target,p.legend66,combat98.visualTiming(k).first*1000)
     combat98.cloud26(actor,target,k,damage,!p.self)
     if(spirit31)onContact28(flight28(combat98.visualTiming(k).first*1000),()=>spark31(target,spirit31,!p.self))
    }
@@ -6662,6 +6667,12 @@ function showCast102([label,slot,cells,move,art,aim,style],peer){if(current||D.o
   n.animate(frames,{duration,fill:'both'});setTimeout(()=>n.remove(),duration+30)
  }
 
+ if(!slot&&typeof label==='string'&&label.startsWith('本命・')){
+  const id=Object.keys(divine44).find(n=>divine44[n].name===label.slice(3))
+  banner226(src,label,[],'#ffe292',document.body)
+  god66(src,cells.map(foe27).find(Boolean),id)
+  return
+ }
  if(slot){
   if(art>=0){petLabel29(src,label,Math.max(0,titles29[art]?.indexOf(label)??0));return}
   if(cells.length){
@@ -10505,6 +10516,7 @@ function rune51(node,text,color,icon='✦'){
 }
 function controlFX51(node,list,alive){
  if(!node)return
+ if(typeof state66==='function')state66(node,list,alive)
  const now=alive?list.map(x=>x.name||x[0]).filter(x=>/冰凍|寒氣|暈眩|眩暈|失神|混亂|封招|封靈|沉默|定身|束縛|禁錮|致盲|嘲諷|緩速|纏繞|繳械/.test(x)):[]
  const add=now.filter(x=>!node.control51?.includes(x))
  node.control51=now
@@ -10616,6 +10628,7 @@ function healPop50(card,n,kind=''){
  el.textContent=n?(kind||'✚')+' +'+points10(n):'✚ 已滿血'
  el.style.cssText='position:fixed;pointer-events:none;z-index:9000;font:bold 17px system-ui;white-space:nowrap;color:#8affbe;text-shadow:0 1px 3px #001b13,0 0 5px #003521;left:'+(r.left+r.width/2)+'px;top:'+(r.top+r.height*.56)+'px;transform:translateX(-50%)'
  document.body.append(el)
+ if(n&&kind==='吸血'&&typeof flash66==='function')flash66(document.body,card,['汲取','血','lock'],0,-1,true)
  if(kind==='吸血'){el.style.color='#ff9abc';el.style.top=(r.top+r.height*.56+20)+'px'}
  setTimeout(()=>el.remove(),1100)
  el.animate?.([{opacity:0,translate:'0 8px'},{opacity:1,offset:.12},{opacity:1,offset:.75},{opacity:0,translate:'0 -38px'}],{duration:1080,fill:'forwards'})
@@ -17156,7 +17169,7 @@ function layer226(host,cls,x,y,color,frames,ms,delay=0,element=null){
  node.className='fx226 '+cls
  node.style.cssText+=';left:'+x+'px;top:'+y+'px;--glow:'+color+';'
  host.append(node)
- if(node.animate)node.motion28=node.animate(frames,{duration:ms,delay,fill:'both',easing:cls==='weapon226'?'linear':'ease-out'})
+ if(node.animate)node.motion28=node.animate(frames,{duration:ms,delay,fill:'both',easing:['weapon226','sigil66','score65'].includes(cls)?'linear':'ease-out'})
  setTimeout(()=>node.remove(),ms+delay+40)
  return node
 }
@@ -17355,16 +17368,195 @@ function play65(host,kind,src,target,lead,compact,tint){
  return draw(glyph,tx,ty,size,frames,duration)
 
 }
+// One composited sprite per accent. Cache only authored SVG fragments.
+const burst66=(n,s)=>Array.from({length:n},(_,i)=>'<g transform="rotate('+360*i/n+')">'+s+'</g>').join('')
+const path66=d=>'<path d="'+d+'"/>'
+const star66=path66('M0 -15L3 -3L14 0L3 3L0 15L-3 3L-14 0L-3 -3Z')
+const shard66=path66('M0 -46L5 -20L0 -8L-5 -20Z')
+const sword66=path66('M0 47L-6 27V-21L-17 -26L-4 -29L0 -46L4 -29L17 -26L6 -21V27Z')+'<path stroke="white" d="M0 -21V36"/>'
+const wing66=path66('M0 12Q-16 4 -46 -33L-36 -9L-43 -11L-26 6L-33 6L-9 20L0 36L9 20L33 6L26 6L43 -11L36 -9L46 -33Q16 4 0 12Z')
+const swirl66=path66('M-41 9A42 42 0 1 1 25 33Q51 -12 9 -16Q-23 -18 -14 12Q-7 26 14 12Q-11 45 -41 9Z')
+const quake66='<path fill="none" stroke-width="3" d="M-49 4L-30 -4L-13 8L0 -1L18 11L29 -5L49 6M-13 8L-21 21L-16 39M18 11L29 30"/>'
+const bolt66=path66('M9 -47L-22 6L-4 3L-16 46L23 -11L5 -8Z')
+const curl66=path66('M-47 24Q-34 -19 -1 -29Q34 -41 39 -6Q18 -23 12 -1L27 -6Q19 15 47 18Q10 40 -47 24Z')
+const glyph66={
+ 劍:sword66,劍陣:burst66(8,shard66),金鐘:signs65.鐘鳴,法相:signs65.護身+burst66(9,'<circle cy="-40" r="3"/>'),
+ 金刃:signs65.琴刃,萬木:signs65.回春+path66('M-4 12L-13 38L0 32L16 38L4 12Z'),藤蔓:motifs64.木[1],
+ 落葉:burst66(3,path66('M0 -7Q-21 -34 4 -44Q19 -19 0 -7Z')),花雨:burst66(6,'<ellipse cy="-23" rx="10" ry="20"/>'),
+ 浪:curl66,水柱:path66('M-28 39Q5 15 -32 -36L-8 -26L-1 -47L14 -25L33 -36Q9 0 28 39Z'),漩渦:swirl66,
+ 冰封:burst66(6,'<path fill="none" stroke-width="3" d="M0 0V-42M-10 -32L0 -22L10 -32M-9 -20L0 -11L9 -20"/>'),
+ 冰錐:burst66(5,shard66),甘霖:signs65.甘雨,火球:signs65.炎印,火柱:burst66(3,signs65.炎印),鳳:wing66+signs65.炎印,
+ 火海:path66('M-46 27L-38 -16L-27 2L-10 -33L-5 -1L11 -42L26 2L40 -22L46 27Z'),爆炎:burst66(9,shard66)+signs65.炎印,
+ 地裂:quake66,岩柱:motifs64.土[1],落石:path66('M-31 -29L0 -41L30 -19L23 19L-6 32L-34 11ZM-31 -29L-8 3L23 19M-8 3L0 -41'),
+ 山嶽:path66('M-48 28L-31 -12L-19 3L0 -39L21 1L32 -9L48 28ZM-9 -17L0 -8L9 -17'),
+ 雷:bolt66,連雷:burst66(3,bolt66),雷球:'<circle r="31"/>'+bolt66,雷暴:'<path d="M-45 -19Q-42 -45 -20 -33Q0 -57 18 -32Q42 -41 44 -14Z"/>'+bolt66,
+ 風刃:motifs64.風[1],龍捲:motifs64.風[0],羽:wing66,殘影:signs65.步影,
+ 裂隙:motifs64.空間[1],黑洞:swirl66+'<circle fill="#110923" r="15"/>',瞬移:motifs64.空間[0],碎鏡:burst66(7,path66('M-2 -8L-15 -30L5 -44L9 -27Z')),
+ 毒液:signs65.甘雨,毒霧:signs65.毒霧,毒針:burst66(4,shard66),蠱:signs65.血蠱,
+ 血刃:path66('M-44 34Q-7 -42 45 -35Q3 -18 -44 34Z'),血爆:burst66(6,shard66)+signs65.血蠱,血海:curl66+signs65.血蠱,汲取:signs65.血蠱,
+ 夢:burst66(3,'<path d="M0 -22Q-25 -46 -12 -19Q-15 -7 0 -20Q15 -7 12 -19Q25 -46 0 -22Z"/>'),
+ 六道:burst66(6,'<circle cy="-29" r="13" fill="none" stroke-width="2"/>')+signs65.輪迴,
+ 拳:path66('M-27 31L-39 1L-34 -22L-21 -26L-16 -15L-16 -32L-2 -34L2 -17L4 -31L18 -28L20 -14L24 -23L35 -18L31 12L18 31ZM-34 2L-8 -9L12 2L-11 9L-13 22'),
+ 星:star66,星環:burst66(9,'<circle cy="-38" r="3"/>'),琴:notes65,蓮:burst66(8,path66('M0 -6Q-20 -24 0 -41Q20 -24 0 -6Z')),
+ 箭:path66('M0 -46L12 -17L2 -22V25L9 32V44L0 37L-9 44V32L-2 25V-22L-12 -17Z'),
+ 日:'<circle r="23"/>'+burst66(12,path66('M-4 -26L4 -26L0 -44Z')),陰陽:signs65.輪迴,
+ 龍:path66('M-28 38Q31 19 -5 3Q-35 -7 -20 -25L-24 -44L-9 -31L8 -43L5 -28L31 -16L16 -6L-5 -15Q50 20 -28 38Z'),
+ 人:'<circle cy="-27" r="8"/>'+path66('M0 -19L24 -10L39 -17L24 0L10 -3L26 33L-4 25L-28 39L-11 2L-34 13L-23 -6Z')
+}
+const tint66={金:'#ffda58',木:'#50ed96',水:'#29bfff',冰:'#98f7ff',土:'#dc9549',雷:'#b695ff',風:'#91ffea',火:'#ff722d',毒:'#9de749',血:'#ff345e',空:'#a75cff',夢:'#ed95ff'}
+const arts66=new Map()
+function bind66(ids,art,color,motion='rise'){
+ for(const id of ids)arts66.set(id,[art,color,motion])
+}
+bind66([10,19,27,40,50,96,102,128,193,229,236,239,304],'浪','水','sweep')
+bind66([52,76,195,199,289],'水柱','水')
+bind66([149,200,251],'漩渦','水','spin')
+bind66([33,98,192,196,285,301],'冰封','冰','lock')
+bind66([118,197,297],'冰錐','冰','fall')
+bind66([194],'甘霖','水','fall')
+bind66([32,121,138],'劍','金','fall')
+bind66([17,25,174,294],'金刃','金','sweep')
+bind66([55,242,260],'金鐘','金','fall')
+bind66([8,129,142],'法相','金')
+bind66([26,183,186,188],'藤蔓','木')
+bind66([191,245],'萬木','木')
+bind66([4,47,93,296],'落葉','木','spin')
+bind66([68,85,117,132,228,248],'花雨','夢','spin')
+bind66([20,139,209,286],'火海','火')
+bind66([203,204,208,240,288],'火球','火','fall')
+bind66([122,207,293],'火柱','火')
+bind66([202,205,272,273,274,298],'鳳','火','sweep')
+bind66([28,206,230],'爆炎','火','spin')
+bind66([39,104,213,216,292],'地裂','土')
+bind66([21,56,210,234],'岩柱','土')
+bind66([135,211,224],'落石','土','fall')
+bind66([29,38,95,125,218],'山嶽','土','fall')
+bind66([2,58,105,130,269,276],'雷','雷','fall')
+bind66([60,61,166,167,282],'連雷','雷','spin')
+bind66([16,24,168,169,306],'雷球','雷','lock')
+bind66([173,290,295,303],'雷暴','雷','fall')
+bind66([23,157,284,305],'風刃','風','sweep')
+bind66([164,219,277],'龍捲','風','spin')
+bind66([15,81,162,175,223,299],'羽','風','sweep')
+bind66([7,46,48,99,100,152,159,256],'殘影','風','sweep')
+bind66([22,147,151,302],'裂隙','空','lock')
+bind66([143,155,233,267,291],'黑洞','空','spin')
+bind66([49,86,120,127,153],'瞬移','空','lock')
+bind66([14,108,150,238],'碎鏡','空','spin')
+bind66([66,69],'毒霧','毒');bind66([278],'毒液','毒','fall');bind66([67],'毒針','毒','lock')
+bind66([109],'蠱','血');bind66([9,71,247],'血刃','血','sweep');bind66([133],'血爆','血')
+bind66([73,221],'汲取','血','lock');bind66([111,259],'血海','血','sweep')
+bind66([63,64,107,131,187,250],'夢','夢','spin')
+bind66([145],'六道','金','spin');bind66([1,141],'劍陣','金','lock')
+bind66([11],'雷暴 雷球','雷','fall');bind66([307],'浪 水柱','水','sweep')
+const divine66={
+ 2:['法相 金鐘','金','rise'],5:['拳 地裂','水','sweep'],10:['浪 落葉','木','sweep'],
+ 15:['日 鳳','火','rise'],18:['陰陽 冰錐','火','spin'],23:['甘霖 蓮','水','fall'],
+ 28:['人 殘影','風','dash'],31:['裂隙 連雷','空','lock'],36:['雷暴 星環','雷','fall'],
+ 41:['劍 星','金','fall'],46:['黑洞 碎鏡','空','spin']
+}
+const relic66={
+ 雷獄神劍:['劍 雷','雷','fall'],血河長刀:['血刃 汲取','血','sweep'],霜汐法杖:['浪 冰封','冰','rise'],
+ 裂雲長弓:['箭 風刃','風','rise'],鎮獄重鎚:['金鐘 地裂','土','fall'],九曜琴:['琴 星環','金','spin'],
+ 凝霜槍:['箭 冰錐','冰','rise'],鳳翎弓:['箭 鳳','火','rise'],翠竹扇:['落葉 風刃','木','sweep'],
+ 碎星鎚:['星 地裂','金','fall'],幽月飛針:['毒針 漩渦','毒','lock'],佛怒金蓮:['蓮 劍陣','金','spin'],
+ 流光仙劍:['劍 殘影','風','sweep'],太虛道劍:['劍 裂隙','空','lock'],斷岳狂刀:['金刃 山嶽','土','fall'],
+ 赤霄魔刀:['血刃 火海','火','sweep'],萬木靈杖:['萬木 藤蔓','木','rise'],焚天炎杖:['火柱 日','火','rise'],
+ 撼地神鎚:['岩柱 地裂','土','rise'],忘川古琴:['琴 浪','水','sweep'],鳴凰仙琴:['琴 鳳','火','rise'],
+ 破軍龍槍:['龍 箭','金','rise'],逐電銀槍:['箭 連雷','雷','rise'],流霞羽扇:['羽 花雨','夢','spin'],
+ 玄冰折扇:['冰封 風刃','冰','sweep'],千影飛針:['毒針 殘影','空','lock'],焚星神弓:['箭 爆炎','火','fall']
+}
+const cache66=new Map(),running66=new Set()
+function sprite66(name,j=-1){
+ const key=name+j
+ if(cache66.has(key))return cache66.get(key)
+ const [main,second]=name.split(' ')
+ const back=second?'<g fill="'+(second==='冰錐'?'#62caff':'#ffeda1')+'" opacity=".8" transform="rotate(18)">'+glyph66[second]+'</g>':''
+ const seal=j<0?'':burst66(3+j*3,'<path d="M-3 -45L0 -49L3 -45L0 -39Z"/>')+'<circle r="44" fill="none" stroke-dasharray="'+[3,7,13][j]+' 3"/>'
+ const ghost=main==='人'?[-22,22].map(x=>'<g transform="translate('+x+' 0) scale(.6)" opacity=".5">'+glyph66.人+'</g>').join(''):''
+ const svg='<svg aria-hidden="true" width="100%" height="100%" viewBox="-51 -51 102 102" fill="currentColor" stroke="#fffae6" stroke-width="1.1" stroke-linejoin="round">'+seal+back+ghost+'<g fill-opacity=".76">'+glyph66[main]+'</g></svg>'
+ cache66.set(key,svg)
+ return svg
+}
+const tracks66={
+ rise:[[0,38,.26,-8],[0,0,1,0],[0,-23,1.16,9]],
+ fall:[[0,-85,.64,0],[0,0,1,0],[0,8,1.23,0]],
+ sweep:[[-58,24,.4,-36],[0,0,1,0],[34,-9,1.18,22]],
+ spin:[[0,0,.08,-136],[0,0,1,0],[0,0,1.25,95]],
+ lock:[[0,0,1.55,-43],[0,0,.95,0],[0,0,.14,45]],
+ dash:[[-66,0,.4,-17],[0,0,1,0],[63,-18,.66,15]]
+}
+function flash66(host,node,spec,at=0,rank=-1,minor=false){
+ if(!spec||document.hidden||reduced.matches||current||atGate||offline45||(D.open&&host===document.body))return
+ const [name,tone,action='rise']=spec
+ if(running66.size>=(minor?6:rank<0?10:12)||!node?.offsetWidth)return
+ const [x,y]=point226(node),size=minor?65:rank<0?100:115+rank*16
+ const icon=document.createElement('div')
+ icon.style.cssText='width:'+size+'px;height:'+size+'px;contain:layout paint;pointer-events:none'
+ icon.innerHTML=sprite66(name,rank)
+ const [a,b,d]=tracks66[action],lead=Math.min(at,275),tail=minor?290:rank<0?410:560
+ const frames=[pose226(...a,0),{...pose226(...b,.95),offset:lead?lead/(lead+tail):.29},pose226(...d,0)]
+ const fx=layer226(host,'sigil66',x,y,tint66[tone],frames,lead+tail,Math.max(0,at-lead),icon)
+ running66.add(fx)
+ setTimeout(()=>running66.delete(fx),Math.ceil((at+tail)*1.25)+50)
+ return fx
+}
+function god66(src,target,id){
+ const art=divine44[id]
+ if(!art)return
+ const spec=divine66[art.first]
+ const fx=flash66(document.body,target||src,spec,0,art.j)
+ if(fx&&src!==target)flash66(document.body,src,[spec[0].split(' ')[0],spec[1],'spin'],0,-1,true)
+}
+function legend66(src,target,name,ms){
+ if(name==='幽月飛鏢')name='幽月飛針'
+ if(!Object.hasOwn(relic66,name)||!src||!target)return
+ const now=performance.now()
+ if(now-(src.lastLegend66??-Infinity)<125)return
+ src.lastLegend66=now
+ flash66(document.body,target,relic66[name],ms/1.25,-1,true)
+}
+const stateIcons66={寒氣:['冰封','冰','lock'],冰凍:['冰錐','冰','lock'],燃燒:['火海','火'],感電:['連雷','雷','spin'],中毒:['毒霧','毒'],流血:['血刃 汲取','血','fall'],失神:['星環','夢','spin'],混亂:['漩渦','夢','spin']}
+function state66(node,list,alive){
+ const old=node.lastState66||[],next=alive?list.map(v=>v.name||v[0]).filter(k=>Object.hasOwn(stateIcons66,k)):[]
+ if(old.length===next.length&&old.every((k,i)=>k===next[i]))return
+ node.lastState66=next
+ if(!alive)return
+ if(old.includes('冰凍')&&!next.includes('冰凍'))flash66(document.body,node,['碎鏡','冰','spin'],0,-1,true)
+ for(const k of next.filter(k=>!old.includes(k)).slice(0,2))flash66(document.body,node,stateIcons66[k],0,-1,true)
+}
+// Exclusive techniques, treasures and gifts. The ordering follows skills[220..307].
+const specials66=[
+'劍 雷','血刃 汲取','浪 冰封','箭 風刃','金鐘 地裂','琴 星環','羽 殘影','黑洞 星','花雨 羽','浪 漩渦',
+'金刃 炎印','箭 星','箭 山嶽','黑洞 星環','山嶽 地裂','龍捲 星','浪 法相','火海 法相','碎鏡 星','水柱 漩渦',
+'火球 金刃','劍 浪','金鐘 星環','裂隙 箭','夢 羽','萬木 陰陽','劍 連雷','血刃 金刃','花雨 藤蔓','拳 日',
+'琴 夢','黑洞 浪','雷暴 日','鳳 蓮','星 碎鏡','拳 星','人 風刃','陰陽 瞬移','箭 星環','血海 汲取',
+'金鐘 裂隙','夢 漩渦','法相 星','星環 蓮','獸吼 黑洞','金刃 連雷','獸吼 血刃','黑洞 陰陽','蠱 星環','連雷 地裂',
+'法相 蓮','羽 日','鳳 日','羽 火柱','鳳 法相','龍 日','雷 獸吼','龍 龍捲','毒液 毒霧','拳 星環',
+'箭 冰錐','箭 浪','箭 連雷','箭 劍陣','落葉 風刃','冰封 風刃','羽 火海','風刃 日','火柱 星','冰錐 水柱',
+'雷 水柱','黑洞 碎鏡','岩柱 地裂','火柱 地裂','金刃 岩柱','雷球 連雷','箭 落葉','冰錐 箭','鳳 箭','箭 甘霖',
+'琴 落葉','琴 冰封','琴 裂隙','琴 雷暴','浪 龍','龍捲 翼','雷球 星環','浪 水柱']
+glyph66.炎印=signs65.炎印
+glyph66.獸吼=signs65.獸吼
+glyph66.翼=wing66
+function art66(id,element){
+ const spec=arts66.get(id)
+ const shape=specials66[id-220]
+ return shape?[shape,spec?.[1]||({空間:'空',毒素:'毒'})[element]|| (tint66[element]?element:'金'),spec?.[2]||['rise','spin','fall','sweep','lock'][id%5]]:spec
+}
 function cast226(i,src,targets,label,k,host=document.body,override='',flight=null,eventSchool=null){
  const native=schoolBase40(i),school=eventSchool?(eventSchool==='劍法'?'劍法':native):school226(i,k)
  const scope=range226(i),element=element41(school)||override||moveElement(i),[c,hue]=palette226[element]||['#ffe6a5',42]
  banner226(src,label,[element,school,scope],c,host)
  if(reduced.matches)return
- const kind=style65(i,school)
+ const kind=style65(i,school),accent=art66(i,element)
  const hits=targets.length?targets:[src]
- hits.forEach((el,j)=>{
+ // Limit graphical repeats only. Damage and floating numbers still use every cell.
+ hits.slice(0,element41(school)?2:4).forEach((el,j)=>{
   const motion=kind?play65(host,kind,src,el,j===0,hits.length>1,c):element41(school)?castElement41(host,element,src,el,c,i+j):weapon226(host,school,src,el,c,hue,scope==='全體',j===0)
-  if(!kind||kind.startsWith('琴'))impact64(host,el,element,c,hits.length>1)
+  if(accent){
+   if(j<3)flash66(host,el,accent,contact28.skill,-1,j>0)
+  }else if((!kind||kind.startsWith('琴'))&&j<3)impact64(host,el,element,c,hits.length>1)
   if(!j&&flight)flight.animation=motion
  })
  const [x,y]=point226(hits[0])

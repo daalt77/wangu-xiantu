@@ -12,7 +12,7 @@ test('six elemental effects preserve weapon contact and reduced motion',()=>{
    shots.length=0
    const flight={}
    ctx.moveElement=()=>el
-   ctx.cast226(1,{},[{},{}],'招式',1,{},'',flight,school)
+   ctx.cast226(30,{},[{},{}],'招式',1,{},'',flight,school)
    assert.equal(flight.animation,motion)
    assert.equal(shots.length,4)
    for(const s of shots){
@@ -25,6 +25,6 @@ test('six elemental effects preserve weapon contact and reduced motion',()=>{
  shots.length=0
  for(const e of ['火','雷'])ctx.impact64({},{},e,'red',false)
  ctx.reduced.matches=true
- ctx.cast226(1,{},[{}],'招式',1)
+ ctx.cast226(30,{},[{}],'招式',1)
  assert.equal(shots.length,0)
 })
