@@ -6683,7 +6683,7 @@ function showCast102([label,slot,cells,move,art,aim,style],peer){if(current||D.o
   const targets=cells.map(foe27).filter(Boolean),flight=flight28(contact28.skill*1.25)
   const loaded=cast226(move,src,targets,label,armed?style[0]:arm227(peer?team[0]?.state?.data||duo68?.build86:data),document.body,'',flight,peer?gearSchools[armed?style[0]:gearSchools.indexOf(resolveAttackSchool(team[0]?.state?.data||duo68?.build86,i,!i))]:null)
   for(const cell of cells)markFlight28(cell,peer,false,flight)
-  if(element41(peer?resolveAttackSchool(team[0]?.state?.data||duo68?.build86,move,false):artSchool(move)))return
+  if(legacyFx72(move))return
   if(loaded&&!fusion200((peer?team[0]?.state?.data:data)?.form49))return
  }else{
   banner226(src,label,[],color,document.body)
@@ -11334,7 +11334,7 @@ function bookShelf(o=0,g=0,k=0,p=0){
  show('<h2>功法圖鑑</h2>'+lordInfo187()+tiles('books',list,[
  ['全部收藏',['已收藏','未取得'],i=>data.knownBooks.includes(i)?'已收藏':'未取得'],
  ['全品階',[...grades221].reverse(),i=>grades221[grade2(i)]],
- ['招式類型',[...schools226,'火系','雷系'],i=>school226(library[i].skill,arm227())],['修行流派',practices227(),i=>practice227(library[i].skill)],
+ ['招式類型',schools226,i=>school226(library[i].skill,arm227())],['修行流派',practices227(),i=>practice227(library[i].skill)],
  ['全屬性',atlasElements,i=>atlasElements[library[i].element]]
  ],i=>'bookInfo('+i+')','bookShelf(...shelfState)','功法',i=>grade2(i),i=>books[i],i=>data.knownBooks.includes(i)?bookLine242(i):'未取得'))
 }
@@ -11342,7 +11342,7 @@ function moveType(i){return i>=280||i>=220&&i<226?'武器':bodies.includes(i)||i
 function moveElement(i){return atlasElements[isBoneSkill(i)?boneElement(boneIndex(i)):i>=30?combatArt(i).element:i>=14?i-14:skillElements[i]]}
 function moveTiles(key,ids,action,render,title){
  const filters=[['全屬性',atlasElements,moveElement]]
- filters.push(['招式類型',[...schools226,'火系','雷系'],i=>[school226(i,arm227()),swordArt(i)&&'劍法']],['修行流派',practices227(),practice227])
+ filters.push(['招式類型',schools226,i=>[school226(i,arm227()),swordArt(i)&&'劍法']],['修行流派',practices227(),practice227])
  const effects=[...Object.keys(replies128),'速攻','暈眩','流血','燃燒','失神','易傷','治療','護盾','中毒','衰弱','感電','麻痺','冰凍','禁錮','減傷','反擊','閃避','增傷','三連擊','自身虛弱']
  filters.push(['全範圍',['單體','全體','橫排','直排','十字','周圍','隨機五連擊','2～3體','三體','全體轉單體','自身','常駐'],tagsFor],['全效果',effects,tagsFor])
  if(key==='moves')filters.unshift(['全類別',['一般','武器','招式'],moveType])
@@ -11396,9 +11396,12 @@ function passiveInfo(i){
  show(btn('‹ 返回被動','passiveMenu()')+volumeArt(i)+'<h2>'+books[i]+'</h2>'+grades221[grade2(i)]+'品'+'・'+b.branch+'・'+atlasElements[b.element]+'<p>'+passive2(i)+'</p>'+action+artMatches(i))
 }
 
-function schoolBase40(i){
+function legacyFx72(i){
  if([20, 28, 139, 201, 202, 203, 204, 205, 206, 207, 208, 209, 240, 272, 273, 288].includes(i))return '火系'
  if([2, 11, 16, 24, 58, 59, 60, 61, 105, 106, 130, 165, 166, 167, 168, 169, 170, 171, 172, 173, 269, 276, 290, 306].includes(i))return '雷系'
+ return ''
+}
+function schoolBase40(i){
  const raw=legacy227(i)
  if(gearSchools.includes(raw))return raw
  if(raw==='拳掌')return '拳法'
@@ -14945,7 +14948,7 @@ function chooseMove188(k,i){
 function allowed188(i){return i>0&&i!==5&&i!==7&&!isTreasure172(i)&&(i>=252&&i<280?false:i>=14&&i<=21?bloodStage(i-14)>=0:learned(i))}
 function movePicker188(k){
  const menu=(label,list)=>'<select aria-label="'+label+'" onchange="filter227(this.parentElement)"><option value="">'+label+'</option>'+list.map(x=>'<option>'+x+'</option>').join('')+'</select>'
- const tools='<div class="filters47">'+menu('招式類型',[...schools226,'火系','雷系'])+menu('修行流派',practices227())+'</div>'
+ const tools='<div class="filters47">'+menu('招式類型',schools226)+menu('修行流派',practices227())+menu('全屬性',atlasElements)+'</div>'
 
  const ids=ids195(),order=order176(data.sequence)
  const linkedMove=!record31(worn(0))&&worn(0)?.skill
@@ -14958,7 +14961,7 @@ function movePicker188(k){
  const tiles=choices.map(({i,j,role})=>{
   const label=[j>=0?'已配置':'',role].filter(Boolean).join('・')
   const badge=label?'<em class="training42">'+label+'</em>':''
-  return btn((j>=0?'<i>'+(j+1)+'</i>':'')+moveIcon195(i)+badge,'peek195('+k+','+i+',true)','tile195'+(role?' studying42':'')).replace('<button','<button data-arm="'+school226(i,arm227())+'" data-dao="'+practice227(i)+'"')
+  return btn((j>=0?'<i>'+(j+1)+'</i>':'')+moveIcon195(i)+badge,'peek195('+k+','+i+',true)','tile195'+(role?' studying42':'')).replace('<button','<button data-element="'+(moveElement(i)||'')+'" data-arm="'+school226(i,arm227())+'" data-dao="'+practice227(i)+'"')
  })
  const link=linkedMove&&skills[linkedMove]?'<p>武器加成・'+(allowed188(linkedMove)?btn(skills[linkedMove][0]+'　查看配招','peek195('+k+','+linkedMove+',true)'):skills[linkedMove][0]+'（'+(linkedMove===2?'初級武學總綱修習 24 點解鎖':'尚未領悟')+'）')+'</p>':''
  return tiles.length?link+tools+'<div class="choices195">'+tiles.join('')+'</div>':'<p>尚未領悟可用招式。</p>'
@@ -16655,7 +16658,7 @@ function arena199(){
   float(target,tag+' −'+fmt(value));dummy.hp=max
  }
  function fire(skill,rotate=false){
-  const arm=+q('arm').value,m=moves[+q('move').value],school=resolveAttackSchool({...profile,weaponSchool:gearSchools[arm]},m.id,!skill),k=gearSchools.indexOf(school),elemental=!!element41(school),route=cards49[profile.form49]?.route
+  const arm=+q('arm').value,m=moves[+q('move').value],school=resolveAttackSchool({...profile,weaponSchool:gearSchools[arm]},m.id,!skill),k=gearSchools.indexOf(school),elemental=!!legacyFx72(m.id),route=cards49[profile.form49]?.route
   const roots=[5,4,1,2,6,3,8,7],e=roots[Math.floor(route/2)]||0,r=route%2?roots[Math.ceil(route/2)]:e
   const style=skill&&!elemental?[k,e,r]:null
   const base=(skill?m.base:basic)*affixFactor28(skill?m.id:0,{v:max,max,weak:has('易傷')})
@@ -17157,10 +17160,10 @@ function range226(i){
 function info226(i){return skillScope40(i,()=>infoDetail40(i))}
 function infoDetail40(i){
 
- const school=school226(i,arm227()),element=element41(school)||moveElement(i),scope=range226(i)
+ const school=school226(i,arm227()),element=moveElement(i),scope=range226(i)
  const list=[[moveType(i),'#edc483'],[element?element+'系':'物理',palette226[element]?.[0]||'#e0e7ec'],[school,'#84b9ec'],[practice227(i),'#d6a4ff'],[scope,'#64e5c3']]
 
- if(element41(school))list.splice(2,1)
+
  if(branchChoice(i))list.push([['','凝鋒','行雲','守心'][branchChoice(i)],'#ff9875'])
  const seen=new Set([...list.map(a=>a[0]),artSchool(i),'轉單體','全體','單體','自身'])
  for(const tag of tagsFor(i))if(!seen.has(tag))list.push([tag,'#ff9875'])
@@ -17583,15 +17586,15 @@ function bell68(host,src){
 }
 function cast226(i,src,targets,label,k,host=document.body,override='',flight=null,eventSchool=null){
  const native=schoolBase40(i),school=eventSchool?(eventSchool==='劍法'?'劍法':native):school226(i,k)
- const scope=range226(i),element=element41(school)||override||moveElement(i),[c,hue]=palette226[element]||['#ffe6a5',42]
+ const fx72=element41(legacyFx72(i)),scope=range226(i),element=override||moveElement(i)||fx72,[c,hue]=palette226[element]||['#ffe6a5',42]
  banner226(src,label,[element,school,scope],c,host)
  if(reduced.matches)return
  if(i===129)bell68(host,src)
- const kind=style65(i,school),accent=art66(i,element)
+ const kind=style65(i,legacyFx72(i)||school),accent=art66(i,element)
  const hits=targets.length?targets:[src]
  // Limit graphical repeats only. Damage and floating numbers still use every cell.
- hits.slice(0,element41(school)?2:4).forEach((el,j)=>{
-  const motion=kind?play65(host,kind,src,el,j===0,hits.length>1,c,i):element41(school)?castElement41(host,element,src,el,c,i+j):weapon226(host,school,src,el,c,hue,scope==='全體',j===0)
+ hits.slice(0,fx72?2:4).forEach((el,j)=>{
+  const motion=kind?play65(host,kind,src,el,j===0,hits.length>1,c,i):fx72?castElement41(host,element,src,el,c,i+j):weapon226(host,school,src,el,c,hue,scope==='全體',j===0)
   if(accent){
    if(j<3)flash66(host,el,accent,contact28.skill,-1,j>0)
   }else if((!kind||kind.startsWith('琴'))&&j<3)impact64(host,el,element,c,hits.length>1)
@@ -17662,11 +17665,11 @@ function addBooks227(){
  })
 }
 function filter227(box){
- const [arm,dao]=Array.from(box.querySelectorAll('select'),s=>s.value)
+ const [arm,dao,element]=Array.from(box.querySelectorAll('select'),s=>s.value)
  const grid=box.nextElementSibling
  let count=0
  for(const b of grid.querySelectorAll('[data-arm]')){
-  const match=(!arm||b.dataset.arm===arm)&&(!dao||b.dataset.dao===dao)
+  const match=(!arm||b.dataset.arm===arm)&&(!dao||b.dataset.dao===dao)&&(!element||b.dataset.element===element)
   b.style.setProperty('display',match?'':'none','important')
   if(match)count++
  }
