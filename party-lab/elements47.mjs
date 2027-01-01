@@ -1,11 +1,15 @@
 export function resist47(raw,loss=0,pen=0){
- return Math.max(-100,Math.min(75,(raw||0)-loss-Math.max(0,pen)))
+ return Math.max(-100,Math.min(75,(raw||0)-loss)-Math.max(0,pen))
 }
 export function elementHit47(amount,el,stats,e,pen=0,bonus=0){
  const r=resist47(stats?.res47?.[el]??stats?.allRes47??0,el==='木'?e.woodLoss47||0:el==='火'?e.fireLoss48||0:0,pen)
  return Math.round(amount*(1+bonus/100)*(1-r/100))
 }
 export function spellElement47(name){
+ if(['十里紅霧','燎原血契','赤狐燃尾'].includes(name))return '火'
+ if(['柳風輕剪','淨泉洗心','枯木抽芽'].includes(name))return '木'
+ if(name==='群靈朝宗')return '風'
+ if(name==='天鼓震魂')return '雷'
  if(/萬毒|腐朽|蛇蛻/.test(name))return '木'
  if(/焚|火|炎|烈/.test(name))return '火'
  if(/冰|寒|潮|海|瀾|月華/.test(name))return '水'

@@ -76,7 +76,7 @@ test('minor boss releases immediately on its third action',()=>{
  for(let pass=0;pass<5;pass++){
   const a=sync(fight(1,pass),2625)
   assert.equal(a.fight.boss.spirit,50)
-  assert.equal(a.events.at(-1).name,pass%2?'瀾甲迴潮':'追風雙擊')
+  assert.equal(a.events.at(-1).name,pass%2?'瀾甲迴潮':'玄岩震地')
  }
 })
 test('temporary summons vanish on boss death, original guards stay',()=>{

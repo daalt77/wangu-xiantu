@@ -11,7 +11,7 @@ test('wood reduction, penetration, negative resistance, fire independent',()=>{
  assert.equal(elementHit47(100,'木',stats,e,5),115)
  assert.equal(elementHit47(100,'火',stats,e),25)
  assert.equal(elementHit47(100,'火',stats,e,25,20),60)
- assert.equal(resist47(100,20,5),75)
+ assert.equal(resist47(100,20,5),70)
  assert.equal(resist47(0,20,100),-100)
  assert.equal(spellElement47('萬毒噬心'),'木')
 })

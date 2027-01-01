@@ -17,18 +17,18 @@ test('attack element follows actual source, modifiers do not count as direct hit
  assert.equal(hit({id:1,school:'神通',element:'雷',divine44:true}),130)
  assert.equal(hit({id:1,school:'靈獸',element:petEl44[3],pet44:true},null),130)
  assert.equal(hit({...arts.get(0),secondary44:true}),100)
- assert.equal(boss.direct,1)
- hit(arts.get(0),r.players[1]); assert.equal(boss.direct,2)
+ assert.equal(boss.direct,undefined)
+ hit(arts.get(0),r.players[1]); assert.equal(boss.direct,undefined)
  assert.equal(weakHit44('劍','火',false),false)
  assert.equal(weakHit44('劍','火',true),true)
 })
-test('critical reflection takes precedence, respects cap, excludes secondary hits',()=>{
+test('retired reflection cannot trigger from stale traits or repeated hits',()=>{
  const {p,r,hit}=trial([27,7])
  const art={id:1,school:'拳法',element:'火'}
- hit(art,p,true);assert.equal(p.hp,9960)
- r.battleMs+=100;hit(art,p,true);assert.equal(p.hp,9960)
- r.battleMs+=2000;hit({...art,secondary44:true},p,true);assert.equal(p.hp,9960)
- p.build.maxHP=100;hit(art,p,true);assert.equal(p.hp,9952)
+ hit(art,p,true);assert.equal(p.hp,10000)
+ r.battleMs+=100;hit(art,p,true);assert.equal(p.hp,10000)
+ r.battleMs+=2000;hit({...art,secondary44:true},p,true);assert.equal(p.hp,10000)
+ p.build.maxHP=100;hit(art,p,true);assert.equal(p.hp,10000)
 })
 test('life cost cannot cross 20 percent, and current MP uses display units',()=>{
  assert.equal(grove44(369,1000,8),null)

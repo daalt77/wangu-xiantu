@@ -1,4 +1,5 @@
 const artZone48=[1,2,3,22,29,30,43,44,57,58,71,72,85,86,99,100,4,5,6,23,31,32,45,46,59,60,73,74,87,88,101,102,7,8,9,24,33,34,47,48,61,62,75,76,89,90,103,104,10,11,12,25,35,36,49,50,63,64,77,78,91,92,105,106,13,14,15,26,37,38,51,52,65,66,79,80,93,94,107,108,16,17,18,27,39,40,53,54,67,68,81,82,95,96,109,110,19,20,21,28,41,42,55,56,69,70,83,84,97,98,111,112]
+import rites50 from './rites.mjs'
 import {divine44} from './divine44.mjs'
 import {defenses44,evade44} from './control44.mjs'
 import {css} from './online21.mjs?v=25'
@@ -94,7 +95,7 @@ body:has(#live25.play26) #next{display:none!important}
 #live25.play26 .effects43{display:flex!important;align-items:center;justify-content:center;gap:3px;border:none!important;background:#101423ee!important;white-space:nowrap;grid-column:1/-1;min-width:0!important;min-height:0!important;width:100%!important;height:17px!important;line-height:16px!important;font:700 11px system-ui;color:#ffdfab;margin:0!important;padding:0!important;cursor:pointer;overflow:hidden;z-index:4}
 #live25.play26 .effects43 b{font:inherit}
 #live25.play26 .chief36 .effects43{font-size:12px;gap:6px}
-body main #battleB #live25.play26 .hero21 article:has(>.effects43)>.paintingB{margin-left:23px!important;max-width:calc(100% - 23px)!important}
+body main #battleB #live25.play26 .hero21 article>.paintingB{margin-left:23px!important;max-width:calc(100% - 23px)!important}
 #live25.play26 .hero21 article>.effects43{position:absolute!important;left:2px!important;bottom:auto!important;z-index:20;flex-direction:column!important;width:21px!important;height:max-content!important;padding:0!important;background:transparent!important}
 #live25.play26 .foes26:not(.boss36):has(.effects43){min-height:204px}
 #live25.play26 .boss36 .enemy26{grid-auto-rows:17px}
@@ -291,11 +292,17 @@ function taunt37(arena,v,api,now){
   if(!node)continue
   const list=statusList43(e,b,now)
   endFlash50(node,list,e.hp)
+  api.controlFX51?.(i===0&&arena.querySelector('.boss26')||node,list,e.hp)
   const def=defenses44(v.zone,v.fight.slot,v.fight.special41,i,v.fight.enemies.length,e.title)
   node.defense44='迴避 '+Math.round(100*evade44(e,def.dodge))+'%　格擋 '+def.guard+'%'
   node.title=node.defense44
   const label=node.querySelector('em')
-  const text=b?.cast!=null?'施法中':'普攻'
+  const goal50=b?.lord&&b.phase&&(b.id===10||b.t<4)?2:3
+  const text=b?.cast!=null?(b.pulses?'連續施放':'蓄力中'):b?'普攻 '+Math.min(goal50,b.charge)+'/'+goal50:'普攻'
+  if(b&&b.cast!=null&&!b.pulses){
+   const left=Math.max(0,e.wait-(now-v.battleMs))
+   api.bossCue50?.(arena.querySelector('.boss26')||node,rites50[b.cast]?.[0],left,rites50[b.cast]?.[1],true)
+  }
   update38(label,'textContent',text)
 
   badges43(node,list,e.title,i===0&&!!v.fight.slot)
@@ -306,8 +313,8 @@ function taunt37(arena,v,api,now){
  }
  if(v.fight.slot){
   const field=arena.children[1]
-  const rows=[field.querySelector('.chief36 .effects43')?'49px':'32px','minmax(0,1fr)']
-  for(let i=1;i<v.fight.enemies.length;i+=4)rows.push(v.fight.enemies.slice(i,i+4).some(e=>field.querySelector('[data-cell="'+e.cell+'"] .effects43'))?'55px':'38px')
+  const rows=['50px','minmax(0,1fr)']
+  for(let i=1;i<v.fight.enemies.length;i+=4)rows.push('55px')
   update38(field.style,'gridTemplateRows',rows.join(' '))
  }
  order.forEach((p,j)=>{
@@ -318,7 +325,10 @@ function taunt37(arena,v,api,now){
   const n=p.chargeDiv44||0,label=divine44[p.physique].name+' '+'◆'.repeat(n)+'◇'.repeat(4-n)
   if(bar.textContent!==label)bar.textContent=label
  })
- order.forEach((p,j)=>badges43(arena.children[2].children[j],statusList43(p,v.fight.boss,now,true),p.identity?.name||'角色'))
+ order.forEach((p,j)=>{
+  const card=arena.children[2].children[j],list=statusList43(p,v.fight.boss,now,true)
+  badges43(card,list,p.identity?.name||'角色');api.controlFX51?.(card,list,p.hp)
+ })
  order.forEach((p,j)=>api.tankMark37?.(arena.children[2].children[j],...(holders.get(p)||[0,0])))
 }
 // Preserve text nodes and progress bars across identical snapshots.
@@ -332,7 +342,7 @@ function draw26(root,arena,v,api){
  const order=[...v.party].sort((a,b)=>Number(b.self)-Number(a.self))
  if(fresh){
   root.classList.add('play26')
-  if(arena.dataset.zone!==String(v.zone))root.style.backgroundImage='linear-gradient(#09102155,#080d1980),url("./領地場景/'+v.fight.name+'.webp")'
+  root.style.setProperty('background','#0c1420','important')
   arena.dataset.zone=String(v.zone)
   arena.dataset.match=key
   if(!arena.children.length)arena.innerHTML='<div class="banner26"></div><div class="foes26"></div><div class="hero21"></div><div class="bank26"></div>'
@@ -385,6 +395,11 @@ function draw26(root,arena,v,api){
  const cells=new Map([...arena.querySelectorAll('[data-cell]')].map(n=>[+n.dataset.cell,n]))
  const boss=arena.querySelector('.boss26'),chief=v.fight.enemies[0]?.cell
  const dest=cell=>cell===chief&&boss||cells.get(cell)
+ const lead=v.fight.enemies[0],wave51=JSON.stringify([v.code,v.wave])
+ if(arena.wave51!==wave51){arena.wave51=wave51;arena.foes51={};arena.spawn51=0}
+ if(lead?.spawn51>arena.spawn51&&serial!==Infinity)api.rune51?.(dest(chief),'召喚・'+lead.minion51+' ×'+(lead.spawn51-arena.spawn51),'#ffdf87','✦')
+ arena.spawn51=lead?.spawn51||0
+ if(arena.team51!==wave51){arena.team51=wave51;arena.totals51={}}
  events.forEach((e,i)=>{
   for(const hit of e.hits||[]){
    const n=cells.get(hit.cell)
@@ -401,6 +416,12 @@ function draw26(root,arena,v,api){
   update38(mp,'value',b?.spirit??e.spirit??mp.max)
   update38(mp,'title','靈力 '+mp.value+' / '+mp.max)
 
+  api.shieldBar50?.(n,e.barrier,e.max,true)
+  if(n.barrier50>e.barrier&&e.hp&&e.cell===chief&&boss)api.shieldHit50?.(boss,n.barrier50-e.barrier)
+  n.barrier50=e.barrier||0
+  const last51=arena.foes51[e.cell]||0
+  if(serial!==Infinity&&e.regen51>last51)api.healPop50?.(dest(e.cell),e.regen51-last51,'回血')
+  arena.foes51[e.cell]=e.regen51||0
   clearTimeout(n.hide28)
   const remaining=(n.hold28||0)-now
   n.style.visibility=e.hp||remaining>0?'visible':'hidden'
@@ -409,14 +430,24 @@ function draw26(root,arena,v,api){
  }
  order.forEach((p,i)=>{
   const n=arena.children[2].children[i],labels=n.querySelectorAll(':scope > small')
+  for(const [key,kind] of [['regen51','回血'],['drain51','吸血']]){
+   const id51=i+key,last51=arena.totals51[id51]
+   if(serial!==Infinity&&p[key]>(last51||0))api.healPop50?.(n,p[key]-(last51||0),kind)
+   arena.totals51[id51]=p[key]||0
+  }
   const stat=Number.isSafeInteger(p.xp32)&&api.xpStats?.(p.xp32,p.rank)
   update38(labels[0],'textContent',stat?.realm||'練皮 健體 鍛骨 練神 金丹 元嬰 大成 洞虛 合道 渡劫 至尊'.split(' ')[p.rank]+'境')
-  update38(labels[1],'textContent','氣血 '+api.points10(p.hp)+'/'+api.points10(p.maxHP))
+  update38(labels[1],'textContent','氣血 '+api.points10(p.hp)+'/'+api.points10(p.maxHP)+(p.shield?' 盾'+api.points10(p.shield):''))
+  api.shieldBar50?.(labels[1],p.shield,p.maxHP)
   update38(labels[2],'textContent','靈力 '+p.mp+'/'+p.maxMP)
   update38(labels[3],'textContent',stat?.label||'同行經驗 +'+(p.earned32||0))
   ;[100*p.hp/p.maxHP,100*p.mp/p.maxMP,stat?.pct||0].forEach((pct,j)=>labels[j+1].style.setProperty('--fill',pct+'%'))
   n.querySelectorAll('.pet26').forEach((pet,j)=>{
    const u=p.pets[j],hp=pet.querySelector('.hp35'),charge=pet.querySelector('.charge35')
+   const token51=i+'pet'+j,prev51=arena.totals51[token51]||0
+   if(serial!==Infinity&&u.regen51>prev51)api.healPop50?.(pet,u.regen51-prev51,'回血')
+   arena.totals51[token51]=u.regen51||0
+   api.shieldBar50?.(pet,u.shield31,u.max,true)
    update38(hp,'max',u.max);update38(hp,'value',u.hp);update38(hp,'title','氣血 '+api.points10(u.hp)+' / '+api.points10(u.max))
    update38(charge,'max',u.goal42||3);update38(charge,'value',u.charge);update38(charge,'title','蓄力 '+u.charge+' / '+(u.goal42||3))
    pet.style.opacity=u.hp?'1':'.45'
@@ -426,6 +457,7 @@ function draw26(root,arena,v,api){
  events.forEach((e,i)=>setTimeout(()=>{
   if(generation!==arena.generation38||!arena.isConnected||arena.dataset.match!==key||document.hidden||!arena.offsetWidth)return
   const p=v.party[e.actor],card=arena.children[2].children[order.indexOf(p)]
+  if(v.fight.slot&&e.enemy===chief&&e.incoming)api.bossCue50?.(boss||cells.get(chief),e.name||'普攻')
   if(p&&card&&e.guard37)api.pulse37?.(card,dest(e.hits.at(-1)?.cell),true)
   if(p&&card&&(e.reply==='嘲諷'||e.pet===5&&e.name!=='普攻'))api.pulse37?.(card)
   const name=e.name||arts.get(e.id)?.name
@@ -450,10 +482,19 @@ function draw26(root,arena,v,api){
     api.fx(src,dest(hit.cell),p,e.divine44||e.guard37?{...view,crit:hit.crit,shock37:hit.shock37}:view,hit.damage,name,targets,hit.spirit31)
    }
   }
+  for(const heal of e.heals50||[]){
+   const recipient=arena.children[2].children[order.indexOf(v.party[heal.i])]
+   const target=heal.slot==null?recipient:recipient?.querySelectorAll('.pet26')[heal.slot]
+   if(target)api.healPop50?.(target,heal.amount,heal.kind)
+  }
   for(const hit of e.incoming||[]){
    const victim=arena.children[2].children[order.indexOf(v.party[hit.i??e.victim])]
    const source=e.enemy===v.fight.enemies[0].cell&&arena.querySelector('.boss26')||arena.querySelector('[data-cell="'+e.enemy+'"]')
-   if(victim)api.fx(source,(hit.slot>=0&&victim.querySelectorAll('.pet26')[hit.slot])||victim,null,e,hit.damage)
+   const target=victim&&(hit.slot>=0?victim.querySelectorAll('.pet26')[hit.slot]:victim)
+   if(target){
+    if(hit.absorbed50)api.shieldHit50?.(target,hit.absorbed50)
+    api.fx(source,target,null,{...e,foeName51:v.fight.enemies.find(x=>x.cell===e.enemy)?.title},hit.damage)
+   }
   }
  },i*gap))
 }

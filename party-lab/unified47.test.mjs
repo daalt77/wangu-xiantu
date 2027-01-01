@@ -4,9 +4,9 @@ import {bossRes47,resisted47,tick44,schedulePoison47,add44,pulsePoison47} from '
 import {foeDefense37,guardedDamage42} from './rules37.mjs'
 import {resist47} from './elements47.mjs'
 test('敵我抗性、穿透及上下限',()=>{
- for(const [base,loss,pen,out] of [[40,10,20,900],[120,20,10,250],[5,70,100,2000],[20,40,0,1200]]){
+ for(const [base,loss,pen,out] of [[40,10,20,900],[120,20,10,350],[5,70,100,2000],[20,40,0,1200]]){
   assert.equal(foeDefense37(1000,base,loss/100,pen),out)
-  assert.equal(resisted47(1000,base-loss-pen,0,1,1,false),out)
+  assert.equal(resisted47(1000,base-loss,0,1,1,false,pen),out)
   assert.equal(Math.round(1000*(1-resist47(base,loss,pen)/100)),out)
  }
  assert.equal(guardedDamage42(resisted47(1000,75,38,1,1,true)),50)

@@ -26,7 +26,16 @@ function early48(z,isHP){
  if(z<=34)return isHP?.75:.80
  return z<=44?.85:z<=54?.9:z<=63?.95:1
 }
-function hp47(z,m){return z===16?Math.round(32000*m):Math.round(early48(z,true)*baseHP48(z,m)*([14,18,26,27].includes(z)?.8:[25,29,33].includes(z)?.85:z===31?.9:1))}
+function stageHP50(base,slot,lord){
+ return Math.max(base,Math.round(lord*([0,.10,.16,.23,.31,.40][slot]||0)))
+}
+function entry53(z){
+ // Ease the slope at the start, returning to the old curve by the next region.
+ for(const [start,cut] of [[35,.08],[64,.12],[74,.10],[84,.10],[94,.10]])
+  if(z>=start&&z<start+5)return 1-cut*(start+5-z)/5
+ return 1
+}
+function hp47(z,m){return z===16?Math.round(32000*m):Math.round(entry53(z)*early48(z,true)*baseHP48(z,m)*([14,18,26,27].includes(z)?.8:[25,29,33].includes(z)?.85:z===31?.9:1))}
 function baseHP48(z,m){
  if(z<=14){
   const single=[1280,2180,3060,3370,3650][z-1]??Math.round(3650*(44000/3650)**((z-5)/9))
@@ -76,6 +85,7 @@ export function encounter(zone,slot,rank,paired,pets,pass,size=6,special41=0){
       const pressure=elite?1.05+.10*early:boss?1.15+.30*early:1.10+.20*early
       max=chief&&boss?hp47(zone,teamHealth37(paired,true)):Math.round(max*pressure)
     }
+    if(chief&&slot&&!boss)max=stageHP50(max,slot,hp47(zone,1)*teamHealth37(paired,true))
     const scale=boss||special41?(k?.54:.94):slot?(k?.62:1.08):.51*6/Math.max(5,size)
     const force=(chief&&boss?lordScale44(r)[1]:1)*(chief?1:difficulty)*scale*(1+.27*d)*(elite?1.2:1)
     const basic=2*Math.round((15+k*3+(boss?12+depth(zone,1)*1.5:0))*force)

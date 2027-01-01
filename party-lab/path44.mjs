@@ -120,6 +120,7 @@ export function pathDescription44(id){
  const pct=(k,label)=>{if(a[k])v.push(label+' +'+a[k]+'%')}
  if(id===4)v.push('每100根骨增加100攻擊力及10%土系增傷，保留5%無元素物理直擊增傷')
  if(id===7)v.push('全元素抗性 +15 點')
+ if(id===20)v.push('卸力：單次直擊結算抗性與格擋後，超過最大氣血 20% 的部分減少 30%')
  if(id===25)v.push('招式命中每招每敵消減毒抗 5 點，至多 20 點，本戰有效')
  if(id===33)v.push('氣血35%以下直擊抗性增加15點')
  if(id===38)v.push('雷盾施放後4秒直擊抗性增加8點')

@@ -1,4 +1,4 @@
-import {lordGear44} from './encounter.mjs'
+import {lordGear44} from './encounter.mjs'; import {dexAim52,opposed52} from './rules37.mjs'
 // All time values are combat milliseconds. One bar is one normal action interval.
 export function speed44(e,now){
  return (e.age>0?.85:1)*(e.coldEnd29>now?1-.05*e.cold29:1)
@@ -71,10 +71,9 @@ export function miss44(e,now,dodge=0){
  return Math.min(.90,dodge+(e.daze?.4:0)+(e.blind29>now?.15:0))
 }
 
-// Only equipment and temporary buffs can compensate for target evasion
-// beyond 100%. Keep the pre-evasion total separate from the final chance.
+// Legacy wisdom field stores DEX. Keep excess accuracy through the contest.
 export function hitBudget44(wisdom,bonus=0){
- return Math.max(0,Math.min(1,.93+.002*wisdom)+bonus)
+ return Math.max(0,1+dexAim52(wisdom)+bonus)
 }
 export function defenses44(zone,slot,special,k,count,name){
  const patrol=!slot&&!special
@@ -106,7 +105,7 @@ export function foePower44(d,m,magic){
  // Map scaling already includes level and class. Apply specialization and the intrinsic lord multiplier once.
  return m?Math.round(d*(magic?m.int:m.str)/m.base):d
 }
-export function foeEvade44(dodge,m){return Math.max(0,dodge-(m?.dex||0)/4000)}
+export function foeEvade44(dodge,m){return opposed52(dodge,dexAim52(m?.dex),1)}
 export function foePierce44(physical,base,typed,body){
  return Math.min(100,Math.max(base||0,physical?body||0:0)+(typed||0))
 }
@@ -117,7 +116,7 @@ export function evade44(e,rate=e.dodge44||0){
  return Math.max(0,rate-(e.daze?.20:0))
 }
 export function aim44(chance,e,rate){
- return Math.max(0,Math.min(1,chance-evade44(e,rate)))
+ return opposed52(chance,evade44(e,rate),1)
 }
 
 // Each tier row is the full effective bonus, not a delta.

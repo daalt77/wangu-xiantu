@@ -107,7 +107,7 @@ export function bossRes47(b,phys,now,guards=0,el='',hit=true){
  if([27,32].includes(b.zone48)){
   const armor=phys&&has(15)?10:0
   const cycle=has(25)&&phys===(Math.floor(now/8000)%2===0)?10:0
-  return Math.min(20,armor+cycle+(b.pulses?10:0))
+  return (b.body55===1?5:0)+Math.min(20,armor+cycle+(b.pulses?10:0))
  }
  const early=b.zone48>=1&&b.zone48<=34
  let pts=b.pulses?(early?25:b.cast===10?65:80):0
@@ -118,11 +118,11 @@ export function bossRes47(b,phys,now,guards=0,el='',hit=true){
   if(hit){b.same=b.last===el?Math.min(4,(b.same||0)+1):0;b.last=el}
   if(b.last===el)pts+=12*(b.same||0)
  }
- return pts
+ return pts+(b.body55===1?5:0)
 }
-export function resisted47(power,base,id,hp,max,ward){
+export function resisted47(power,base,id,hp,max,ward,pen=0){
  const pts=base+(id===38&&ward?8:0)+(id===33&&hp<=max*.35?15:0)
  const tail=id===33?Math.max(0,power-max*.25):0
- const factor=n=>1-Math.max(-100,Math.min(id===4?20:75,n))/100
+ const factor=n=>1-Math.max(-100,Math.min(id===4?20:75,n)-Math.max(0,pen))/100
  return Math.round((power-tail)*factor(pts)+tail*factor(pts+30))
 }

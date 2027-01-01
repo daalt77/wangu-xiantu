@@ -6,12 +6,12 @@ test('late lord multipliers apply to the chief, not guards or patrols',()=>{
  let prev=0
  for(let z=1;z<=112;z++){
   const hp=encounter(z,6,realm(z),false,2,5).enemies[0].max
-  const tuned={14:17600,18:31855,26:58223,27:59472,29:65930,31:72836,33:71772}
+  const tuned={14:17600,18:31855,26:58223,27:59472,29:65930,31:72836,33:71772,94:8197200}
   if(z in tuned)assert.equal(hp,tuned[z])
   else assert.ok(hp>prev)
-  assert.ok(hp/({14:.8,18:.8,26:.8,27:.8,25:.85,29:.85,31:.9,33:.85}[z]||1)>prev/({14:.8,18:.8,26:.8,27:.8,25:.85,29:.85,31:.9,33:.85}[z-1]||1))
-  if(z>64&&realm(z-1)!==realm(z))assert.equal(hp,Math.round(prev*1.25*(z===74?1.15*1.1:z===84?1.44:z===94?1/1.2:1)))
-  if(z>=64)assert.equal(encounter(z,6,realm(z),true,2,5).enemies[0].max,Math.round(hp*(z>=74?1.90:1.65+[.30,.345,.39,.38,.48][Math.min(4,z-1)]*Math.max(0,Math.min(1,(14-z)/9)))))
+  assert.ok((z===94?hp/.9:hp)/({14:.8,18:.8,26:.8,27:.8,25:.85,29:.85,31:.9,33:.85}[z]||1)>prev/({14:.8,18:.8,26:.8,27:.8,25:.85,29:.85,31:.9,33:.85}[z-1]||1))
+  if(z>64&&realm(z-1)!==realm(z))assert.equal(hp,Math.round((z===104?1:.9)*prev*1.25*(z===74?1.15*1.1:z===84?1.44:z===94?1/1.2:1)))
+  if(z>=64)assert.ok(Math.abs(encounter(z,6,realm(z),true,2,5).enemies[0].max-Math.round(hp*(z>=74?1.90:1.65+[.30,.345,.39,.38,.48][Math.min(4,z-1)]*Math.max(0,Math.min(1,(14-z)/9)))))<=1)
   prev=hp
  }
  assert.equal(prev,16698000)

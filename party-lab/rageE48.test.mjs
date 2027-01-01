@@ -8,7 +8,7 @@ test('solo and cloud lord life including 34/35 boundary',()=>{
  const hp=new Function(s.slice(s.indexOf('function early48('),s.indexOf('function lordGear44(')).replaceAll('export ','')+';return [hp47,early48,baseHP48]')()
  for(let z=1;z<=112;z++)for(const m of [1,1.65]){
  const ratio=({14:.8,18:.8,26:.8,27:.8,25:.85,29:.85,31:.90,33:.85})[z]??1
- assert.equal(hp[0](z,m),Math.round(z===16?32000*m:hp[1](z,true)*hp[2](z,m)*ratio))
+ assert.equal(hp[0](z,m),Math.round(z===16?32000*m:([[35,.08],[64,.12],[74,.1],[84,.1],[94,.1]].reduce((a,[start,cut])=>z>=start&&z<start+5?1-cut*(start+5-z)/5:a,1))*hp[1](z,true)*hp[2](z,m)*ratio))
  }
  }
 })
