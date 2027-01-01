@@ -473,7 +473,7 @@ function draw26(root,arena,v,api){
    if(!e.misses42?.length&&!e.guard37&&!e.dot)api.fx(card,card,p,{...e},0,name,[card])
    else api.cast?.(card,name)
   }
-  const hits=(e.hits||[]).filter(h=>h.damage&&dest(h.cell))
+  const hits=(e.hits||[]).filter(h=>(h.damage||e.counter&&e.name==='狻猊雷擊')&&dest(h.cell))
   const targets=[...new Set(hits.map(h=>dest(h.cell)))]
   if(p&&card&&e.divine44)api.god66?.(card,targets[0]||dest(chief),p.physique)
   for(const miss of e.misses42||[]){
