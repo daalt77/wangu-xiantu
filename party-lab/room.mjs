@@ -161,6 +161,9 @@ function attack(r) {
      for(const hit of event.incoming||[]){s.taken+=hit.damage||0;s.blocked+=hit.absorbed50||0}
     }
     r.events.push({...event,actor,serial:++r.serial,wave:r.wave})
+    // The damage queue may rotate before a client polls. Preserve the latest named boss action.
+    if(r.fight.boss&&event.enemy===r.fight.enemies[0]?.cell&&event.name&&event.name!=='普攻'&&event.rite!=null)
+     r.fight.boss.cue69={serial:r.serial,name:event.name,at:r.battleMs}
     if(r.events.length>20)r.events.shift()
   }
   const b=r.fight.boss,chief=enemies[0]

@@ -88,3 +88,34 @@ test('單人及雲端共用領地，狀態或小關變動不重載，轉圖忽�
  requests[1].onload();requests[0].onload()
  assert.equal(host.dataset.scene,'忘川驛');assert.equal(host.children.length,1)
 })
+test('王施招名稱優先於普攻和下一次蓄力，連續施放仍顯示招名',()=>{
+ const tag={style:{},offsetWidth:150,append(x){this.textContent+=x.textContent}}
+ let now=100
+ const ctx={Date:{now:()=>now},document:{hidden:false,documentElement:{clientWidth:390},createElement:()=>({})},current:0,atGate:false,D:{open:false},offline45:false,$:()=>tag,setTimeout(){},clearTimeout(){},matchMedia:()=>({matches:true})}
+ vm.runInNewContext(html.slice(html.indexOf('function bossCue50('),html.indexOf('function shieldBar50(')),ctx)
+ const src={isConnected:true,getBoundingClientRect:()=>({left:0,top:180,width:390,height:190})}
+ ctx.bossCue50(src,'龜息回天',800,1600,true)
+ ctx.bossCue50(src,'龜息回天')
+ now+=900
+ ctx.bossCue50(src,'普攻')
+ ctx.bossCue50(src,'下一招',200,500,true)
+ assert.equal(tag.textContent,'龜息回天')
+ now+=850
+ ctx.bossCue50(src,'下一招',0,0,true,true)
+ assert.equal(tag.textContent,'下一招　連續施放')
+})
+test('火雷飛行特效不繼承物品圖示的方框與底色',()=>{
+ const css=html.split('body .fx226>svg{')[1].split('}')[0]
+ for(const key of ['width:100%','height:100%','border:none','border-radius:0','background:transparent','box-shadow:none'])assert.ok(css.includes(key+'!important'))
+})
+for(const paired of [false,true])for(const pass of [4,5])test('保留最近一次王招式供掉幀顯示 '+paired+'/'+pass,()=>{
+ let r=room(paired,pass)
+ for(const p of r.players){p.shield=500000;p.wait=30000;p.pets=[];p.build.physique=0}
+ for(let i=1;i<=40&&!r.fight.boss?.cue69;i++)r=step(r,'a',{action:'sync',seq:i+2},i*500,true)
+ const cue=r.fight.boss?.cue69
+ assert.ok(cue?.name&&cue.name!=='普攻')
+ assert.equal(r.events.find(e=>e.serial===cue.serial).name,cue.name)
+ r.events=[]
+ assert.deepEqual(view(r,'a').fight.boss.cue69,cue)
+ if(paired)assert.deepEqual(view(r,'b').fight.boss.cue69,cue)
+})
