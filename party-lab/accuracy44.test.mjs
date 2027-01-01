@@ -21,9 +21,9 @@ test('patrol, pass, elder, demon, lord and guards use identical rates on all rou
  assert.equal(defenses44(2,0,0,0,6,'狼').dodge,.02)
 })
 test('precision beyond 100 offsets evasion, cannot pierce guard; player avoidance capped at 90%',()=>{
- assert.equal(hitBudget44(35),1)
- assert.equal(hitBudget44(100),1)
- assert.ok(Math.abs(aim44(hitBudget44(35,.05),{},.08)-.97)<1e-12)
+ assert.equal(hitBudget44(35),1.0175)
+ assert.equal(hitBudget44(100),1.05)
+ assert.ok(Math.abs(aim44(hitBudget44(35,.05),{},.08)-.9875)<1e-12)
  assert.equal(aim44(hitBudget44(35,.08),{},.08),1)
  assert.equal(aim44(.95,{daze:3},.08),.95)
  assert.equal(miss44({daze:1,blind29:2},0,.6),.9)

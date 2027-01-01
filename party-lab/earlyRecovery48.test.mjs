@@ -9,7 +9,7 @@ const html=read('../index.html'),cloud=read('bosses.mjs')
 const part=(s,x,y)=>s.slice(s.indexOf(x),s.indexOf(y,s.indexOf(x)))
 const proc=new Function(part(cloud,'function shield(','function summon(')+part(cloud,'function effect(','function erosion(')+';return effect')()
 const local=new Function('b','a','id',`const en=[a],clock89={ms:100},tell128=()=>{},cap187=r=>10+2*r;
-${part(html,'function restoreLord128(','function minions128(')}
+${part(html,'function healBudget53(','function minions128(')}
 ${part(html,'function castEffect128(','function badTick128(')}
 castEffect128(b,id,0)`)
 test('spider hp, pulses and resistance restricted to 16',()=>{
@@ -19,9 +19,9 @@ test('spider hp, pulses and resistance restricted to 16',()=>{
  const b=fight.boss=chiefState({zone:16,fight})
  assert.deepEqual(b.acts,[5,10])
  Object.assign(b,{cast:10,pulses:5})
- assert.equal(bossRes47(b,true,100),25)
- assert.equal(bossRes47({...b,zone48:35},true,100),65)
- assert.equal(bossRes47({...b,pulses:0},true,100),0)
+ assert.equal(bossRes47(b,true,100),30)
+ assert.equal(bossRes47({...b,zone48:35},true,100),70)
+ assert.equal(bossRes47({...b,pulses:0},true,100),5)
  const a={v:1,max:e.max};e.hp=1
  for(let i=0;i<5;i++){local(b,a,10);proc({fight,zone:16,battleMs:100},10)}
  assert.equal(e.hp,1+e.max*.0125);assert.equal(a.v,e.hp)
@@ -83,7 +83,7 @@ test('wolf limits',()=>{
   }
  }
 })
-test('27 turtle cycles and pulse heal',()=>{
+test('27 turtle uses body resistance and active pulse without rotating passive',()=>{
  const fight=encounter(27,6,2,true,2,5),e=fight.enemies[0]
  const b=fight.boss=chiefState({zone:27,fight})
  Object.assign(b,{cast:15,pulses:3})
@@ -91,13 +91,13 @@ test('27 turtle cycles and pulse heal',()=>{
  for(let i=0;i<3;i++){local(b,a,15);proc({fight,zone:27,battleMs:100},15)}
  assert.equal(e.hp,175);assert.equal(a.v,e.hp)
  const values=()=>[0,8000].flatMap(t=>[true,false].map(p=>bossRes47(b,p,t)))
- b.pulses=3;assert.deepEqual(values(),[20,10,20,20])
- b.pulses=0;assert.deepEqual(values(),[20,0,10,10])
+ b.pulses=3;assert.deepEqual(values(),[15,15,15,15])
+ b.pulses=0;assert.deepEqual(values(),[5,5,5,5])
 })
 test('29 poison stack limit, drain and 32 armor cap',()=>{
  const zone=29,fight=encounter(zone,6,2,true,2,5),b=fight.boss=chiefState({zone,fight})
  const r={fight,zone,battleMs:100,players:[{hp:10,mp:100,build:{}}]}
- const solo=new Function('b','a','id',`const en=[a],clock89={ms:100},value29=()=>0,live188=()=>false,proc188=()=>true,boost31=()=>0,id49=()=>0;
+ const solo=new Function('b','a','id',`const en=[a],clock89={ms:100},value29=()=>0,live188=()=>false,proc188=()=>true,boost31=()=>0,mod=()=>0,id49=()=>0;
  ${part(html,'function castEffect128(','function badTick128(')}
  castEffect128(b,id,0)`)
  const s=structuredClone(b)
@@ -106,7 +106,7 @@ test('29 poison stack limit, drain and 32 armor cap',()=>{
  assert.deepEqual([b.bad.poison.count,b.bad.poison.left,b.bad.poison.until],[3,3,12100])
  proc(r,11);assert.equal(r.players[0].mp,90)
  const f=encounter(32,6,2,true,2,5),t=chiefState({zone:32,fight:f})
- assert.equal(bossRes47(t,true,0),20)
- assert.equal(bossRes47(t,true,8000),10)
- assert.equal(bossRes47({...t,pulses:3},true,0),20)
+ assert.equal(bossRes47(t,true,0),5)
+ assert.equal(bossRes47(t,true,8000),5)
+ assert.equal(bossRes47({...t,pulses:3},true,0),15)
 })

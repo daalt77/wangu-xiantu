@@ -5,7 +5,7 @@ export const titles29=[
 export const effects29=[
 '單體，主人回靈15%|攻擊三敵，全隊回靈20%|全體攻擊，全隊回靈30%，下次蓄力減一',
 '全隊身法+10%六秒|全隊身法+20%八秒|全隊身法+30%、閃避+10%十秒',
-'治療氣血比例最低者|治療全隊|全隊治療並持續回血',
+'治療氣血比例最低的存活角色|治療全隊存活角色及靈獸|治療全隊存活角色及靈獸，8秒內每次主人行動回復各自2.5%最大氣血',
 '兩敵30%感電|四擊40%感電|六擊50%感電，對感電增傷40%',
 '單體點燃2層|三敵點燃3層|全體點燃4層，燃燒增傷30%八秒',
 '主人嘲諷8秒，敵傷+10%、防禦−15%|主人嘲諷12秒，敵傷+10%、防禦−25%|主人嘲諷16秒，敵傷+10%、防禦−35%',
@@ -51,19 +51,35 @@ export function evolve29(d,i,realm=d.realmIndex){
  if(use>(d.wildShard41||0))return false
  d.shards29??={};d.shards29[i]=(d.shards29[i]||0)-own;if(use)d.wildShard41-=use;(d.evo29??={})[i]=l+1;return true
 }
+export function petBuff50(pet,k,v,end){
+ if(k==='shield')pet.shield31=(pet.shield31||0)+Math.round(pet.max*v)
+ else if(k==='fast')pet.fast50=true
+ else (pet.buff29??={})[k]={v,end}
+}
+export function petBonus50(pet,key,now){
+ const a=pet?.buff29?.[key];return a?.end>now?a.v:0
+}
+export function petAbsorb50(pet,d){
+ const n=Math.min(d,pet.shield31||0)
+ if(n)pet.shield31-=n
+ return d-n
+}
 export function cast29(c){
  const {id:i,l,foes:f,party,p,now,rng,hit,dot,layers,clear,heal,mp,buff,status,steal,revive}=c
  if(!f.length)return
  const a=f[0],n=2+l,k=[1,3,f.length][l],sec=6000+2000*l
- const group=(key,v,ms=8000,who=party)=>who.forEach(x=>buff(x,key,v,now+ms))
+ const group=(key,v,ms=8000,who=party)=>{
+  who.forEach(x=>buff(x,key,v,now+ms))
+  if(who===party&&key!=='regen')c.petBuff50?.(key,v,now+ms)
+ }
  const attack=(x,v=40)=>hit(x,v)
  const many=(count,v=40)=>f.slice(0,count).forEach(x=>attack(x,v))
  const lowest=()=>party.slice().sort((x,y)=>c.ratio(x)-c.ratio(y))[0]
  const each=fn=>f.slice(0,k).forEach(fn)
  switch(i){
- case 0:many(k);(l?party:[p]).forEach(x=>mp(x,[.15,.2,.3][l],l===2));break
+ case 0:many(k);(l?party:[p]).forEach(x=>mp(x,[.15,.2,.3][l],l===2));if(l===2)c.petBuff50?.('fast',1,Infinity);break
  case 1:group('wind',.1*(l+1),sec);if(l===2)group('dodge',.1,sec);break
- case 2:(l?party:[lowest()]).forEach(x=>heal(x,56));if(l===2)group('regen',.025);break
+ case 2:(l?party:[lowest()]).forEach(x=>heal(x,56));if(l)c.deer50?.(56,l===2?now+8000:0);if(l===2)group('regen',.025);break
  case 3:case 8:case 25:
   if(i===8)group('crit',.1+.05*l,sec,[p])
   if(i===8&&l===2)group('critical',.3,sec,[p])
@@ -80,7 +96,7 @@ export function cast29(c){
  case 6:(l?party:[p]).forEach(x=>c.clean(x,l===2));if(l===2)group('immune',1,3000);break
  case 7:each(x=>{attack(x,60);status(x,'weak',5000)});break
  case 9:group('shield',.15+.05*l,10000,l?party:[p]);if(l===2)group('reflect',.15);break
- case 10:{const d=attack(a,60);(l?party:[p]).forEach(x=>heal(x,d*.8,true));if(l===2)revive();break}
+ case 10:{const d=attack(a,60);(l?party:[p]).forEach(x=>heal(x,d*.8,true));if(l)c.petGroup50?.(Math.round(d*.8));if(l===2)revive();break}
  case 11:f.slice(0,l===2?f.length:l+1).forEach(x=>{attack(x);if(l<2||rng()<.5)status(x,'daze',2000)});break
  case 12:each(x=>{attack(x);status(x,'frail',5000);if(l===2)status(x,'age',6000)});break
  case 13:many(2);if(l)group('aim',.15);if(l===2)group('crit',.15);break
@@ -92,7 +108,7 @@ export function cast29(c){
   const key=i===18?'bleed':'fire',spread=Math.max(1,...f.map(x=>layers(x,key)))
   f.slice(0,i===18?1:f.length).forEach(x=>{attack(x,32);dot(x,key,l===1?(i===18?3:spread):1);if(l===2){attack(x,30*layers(x,key));clear(x,key)}});break}
  case 19:each(x=>{attack(x,38);dot(x,'poison',n);if(l===1)status(x,'bind',2000)})
-  if(l===2)party.forEach(x=>heal(x,8*f.reduce((s,y)=>s+layers(y,'poison'),0)));break
+  if(l===2){const base=8*f.reduce((s,y)=>s+layers(y,'poison'),0);party.forEach(x=>heal(x,base));c.petGroup50?.(base,false)}break
  case 20:{const x=lowest();heal(x,70);if(l)group('regen',.04,8000,[x]);if(l===2)group('rescue',1,Infinity,[x]);break}
  case 21:each(x=>{attack(x,44);x.cold29=(x.coldEnd29>now?x.cold29:0)+n;x.coldEnd29=now+8000
   if(l===2)x.frost29=now+6000

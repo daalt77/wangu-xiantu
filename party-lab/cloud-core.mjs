@@ -29,7 +29,7 @@ const requireOK=(v,msg='invalid')=>{if(!v)throw Error(msg)}
 export function buildFromRecord(uid,record,projection){
  const a=JSON.parse(record.state),c=projection
  requireOK(record.schema===248&&a.base248===record.revision&&c?.revision===record.revision,'changed')
- requireOK(c.unlocked?.length<=7&&Object.keys(c.stages||{}).length<=48&&Object.keys(c.mods||{}).length<=40)
+ requireOK(c.unlocked?.length<=7&&Object.keys(c.stages||{}).length<=48&&Object.keys(c.mods||{}).length<=64)
  migrate48(a)
  const build=character(uid,{owner:uid,record,calculated:c})
  // Save XP already includes the acknowledged portion of this session.
@@ -124,7 +124,7 @@ export function command(sql,uid,input,kit,time,random){
 }
 
 function receipt(r,p){
- return {route48:true,session:p.session,online41:p.online41||{},idleForge41:p.idleForge41||0,study40:p.practice40||{},books33:p.books33||{},training31:p.training31||{},sand30:p.sand30||0,teamClears28:p.teamClears28||0,zone:r.zone,progress:p.progress,loot:p.loot||{},xp:p.xp,stones:p.stones,drops:p.drops,closed:r.closed}
+ return {...(p.clear50?{clear50:p.clear50}:{}),route48:true,session:p.session,online41:p.online41||{},idleForge41:p.idleForge41||0,study40:p.practice40||{},books33:p.books33||{},training31:p.training31||{},sand30:p.sand30||0,teamClears28:p.teamClears28||0,zone:r.zone,progress:p.progress,loot:p.loot||{},xp:p.xp,stones:p.stones,drops:p.drops,closed:r.closed}
 }
 // Separate Durable Object from the sandbox. A terminal receipt survives disband
 // even when the other member is offline or the response is lost.

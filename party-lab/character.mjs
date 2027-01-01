@@ -78,7 +78,7 @@ export function character(uid,{owner,record,calculated:c}){
  if(g?.magical!=null)num(g.magical,0,45)
  const guard37=g?{
   disabled:[5,6,7].includes(a.form49),limit:num(g.limit,75,90),base:num(g.base,-100,1000000),spell:num(g.spell,0,100000),
-  physical:g.unified47?num(g.physical,-100,1000000):Math.min(45,num(g.physical,0,a.form49===4?55:45)),dodge:num(g.dodge,-1,a.form49===30?.75:.6),
+  physical:g.unified47?num(g.physical,-100,1000000):Math.min(45,num(g.physical,0,a.form49===4?55:45)),dodge:num(g.dodge,-1,1000),
   hp:num(g.hp,0,10000000),mp:num(g.mp,0,5),
   def:integer(g.def??Math.round((102+stats.root)*(1+(kit.stats?.物防||0)/100)),0,10000000),strong:has(115),boost:has(102)
  }:null

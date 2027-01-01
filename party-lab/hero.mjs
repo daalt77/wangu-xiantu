@@ -1,6 +1,7 @@
+import {dexBreak52,opposed52} from './rules37.mjs'
 import {leechHit47} from './elements47.mjs'
 import {trigger47,ward46,board46,controlled46,venomBurst46} from './path44.mjs'
-import {clampHeal,low46} from './battle-effects.mjs?pets=1'
+import {partyPets50,clampHeal,low46} from './battle-effects.mjs?pets=1'
 import {addVolt44} from './control44.mjs'
 import {giftBuff44} from './divine44.mjs'
 import {manualPen45,manualEcho45,path44,gust44,swiftDelta44,thunderWard44} from './path44.mjs'
@@ -45,11 +46,11 @@ export function sample(index) {
     maxHP:574,maxMP:131,attack:104,agility:16,rank:0,books:{},levels:{}})
 }
 export function speed(c) {
-  return (1+(path44(c.physique).speed||0)/100+((c.kit31?.stats.身法||0)+(c.kit31?.stats.攻速||0))/100)*(c.wind?1.2:1)*(c.swift?1.1:1)*(1+Math.min(.85,Math.max(0,c.agility)/450))*(1+(c.bow184||0)/100)
+  return (1+(path44(c.physique).speed||0)/100+((c.kit31?.stats.身法||0)+(c.kit31?.stats.攻速||0)+(c.gear?.mods?.speed57||0))/100)*(c.wind?1.2:1)*(c.swift?1.1:1)*(1+Math.min(.85,Math.max(0,c.agility)/450))*(1+(c.bow184||0)/100)
 }
 export const interval=c=>Math.max(1,Math.round(2070/speed(c)))
 export function reset(p){
-  p.siphon47=[];p.carry47=0;p.hp=p.build.maxHP;p.mp=p.build.maxMP;p.pos=0;p.swings=0;p.fast=false;p.aura=0
+  p.regen51=p.drain51=0;p.siphon47=[];p.carry47=0;p.hp=p.build.maxHP;p.mp=p.build.maxMP;p.pos=0;p.swings=0;p.fast=false;p.aura=0
   p.stepGuard46=p.guarded46=false;p.saved46=p.purge46=false;p.moves46=0;delete p.toxic46;delete p.renew46
   if(p.build.spring46)ward46(p,p.build.maxHP,0)
   p.fan45=p.gold45=0;p.windEnd44=0;p.burnLog44=[];p.grovePaused44=false;p.thunder44=p.thunderEnd44=0;p.chargeDiv44=0;p.gifts44={};p.evadeDiv44=p.forceDiv44=p.repeatDiv44=false
@@ -149,7 +150,7 @@ function act40(p,party,enemies,rand,mitigate,a){
   const has42=i=>c.dao42?.includes(i),low42=p.mp<c.maxMP/2
   let over42=0
   const rates=c.rates42?.[id]
-  const accuracy=(rates?.hit??hitBudget44(c.wisdom??35,(kit?.stats.命中||0)/100))+(rates?.reserve44||0)+boost29(p,'aim')
+  const accuracy=((rates?.hit??1)-1)+hitBudget44(c.wisdom,(rates?.reserve44??((kit?.stats.命中||0)/100))+(c.gear?.mods?.aim57||0)/100+boost29(p,'aim'))
   let bypass=!!rates?.bypass&&rand()<.2
   const critRate=Math.min(80,(id?card.crit||0:0)+(rates?.crit??kit?.stats.暴擊??0)+(p.eyesUntil37>p.time29?25:0)+(p.pets?.some(u=>u.hp&&u.id===17)?5:0)+100*boost29(p,'crit'))
   const crit=!!(s.crit||(!s.started&&kit?.levels.裂雲長弓>=3)||critRate>0&&rand()*100<critRate)
@@ -172,7 +173,9 @@ function act40(p,party,enemies,rand,mitigate,a){
     if(target.hp>0){
      if(target===p)activeHeal=true
      const value46=Math.round((value+spring)*(1+(kit?.stats.治療||0)/100)*(1+(card.heal||0)/100))
-     const excess=clampHeal(target,value46,c.spring46)
+     const before50=target.hp
+     const excess=clampHeal(target,value46,c.spring46,null)
+     ;(event.heals50??=[]).push({i:party.indexOf(target),amount:target.hp-before50})
      if(target===p)over42+=excess
     }
   }
@@ -203,7 +206,7 @@ function act40(p,party,enemies,rand,mitigate,a){
         if(hitChance<1&&rand()>=hitChance){(event.misses42??=[]).push({cell:foe.cell});continue}
         const guard=mitigate?.guard42?.(foe)||0
         if(guard){
-          const rate=bypass?0:Math.max(0,guard-(rates?.cut||0));bypass=false
+          const rate=bypass?0:opposed52(guard,Math.min(50,dexBreak52(c.wisdom)+(c.rates42?.[0]?.cut||0))+Math.max(0,(rates?.cut||0)-(c.rates42?.[0]?.cut||0)),75);bypass=false
           if(rand()*100<rate){(event.misses42??=[]).push({cell:foe.cell,guard:true});continue}
         }
         if(id===9||kind===13)stack(c,foe,'bleed',rand,raw)
@@ -219,6 +222,7 @@ function act40(p,party,enemies,rand,mitigate,a){
         const damage=absorb(foe,hit44)
         if(c.physique===7&&p.hp>0)p.mp=Math.min(c.maxMP,p.mp+Math.floor(Math.min(foe.hp,damage)/2))
         foe.hp-=damage
+        if(damage>0&&c.gear?.mods?.mpLeech57)p.mp=Math.min(c.maxMP,p.mp+Math.floor(damage*c.gear.mods.mpLeech57/100))
         leechHit47(p,p.hp,c.maxHP,damage,c.physique,id?effects[id]?.[0]:c.gear?.element,(id?school:c.weapon)==='劍法',crit,c.leech47,c.blood47)
 
         const burst44=id===11&&foe.hp&&charged44(foe,p.time29)
@@ -257,16 +261,17 @@ function act40(p,party,enemies,rand,mitigate,a){
   if(kind===5||id===15||id===60)p.mp=Math.min(c.maxMP,p.mp+(id===15?8:id===60?12:10))
   if(id===26||kind===11||id===18)for(const ally of party)if(ally.hp>0)
     heal(ally,id===26?(ally===p?90:40):65)
+  if(id===26||kind===11||id===18)partyPets50(party,event,Math.round(((id===26?40:65)+spring)*(1+(kit?.stats.治療||0)/100)*(1+(card.heal||0)/100)*(c.spring46?1.3:1)))
   if(kind===10&&id!==133||id===19)heal(p,75)
   if(id===10||id===12)heal(p,id===10?45:80)
   p.mp=Math.min(c.maxMP,p.mp+daoMana42(has42,id,school,low42))
   if(id===51)clampHeal(p,Math.round(c.maxHP*.05))
   if(sig.life)clampHeal(p,Math.round(c.maxHP*sig.life/100))
   if(sig.mana)p.mp=Math.min(c.maxMP,p.mp+sig.mana)
-  if(sig.shield)p.shield=daoShield42(p.shield||0,c.maxHP,c.maxHP*sig.shield/100)
+  if(sig.shield)p.shield=daoShield42(p.shield||0,c.maxHP,c.maxHP*sig.shield/100*(1+(c.gear?.mods?.ward57||0)/100))
   if(c.regen46){clampHeal(p,Math.ceil(c.maxHP*c.regen46));p.mp=Math.min(c.maxMP,p.mp+Math.ceil(c.maxMP*c.regen46))}
-  if(id&&over42&&!c.spring46&&has42(113))p.shield=daoShield42(p.shield||0,c.maxHP,over42*.5)
-  if(id&&school==='琴法'&&has42(157))p.shield=daoShield42(p.shield||0,c.maxHP,c.maxHP*.03)
+  if(id&&over42&&!c.spring46&&has42(113))p.shield=daoShield42(p.shield||0,c.maxHP,over42*.5*(1+(c.gear?.mods?.ward57||0)/100))
+  if(id&&school==='琴法'&&has42(157))p.shield=daoShield42(p.shield||0,c.maxHP,c.maxHP*.03*(1+(c.gear?.mods?.ward57||0)/100))
   const primary=enemies.find(e=>e.cell===event.hits.find(h=>!h.shared)?.cell)
   if(primary?.hp&&id&&ctx.attack){
     if([3,7,8].includes(kind)&&!(kind===8&&effects[id][0]==='空間')&&!['失神','感電'].includes(effects[id][1])&&rand()<Math.min(.95,(c.status42??.45)+(c.control46||0)+(sig.control||0)/100))primary.locked=1
@@ -293,18 +298,25 @@ export function trigger31(p,party,enemies,rng,mitigate,event,x){
   const heal=(c.maxHP*o.hp+damage*(o.leech||0))/100
   clampHeal(p,Math.round(heal*(1+((k.stats.回復||0)+(k.stats.受治||0)+(k.stats.治療||0))/100)))
   p.mp=Math.min(c.maxMP,p.mp+o.mp+(o.refund?x.mana||0:0))
-  p.shield=Math.max(p.shield,Math.min(Math.floor(c.maxHP*.25),p.shield+Math.round(c.maxHP*o.shield/100)))
+  p.shield=Math.max(p.shield,Math.min(Math.floor(c.maxHP*.25),p.shield+Math.round(c.maxHP*o.shield/100*(1+(c.gear?.mods?.ward57||0)/100))))
   p.swings=Math.min(3,p.swings+o.charge)
   if(o.clean){p.clean29=(p.time29||0)+3000;p.sealed=false}
  }
+ if(o.groupHP||o.groupShield||o.speed||o.evade)partyPets50(party,event,u=>Math.round(u.max*(o.groupHP||0)/100),u=>{
+  if(o.groupShield)u.shield31=Math.min(u.max,(u.shield31||0)+Math.round(u.max*o.groupShield/100))
+  if(o.speed)(u.buff29??={}).wind={v:.15,end:(p.time29||0)+6000}
+  if(o.evade)(u.buff29??={}).dodge={v:.05,end:(p.time29||0)+6000}
+ })
  const alive=party.filter(y=>y.hp).sort((a,b)=>a.hp/a.build.maxHP-b.hp/b.build.maxHP)
  for(const y of alive){
   const max=y.build.maxHP
   if(o.speed)(y.spirit31??={}).fast=4
   if(o.evade)(y.spirit31??={}).dodge=4
+  const old51=y.hp
   y.hp=Math.min(max,y.hp+Math.round(max*((o.groupHP||0)+(y===alive[0]?o.ally||0:0))/100))
+  y.regen51=(y.regen51||0)+y.hp-old51
   y.mp=Math.min(y.build.maxMP,y.mp+(o.groupMP||0))
-  y.shield=Math.max(y.shield,Math.min(Math.floor(max*.25),y.shield+Math.round(max*(o.groupShield||0)/100)))
+  y.shield=Math.max(y.shield,Math.min(Math.floor(max*.25),y.shield+Math.round(max*(o.groupShield||0)/100*(1+(y.build.gear?.mods?.ward57||0)/100))))
  }
  o.one+=(x.loss||0)*(o.reflect||0)/Math.max(1,amount)
  effects31(o,enemies,e,amount,(target,n,spirit31)=>{

@@ -1,17 +1,80 @@
+import {add44,cap44,value44,schedulePoison47,pulsePoison47} from './dot44.mjs'
+import {pathFactor44} from './path44.mjs'
 import {spellElement47} from './elements47.mjs'
-import {spellHits188} from './rules37.mjs'
+import {bossAim51,bossBreak51,spellHits188} from './rules37.mjs'
 import {weakHit44} from './path44.mjs'
 const weak44=["火","水","雷","火","劍","雷","劍","水","劍","土","水","土","雷","木","空間","風","風","劍","風","水","火","風","土","風","火","雷","木","水","風","水","火","木","火","木","土","木","土","木","水","木","木","風","劍","風","木","土","風","空間","雷","木","土","雷","雷","水","土","雷","水","木","雷","木","土","雷","雷","土","空間","水","木","空間","雷","空間","空間","劍","火","空間","空間","劍","劍","雷","劍","木","空間","火","風","空間","火","木","火","風","火","風","火","空間","火","空間","土","火","劍","雷","劍","土","風","劍","水","土","劍","土","雷","水","劍","土","水","雷"]
 import {path44} from './path44.mjs'
-import {foeEvade44,foePower44,drain44,break44,shred44} from './control44.mjs'
+import {foePower44,drain44,break44,shred44} from './control44.mjs'
 import {armor44,ward44} from './dot44.mjs'
 import {teamPeriod33} from './encounter.mjs'
+import {petBonus50,petAbsorb50} from './beast29.mjs'
 import {boost29,confused44,defend37} from './battle-effects.mjs'
 import rites from './rites.mjs'
 import {depth,teamAttack28} from './encounter.mjs'
 
 import {effects} from './catalog.mjs'
 
+function manual54(id,slot){
+ return [0,11,143,7,143,3][slot]||3
+}
+function build55(z,id){
+ const pos=(z-1)%16+1,world=Math.floor((z-1)/16),late=pos>=14,advanced=z>=17
+ const main=({0:11,1:142,2:3,3:7,4:143,5:40,6:7,7:11,8:7,9:3,10:143,11:59,12:59,13:142,14:11,15:59,17:7,18:3,21:41,23:59})[id]??3
+ const primary=advanced?({3:65,7:66,11:68,59:92})[main]??main:main
+ const books=[primary],multi=[1,4,5,7,9,10,11,12,13,15,21,23].includes(id)
+ if(z>=33)books.push([40,41].includes(main)?82:multi?(primary===92?68:92):[2,17].includes(id)?114:90)
+ if(z>=81)books.push([65,66,68,92].find(x=>!books.includes(x)))
+ const body=z<9?-1:({0:26,1:13,2:39,4:21,10:21,13:13,18:26})[id]??1
+ const sign=z<17?-1:[0,3,5,6,8,9,17,21].includes(id)?24:[1,4,10,12,13,23].includes(id)?11:0
+ const special=({0:17,5:z>16?5:null,11:11,13:13,17:17})[id]
+ return {books55:books,book54:primary,body55:body,sign55:sign,traits:late&&special!=null?[special]:[],half55:z<9?0:Math.min(.1,(2+world+(pos===16?2:0))/100)}
+}
+function runeCore54(basic,low,el,attack,finish,fist,fire,water){
+ return attack+(low?finish:0)+(basic?fist:el==='火'?fire:el==='水'?water:0)
+}
+function runeRole56(basic,low,yellow,mystic,earth){
+ return (basic&&yellow?8:0)+(low&&mystic?6:0)+(!basic&&earth?4:0)
+}
+function runeGrade56(g){return 3+3*g}
+function bookHit56(b,id,target,now,base,rng,short=0){
+ if(!b?.books55||id<0||id>=30||!(base>0))return
+ const gu=b.books55.includes(82),venom=b.books55.some(x=>x===40||x===41)
+ if(!gu&&!venom)return
+ const state=(b.venom56??={})[target]??={values:[]}
+ let n=0
+ if(gu&&state.cast56!==b.cast56){state.cast56=b.cast56;n++}
+ if(venom&&rng()<.30&&rng()<.45)n++
+ if(!n)return
+ const value=Math.round(value44('poison',base,0,false,0,0)*poison55(b))
+ const prior59=state.values.length
+ add44(state,'poison',cap44('poison',gu?5:0,-1),n,value,-1)
+ schedulePoison47(state,now,0)
+ if(short)for(let j=prior59;j<state.ttl47.length;j++)if(j>=0)state.ttl47[j]=Math.max(1,Math.floor(3*(1-short/100)))
+}
+function bookTick56(b,key,now,hp,max,res){
+ const d=b.venom56?.[key]
+ return d?.values.length?pulsePoison47(d,now,{hp,max,monster:{poisonRes47:res||0}}):0
+}
+function chiefBook54(book,name,hp,max,b,id){
+ const basic=!name||name==='普攻',el=basic?'':spellElement47(name)
+ const has=n=>b?.books55?b.books55.includes(n):book===n
+ const group=id===-2?name==='斷岳・震波':[1,4,5,7,9,10,11,12,13,15,16,20,21,22,23,24,25,27,28,30].includes(id)
+ const bonus=runeCore54(basic,hp<=max/2,el,has(65)?6:has(3)?3:0,has(66)?6:has(7)?3:0,has(68)?6:has(11)?3:0,has(142)?runeGrade56(0):0,has(143)?runeGrade56(1):0)
+ const role=runeRole56(basic,hp<=max/2,[3,7,11,40,41,59,142].some(has),[65,66,68,90,92,143].some(has),false)
+ const shape=group?(has(92)?6:has(59)?3:0):has(90)?6:0
+ const sword=!basic&&id!==-2&&(has(114)||/劍/.test(name))
+ return (1+(bonus+shape+role)/100)*(has(114)&&!basic&&id!==-2?1.05:1)*(has(82)&&[5,21].includes(id)?1.25:1)*pathFactor44(b?.body55??-1,!basic,el,sword)
+}
+function poison55(b){return (b.books55?.includes(82)?1.25:1)*(b.books55?.some(x=>x===40||x===41)?1.03:1)}
+function blood55(b,str,rng,now){
+ const n=b.sign55,r=b.r??b.t
+ if(!(n>=0))return null
+ const rate=[25,32,40,50,62,75,88,91,94,97,100][r]
+ if(rng()*10000>=(n===24?35:n===11?22:25)*rate)return null
+ const power=[35,42,50,58,68,78,89,92,95,98,100][r]
+ return {title:n===24?'赤鬃獅・裂喉':n===11?'斷岳・震波':'萬鈞・追擊',wide:n===11,amount:Math.round((n===24?42+(86+str)*.2:n===11?32:46)*power/100)*(n===24&&(b.bad.血>now||b.bad.cuts?.until>now)?2:1)}
+}
 export function chiefState(r){
  const {slot,rite:id,realm:t}=r.fight
  // Legacy codex has only eight lengths. Continue its final rotation size.
@@ -20,7 +83,7 @@ export function chiefState(r){
  const lord=slot===6
  return {lord,id,t,zone48:r.zone,phase:0,index:0,charge:0,spirit:lord?180:100,turn:0,
   acts:pick([1,2,2,3,3,3,4,5][n],t===6?13:t+4),
-  traits:pick([1,1,2,2,2,3,3,4][n],t===7?13:t+8),
+  ...(lord?build55(r.zone,id):{book54:manual54(id,slot),traits:[]}),
   cast:null,pulses:0,rush:0,sword:0,bad:{},history:[r.fight.enemies[0].hp],
   wait:1000,depth:depth(r.zone,slot)}
 }
@@ -29,10 +92,17 @@ function shield(b,e,p){
  if(b.lord&&b.zone48<=34)p=Math.min(p,.005)
  e.barrier=Math.min(Math.ceil(e.max*(10+2*b.t)/100),(e.barrier||0)+Math.ceil(e.max*p))
 }
+function healBudget53(b,max,amount){
+ return b.zone48>=64?Math.min(amount,Math.max(0,Math.floor(max*.35)-(b.healed53||0))):amount
+}
 function heal(b,e,amount,now){
  if(!e.hp||b.stop>now||amount<=0||e.hp>=e.max)return
  if(b.lord&&b.zone48<=34)amount=Math.min(amount,e.max*.01)
- e.hp=Math.min(e.max,e.hp+Math.round(amount*(b.wound>now?.5:1)))
+ const old51=e.hp
+ e.hp=Math.min(e.max,e.hp+healBudget53(b,e.max,Math.round(amount*(b.wound>now?.5:1))))
+ if(e.hp===old51)return
+ b.healed53=(b.healed53||0)+e.hp-old51
+ e.regen51=(e.regen51||0)+e.hp-old51
  if(b.lord&&b.traits.includes(4))shield(b,e,.06)
  if(b.lord&&b.traits.includes(24))b.rush=3
 }
@@ -56,6 +126,7 @@ function summon(r,title,p,count){
   if(k>=9)break
   const cell=a[k]?.cell??[0,1,2,3,4,5,6,7,8].find(c=>!a.some(x=>x.cell===c))
   const period=teamPeriod33(Math.round((1800+k*115)*1.15),r.players.length===2,r.fight.slot)
+  const chief=a[0];chief.spawn51=(chief.spawn51||0)+1;chief.minion51=title
   a[k]={summoned:true,title,cell,hp:max,max,period,wait:period,basic:young?Math.round(a[1].basic*.5):a[1].basic,force:a[1].force}
  }
 }
@@ -67,19 +138,20 @@ export function checkPhase(r){
  const b=r.fight.boss,e=r.fight.enemies[0]
  if(!b?.lord)return
  if(!e.hp&&!b.reborn&&b.traits.includes(13)){
-   b.reborn=true;e.hp=Math.ceil(e.max*(r.zone<=34?.2:.4));cancel(b,e)
+   b.reborn=true;e.hp=Math.ceil(e.max*(r.zone<=34?.2:r.zone===64?.25:.4));cancel(b,e)
  }
  if(!e.hp){for(const x of r.fight.enemies)if(x.summoned)x.hp=0;return}
+ if(e.hp<=e.max/2&&b.half55&&!b.halfUsed55){
+   b.halfUsed55=true
+   e.barrier=Math.min(Math.ceil(e.max*(10+2*b.t)/100),(e.barrier||0)+Math.ceil(e.max*b.half55))
+ }
  if(!b.phase&&e.hp<=e.max*(b.id===10?.4:.5)){
    b.phase=1
    if(b.traits.includes(8)){delete e.dots;heal(b,e,.12*e.max,r.battleMs)}
-   if(b.t>=4)shield(b,e,.1)
+
    if(b.t>=5)summon(r,'元嬰',.12,1)
  }
  if(b.t>=6&&e.hp<=e.max*.2)b.phase=2
- if(b.traits.includes(29))while((b.stone||0)<3&&e.hp<=e.max*(.75-.25*(b.stone||0))){
-   b.stone=(b.stone||0)+1;shield(b,e,.15)
- }
 }
 const keys=['驅散','淨化','禁療','破盾','霸體','嘲諷','沉默','打斷','破甲','反制','分傷','重傷']
 const replies={1:'驅散',2:'打斷',3:'淨化',4:'霸體',6:'破甲',8:'反制',9:'重傷',10:'驅散',11:'打斷',12:'淨化',13:'分傷',22:'破甲',28:'禁療',29:'嘲諷',129:'反制',132:'禁療',133:'淨化'}
@@ -140,7 +212,7 @@ function volley(r,name,raw,all,emit,id=-1,rng=()=>.5,mitigate){
  if(e.confuse188>now){confused44(e,base,ev=>emit(ev,null),mitigate);return}
  for(const {p,i,slot,max} of all?[...list.slice(1),list[0]]:[target]){
   if(!p.hp||!e.hp)continue
-  let d=base
+  let d=base*chiefBook54(b.book54,name,p.hp,max,b,id)
   if(b.lord){
    let mult=(b.phase&&b.id!==10?1.15:1)*(b.reborn?(r.zone===23?1.15:1.5):1)*(1+(rage&&r.zone<=34?.15+.10*(rage-1):.2*rage))*(1+.08*b.depth)
    if(b.traits.includes(0))mult*=1+Math.floor((1-e.hp/e.max)*10)*([25,31].includes(r.zone)?.06:.12)
@@ -148,8 +220,9 @@ function volley(r,name,raw,all,emit,id=-1,rng=()=>.5,mitigate){
    if(b.traits.includes(20)&&b.bad.slow?.until>now)mult*=1.25
    if(b.traits.includes(17)&&r.fight.enemies.slice(1).some(x=>x.hp))mult*=r.zone===34?1.10:1.2
    if(p.hp<max*.3)mult*=b.traits.includes(19)?3:b.traits.includes(3)?2:1
-   d=Math.round(d*mult)
+   d*=mult
   }
+  d=Math.round(d)
   const guard=r.players[b.guard]
   if(b.share>now&&guard&&guard!==p&&guard.hp>1){
     const part=Math.min(guard.hp-1,Math.floor(d*.35))
@@ -157,15 +230,28 @@ function volley(r,name,raw,all,emit,id=-1,rng=()=>.5,mitigate){
     if(part)hits.push({i:b.guard,slot:-1,damage:part})
   }
   const hp=p.hp
-  if(slot===-1)defend37(e,p,d,rng,ev=>emit(ev,i),name,mitigate,!all)
+  p.absorbed50=0
+  let landed56=false
+  if(slot===-1)landed56=defend37(e,p,d,rng,ev=>emit(ev,i),name,mitigate,!all)!==false
   else if(!e.daze||rng()>=.4){
    const owner=r.players[i],c=owner.build
    const agi=mitigate?.petAgi44?.(owner)??c.agility??0
-   const dodge=foeEvade44(Math.min(.35,(c.gear?.mods?.petDodge79||0)/100+(73+agi)/1000),mitigate?.monster?.(e))
+   const monster51=mitigate?.monster?.(e)
+   const dodge=petBonus50(p,"dodge",now)+Math.min(.35,(c.gear?.mods?.petDodge79||0)/100+(73+agi)/1000)
    const inherited=(spellHits188.has(name)?c.res47?.[spellElement47(name)]:c.guard37?.physical)||0
-   if(rng()>=dodge)p.hp=Math.max(0,p.hp-Math.round(d*(all?.75:1)*(1-Math.min(75,Math.max(-100,inherited*.5+(p.id===23?30:0)+(owner.guarded46===true?25:owner.guarded46||0)))/100)))
+   if(rng()>=Math.max(0,dodge-bossAim51(r.fight.slot,monster51))){
+    landed56=true;const armor=100*petBonus50(p,'armor',now)
+    let loss=Math.round(d*(all?.75:1)*(1-Math.max(-100,Math.min(75,inherited*.5+armor+(p.id===23?30:0)+(owner.guarded46===true?25:owner.guarded46||0))-(monster51?.pen47||0))/100))
+    const block=Math.max(0,petBonus50(p,'block',now)-bossBreak51(r.fight.slot,monster51)/100)
+    if(block&&rng()<block)loss=Math.round(loss/5)
+    p.absorbed50=Math.min(loss,p.shield31||0)
+    loss=Math.min(p.hp,petAbsorb50(p,loss))
+    p.hp-=loss
+    e.hp=Math.max(0,e.hp-Math.round(loss*petBonus50(p,'reflect',now)))
+   }
   }
-  hits.push({i,slot,damage:Math.max(0,hp-p.hp)})
+  if(landed56&&!(b.protect>now)&&!(p.clean29>now)&&!(p.buff29?.immune?.end>now))bookHit56(b,id,i+'_'+slot,now,d,rng,slot<0?p.build?.gear?.mods?.short59:0)
+  hits.push({i,slot,damage:Math.max(0,hp-p.hp),...(p.absorbed50?{absorbed50:p.absorbed50}:{})})
   if(slot>=0&&!p.hp&&p.id===22&&!p.reborn){p.hp=Math.ceil(max*.3);p.reborn=true}
  }
  emit({enemy:e.cell,name,rite:id,incoming:hits},null)
@@ -173,7 +259,11 @@ function volley(r,name,raw,all,emit,id=-1,rng=()=>.5,mitigate){
 function effect(r,id,power,rng){
  const b=r.fight.boss,a=r.fight.enemies,e=a[0],now=r.battleMs
  const bane=(key,ms,cap=1)=>{
-   if(b.protect>now||r.players.some(p=>p.hp&&(p.buff29?.immune?.end>now||p.clean29>now))||rng()>=.45*(1-Math.max(0,...r.players.map(p=>p.build.kit31?.stats.異抗||0))/100))return
+   if(b.protect>now||r.players.some(p=>p.hp&&(p.buff29?.immune?.end>now||p.clean29>now)) )return
+   const toxic=key==='poison'&&b.books55?.includes(82)
+   const miss=rng()>=.45*(1-Math.max(0,...r.players.map(p=>(p.build.kit31?.stats.異抗||0)+(p.build.gear?.mods?.status57||0)))/100)
+   if(miss)return
+   if(toxic)cap+=5
    const old=b.bad[key]
    b.bad[key]={start44:now,until:now+ms,count:Math.min(cap,1+(old?.until>now?old.count:0)),power,left:3}
  }
@@ -203,12 +293,14 @@ function erosion(r,emit){
   if(d.until<=now||!['burn','poison','cuts'].includes(key))continue
   const incoming=units(r).map(({p,i,slot,max})=>{
    const u=r.players[i],c=u.build
-   const extra=(u.guarded46===true?25:u.guarded46||0)+100*boost29(u,'armor')+(u.spirit31?.guard?10:0)+(c.kit31?.stats?.減傷||0)
+   if(slot<0&&now>=d.until-(d.until-d.start44)*(c.gear?.mods?.short59||0)/100)return {i,slot,damage:0}
+   const extra=(u.guarded46===true?25:u.guarded46||0)+100*(slot<0?boost29(u,'armor'):petBonus50(p,'armor',r.battleMs))+(u.spirit31?.guard?10:0)+(c.kit31?.stats?.減傷||0)
    const pts=(key==='poison'?c.toxinRes47:key==='burn'?c.res47?.火:c.guard37?.physical)||0
    const factor=1-Math.max(-100,Math.min(75,pts+extra))/100
-   const damage=Math.min(p.hp,Math.round((b.t<=3?.5:1)*1.386*d.count*factor*(key==='poison'?30+15*b.t:Math.max(1,Math.round(key==='burn'?d.power*.2:max*.01)))))
-   p.hp-=damage
-   return {i,slot,damage}
+   const damage=Math.min(p.hp+(slot<0?0:p.shield31||0),Math.round((b.t<=3?.5:1)*1.386*d.count*factor*(key==='poison'?poison55(b)*(30+15*b.t):Math.max(1,Math.round(key==='burn'?d.power*.2:max*.01)))))
+   const taken=slot<0?damage:petBonus50(p,'immune',r.battleMs)?0:petAbsorb50(p,damage)
+   p.hp-=taken
+   return {i,slot,damage:taken,...(damage>taken&&slot>=0&&!petBonus50(p,'immune',r.battleMs)?{absorbed50:damage-taken}:{})}
   })
   emit({enemy:r.fight.enemies[0].cell,name:key,incoming},null)
   if(key!=='cuts'&&!--d.left)delete b.bad[key]
@@ -218,12 +310,23 @@ export function field(r,emit,rng,mitigate){
  const b=r.fight.boss,e=r.fight.enemies[0]
  b.wait=1000
  if(!e.hp)return
+ if(b.venom56){
+  const incoming=[]
+  for(const {i,slot,p,max} of units(r)){
+   const loss=bookTick56(b,i+'_'+slot,r.battleMs,p.hp,max,r.players[i].build.toxinRes47)
+   if(!loss||p.buff29?.immune?.end>r.battleMs)continue
+   const damage=Math.min(p.hp,slot<0?loss:petAbsorb50(p,loss))
+   p.hp-=damage;incoming.push({i,slot,damage})
+  }
+  if(incoming.length)emit({enemy:e.cell,name:'功法中毒',incoming},null)
+ }
  b.history.push(e.hp);if(b.history.length>9)b.history.shift()
  if(b.t>=3&&r.battleMs%15000===0){
-   if(b.t===7)shield(b,e,.05)
+
    volley(r,'領域震盪',Math.max(Math.round(36*e.force),Math.round(105*(1+.1*b.depth))),true,emit,30,rng,mitigate)
  }
 }
+import {bossMove51} from './rules37.mjs'
 export function chiefTurn(r,rng,emit,blocked,bound,weak,sealed,mitigate){
  const b=r.fight.boss,e=r.fight.enemies[0],now=r.battleMs,slot=r.fight.slot
  if(blocked){cancel(b,e);return}
@@ -234,6 +337,10 @@ export function chiefTurn(r,rng,emit,blocked,bound,weak,sealed,mitigate){
   if(!r.players.some(x=>x.hp))return
   const base=b.lord?Math.min(215,155+(r.zone-1)*6):145+Math.min(25,(Math.round(b.depth*84)+1)*2)
   volley(r,'普攻',Math.round(base*scale),false,emit,-1,rng,mitigate)
+  if(b.lord&&e.hp&&!(e.confuse188>now)){
+   const proc=blood55(b,mitigate?.monster?.(e)?.str||0,rng,now)
+   if(proc)volley(r,proc.title,proc.amount,proc.wide,emit,-2,rng,mitigate)
+  }
   b.turn++
   b.spirit=Math.min(b.lord?180:100,b.spirit+(b.lord?25:12))
   b.charge=bound?0:Math.min(3,b.charge+1)
@@ -253,7 +360,8 @@ export function chiefTurn(r,rng,emit,blocked,bound,weak,sealed,mitigate){
   }
   const pool=slot%2?[['追風雙擊',.57,true],['破山爪',1.12,false],['獵魂三噬',.42,true]]:
    [['瀾甲迴潮',.64,true],['攝靈嘯',.86,false],['裂石重擊',1.22,false]]
-  const [name,pow,wide]=pool[b.index++%3]
+  const [old,power,wide]=pool[b.index++%3]
+  const move=bossMove51(e.title,old),name=move?.name||old,pow=move?.power??power
   b.charge=0;b.spirit-=50
   if(!(e.confuse188>now)&&name==='攝靈嘯')r.players[0].mp=Math.max(0,r.players[0].mp-5)
   if(!(e.confuse188>now)&&name==='瀾甲迴潮'&&!e.weak&&weak===1)heal(b,e,Math.ceil(e.max*.035),now)
@@ -263,7 +371,7 @@ export function chiefTurn(r,rng,emit,blocked,bound,weak,sealed,mitigate){
  }
  const id=b.cast,[name,,pow]=rites[id]
  if(!b.pulses){
-  b.spirit-=90;b.charge=0
+  b.cast56=(b.cast56||0)+1;b.spirit-=90;b.charge=0
   if(b.traits.includes(28))r.players[0].mp=Math.max(0,r.players[0].mp-10)
   if(id===10||id===15){b.pulses=id===10?5:3;e.wait=1000;return}
  }
@@ -290,19 +398,7 @@ export function incoming(r,e,d,actor,art,rng,hits,crit=false){
    g.hp-=damage;d-=damage
    if(damage)hits.push({cell:g.cell,damage,shared:true})
  }
- const slot44=r.players?.indexOf(actor)??-1
- const timer=slot44===1?"lastPartner44":"lastDirect"
- if(direct&&b[timer]!==now){
-   b[timer]=now;b.direct=(b.direct||0)+1
-   if(b.direct%5===0){
-     if(has(12)&&now>=(b.bellDue47||0)){shield(b,e,b.t<=2?.005:.07);if(b.t<=2)b.bellDue47=now+12000}
-     if(has(14))e.invUntil=now+3000
-   }
-   const reflect=has(27)&&crit?.4:has(7)&&physical?(r.zone===34?.15:.35):0
-   if(reflect&&now>=(b.reflectDue||0)){
-     b.reflectDue=now+2000
-     actor.hp=Math.max(0,actor.hp-Math.min(Math.ceil(d*reflect),Math.ceil(actor.build.maxHP*Math.min(.08,.03+.01*b.t))))
-   }
- }
  return Math.max(0,Math.round(d))
 }
+
+export {erosion}

@@ -10,6 +10,9 @@ a.worn[5]='bell-1'
 a.worn[6]='bell-2'
 const c={revision:9,unlocked:[2,38],maxHP:800,maxMP:130,attack:102,agility:13,strength:9,root:1,mind:5,wisdom:4,magic:0,mods:{},stages:{0:2}}
 const record={state:JSON.stringify(a),schema:248,revision:9,roomId:''}
+const dense60=Object.fromEntries(Array.from({length:64},(_,i)=>["stat"+i,1]))
+assert.ok(buildFromRecord("a",record,{...c,mods:dense60}))
+assert.throws(()=>buildFromRecord("a",record,{...c,mods:{...dense60,overflow:1}}),/invalid/)
 const db=new DatabaseSync(':memory:')
 const sql={exec(q,...args){
  const rows=db.prepare(q).all(...args)

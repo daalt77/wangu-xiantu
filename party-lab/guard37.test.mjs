@@ -12,7 +12,8 @@ test('standalone rules and the cloud module cannot drift',()=>{
 })
 test('physical, spell, cap, guaranteed guard and evasion precedence',()=>{
  const roll=(x,magic=false,bonus=0,forced=false,dodge=0,opts=g)=>guardCheck37(opts,magic,bonus,forced,dodge,()=>x)
- assert.equal(roll(.3),'')
+ assert.equal(roll(.3),'格擋')
+ for(const magic of [true,false])assert.equal(roll(.4,magic),'')
  assert.equal(roll(.3,true),'格擋')
  assert.equal(roll(.3,false,20),'格擋')
  assert.equal(roll(.75,true,80),'')
@@ -27,8 +28,8 @@ test('a single retaliation consumes barrier, recovers life/mana and preserves co
  defend37(e,p,100,()=>.3,ev=>events.push(ev),'焚心咒')
  assert.deepEqual([p.hp,p.mp,p.shield,e.hp,e.barrier,events.length,events[0].hits[0].damage],[485,200,14,370,0,1,130])
  defend37(e,p,100,()=>.3,ev=>events.push(ev),'普攻')
- assert.equal(p.hp,409)
- assert.equal(events.length,1)
+ assert.equal(p.hp,491) // 485 + 10 - (90 × 20% - 14)
+ assert.equal(events.length,2)
 })
 for(const slot of [0,1,6])test('taunt, counter ownership, replay and expiration '+slot,()=>{
  let r=step(null,'a',{seq:1,action:'create'},0,true)
