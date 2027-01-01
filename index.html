@@ -2936,7 +2936,7 @@ function releaseNotes(){
  show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
- '<h3>2.0.51 ・ 掛機報告</h3><p>登入與返回遊戲時保留掛機報告，綠色獲得提示不再遮住結算內容。恢復領地場景，角色卡採玻璃底板，王的招式改在立繪下方顯示金字。新增金、木、水、土、風、空間招式命中特效。灰色護盾接在氣血條內，滿血時按比例顯示。</p>'+
+ '<h3>2.0.51 ・ 掛機報告</h3><p>登入與返回遊戲時保留掛機報告，綠色獲得提示不再遮住結算內容。恢復領地場景，角色卡採玻璃底板，王的招式改在立繪下方顯示金字。新增金、木、水、土、風、空間招式命中特效，琴法依攻擊、治療、控制與全體分流，獸吼、鐘鳴等招式另有專屬演出。灰色護盾接在氣血條內，滿血時按比例顯示。</p>'+
  '<h3>2.0.50 ・ 戰甲異能與攻防</h3><p>戰甲加入七種異能，太極體新增卸力。直擊共用格擋，先消減抗性再封頂，最後扣穿透。更新王的功法、命中與戰鬥提示，調整全體治療與靈獸回血。</p>'+
  '<h3>2.0.49 ・ 登入修復</h3><p>修正七界換序後核對舊存檔時誤判進度倒退的問題。</p>'+
  '<h3>2.0.48 ・ 七界順行</h3><p>依七界順序推進，原通關數與獎勵保留。調整前期領地王、靈獸、靈石及凝靈砂收益，修正背包顯示。</p>'+
@@ -10520,7 +10520,8 @@ function foeFX51(src,target,title,name){
  const school=move?.fx||bossWeapon51(title)
  if(!school)return
  const el=element41(school),c=el==='雷'?'#a8cbff':'#ffbd70'
- const anim=el?castElement41(document.body,el,src,target,c,3):weapon226(document.body,school,src,target,c,24)
+ const kind=move&&style65(move.id,school)
+ const anim=kind?play65(document.body,kind,src,target,true,false,c):el?castElement41(document.body,el,src,target,c,3):weapon226(document.body,school,src,target,c,24)
  if(anim)return flight28(contact28.skill*1.25,anim)
 }
 function bossCue50(source,name,left=0,duration=1,casting=false){
@@ -17289,15 +17290,81 @@ function impact64(host,target,element,color,compact){
   ],ms,contact28.skill-pre,node)
  }
 }
+// Presentation only. Never change the school used by passives or weapon bonuses.
+const accents65={
+ 獸吼:[78,160,178,180,214,266],金蟬:[176],甘雨:[194],鐘鳴:[55,242,260],
+ 步影:[7,46,48,49,75,88,99,100,127,152,159,256],護身:[5,129,142,168],
+ 回春:[3,18,51,76,140,185,212,270],毒霧:[66,68,69,132,278],
+ 血蠱:[109],炎印:[110,237],靈幡:[244],獸群:[79,81],星棋:[87,119],輪迴:[145,257]
+}
+const byMove65=new Map(Object.entries(accents65).flatMap(([name,ids])=>ids.map(id=>[id,name])))
+function style65(id,school){
+ if(byMove65.has(id)&&school===schoolBase40(id))return byMove65.get(id)
+ if(school!=='琴法')return ''
+ if([12,77,225].includes(id))return '琴癒'
+ if([63,64,107,131,187,196,250,261,301,302].includes(id))return '琴縛'
+ if([80,115,146,227,303].includes(id))return '琴潮'
+ return '琴刃'
+}
+const lute65='<path fill="#351f2b" d="M-46 -11Q-29 -5 -18 -11L29 -11L33 -8H46V8H33L29 11H-18Q-29 5 -46 11Z"/><path stroke="#ffda8a" stroke-width=".8" d="M-41 -5H41M-41 -2H41M-41 1H41M-41 4H41M-36 -7V7M34 -7V7"/><path d="M-19 -6l2 -5 2 5 5 2-5 2-2 5-2-5-5-2Z"/>'
+const notes65='<path stroke-width="2" d="M-19 10V-14L-5 -19V4M-19 -10L-5 -15M17 17V-7Q32 -2 24 5"/><ellipse cx="-23" cy="10" rx="5" ry="3"/><ellipse cx="-9" cy="4" rx="5" ry="3"/><ellipse cx="13" cy="17" rx="5" ry="3"/>'
+const waves65='<g fill="none" stroke-width="2"><ellipse rx="42" ry="27"/><ellipse rx="32" ry="20"/><ellipse rx="21" ry="12"/></g>'
+const signs65={
+ 琴刃:'<path d="M-41 13Q0 -45 41 13Q0 -22 -41 13M-30 22Q0 -12 30 22Q0 1 -30 22M-20 30Q0 8 20 30Q0 16 -20 30"/>',
+ 琴癒:notes65+'<path fill="none" d="M-34 18Q-41 -32 22 -30M33 -19Q45 30 -24 29"/><path d="M26 -27l4 -9 3 9 8 4-8 3-3 9-4-9-8-3Z"/>',
+ 琴縛:waves65+notes65,琴潮:waves65,
+ 獸吼:'<path d="M-34 -30L-9 -20L-15 -13ZM34 -30L9 -20L15 -13ZM-22 -7L-10 -5L-17 13ZM22 -7L10 -5L17 13Z"/>'+waves65,
+ 金蟬:'<path d="M-4 -7Q-49 -39 -34 9L-4 3Q-27 38 -8 28L0 11L8 28Q27 38 4 3L34 9Q49 -39 4 -7Z"/><ellipse rx="6" ry="19"/>',
+ 甘雨:'<path d="M0 -29Q-29 10 0 14Q29 10 0 -29M-26 -13Q-41 9 -26 10Q-11 9 -26 -13M26 -13Q11 9 26 10Q41 9 26 -13"/><ellipse cy="20" rx="33" ry="6" fill="none"/>',
+ 鐘鳴:'<path d="M-27 14Q-19 8 -18 -19Q0 -39 18 -19Q19 8 27 14ZM-27 19H27M-13 -9H13"/><circle cy="22" r="5"/>',
+ 步影:'<path d="M-42 24Q-26 -21 19 -33Q-8 -18 -17 17ZM-12 25Q5 -13 42 -18Q21 -4 13 22Z"/>',
+ 護身:'<path d="M0 -36L31 -24Q31 16 0 36Q-31 16 -31 -24Z"/><path fill="none" d="M0 -24V25M-20 -15L0 -8L20 -15"/>',
+ 回春:'<path d="M0 19Q-38 13 -36 -16Q-10 -15 0 13Q5 -28 36 -27Q34 8 0 19V34Z"/>',
+ 毒霧:'<circle cx="-17" cy="7" r="17"/><circle cx="12" cy="5" r="19"/><circle cy="-20" r="9"/><circle cx="25" cy="-24" r="4"/>',
+ 血蠱:'<path d="M-24 -30Q-47 18 -24 22Q-5 18 -24 -30M0 -18Q-19 27 0 34Q19 27 0 -18M24 -30Q5 18 24 22Q47 18 24 -30"/>',
+ 炎印:'<path d="M0 34Q-33 25 -22 -14L-12 -3Q2 -16 -2 -37Q44 8 0 34Z"/>',
+ 靈幡:'<path d="M-20 38V-38L26 -28L19 -10L29 8L-20 0Z"/>',
+ 獸群:'<ellipse cy="12" rx="19" ry="14"/><circle cx="-24" cy="-7" r="7"/><circle cy="-19" r="8"/><circle cx="24" cy="-7" r="7"/>',
+ 星棋:'<path fill="none" d="M-30 -30H30V30H-30ZM-30 0H30M0 -30V30"/><circle r="9"/><circle cx="30" cy="-30" r="8" fill="#16182b"/>',
+ 輪迴:'<circle r="32" fill="none"/><path d="M0 -32A32 32 0 0 0 0 32A16 16 0 0 1 0 0A16 16 0 0 0 0 -32"/><circle cy="-16" r="4"/><circle cy="16" r="4"/>'
+}
+function play65(host,kind,src,target,lead,compact,tint){
+ const [x,y]=point226(src),[tx,ty]=point226(target),ms=contact28.skill
+ const c=({琴癒:'#68ffb5',琴縛:'#c897ff',金蟬:'#ffd250',甘雨:'#6cdcfe',回春:'#8fffa0',血蠱:'#ff4256',毒霧:'#a9e851',炎印:'#ff6633',護身:'#ffe186'})[kind]||tint
+ function draw(svg,u,v,size,frames,duration,delay=0){
+  const node=document.createElement('div')
+  node.style.cssText='width:'+size+'px;height:'+size+'px;filter:drop-shadow(0 0 4px '+c+')'
+  node.innerHTML='<svg width="100%" height="100%" viewBox="-50 -50 100 100" fill="'+c+'" fill-opacity=".68" stroke="#fff4cf" stroke-linejoin="round">'+svg+'</svg>'
+  return layer226(host,'score65',u,v,c,frames,duration,delay,node).motion28
+ }
+ if(lead&&kind.startsWith('琴'))draw(lute65,x,y+14,98,[pose226(0,6,.6,0,0),pose226(0,0,1),pose226(0,-6,1.02,0,0)],820)
+ const heal=['琴癒','回春','甘雨','金蟬'].includes(kind),bind=kind==='琴縛',wide=kind==='琴潮'
+ const aid=heal||kind==='護身'
+ if(lead&&aid)draw(signs65[kind],x,y,82,[pose226(0,23,.5,0,0),pose226(0,0,1),pose226(0,-42,.8,12,0)],660,ms-240)
+ const glyph=aid?(kind==='琴癒'?notes65:kind==='護身'?waves65:signs65[kind]):signs65[kind]
+ const stationary=bind||['甘雨','毒霧','護身','鐘鳴','輪迴'].includes(kind)
+ const dx=stationary?0:x-tx,dy=stationary?(kind==='甘雨'?-48:0):y-ty
+ const angle=kind==='琴刃'?Math.atan2(ty-y,tx-x)*180/Math.PI+90:0
+ const frames=[pose226(dx,dy,.1,angle,0),{...pose226(dx,dy,bind?1.65:.44,angle,1),offset:.36},
+  {...pose226(dx*.45,dy*.45,bind?1.25:wide?1.16:.8,angle,1),offset:.72},
+  {...pose226(0,0,bind ? .65:wide?1.42:1,angle,1),offset:1}]
+ const size=compact?66:94
+ const duration=ms+340
+ for(const f of frames)if(f.offset)f.offset*=ms/duration
+ frames.push({...pose226(0,heal?-24:0,bind ? .35:1.55,angle,0),offset:1})
+ return draw(glyph,tx,ty,size,frames,duration)
+
+}
 function cast226(i,src,targets,label,k,host=document.body,override='',flight=null,eventSchool=null){
  const native=schoolBase40(i),school=eventSchool?(eventSchool==='劍法'?'劍法':native):school226(i,k)
  const scope=range226(i),element=element41(school)||override||moveElement(i),[c,hue]=palette226[element]||['#ffe6a5',42]
  banner226(src,label,[element,school,scope],c,host)
  if(reduced.matches)return
+ const kind=style65(i,school)
  const hits=targets.length?targets:[src]
  hits.forEach((el,j)=>{
-  const motion=element41(school)?castElement41(host,element,src,el,c,i+j):weapon226(host,school,src,el,c,hue,scope==='全體',j===0)
-  impact64(host,el,element,c,hits.length>1)
+  const motion=kind?play65(host,kind,src,el,j===0,hits.length>1,c):element41(school)?castElement41(host,element,src,el,c,i+j):weapon226(host,school,src,el,c,hue,scope==='全體',j===0)
+  if(!kind||kind.startsWith('琴'))impact64(host,el,element,c,hits.length>1)
   if(!j&&flight)flight.animation=motion
  })
  const [x,y]=point226(hits[0])
