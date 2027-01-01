@@ -342,7 +342,7 @@ function draw26(root,arena,v,api){
  const order=[...v.party].sort((a,b)=>Number(b.self)-Number(a.self))
  if(fresh){
   root.classList.add('play26')
-  root.style.setProperty('background','#0c1420','important')
+  api.scene62?.(v)
   arena.dataset.zone=String(v.zone)
   arena.dataset.match=key
   if(!arena.children.length)arena.innerHTML='<div class="banner26"></div><div class="foes26"></div><div class="hero21"></div><div class="bank26"></div>'

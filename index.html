@@ -1801,7 +1801,7 @@ const Party246=(()=>{
   if($('live25'))return
   loadingAdventure=true
   try{
-   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=duel51'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
+   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=scene62'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
    const info=await health.json()
    if(!health.ok||info.service!=='wangu-beta'||info.version!==25||info.adventure!==26)throw Error('server')
    if(uid!==who||atGate||rid||fieldActive())return
@@ -1812,7 +1812,7 @@ const Party246=(()=>{
    stop25=client.connect({root,pulse37,tankMark37,friendAction,oldReceipt:!!data.pendingSettlement?.length,xpStats:(xp,r)=>{r=savedRealm({xp,realmIndex:r});return {...progress63(r,xp),realm:levels[r]+'・第'+(floor73(r,xp)+1)+'層'}},invite33:tag=>callFriends33("invite",tag),petSrc,petLabel29,points10,xpLine32:(xp,realmIndex)=>{
      const r=savedRealm({xp,realmIndex})
      return levels[r]+'・第'+(floor73(r,xp)+1)+'層　'+progress63(r,xp).label
-    },map47:remember47,progress:()=>progress63(rank(),data.xp).label,controlFX51,rune51,healPop50,shieldBar50,shieldHit50,bossCue50,fx:cloudFx26,report:idleReport28,cast:(card,name)=>banner226(card,name,[],'#ffe292',document.body),
+    },map47:remember47,scene62:backdrop202,progress:()=>progress63(rank(),data.xp).label,controlFX51,rune51,healPop50,shieldBar50,shieldHit50,bossCue50,fx:cloudFx26,report:idleReport28,cast:(card,name)=>banner226(card,name,[],'#ffe292',document.body),
     signature:()=>JSON.stringify([data.name,data.race,data.gender188,data.form49,rank(),data.moves,data.slots,data.sequence,data.master,data.support,data.inherit30,data.pet,data.pet2,data.evo29,data.slotForge30,data.basicOnlyG,data.worn,data.items.filter(equipped),data.points188,data.moveRanks,data.bookRanks,[data.master,...(data.support||[])].map(i=>library[i]?bookStage(i):0),projectedGuard37()]),
     refresh:async()=>{
      authOK()
@@ -2936,7 +2936,7 @@ function releaseNotes(){
  show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
- '<h3>2.0.51 ・ 掛機報告</h3><p>登入與返回遊戲時保留掛機報告，綠色獲得提示不再遮住結算內容。</p>'+
+ '<h3>2.0.51 ・ 掛機報告</h3><p>登入與返回遊戲時保留掛機報告，綠色獲得提示不再遮住結算內容。恢復領地場景，角色卡採玻璃底板，王的招式改在立繪下方顯示金字。</p>'+
  '<h3>2.0.50 ・ 戰甲異能與攻防</h3><p>戰甲加入七種異能，太極體新增卸力。直擊共用格擋，先消減抗性再封頂，最後扣穿透。更新王的功法、命中與戰鬥提示，調整全體治療與靈獸回血。</p>'+
  '<h3>2.0.49 ・ 登入修復</h3><p>修正七界換序後核對舊存檔時誤判進度倒退的問題。</p>'+
  '<h3>2.0.48 ・ 七界順行</h3><p>依七界順序推進，原通關數與獎勵保留。調整前期領地王、靈獸、靈石及凝靈砂收益，修正背包顯示。</p>'+
@@ -10527,14 +10527,24 @@ function bossCue50(source,name,left=0,duration=1,casting=false){
  if(!source?.isConnected||document.hidden||current||atGate||D.open||offline45)return
  const r=source.getBoundingClientRect()
  if(!r.width)return
- const basic=name==='普攻',color=basic?'#ffe5ae':casting?'#ffd071':'#ffad86'
+ const basic=name==='普攻'
  let tag=$('bossCue50')
  if(!tag){tag=document.createElement('div');tag.id='bossCue50';document.body.append(tag)}
  clearTimeout(tag.hide50)
- tag.style.cssText='pointer-events:none;position:fixed;z-index:122;transform:translateX(-50%);font:700 15px/24px system-ui;text-align:center;padding:1px 14px;white-space:nowrap;border-radius:5px;border:1px solid;background:#101620f5;box-shadow:0 3px 9px #0008;color:'+color+';left:'+(r.left+r.width/2)+'px;top:'+Math.max(5,r.top+3)+'px'
- tag.textContent=casting?'蓄力　'+name+'　'+(left/1000).toFixed(1)+' 秒':basic?'◆ 普攻':'施放　'+name
- if(casting)tag.style.background='linear-gradient(to right,#78421d '+Math.min(100,Math.max(0,100-100*left/duration))+'%,#101620f5 0)'
- else if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ tag.className=basic?'basic62':''
+ tag.style.fontSize=''
+ tag.textContent=basic?'◆ 普攻':name
+ if(casting){
+  const time=document.createElement('small')
+  time.textContent='　蓄力 '+(left/1000).toFixed(1)+' 秒'
+  tag.append(time)
+ }
+ const width=document.documentElement?.clientWidth||r.width
+ if(tag.scrollWidth>width-16)tag.style.fontSize=Math.max(13,Math.floor(parseFloat(getComputedStyle(tag).fontSize)*(width-16)/tag.scrollWidth))+'px'
+ const half=(tag.offsetWidth||0)/2+6
+ tag.style.left=Math.max(half,Math.min(width-half,r.left+r.width/2))+'px'
+ tag.style.top=(r.top+r.height*.78)+'px'
+ if(!casting&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   if(!basic)rune51(source,'',/回|療|潮|生/.test(name)?'#75ffd0':/甲|盾|護/.test(name)?'#7fcaff':'#ffac6e',/甲|盾|護/.test(name)?'⬡':/雷/.test(name)?'ϟ':'✧')
   source.animate?.([{translate:'0 0'},{translate:basic?'0 9px':'0 -5px',filter:basic?'brightness(1.27)':'brightness(1.55) drop-shadow(0 0 9px #ff9646)'},{translate:'0 0'}],{duration:basic?285:550})
  }
@@ -16951,12 +16961,14 @@ function map202(){
  })
 }
 let active202='',revision202=0
-function backdrop202(){
- if($('battleB')){const host=$('land202');if(host)host.hidden=true;return}
- const z=data.zone,entry=scenes202.get(z)
- if(!entry)return
- const boss=battle===2,step=Math.min(5,teamStage80()+1),challenge=!!en[0]?.pass74
- const key=[z,step,battle,challenge].join('/')
+function backdrop202(v){
+ const live=$('live25')
+ if(!v&&live?.classList.contains('play26'))return
+ const z=v?trail[v.zone-1]:data.zone,entry=scenes202.get(z)
+ if(!entry||!$('battleB'))return
+ const boss=v?v.fight.slot===6:battle===2
+ // A status update or a change of formation must not reposition the territory.
+ const key=[z,boss].join('/')
  if(key===active202)return
  active202=key
  const token=++revision202,theme=boss?entry.boss:entry.normal
@@ -16967,24 +16979,24 @@ function backdrop202(){
  }
  host.dataset.stage=key;host.dataset.scene=entry.territory
  const variant=fullScenes211.has(entry.art214)?0:((z*7)%13-6)
- const offset=([0,8,-8,5,-4][step-1]||0)+variant*2
+ const offset=variant*2
  function show(src,fallback){
   if(revision202!==token)return
   const pane=document.createElement('div'),art=document.createElement('div')
   pane.className='view202'+(fallback?' tinted202':'')
   pane.style.setProperty('--shade',theme.shade);pane.style.setProperty('--spark',theme.light)
-  pane.style.setProperty('--strength',String((fallback?.43:.06)+(step-1)*.036+(challenge?.08:0)+(boss?.1:0)))
+  pane.style.setProperty('--strength',String((fallback?.43:.15)+(boss?.10:0)))
   art.className='art202'
   const field='url("'+src+'")'
   pane.style.setProperty('--field202',field)
   art.style.backgroundImage=field
   art.style.backgroundPosition=(50+offset)+'% '+(42+offset)+'%'
-  art.style.transform='scale('+(1+.015*(step-1)+(challenge?.025:0))+')'
-  art.style.filter=(fallback?theme.filter:'saturate(1.05) hue-rotate('+variant*2+'deg)')+' brightness('+(1.03-step*.036)+')'
+  art.style.transform='scale(1.03)'
+  art.style.filter=(fallback?theme.filter:'saturate(1.05) hue-rotate('+variant*2+'deg)')+' brightness('+(boss?.83:.91)+')'
   pane.append(art)
   for(let j=0;j<12;j++){
    const dot=document.createElement('i')
-   dot.style.cssText='left:'+((j*37+step*7)%99)+'%;top:'+((j*23+17)%97)+'%;animation-delay:-'+(j*.73)+'s'
+   dot.style.cssText='left:'+((j*37+7)%99)+'%;top:'+((j*23+17)%97)+'%;animation-delay:-'+(j*.73)+'s'
    pane.append(dot)
   }
   host.append(pane)
@@ -18732,8 +18744,20 @@ body .gearRow29 button.forge29{background:linear-gradient(#513d28,#2b211c)!impor
 body .petLabel29{position:fixed!important;z-index:145;transform:translate(-50%,-85%);pointer-events:none;white-space:nowrap;font:bold 14px/1.4 serif;letter-spacing:0;text-shadow:0 1px 3px black,0 0 4px black;background:#080e19d9;border-radius:5px;padding:1px 4px}
 </style>
 <style>
-body main:not(.reading):has(#battleB),body main #battleB,body main #battleB #stage,body main #battleB #live25.play26,body main #battleB #hud201 .bossArt201{background:#0c1420!important}
-body main #land202{display:none!important}
+body main:not(.reading) #battleB,body main #battleB #stage,body main #battleB #live25.play26,body main #battleB #hud201 .bossArt201,body main #battleB #party93,body main #battleB #live25.play26 .hero21{background:transparent!important}
+body main:not(.reading) #battleB #party93 > :is(#self93,#peer93):not([hidden]),
+body main:not(.reading) #battleB #live25.play26 .hero21 article{
+ background:rgba(9,20,32,.54)!important;
+ -webkit-backdrop-filter:blur(10px) saturate(115%);backdrop-filter:blur(10px) saturate(115%);
+ border-radius:9px!important;box-shadow:inset 0 1px 0 #ffecc644,inset 0 -1px 0 #3b526d66!important;
+ text-shadow:0 1px 3px #000;
+}
+body main #battleB #party93 > :is(#self93,#peer93):not([hidden])::before{background:none!important}
+body main #battleB :is(#party93,#live25.play26 .hero21) .paintingB,
+body main #battleB :is(#party93,#live25.play26 .hero21) .sceneC{background:transparent!important}
+#bossCue50{position:fixed;z-index:122;pointer-events:none;transform:translate(-50%,-50%);width:max-content;max-width:calc(100vw - 16px);text-align:center;white-space:nowrap;background:transparent;border:0;box-shadow:none;color:#ffdd79;font:900 clamp(22px,6.3vw,32px)/1.18 "Songti TC","Noto Serif TC",serif;letter-spacing:.055em;text-shadow:0 2px 3px #100800,0 0 5px #170c01,0 0 12px #704000;paint-order:stroke fill;-webkit-text-stroke:2px #392007}
+#bossCue50.basic62{font-size:17px;color:#ffebad}
+#bossCue50 small{font:700 .65em/1 system-ui;letter-spacing:0;color:#ffedb4}
 body main #battleB .wardBar50:not(i):not(.pet26):not(.enemy26){position:relative!important}
 body main #battleB #live25.play26 .hero21 article>small.stat33.wardBar50{position:relative!important;padding-top:3px!important;font-size:clamp(8px,2.25vw,12px)!important}
 body main #battleB #live25.play26 .hero21 article>small.stat33{min-height:16px!important}
