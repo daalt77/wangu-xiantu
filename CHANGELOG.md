@@ -318,3 +318,7 @@ Node 24 測試 136/136，隔離 SQLite 雙角色異書、退隊重連與重送�
 | 2026-12-29 | [#3](https://github.com/daalt77/wangu-xiantu/pull/3) | PR-2｜210 個裝備基底、六種仙鑄材料、批次打造與防誤售 | [6130195](https://github.com/daalt77/wangu-xiantu/commit/61301958773c4b39259db12954abe6e8392c3679) |
 | 2026-12-29 | [#2](https://github.com/daalt77/wangu-xiantu/pull/2) | PR-1｜裝備實例、穿戴驗證、舊檔遷移與普攻特效 | [0bc7b56](https://github.com/daalt77/wangu-xiantu/commit/0bc7b56528d8e07a19a6bd8f0343db050b63eed2) |
 | 2026-12-29 | [#1](https://github.com/daalt77/wangu-xiantu/pull/1) | 同行修復｜獨立退出隊伍、房主解散與斷線待結算 | [1e6a51b](https://github.com/daalt77/wangu-xiantu/commit/1e6a51b4159dfe297e7812f2a2260eb2ca435777) |
+
+## 招式重編 303 招・隔離草稿
+
+加入 39 個招式編號與獨立 WebP、施放動畫配置，移植 264 招分類與技能變更。共用單人與雙人規則，測試舊背包及倉庫轉棍、重複讀取與反擊。52 項測試通過，另有 20,064 組選招與數值比對。未上線。

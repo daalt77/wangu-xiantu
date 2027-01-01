@@ -1,3 +1,4 @@
+import {saveArt73,blockArt73,guardArt73,petPower73,rules73,respond73,enemy73} from './skills73.mjs'
 import {leechHit47,spellElement47,resist47} from './elements47.mjs'
 import {spring46,toxic46,rescue46} from './path44.mjs'
 import {giftBuff44} from './divine44.mjs'
@@ -46,7 +47,7 @@ export function factor(p,a,e){
  const keys=[i?'art79':'basic79']
  if([6,7,8].includes(i))keys.push('blood79')
  if(i>=147&&i<219||i>=22&&i<30)keys.push('bone79')
- if(el)keys.push('e79'+el,'spell184')
+ if(el)keys.push('e79'+el)
  if(i&&b===20&&(el==='火'||el==='水'))keys.push(el==='火'?'e79水':'e79火')
  if(e.hp>.8*e.max)keys.push('opening79')
  if(e.weak)keys.push('weak79')
@@ -164,7 +165,7 @@ export function petAct(p,u,enemies,rng,mitigate,party=[p],now=0){
  }
  const hit=(x,d,primary=false)=>{
    const crit=petBonus50(u,'crit',now)>0&&rng()<petBonus50(u,'crit',now)
-   const raw=Math.round(power(x,d,primary)*(crit?1.5:1))
+   const raw=petPower73(p.s73,x,Math.round(power(x,d,primary)*(crit?1.5:1)),ready,now,c.attack+(c.gear?.attack||0),n=>mana(p,n))
    const damage=absorb(x,mitigate?mitigate(x,raw,null,{id:1,school:"靈獸",element:petEl44[id],pet44:true},event.hits):raw)
    x.hp-=damage
    event.hits.push({cell:x.cell,damage,...(crit?{crit:true}:{})})
@@ -212,18 +213,34 @@ export function defend37(e,p,d,rng,emit,name='',mitigate,single=true){
  d=Math.round(d*(e.weakenDiv44>now?1-e.weakenPct44:1));const power=Math.round(d*(e.rage29>now?1.1:1))
  const magic=spellHits188.has(name)
  
- const dodge=((p.fan45||0)/100+giftBuff44(p,"avoid",now)+(p.build.agility||0)*((1+.05*gust44(p,now))*(1+giftBuff44(p,'agi',now))-1)/1000+voidDodge44(p.build.physique)+boost29(p,'dodge')+(g?.dodge??((stats.閃避||0)/100))+(active(p,11)?.05:0)+(p.eyesUntil37>now?.25:0)+(p.spirit31?.dodge?.15:0))
+ const dodge=(p.s73?.dodge?.08:0)+(e.miss73?e.missPct73:0)+((p.fan45||0)/100+giftBuff44(p,"avoid",now)+(p.build.agility||0)*((1+.05*gust44(p,now))*(1+giftBuff44(p,'agi',now))-1)/1000+voidDodge44(p.build.physique)+boost29(p,'dodge')+(g?.dodge??((stats.閃避||0)/100))+(active(p,11)?.05:0)+(p.eyesUntil37>now?.25:0)+(p.spirit31?.dodge?.15:0))
  const forced=p.forceDiv44||p.ward||p.guardTurns37>0
  let firstRoll44
  const monster51=mitigate?.monster?.(e),slot51=monster51?.slot51||e.bossSlot51
  const evade51=giftBuff44(p,'windDodge',now)+opposed52(dodge,bossAim51(slot51,monster51),p.build.physique===30?.75:.6)
- const roll=guardCheck37(g||{disabled:path44(p.build.physique).noGuard,limit:90,base:(stats.格擋||0)+(path44(p.build.physique).guard||0),spell:0},magic,giftBuff44(p,'guard',now)+(p.blockUntil37>now?20:0)+100*boost29(p,'block'),forced,miss44(e,now,evade51),()=>{const x=rng();firstRoll44??=x;return x},slot51,monster51)
+ const roll=guardCheck37(g||{disabled:path44(p.build.physique).noGuard,limit:90,base:(stats.格擋||0)+(path44(p.build.physique).guard||0),spell:0},magic,(p.s73?.guardTurns?p.s73.guardBonus:0)+(p.s73?.guard?10:0)+giftBuff44(p,'guard',now)+(p.blockUntil37>now?20:0)+100*boost29(p,'block'),forced,miss44(e,now,evade51),()=>{const x=rng();firstRoll44??=x;return x},slot51,monster51)
  const counterDiv=(n,name)=>{
   if(!n||!e.hp)return
   const hits=[],damage=absorb(e,mitigate?mitigate(e,n,p,null,hits):n)
   e.hp-=damage;hits.push({cell:e.cell,damage});emit({counter:true,name,hits})
  }
+ const state73=p.s73??={},shield73=p.shield
+ const respond=(evade,block,loss)=>{
+  guardArt73(state73,evade,block,loss,Math.max(0,(shield73||0)-(p.shield||0)),p.build.attack+(p.build.gear?.attack||0),g?.def||0,p.build.maxHP,now,{
+   shield:p.shield,send:(id,n)=>counterDiv(Math.round(n),rules73[id].name),heal:n=>{if(p.hp)clampHeal(p,Math.round(n))},mana:n=>mana(p,n),dot:(key,n)=>stack(p.build,e,key,rng,p.build.attack,n,3,true),cold:()=>{e.cold29=Math.min(5,(e.coldEnd29>now?e.cold29:0)+1);e.coldEnd29=now+8000}
+  })
+  respond73(state73,evade,block,loss,p.build.attack+(p.build.gear?.attack||0),g?.def||0,p.build.maxHP,shield73>0&&!p.shield,(id,n)=>{
+  if(id===336)e.confuse188=now+2000
+  const rate=p.build.rates42?.[0],crit=rng()*100<(rate?.crit||0);if(crit)n*=rate?.mult??1.5
+  const hits=[]
+  for(const foe of id===337&&mitigate?.foes||[e])if(foe.hp){
+   const damage=absorb(foe,mitigate?mitigate(foe,Math.round(n),p,{id,school:rules73[id].school},hits):Math.round(n))
+   foe.hp-=damage;hits.push({cell:foe.cell,damage})
+  }
+  if(hits.length)emit({counter:true,name:rules73[id].name,hits})
+ })}
  if(roll==='完全閃避'){
+  respond(true,false,0)
   if(p.build.physique===30&&firstRoll44<evade51){const before=p.hp;p.hp=wind44(p,p.build.maxHP,now,p.hp);p.regen51=(p.regen51||0)+p.hp-before;if(e.hp&&rng()<.2)counterDiv(2*Math.round(p.build.agility*(1+.05*gust44(p,now))*(1+giftBuff44(p,'agi',now))),'疾風反擊')}
   if(p.evadeDiv44){p.evadeDiv44=false;counterDiv(2*(p.build.attack+(p.build.gear?.attack||0)),'歸墟反擊')}
   p.guard31='閃'
@@ -239,9 +256,10 @@ export function defend37(e,p,d,rng,emit,name='',mitigate,single=true){
  if(blocked){p.forceDiv44=false;counterDiv(giftBuff44(p,'counter',now),'金剛反擊');p.guard31='格';p.ward=false}
  let incoming
  if(g){
-  const pts=(magic?p.build.res47?.[spellElement47(name)]||0:g.physical)+(path44(p.build.physique).dr||0)+100*boost29(p,'armor')+(stats.減傷||0)+(p.spirit31?.guard?10:0)+(p.guarded46===true?25:p.guarded46||0)
+  const pts=(p.windWard73>now&&spellElement47(name)==="風"?5:0)+(state73.earthGuard&&!magic?8:0)+(magic?p.build.res47?.[spellElement47(name)]||0:(g.physical||0)*(state73.defence?1.2:1))+(path44(p.build.physique).dr||0)+100*boost29(p,'armor')+(stats.減傷||0)+(p.spirit31?.guard?10:0)+(p.guarded46===true?25:p.guarded46||0)
   incoming=resisted47(power,pts,p.build.physique,p.hp,p.build.maxHP,p.thunderEnd44>now,monster51?.pen47||0)
  }else incoming=protect29(e,p,Math.round(d*(1-(p.guarded46||0)/100)),rng,true)
+ if(state73.reduceTurns){incoming=Math.round(incoming*(1-state73.reduce));state73.reduceTurns=0}
  const before=p.hp
  const card=path44(p.build.physique),atk=p.build.attack+(p.build.gear?.attack||0)
  const loss44=bodyDefense44(p.build.physique,e,now,rng,unload59(p.build.physique,blocked?guardedDamage42(incoming):incoming,p.build.maxHP),{
@@ -262,6 +280,7 @@ export function defend37(e,p,d,rng,emit,name='',mitigate,single=true){
  })
  if(!p.hp&&card.save&&!p.saved44){p.saved44=true;p.hp=Math.ceil(p.build.maxHP*card.save/100)}
  const taken=before-p.hp
+ respond(false,blocked,taken)
  if(blocked){
   if(p.hp&&p.build.dao42?.includes(115)){
    const burst=goldGuard45(p,p.build.maxHP),hits=[]
@@ -285,9 +304,9 @@ export function defend37(e,p,d,rng,emit,name='',mitigate,single=true){
   }
   const rate=p.build.rates42?.[0]
   const chance=Math.min(80,(rate?.crit??stats.暴擊??0)+(p.eyesUntil37>now?25:0)+(active(p,17)?5:0)+100*boost29(p,'crit'))
-  const crit=!!(e.hp&&chance>0&&rng()*100<chance)
+  const crit=!!state73.spear||!!(e.hp&&chance>0&&rng()*100<chance);state73.spear=0
   const base89=counter37(power,g?.def??Math.max(0,102+(p.build.root||0)),p.build.maxHP,g?.strong,g?.boost)+Math.round((g?.def||0)*armorMod("counter59")/1000)
-  const raw=Math.round(Math.round(base89*(p.build.awake89?1.25:1)*(crit?(rate?.mult??1.5):1))*(crit?1+boost29(p,'critical'):1))
+  const raw=Math.round(Math.round(blockArt73(e,base89)*(1+armorMod("staffCounter73")/100+(state73.riposte?.4:0))*(p.build.awake89?1.25:1)*(crit?(rate?.mult??1.5):1))*(crit?1+boost29(p,'critical'):1))
   const damage=e.hp?absorb(e,mitigate?mitigate(e,raw,p,null,ev.hits,crit):raw):0
   e.hp-=damage
 
@@ -348,6 +367,7 @@ export function enemyTurn(e,p,rng,emit,chief=null,casting=false,mitigate){
    if(e.chief)mitigate?.phase44?.()
  }
  if(!e.hp)return
+ enemy73(e)
  const blocked=!!(e.stun37||e.ice||!casting&&(e.paralysis||e.shock29>p.time29)&&rng()<.4)
  const bound=!!e.bind||e.bind29>p.time29,scale=e.frail?.75:1,sealed=!!e.locked
  for(const k of casting?(blocked?['stun37','ice']:[]):['stun37','locked','ice','paralysis','bind','frail','weak'])if(e[k])e[k]--
@@ -373,5 +393,9 @@ export function receive(e,p,d,emit,armorHook=null){
  d=directGuard47(p.build.physique,d,p.build.maxHP,p.mp,n=>{p.mp-=n},p.hp,p.thunderEnd44>p.time29)
  if(boost29(p,'reflect'))e.hp=Math.max(0,e.hp-Math.round(d*.15))
  if(p.hp&&p.hp<=d&&boost29(p,'rescue')&&!p.rescued29){d=p.hp-1;p.rescued29=true}
+ d=saveArt73(p.s73,p.hp,d,p.mp,p.build.maxMP,n=>p.mp-=n)
+ if(p.candle73&&d){p.candle73=false;clampHeal(p,Math.round(p.build.maxHP*.05))}
+ if(e.rootHeal73&&e.bind)clampHeal(p,Math.round(p.build.maxHP*.01))
+ if(e.weakWard73&&e.frail)p.shield+=Math.round(p.build.maxHP*.01)
  const result59=armorHook?.(d);p.hp=Math.max(0,p.hp-(result59?.loss??d));if(result59?.heal&&p.hp)clampHeal(p,result59.heal);low46(p)
 }

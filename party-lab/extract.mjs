@@ -8,7 +8,7 @@ export function original(path){
    if(i<0||j<0)throw Error(a)
    return s.slice(i,j)
  }
- const src=[
+ const src=[part('const rules73=', 'const icons73='),part('function art73(', 'function train73('),
  part('const skills=[[','function extraLearned('),part('const gearSchools='),
  part('const bloodArts=[','function bloodStage('),part('const boneArts=[','const boneArea='),
  part('const boneNames=[','function syncExtra('),
@@ -34,11 +34,11 @@ export function original(path){
  let data={boneLevels:[]}
  prepareVolumes();initExtraBones()
  const all=[],effects={}
- for(let id=0;id<=307;id++){
+ for(let id=0;id<=346;id++){
   if([5,7].includes(id)||id>=234&&id<=246||id>=252&&id<280)continue
   const a=id>=30?combatArt(id):null,body=id>=22?boneArts[id-22]:bloodArts[id-14]
-  const name=a?.move??a?.name??body?.[0]??skills[id]?.[0]
-  const cost=a?.cost??body?.[1]??skills[id]?.[1]
+  const name=rules73[id]?.name??a?.move??a?.name??body?.[0]??skills[id]?.[0]
+  const cost=rules73[id]?.cost??a?.cost??body?.[1]??skills[id]?.[1]
   const power=a?.power??body?.[4]??powerForArt(id)
   const branch=id?legacy227(id):''
   const school=id?schoolBase40(id):''
@@ -65,7 +65,7 @@ export function original(path){
  const allowed188=i=>i>0&&skills[i]&&i!==5&&i!==7,release188=()=>{},buffs188=()=>({}),R=()=>1,clan188=()=>0
  const liveFast188=()=>data.fast,stat=()=>data.agility,trait=()=>0,innate=()=>false
  const skillScope40=(i,run)=>run(),echoTimers={},value29=()=>0,boost31=()=>0,mod=k=>data[k]||0,hasP=k=>k===106&&data.blood,pD=()=>false,atk=()=>data.attack
- const rank=()=>data.rank,volume221=()=>data.book,grade2=()=>data.grade,bookStage=()=>data.stage
+ const hpMax=()=>data.maxHP,rank=()=>data.rank,volume221=()=>data.book,grade2=()=>data.grade,bookStage=()=>data.stage
  return {all,compare,effects,pets:familiars.map(x=>[x[0][0],x[1],x[5]])}
  `].join('\n')
  return vm.runInNewContext('(function(){'+src+'})()',{}, {timeout:1500})

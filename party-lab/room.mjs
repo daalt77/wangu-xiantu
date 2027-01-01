@@ -1,3 +1,4 @@
+import {enemyTick73,tickArt73,pen73} from './skills73.mjs'
 import {qi59} from './rules37.mjs'
 import {leechTime47,elementHit47} from './elements47.mjs'
 import {dexBreak52,opposed52,dexAim52} from './rules37.mjs'
@@ -173,14 +174,14 @@ function attack(r) {
    const now=r.battleMs
    const raw=Math.round(d*(1+Math.max(e.weak?.2:0,e.vulnDiv44>now?e.vulnPct44:0)+charged44(e,now)*.05)*(e.ice29>now&&e.frost29>now?1.3:1))
    const shred=shred44(e,e===chief?b:null,now)
-   const physical=a&&(!a.id||(!(a.id>=147&&a.id<=218||a.id>=22&&a.id<=29)&&/劍|刀|拳|掌|暗器|弓|鎚|槍/.test(a.school)))
+   const physical=a&&(!a.id||(!(a.id>=147&&a.id<=218||a.id>=22&&a.id<=29)&&/劍|刀|拳|掌|暗器|弓|鎚|槍|棍/.test(a.school)))
    const cut=physical?path44(p?.build.physique).pierce||0:0
    const gear=a&&!a.secondary44&&!a.pet44?(a.divine44?p?.build.other40:p?.build.gear?.mods):null
-   const pen=Math.min(100,(a?.pen45?.[physical?"phys":"magic"]||0)+foePierce44(physical,gear?.pierce,gear?.[physical?'physPen':'magicPen'],cut))
+   const pen=Math.min(100,pen73(a?.id,e,"")+(a?.pen45?.[physical?"phys":"magic"]||0)+foePierce44(physical,gear?.pierce,gear?.[physical?'physPen':'magicPen'],cut))
    const el=(a?.element??(!a||a.secondary44?'':a.id?effects47[a.id]?.[0]:p?.build.gear?.element))||(!physical?'空間':'')
    const phys47=a?.main47&&p?.build.physique===4?Math.round(raw*(1+Math.max(0,p.build.root||0)/2000)):raw
    const stats47=defense(e),bonus47=e===chief&&b?.lord?bossRes47(b,!el,now,enemies.slice(1).filter(x=>x.hp).length,el):0
-   const adjusted=el?elementHit47(raw,el,{res47:{[el]:(stats47.res47[el]||0)+bonus47}},e,gear?Math.min(100,(a.pen45?.magic||0)+(gear.magicPen||0)+(gear.pierce||0)):0,(p?.build.ele47||0)+(el==='土'&&p?.build.physique===4?(p.build.root||0)/10:0)):foeDefense37(phys47,foeRating44(stats47,true)+bonus47,shred,pen)
+   const adjusted=el?elementHit47(raw,el,{res47:{[el]:(stats47.res47[el]||0)+bonus47}},e,gear?Math.min(100,pen73(a?.id,e,el)+(a.pen45?.magic||0)+(gear.magicPen||0)+(gear.pierce||0)):0,(p?.build.ele47||0)+(el==='土'&&p?.build.physique===4?(p.build.root||0)/10:0)):foeDefense37(phys47,foeRating44(stats47,true)+bonus47,shred,pen)
    return incoming(r,e,adjusted,p,a,rand,hits,crit)
   }
   mitigate.phase44=()=>checkPhase(r)
@@ -199,6 +200,7 @@ function attack(r) {
   mitigate.slot44=p=>r.players.indexOf(p)
   const defense=e=>{
     const m=boardStats46(e,monster44(r.zone,r.fight.realm,slot,r.fight.special41,enemies.indexOf(e),enemies.length,e.title),r.battleMs)
+    e.res47=m.res47;e.physRes47=m.physical||m.physRes47||0
     if(slot&&e===chief){
       m.level51=1+Math.round(84*(b?.depth||0))
       m.slot51=slot
@@ -219,10 +221,17 @@ function attack(r) {
   mitigate.evasion44=e=>defense(e).dodge
   for(const p of r.players){
     p.time29=r.battleMs
+    const max=p.build.maxHP
+    if(p.hp&&p.s73?.sun&&p.hp<max*.2){p.s73.sun=false;p.s73.sunUsed=true;p.fire=0;p.hp+=Math.round(max*.1)}
+    if(p.hp)tickArt73(p,r.battleMs,v=>p.hp=Math.min(max,p.hp+Math.round(max*v)),v=>p.shield=(p.shield||0)+Math.round(max*v),()=>{if(p.daze){p.daze=0;return true}})
+    if(p.hp&&p.hp<max/2&&p.s73?.vine){p.s73.vine=false;p.hp+=Math.round(max*.08)}
+    if(p.hp&&p.hp<max*.2&&p.lamp73){p.lamp73=false;p.hp+=Math.round(max*.10)}
+    for(const x of p.pets||[])if(x.hp)tickArt73(x,r.battleMs,v=>x.hp=Math.min(x.max,x.hp+Math.round(x.max*v)),()=>{},()=>false)
     if(p.hp&&p.build.gear?.mods?.qi59)p.shield=qi59(p.armor59??={},p.time29,p.shield||0,p.build.maxHP,p.build.gear.mods.qi59)
     if(p.build.spring46)ward46(p,p.build.maxHP,p.time29)
     low46(p);if(p.purge46){if(b)b.bad={};p.purge46=false}
   }
+  for(const e of enemies)if(e.hp)enemyTick73(e,r.battleMs,n=>{const damage=absorb(e,n);e.hp-=damage;emit({name:'十里紅霧',hits:[{cell:e.cell,damage}]},null)},f=>e.wait+=Math.round(e.period*f))
   for(const e of enemies)resolve46(e,r.battleMs,x=>{
    const hits=[],caster=r.players[x.owner]
    const damage=absorb(e,mitigate(e,x.raw,caster,{id:1,school:'棋局',element:'空間',secondary44:true},hits))
@@ -270,7 +279,7 @@ function attack(r) {
       if(!e.hp)return
       const boss=!k&&b,now=r.battleMs
       const resist=resistance44(slot,r.fight.special41,k,!slot&&!r.fight.special41&&k===1&&enemies.length>=5)
-      const span=(boss?intervalBoss44(b):e.period)/speed44(e,now)
+      const span=(boss?intervalBoss44(b):e.period)/speed44(e,now)/(e.slow73?1-(e.slowPct73||.15):1)
       drain44(e,boss)
       const extra=hard44(e,now,span,resist)
       if(boss){

@@ -326,3 +326,7 @@ node party-lab/compare-heroes.mjs index.html
 ## 每次交接留下的資料
 
 日期／正式版與 Build／合併 PR 和 SHA／已驗證入口／功能差異／測試結果與未測範圍／未完成事項編號／下一步。只記可重現資訊，勿收錄登入憑證、真實房號、好友碼或個人存檔。
+
+## 招式重編 303 招・隔離草稿
+
+以 ee98b85（#50）為底整合 #49 的流派及元素拆分。未改 release 版號，禁止當成正式版。39 招在測試分支預設可選，未定正式取得來源。舊編號、裝備識別碼及強化沿用。先跑 node --test party-lab/skills73.test.mjs、node party-lab/compare-heroes.mjs index.html、node party-lab/cloud/check-party.mjs。改動共用規則需同步 index.html 內嵌段及重建 Wi-Fi 包。

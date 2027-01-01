@@ -69,7 +69,7 @@ export function tick44(key,d,x){
 }
 export function context44(e,b,now,realm,king){
  const broken=shred44(e,b,now)
- return {poisonLoss47:e.poisonLoss47||0,max:e.max,hp:e.hp??e.v,shield:b?.shield??e.barrier??0,king,b,now,realm,broken,
+ return {poisonLoss47:(e.poisonLoss47||0)+(e.venomSkill73>now?10:0)+(e.venom73?e.venomPct73||10:0),max:e.max,hp:e.hp??e.v,shield:b?.shield??e.barrier??0,king,b,now,realm,broken,
   volt:charged44(e,now),exposed:(b||e).break>now||e.break29>now,weak:e.weak,flame:e.flame29>now,frost:e.frost29>now&&e.ice29>now,
   shred:broken}
 }
