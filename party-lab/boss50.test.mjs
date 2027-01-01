@@ -47,12 +47,44 @@ for(const paired of [false,true])for(const pass of [4,5])test('clear survives ne
 })
 test('settlement values and meter use displayed HP without granting anything',()=>{
  const lines=html.slice(html.indexOf('function bossCue50('),html.indexOf('function healPop50('))
- const nodes=[],ctx={document:{hidden:false,body:{append:n=>nodes.push(n)},createElement:()=>({style:{},append(){},showModal(){}})},current:0,atGate:false,D:{open:false},offline45:false,$:()=>null,points10:n=>10*n,setTimeout(){},clearTimeout(){},matchMedia:()=>({matches:true})}
+ const nodes=[],ctx={document:{hidden:false,body:{append:n=>nodes.push(n)},createElement:()=>({style:{},append(n){this.textContent=(this.textContent||"")+n.textContent},showModal(){}})},current:0,atGate:false,D:{open:false},offline45:false,$:()=>null,points10:n=>10*n,setTimeout(){},clearTimeout(){},matchMedia:()=>({matches:true})}
  vm.runInNewContext(lines,ctx)
  const n={isConnected:true,offsetWidth:100,getBoundingClientRect:()=>({left:0,top:20,width:100,height:40}),style:{setProperty(k,v){this[k]=v}},classList:{toggle(){}}}
  ctx.shieldBar50(n,25,100);assert.equal(n.style['--ward50'],'25%')
+ assert.equal(n.style['--hp63'],'80%');assert.equal(n.style['--end63'],'100%')
+ ctx.shieldBar50(n,25,100,40)
+ assert.equal(n.style['--hp63'],'40%');assert.equal(n.style['--end63'],'65%')
+ n.removeAttribute=()=>{};n.classList.toggle=(k,v)=>assert.equal(v,false)
+ ctx.shieldBar50(n,0,100,40)
  ctx.shieldHit50(n,25);assert.equal(nodes.at(-1).textContent,'護盾 −250')
  ctx.bossCue50(n,'普攻');assert.match(nodes.at(-1).textContent,/普攻/)
  ctx.bossCue50(n,'萬劍歸宗',1500,2700,true);assert.match(nodes.at(-1).textContent,/萬劍歸宗.*1.5/)
  assert.equal(JSON.stringify(ctx.lootDiff50({甲:1},{甲:2,乙:1})),'[["甲",1],["乙",1]]')
+})
+test('王招式與蓄力金字放在立繪下段，透明且不遮本人臉部',()=>{
+ const tag={style:{},offsetWidth:120,append(x){this.textContent+=x.textContent}}
+ const ctx={document:{hidden:false,documentElement:{clientWidth:390},createElement:()=>({})},current:0,atGate:false,D:{open:false},offline45:false,$:()=>tag,setTimeout(){},clearTimeout(){},matchMedia:()=>({matches:true})}
+ vm.runInNewContext(html.slice(html.indexOf('function bossCue50('),html.indexOf('function shieldBar50(')),ctx)
+ for(const height of [120,190,270])for(const cast of [false,true]){
+  ctx.bossCue50({isConnected:true,getBoundingClientRect:()=>({left:0,top:180,width:390,height})},'龜息回天',1200,2500,cast)
+  assert.equal(tag.style.left,'195px')
+  assert.equal(parseFloat(tag.style.top),180+height*.78)
+  assert.equal(tag.textContent,cast?'龜息回天　蓄力 1.2 秒':'龜息回天')
+  assert.ok(!tag.style.background)
+ }
+ assert.match(html,/#bossCue50\{[^}]*background:transparent;[^}]*color:#ffdd79/)
+})
+test('單人及雲端共用領地，狀態或小關變動不重載，轉圖忽略舊圖回呼',()=>{
+ const requests=[],host={dataset:{},children:[],append(p){this.children.push(p)}}
+ const dom={style:{setProperty(){}},append(){}}
+ const nodes={battleB:{closest:()=>dom},land202:host}
+ class Image{set src(url){this.url=url;requests.push(this)} get currentSrc(){return this.url} naturalWidth=10;naturalHeight=10}
+ const ctx={Image,document:{createElement:()=>({...dom,style:{setProperty(){}}})},window:{},$:k=>nodes[k],data:{zone:70},battle:0,trail:[70,5],fullScenes211:new Set(['忘川驛','青石村']),scenes202:new Map([[70,{territory:'青石村',art214:'青石村',normal:{},boss:{}}],[5,{territory:'忘川驛',art214:'忘川驛',normal:{},boss:{}}]])}
+ vm.runInNewContext(html.slice(html.indexOf('function battleArt211('),html.indexOf('const scenes202='))+html.slice(html.indexOf('let active202='),html.indexOf('load(0)\n}',html.indexOf('let active202='))+9),ctx)
+ ctx.backdrop202();assert.equal(requests[0].url,'./領地場景/青石村.webp')
+ nodes.live25={classList:{contains:()=>true}}
+ ctx.backdrop202({zone:2,fight:{slot:1}});ctx.backdrop202({zone:2,fight:{slot:2}});ctx.backdrop202()
+ assert.equal(requests.length,2);assert.equal(requests[1].url,'./領地場景/忘川驛.webp')
+ requests[1].onload();requests[0].onload()
+ assert.equal(host.dataset.scene,'忘川驛');assert.equal(host.children.length,1)
 })

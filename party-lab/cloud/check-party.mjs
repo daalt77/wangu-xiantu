@@ -13,6 +13,12 @@ const record={state:JSON.stringify(a),schema:248,revision:9,roomId:''}
 const dense60=Object.fromEntries(Array.from({length:64},(_,i)=>["stat"+i,1]))
 assert.ok(buildFromRecord("a",record,{...c,mods:dense60}))
 assert.throws(()=>buildFromRecord("a",record,{...c,mods:{...dense60,overflow:1}}),/invalid/)
+const equipped66=structuredClone(a)
+Object.assign(equipped66.items[0],{name:'九曜琴',q:'傳說'})
+const build66=()=>buildFromRecord('a',{...record,state:JSON.stringify(equipped66)},c)
+assert.equal(build66().build.legend66,'九曜琴')
+delete equipped66.worn[0]
+assert.equal(build66().build.legend66,undefined)
 const db=new DatabaseSync(':memory:')
 const sql={exec(q,...args){
  const rows=db.prepare(q).all(...args)
@@ -23,7 +29,7 @@ friendTables(sql)
 let now=1000
 async function run(uid,action,prev){
  const session=uid.repeat(36)
- const state=JSON.stringify({...a,knownBooks:[0,1,2,3],master:uid==='a'?0:1,support:uid==='a'?[2,3]:[2,null],name:uid==='a'?'甲仙':'乙仙',adventure25:{session},evo29:{2:uid==='a'?2:1}})
+ const state=JSON.stringify({...a,items:uid==='a'?equipped66.items:a.items,knownBooks:[0,1,2,3],master:uid==='a'?0:1,support:uid==='a'?[2,3]:[2,null],name:uid==='a'?'甲仙':'乙仙',adventure25:{session},evo29:{2:uid==='a'?2:1}})
  const kit=prev&&action!=='join'?null:buildFromRecord(uid,{...record,state},c)
  const input={action,snapshot46:action==='sync',session,wave:prev?.wave,pass:prev?.pass,zone:prev?.zone,code:prev?.code,seq:(prev?.seq||0)+1}
  const v=JSON.parse(JSON.stringify(official(sql,uid,input,kit,now,()=> '0123456789ab0123456789ab')))
@@ -40,6 +46,7 @@ try{
  const [u,v]=await Promise.all([run('a','open',x),run('b','open',y)])
  for(const view of [u,v]){
   assert.equal(view.code,x.code)
+  assert.deepEqual(view.party.map(p=>p.legend66).filter(Boolean),['九曜琴'])
   assert.deepEqual(view.party.map(p=>p.pets[0].stage29).sort(),[1,2])
   assert.equal(view.party.filter(p=>p.self).length,1)
  }
