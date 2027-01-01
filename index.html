@@ -1645,7 +1645,7 @@ const Party246=(()=>{
   if(fault||!ready||rid||gearSaving||busy||echo86||!active25()||v.session!==data.adventure25.session)throw Error('save')
   const a=data.adventure25
   const rewards=v.empty?null:delta(a,v)
-  if(!v.closed&&(v.idleForge41||0)===(a.idleForge41||0)&&(!v.study40||JSON.stringify(v.study40)===JSON.stringify(a.study40||{}))&&JSON.stringify(v.books33||{})===JSON.stringify(a.books33||{})&&!rewards.xp&&!rewards.stones&&!rewards.items.length&&JSON.stringify(v.training31||{})===JSON.stringify(a.training31||{})&&(v.sand30||0)===(a.sand30||0)&&a.zone===v.zone&&JSON.stringify(a.progress)===JSON.stringify(v.progress))return
+  if(!v.closed&&JSON.stringify(v.online41||{})===JSON.stringify(a.online41||{})&&(v.idleForge41||0)===(a.idleForge41||0)&&(!v.study40||JSON.stringify(v.study40)===JSON.stringify(a.study40||{}))&&JSON.stringify(v.books33||{})===JSON.stringify(a.books33||{})&&!rewards.xp&&!rewards.stones&&!rewards.items.length&&JSON.stringify(v.training31||{})===JSON.stringify(a.training31||{})&&(v.sand30||0)===(a.sand30||0)&&a.zone===v.zone&&JSON.stringify(a.progress)===JSON.stringify(v.progress))return
   const before=rank(),previous=data
   let summary50
   // Stage the inventory and cursor together. A lost commit acknowledgement
@@ -8213,7 +8213,7 @@ function petRoster66(){return [data.pet2,data.pet].filter(id=>id!=null&&data.pet
 function petButton(){petMilestones();if(!Object.keys(data.pets).length)return '';return btn('召喚獸・'+petRoster66()+(data.petNews.length?'　新':'')+(team[2]?.pet!==data.pet||team[1]?.pet!==data.pet2?'（下場）':'')+'　'+Object.keys(data.pets).length+' / 26','petBook()','action')}
 function rollPet29(prob){
  if(data.natal29==null||R()>=prob)return
- const pool=[...wild29,data.natal29]
+ const pool=[...wild29,data.natal29,...Object.keys(contracts29).map(Number).filter(i=>data.pets?.[i])]
  const msg=unlock29(data,pool[Math.floor(R()*pool.length)],true)
  if(msg)treasure28('靈獸・'+msg.replace(' ×1',''),1)
  return msg
@@ -8239,10 +8239,10 @@ function petBook(){
  save()
  const box=routes29.map((r,i)=>({i,r})).sort((a,b)=>Number(!!data.pets[b.i])-Number(!!data.pets[a.i])).map(({r,i})=>{
  const l=level29(data,i),own=data.pets[i]
- const tag=!own?'未結契':data.pet===i||data.pet2===i?'出戰':fresh.includes(i)?'新得':l===2?'圓滿':(data.shards29[i]||0)+'/100'
+ const tag=!own?'未結契':((data.pet===i||data.pet2===i)?'出戰・':fresh.includes(i)?'新得・':'')+(l===2?'圓滿':(data.shards29[i]||0)+'/100')
  return '<button class="beastTile29" onclick="petDetail('+i+')"><img loading="lazy" style="opacity:'+(own?1:.45)+'" src="'+petSrc(i)+'"><b>'+petName(i)+'</b><small>'+(data.natal29===i?'本命・':'')+tag+'</small></button>'
  }).join('')
- show('<h2>靈獸圖鑑・'+routes29.filter((_,i)=>data.pets[i]).length+' / 26</h2><p>'+petRoster66()+'｜重複結契獲得 1 片，專屬滿 100 片或三階後改得萬用碎片。每次進化需 100 片，優先用專屬。萬用庫存 '+(data.wildShard41||0)+' 片。二階需鍛骨，三階需金丹。</p><div class="beasts29">'+box+'</div>')
+ show('<h2>靈獸圖鑑・'+routes29.filter((_,i)=>data.pets[i]).length+' / 26</h2><p>'+petRoster66()+'｜重複結契獲得 1 片。契約靈獸解鎖後加入隨機池，重複取得完整契約功法時每隻各得 10 片，專屬滿 100 片或三階後改得萬用碎片。每次進化需 100 片，優先用專屬。萬用庫存 '+(data.wildShard41||0)+' 片。二階需鍛骨，三階需金丹。</p><div class="beasts29">'+box+'</div>')
 }
 const huePet29=['#71efda','#a7ccff','#ffce70']
 function beastSummary29(i){
@@ -9409,10 +9409,13 @@ function creditStudy40(t){
  if(note.length)data.found=[...note,...(data.found||[])].slice(0,50)
 }
 function cloudBooks33(a,v){
+ // normal receipts include both online and offline wins. Online rolls run in onlineRewards41.
+ let idlePets=0
  const counts=v.books33||{},old=a.books33||{}
  for(const key of new Set([...Object.keys(old),...Object.keys(counts)])){
   const [kind,id]=key.split(':'),z=Number(id),start=old[key]??0,end=counts[key]
   if(!['normal','elite','elder','king','stage','lord'].includes(kind)||!trail.includes(z)||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<start)throw Error('book receipt')
+  if(kind==='normal')idlePets+=end-start
   for(let i=start;i<end;i++){
    let seed=1
    for(const c of v.session+':'+key+':'+i)seed=(Math.imul(seed,31)+c.charCodeAt(0))>>>0
@@ -9421,6 +9424,8 @@ function cloudBooks33(a,v){
    else manualRoll33(kind,[],roll)
   }
  }
+ idlePets-=Math.max(0,(v.online41?.[0]||0)-(a.online41?.[0]||0))
+ for(let n=0;n<idlePets;n++)rollPet29(drops41[0][3])
  data.adventure25.books33={...counts}
 }
 const lordEarth207={page:.15}
@@ -18056,7 +18061,17 @@ function addPages33(i,g,count){
  return grades221[g]+'品專屬殘頁 ×'+count
 }
 function receive221(i,note=[]){
- if([51,89,108,133].includes(i)&&data.knownBooks.includes(i))for(const [id,b] of Object.entries(contracts29))if(i===b){sync29(data);const msg=unlock29(data,+id,true);note.push(msg);treasure28(msg.replace(' ×1',''),1)}
+ if(data.knownBooks.includes(i)&&Object.values(contracts29).includes(i)){
+  sync29(data)
+  for(const [id,b] of Object.entries(contracts29))if(i===b){
+   const gains=new Map()
+   for(let n=0;n<10;n++){
+    const label=unlock29(data,+id,true).replace(' ×1','')
+    gains.set(label,(gains.get(label)||0)+1)
+   }
+   for(const [label,n] of gains){note.push(label+' ×'+n);treasure28(label,n)}
+  }
+ }
  const b=library[i]
  let msg
  if(!data.knownBooks.includes(i)){
