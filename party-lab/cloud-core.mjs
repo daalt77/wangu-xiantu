@@ -22,7 +22,7 @@ function resume48(room){
  room.route48=true
  return room
 }
-import {maxZone47,step,view,nextWave,idle} from './room.mjs'
+import {maxZone47,step,view,nextWave,idle,patrolRate207} from './room.mjs'
 import {character} from './character.mjs'
 import route from './route.mjs'
 const requireOK=(v,msg='invalid')=>{if(!v)throw Error(msg)}
@@ -110,7 +110,7 @@ export function command(sql,uid,input,kit,time,random){
    const map=route[next.zone-1][0]
    p.progress[map]=Math.max(p.progress[map]||0,next.cleared?6:next.pass)
    if(next.closed)sql.exec('INSERT INTO settlements VALUES(?,?,?)',p.uid,p.session,JSON.stringify({...receipt(next,p),closedAt:now,pass:next.pass,
-     xpDust:p.xpDust,goldDust:p.goldDust,lootDust:p.lootDust,pace41:p.pace41,partial41:p.partial41}))
+     xpDust:p.xpDust,goldDust:p.goldDust,lootDust:p.lootDust,pace41:p.pace41,partial41:p.partial41,window207:p.window207,mods207:p.build?.gear?.mods}))
   }
  }
  if(next.closed){
@@ -124,7 +124,8 @@ export function command(sql,uid,input,kit,time,random){
 }
 
 function receipt(r,p){
- return {...(p.clear50?{clear50:p.clear50}:{}),route48:true,session:p.session,online41:p.online41||{},idleForge41:p.idleForge41||0,study40:p.practice40||{},books33:p.books33||{},training31:p.training31||{},sand30:p.sand30||0,teamClears28:p.teamClears28||0,zone:r.zone,progress:p.progress,loot:p.loot||{},xp:p.xp,stones:p.stones,drops:p.drops,closed:r.closed}
+ const rate=patrolRate207(p,r.zone)
+ return {...(p.clear50?{clear50:p.clear50}:{}),route48:true,...(rate?{rate207:{xp:rate.xp,g:rate.g,duration:rate.duration}}:{}),session:p.session,online41:p.online41||{},idleForge41:p.idleForge41||0,study40:p.practice40||{},books33:p.books33||{},training31:p.training31||{},sand30:p.sand30||0,teamClears28:p.teamClears28||0,zone:r.zone,progress:p.progress,loot:p.loot||{},xp:p.xp,stones:p.stones,drops:p.drops,closed:r.closed}
 }
 // Separate Durable Object from the sandbox. A terminal receipt survives disband
 // even when the other member is offline or the response is lost.

@@ -60,7 +60,7 @@ test('solo and two cloud receipts, capped and uncapped, save and replay',()=>{
  data.shards29[2]=95
  apply(p);apply(JSON.parse(JSON.stringify(p)))
  assert.equal(data.shards29[2],100);assert.equal(data.wildShard41,55)
- p.online41={2:2};p.books33['lord:0']=2
+ p.online41={...p.online41,2:2};p.books33['lord:0']=2
  let n=0;data.rand=()=>[0,.88,0,.99][n++%4]
  apply(p);apply(p)
  assert.equal(data.shards29[9],1);assert.equal(data.shards29[10],1)

@@ -430,9 +430,20 @@ function draw26(root,arena,v,api){
   if(serial!==Infinity&&e.regen51>last51)api.healPop50?.(dest(e.cell),e.regen51-last51,'回血')
   arena.foes51[e.cell]=e.regen51||0
   clearTimeout(n.hide28)
-  const remaining=(n.hold28||0)-now
-  n.style.visibility=e.hp||remaining>0?'visible':'hidden'
-  if(!e.hp&&remaining>0)n.hide28=setTimeout(()=>n.style.visibility='hidden',remaining)
+  const alive=e.hp>0
+  if(alive||n.wave207!==wave51){n.dead207=null;n.wave207=wave51}
+  if(!alive)n.dead207??=now
+  const remaining=alive?0:Math.min(n.dead207+900,n.hold28||0)-now
+  const hide=()=>{
+   n.style.setProperty('display','none','important')
+   if(boss&&e.cell===chief)boss.style.setProperty('display','none','important')
+  }
+  if(alive||remaining>0){
+   n.style.removeProperty('display')
+   n.style.setProperty('opacity',alive?'1':'.32','important')
+   if(boss&&e.cell===chief)boss.style.removeProperty('display')
+   if(!alive)n.hide28=setTimeout(hide,remaining)
+  }else hide()
   update38(n.querySelector('progress'),'value',e.hp/e.max);update38(n.querySelector('small'),'textContent',api.points10(e.hp)+' / '+api.points10(e.max))
  }
  order.forEach((p,i)=>{
