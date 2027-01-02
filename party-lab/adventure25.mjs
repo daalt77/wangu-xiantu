@@ -359,7 +359,7 @@ function draw26(root,arena,v,api){
    n.innerHTML='<span></span><progress></progress><small></small><progress class="mp26" aria-label="靈力"></progress><em></em>'
    n.firstChild.textContent=e.title
    if(!i&&v.fight.slot){
-    const img=document.createElement('img');img.className='boss26'
+    const img=document.createElement('img');img.className=v.fight.slot===6?'boss26':'boss26 minor55'
     img.src=v.fight.slot===6?'./領地王立繪/'+e.title+'.webp':'./關卡王立繪/'+String(artZone48[v.zone-1]).padStart(3,'0')+'-0'+v.fight.slot+'-'+e.title+'.webp'
     img.onerror=()=>img.remove();field.append(img)
     n.style.gridArea='1 / 1 / 2 / -1'
@@ -547,6 +547,7 @@ export function connect(api){
   if(confirm('雙方將結束同行，離線好友下次登入時結算。')){root.querySelector('.team33')?.remove();send('leave')}
  }
  root.team33=()=>{
+  if(drops&&!drops.hidden){drops.hidden=true;document.getElementById('drops33')?.setAttribute('aria-expanded','false')}
   if(!room){note.textContent=load()?'正在核對戰場，請稍候或重新連線。':'請建立隊伍或輸入邀請碼';return}
   root.querySelector('.team33')?.remove()
   const panel=document.createElement('div');panel.className='team33'
@@ -560,7 +561,7 @@ export function connect(api){
  }
  function lobby(){
   delete actions.dataset.controls;delete arena.dataset.match;actions.replaceChildren();arena.replaceChildren()
-  note.textContent=(api.oldReceipt?'已退出舊隊伍，已領收益保留。最後對帳會在返回單人後重試。':'')+'建房即可獨自掛機，好友可稍後加入。換裝於同步後下一場生效，取代原冒險，收益存入角色。'
+  note.textContent='建房即可獨自掛機，好友可稍後加入。換裝於同步後下一場生效，取代原冒險，收益存入角色。'
   button('建立雲端隊伍',()=>send('create'))
   const input=document.createElement('input')
   input.placeholder='貼上好友的 W- 邀請碼'

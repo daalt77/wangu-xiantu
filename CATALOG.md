@@ -1,5 +1,9 @@
 # 萬古仙途｜2.0.42 資料索引
 
+## 2.0.55 Build 195
+
+功法機率見 index.html 的 rates33，單人和雲端收據共用 manualRoll33。火焰動畫見 inferno55，萬火歸燼編號 139。
+
 ## 2.0.50 Build 190（2027-01-01）
 
 戰甲專屬異能共七種，依序為不動如山、絕境逢生、荊棘玄甲、護體罡氣、百毒不侵、玄武之怒、逆轉乾坤。金蟬脫殼與靈力護體未加入。卸力屬太極體。詳見 index.html 的 armorPool59、bonus184、poolFor184 及 range184。王的功法配置與事件見 party-lab/bosses.mjs 及 manuals56.test.mjs。

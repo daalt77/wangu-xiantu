@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.54</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.55</title><style>
 #foes.hasMiniD{position:relative}
 #foes.hasMiniD::before{content:"";position:absolute;inset:1% 16% 33.6%;background:var(--miniD) center bottom/contain no-repeat;pointer-events:none;z-index:1;filter:drop-shadow(0 4px 4px #080811cc) drop-shadow(0 0 6px #ffc46270);animation:miniBreathD 3.6s ease-in-out infinite;transform-origin:bottom center;transition:opacity .35s}
 #foes.hasMiniD.downMiniD::before{opacity:0}
@@ -1114,26 +1114,24 @@ const Party246=(()=>{
  const num=n=>Number.isSafeInteger(n)&&n>=0?n:0,clone=x=>JSON.parse(JSON.stringify(x))
  const now=()=>Date.now()+offset,path=(k='')=>R.ref(rt,'rooms/'+rid+(k?'/'+k:''))
  const bound=()=>!!(uid&&rid),peer=()=>room?.owner===uid?room.guest:room?.owner
- function waitingExit33(){
-  return (data.pendingSettlement||[]).some(x=>x?.confirmed!==true||!x.key||x.claim248?.key!==x.key||!counters(x.claim248))
- }
- async function recheck33(){
-  if(fault)await recover()
-  else await settleExits()
-  if($('note248')&&D.open)partnerMenu()
+ // Only legacy team metadata. adventure25 and friend records belong to the current service.
+ function retireRooms55(a){
+  if(!a||typeof a!=='object')return false
+  let changed=!!a.room248
+  for(const key of ['pendingSettlement','inflightExit248','roomKey248','claim248','dispatch248','linkChange248','field25']){
+   if(Object.hasOwn(a,key)){delete a[key];changed=true}
+  }
+  if(changed)a.room248=''
+  return changed
  }
  function active25(){return !!(uid&&data.adventure25?.session)}
  const owns=l=>!!session&&l?.session===session&&l.leaderId===uid
  const leader=()=>bound()&&ready&&!fault&&liveReady&&!room?.closed&&connected&&!document.hidden&&!atGate&&!paused&&owns(room?.live)&&until>now()
- const blocked=()=>active25()||soloStart||!!fault&&!(uid&&!rid&&Array.isArray(data.pendingSettlement))||bound()&&(!leader()||!was||!!peer()&&actorKey==='')
+ const blocked=()=>active25()||soloStart||!!fault||bound()&&(!leader()||!was||!!peer()&&actorKey==='')
  const label=()=>room?.closed?'隊伍已解散，請退出隊伍。':bound()?'房號 '+rid+' ・ '+(fault?'寫入暫停':leader()?'隊長':!connected||!liveReady?'核對中':!peer()?'房主':remotePilot(room?.live?.p)?'隊員':'同步中')+' ・ '+(peer()?room.presence?.[peer()]?'道友在線':'道友離線・保留同行':'等待道友'):'單機'
  function diagnostic(){
-  const b=room?.live?.bank?.[uid],c=room&&data.claim248?.key===room.key?data.claim248:null
-  const pending=b?Math.floor(b.xp)-(c?.xp||0):room?.live?0:null
-  return [label(),'最後同步 '+(lastOK?new Date(lastOK).toLocaleString('zh-TW'):'尚未完成')+' ・ 存檔版次 '+rev,
-   '待領經驗 '+(pending==null||pending<0?'待核對':pending)+' ・ 掉落序號 '+(c?.seq||0)+' / '+(b?.seq||0)+' ・ 已確認 '+(room?.acks?.[uid]||0),
-   data.pendingSettlement?.length?'待結算 '+data.pendingSettlement.map(x=>x.id+(x.confirmed?'（已領，等候最後對帳）':'')).join('、'):'',
-   settleError,fault||warning||msg].filter(Boolean).join('｜')
+  return [uid?'Google 已登入':'本機遊玩',active25()?'雲端戰場':bound()?label():uid?'雲端存檔・單人':'單機','最後同步 '+(lastOK?new Date(lastOK).toLocaleString('zh-TW'):'尚未完成')+' ・ 存檔版次 '+rev,
+   fault||warning||msg].filter(Boolean).join('｜')
  }
  function status(t){
   msg=t
@@ -1182,7 +1180,7 @@ const Party246=(()=>{
  const counters=c=>keys.every(k=>Number.isSafeInteger(c?.[k])&&c[k]>=0)
  const roomId=s=>typeof s==='string'&&/^\d{6}$/.test(s)?s:''
  function validateSave(a){
-  check(a?.created&&Array.isArray(a.moves)&&Number.isSafeInteger(a.xp)&&a.xp>=0&&Number.isFinite(a.g)&&a.g>=0&&Array.isArray(a.items)&&(!a.claim248||counters(a.claim248)),'角色或領取紀錄不完整','save-invalid')
+  check(a?.created&&Array.isArray(a.moves)&&Number.isSafeInteger(a.xp)&&a.xp>=0&&Number.isFinite(a.g)&&a.g>=0&&Array.isArray(a.items),'角色或領取紀錄不完整','save-invalid')
  }
  function noRollback(a,b){
   if(!b?.created)return
@@ -1444,14 +1442,12 @@ const Party246=(()=>{
    doc=F.doc(db,'players',u.uid)
    const v=await read('Firestore 讀取永久存檔',async()=>(await F.getDocFromServer(doc)).data())
    if(choosing)return
-   loginExit=null;$('exitLogin248')?.remove();$('compare21')?.remove()
+   $('compare21')?.remove()
    const k='wangu_xiantu_v2.g248.'+u.uid+'.ink2',raw=localStorage.getItem(k)
    const local=parseSlot(raw),cloud=v&&parseSlot(v.state)
    if(v){
     validateSave(cloud)
     check(num(v.revision)===v.revision&&(!v.schema||v.schema<=248)&&(!cloud.base248||cloud.base248===v.revision),'存檔版本不相容','revision-invalid')
-    check(!v.roomId||v.schema===248&&roomId(v.roomId),'房間版本需人工核對','schema-conflict')
-    check(!cloud.room248||cloud.room248===v.roomId,'雲端房間欄位不一致','room-conflict')
    }
    check(!raw||local,'本機角色無法解讀，請保留備份','local-invalid')
    rev=num(v?.revision);baseline=v
@@ -1462,6 +1458,8 @@ const Party246=(()=>{
     delete local.inflightExit248
     if(scope===u.uid&&raw===expectedSave)Object.assign(data,hydrateGear(local))
    }
+   const cleanup55=retireRooms55(cloud)||!!v?.roomId
+   retireRooms55(local)
    reconcile21(local,cloud,rev)
    const auto24=!!local?.dirty248&&preferCloud24(local,cloud,rev)
    const pending=!!local?.dirty248&&!auto24
@@ -1478,18 +1476,7 @@ const Party246=(()=>{
    }
    const chosen=pending?local:cloud
    if(!chosen&&local?.created)check(false,'找不到永久存檔','cloud-missing')
-   const id=roomId(pending?local.room248:v?.roomId)
-   if(pending&&id!==roomId(v?.roomId))check(local.linkChange248===rev,'房間關係存在衝突','link-conflict')
-   let verified
-   if(id){
-    try{verified=await read('RTDB 核對房間',async()=>(await R.get(R.ref(rt,'rooms/'+id))).val())
-    verifyRoom(verified,id,u.uid);if(!ended(verified))verifyPersonal(verified,u.uid,chosen)
-    }catch(e){
-     loginExit={k,raw,id,chosen,player:u.uid}
-     if($('auth248')&&!$('exitLogin248'))$('auth248').insertAdjacentHTML('afterend','<button id="exitLogin248" onclick="Party246.leaveFromLogin()">退出隊伍，稍後結算</button>')
-     throw e
-    }
-   }
+   const id=''
    for(const suffix of ['.bak','.conflict','.before248']){
     const old=parseSlot(localStorage.getItem(k+suffix))
     if(old?.created){
@@ -1521,20 +1508,19 @@ const Party246=(()=>{
     return read('重新載入角色',()=>new Promise(()=>location.reload()))
    }
    sessionStorage.removeItem('syncReload248')
-   uid=u.uid;rid=id;room=verified;roomKey=verified?.key||'';dirty=pending?1:0
+   uid=u.uid;rid='';room=null;roomKey='';dirty=pending?1:0
+   const retired55=retireRooms55(data)
    if(pending){data.base248=rev;data.commit248=local.commit248;delete data.sending21}
-   if(roomKey)data.roomKey248=roomKey
+   if((cleanup55||retired55)&&data.created)touch()
    if(chosen){validateSave(data);noRollback(data,chosen)}
    ready=!rid;lastOK=Date.now();status('')
    if(await loginSlot(1)===false)throw {code:'save/slot-conflict'}
+   if((cleanup55||retired55)&&data.created)await checkpoint(true)
    login33=true;socialPulse33()
    if(active25())void serverOpen23()
-   else if(fieldActive())void fieldOpen(false)
-   if(ended(verified))await leave(false,true)
-   else if(data.pendingSettlement?.length)queueMicrotask(settleExits)
   }finally{joining=false}
  }
- function setting(){return uid?'<section class="shape">Google ・ <span id="user248"></span>'+btn('登出','Party246.logout()','gearline')+btn('安全重連','Party246.retry()','gearline')+(scope===uid&&readSlot(saveKey+'.auto24')?btn('下載最近手機衝突備份','Party246.download24()','gearline'):'')+'<small id="note248"></small></section>':btn('使用 Google 帳號登入','Party246.home()','gearline')}
+ function setting(){return uid?'<section class="shape settings55">Google ・ <span id="user248"></span>'+btn('登出','Party246.logout()','gearline')+btn('安全重連','Party246.retry()','gearline')+(scope===uid&&readSlot(saveKey+'.auto24')?btn('下載最近手機衝突備份','Party246.download24()','gearline'):'')+'<small id="note248"></small></section>':btn('使用 Google 帳號登入','Party246.home()','gearline')}
  function paint(){if(uid&&$('user248'))$('user248').textContent=auth.currentUser.displayName||auth.currentUser.email||'Google';status(msg)}
  function account(){show('<h2>帳號設定</h2>'+setting());paint()}
  async function logout(){
@@ -1564,6 +1550,7 @@ const Party246=(()=>{
   authOK()
   const stamp=dirty,n=rev+1,id=rid,commit=crypto.randomUUID()
   const o={...data,base248:n,dirty248:false,room248:id,commit248:commit}
+  retireRooms55(o)
   for(const k of ['link245','contact242','ledger','trip','pending245','notice188','linkChange248'])delete o[k]
   delete o.sending21
   validateSave(o)
@@ -1761,16 +1748,17 @@ const Party246=(()=>{
   if(op==='add'&&!/^[0-9a-f]{16}$/.test(tag||''))return $('friendNote33').textContent='請輸入 16 碼好友碼。'
   if(op==='remove'&&!confirm('確定移除此好友關係或申請？目前的隊伍與已取得的物品都會保留。'))return
   if(op==='join'||op==='host'){
-   if(bound()||fieldActive()||waitingExit33())return show('請先完成舊隊伍結算。'+menu())
+
    if(active25())return show('請先結算目前戰場，才能加入新隊伍。')
    if($('live25')){stop25?.();stop25=null;$('live25').remove()}
    return serverOpen23({op,tag})
   }
   friendsBusy33=true
+  if(op==='sync')show('<h2>仙友錄</h2>正在同步名單…')
   if(cloudMode&&op==='sync'&&!circle67.list.length){
    try{
     const oldRoster=await inkCloud.aid('roster','',slotNo)
-    if(who!==uid||atGate){friendsBusy33=false;return}
+    if(who!==uid||atGate||!D.open||!D.textContent.includes('正在同步名單')){friendsBusy33=false;return}
     if(Array.isArray(oldRoster?.list))circle67.list=oldRoster.list
    }catch{}
   }
@@ -1795,7 +1783,7 @@ const Party246=(()=>{
  }
  async function serverOpen23(friendAction=null){
   if(!uid||atGate||!data.created||loadingAdventure)return
-  if(bound()||fieldActive()||waitingExit33()||localPartner?.owner===data||duo68||echo86||gearSaving||busy||fault||!ready)
+  if(bound()||localPartner?.owner===data||duo68||echo86||gearSaving||busy||fault||!ready)
    return show('請先完成目前的戰鬥、退出舊隊伍並結算，再加入雲端戰場。')
   const who=uid
   if(D.open)D.close()
@@ -1803,15 +1791,15 @@ const Party246=(()=>{
   if($('live25'))return
   loadingAdventure=true
   try{
-   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=yield54'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
+   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=retire55'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
    const info=await health.json()
    if(!health.ok||info.service!=='wangu-beta'||info.version!==25||info.adventure!==26)throw Error('server')
-   if(uid!==who||atGate||rid||fieldActive())return
+   if(uid!==who||atGate||rid)return
    const root=document.createElement('div')
    root.id='live25'
    root.style.cssText='position:absolute;inset:0;z-index:100;overflow:auto;background:linear-gradient(#101b29,#131117);padding:10px;box-sizing:border-box;pointer-events:auto'
    $('battleB').append(root)
-   stop25=client.connect({root,pulse37,tankMark37,friendAction,oldReceipt:!!data.pendingSettlement?.length,xpStats:(xp,r)=>{r=savedRealm({xp,realmIndex:r});return {...progress63(r,xp),realm:levels[r]+'・第'+(floor73(r,xp)+1)+'層'}},invite33:tag=>callFriends33("invite",tag),petSrc,petLabel29,points10,xpLine32:(xp,realmIndex)=>{
+   stop25=client.connect({root,pulse37,tankMark37,friendAction,xpStats:(xp,r)=>{r=savedRealm({xp,realmIndex:r});return {...progress63(r,xp),realm:levels[r]+'・第'+(floor73(r,xp)+1)+'層'}},invite33:tag=>callFriends33("invite",tag),petSrc,petLabel29,points10,xpLine32:(xp,realmIndex)=>{
      const r=savedRealm({xp,realmIndex})
      return levels[r]+'・第'+(floor73(r,xp)+1)+'層　'+progress63(r,xp).label
     },map47:remember47,scene62:backdrop202,god66,progress:()=>progress63(rank(),data.xp).label,controlFX51,rune51,healPop50,shieldBar50,shieldHit50,bossCue50,fx:cloudFx26,report:idleReport28,rate53:label53,detail53,cast:(card,name)=>banner226(card,name,[],'#ffe292',document.body),
@@ -1832,7 +1820,7 @@ const Party246=(()=>{
     },
     prepare:async()=>{
      authOK()
-     if(uid!==who||atGate||fault||!ready||busy||echo86||gearSaving||rid||active25()||fieldActive()||localPartner?.owner===data||waitingExit33())throw Error('save')
+     if(uid!==who||atGate||fault||!ready||busy||echo86||gearSaving||rid||active25()||localPartner?.owner===data)throw Error('save')
      data.adventure25={session:crypto.randomUUID(),xp:0,stones:0,drops:0,loot:{}}
      if(!save()){delete data.adventure25;throw Error('save')}
      await checkpoint(true)
@@ -1847,27 +1835,9 @@ const Party246=(()=>{
   }catch{ $('live25')?.remove();show('雲端戰場尚未連線，請稍後再試。'+btn('重連','Party246.serverOpen23()'))}
   finally{loadingAdventure=false}
  }
- let field25,loading25
- function fieldActive(){return !!(uid&&!rid&&/^\d{6}$/.test(data.field25?.id))}
- async function fieldOpen(view=true){
-  if(!fieldActive()||active25()||!data.created||atGate)return
-  try{
-   loading25??=import('./party-lab/field25.mjs?v=32')
-   const m=await loading25
-   field25??=m.connect({uid,R,rt,show,dialog:D,portrait:portraitB,
-    allowed:()=>!!uid&&auth.currentUser?.uid===uid&&!rid&&!atGate&&!closing&&ready&&!fault&&data.created,
-    load:()=>data.field25,
-    remember:v=>{data.field25=v;save();urgent()}})
-   if(view)field25.open()
-  }catch(e){loading25=null;if(view)show('戰場暫時無法載入，個人掛機持續中。'+btn('重試','Party246.fieldOpen()'))}
- }
  function menu(){
   if(!uid)return '<p>請先使用 Google 帳號登入，才能建立或加入雲端戰場。</p>'+btn('返回登入','Party246.home()','gearline')
   const note='<p style="overflow-wrap:anywhere" id="note248" role="status"></p>'
-  if(bound())return '<section id="legacy33"><b id="roomStatus248">舊隊伍結算</b><p id="friend33"></p><p>請雙方各自退出並完成結算，再由一人建立雲端戰場，分享 W- 邀請碼給另一人。</p><details><summary>同步與結算明細</summary>'+note+'</details>'+
-   btn('退出舊隊伍並結算','Party246.leave()','gold action gearline')+btn('安全重連','Party246.retry()','gearline')+'</section>'
-  if(fieldActive())return btn('結束舊試戰','Party246.fieldOpen()','gold action gearline')+note
-  if(waitingExit33())return '<p>正在核對舊隊伍收益。完成後可以進入雲端戰場。</p>'+note+btn('重新核對','Party246.recheck33()','gearline')
   return btn(active25()?'返回雲端戰場':'建立或加入雲端戰場','Party246.serverOpen23()','gold action gearline')
  }
  // Visual events only. Never apply damage or rewards from a replay.
@@ -2483,7 +2453,7 @@ const Party246=(()=>{
  // Exit intents are part of the private save. Room membership remains immutable
  // for read access to the ledger. Neither member writes the other's save.
  const ended=r=>!!(r?.closed||r?.exits)
- let inflight='',soloStart=false,settling=false,settleError='',recoveryTimer,backoff=2000
+ let inflight='',soloStart=false,recoveryTimer,backoff=2000
  function startSolo(){
   if(!soloStart||busy||echo86||atGate)return
   soloStart=false;start(false);draw()
@@ -2499,117 +2469,8 @@ const Party246=(()=>{
   for(const n of trail)if(num(passes[n])>num(a.passes74[n]))a.passes74[n]=Math.min(5,passes[n])
   a.highest248=Math.max(a.highest248||0,Math.min(trail.length,num(p.currentStage)),Math.min(trail.length,num(p.highestStage)))
  }
- function detached(a,id,key,dissolve){
-  const {claim248,dispatch248}=a
-  const entry={id,key,claim248,dispatch248,dissolve,cutoff:now(),zone:a.zone,
-   progress:{crowns:a.crowns||[],passes:JSON.stringify(a.passes74||{}),highestStage:a.highest248||0}}
-  const next={...a,pendingSettlement:[...(a.pendingSettlement||[]),entry],room248:'',linkChange248:rev,
-   dirty248:true,base248:rev,lastTickAt:Date.now()}
-  for(const k of ['claim248','dispatch248','roomKey248','sync248'])delete next[k]
-  return next
- }
- // During a room read failure the login screen can still exit from a verified personal save.
- let loginExit
- function leaveFromLogin(){
-  if(!loginExit||!confirm('保留個人存檔與待領紀錄，退出隊伍？'))return
-  const {k,raw,id,chosen,player}=loginExit
-  try{
-   check(auth.currentUser?.uid===player&&localStorage.getItem(k)===raw,'存檔已變更','tab-conflict')
-   const next=detached(chosen,id,chosen.roomKey248||chosen.claim248?.key||'',false)
-   if(raw)localStorage.setItem(k+'.beforeExit',raw)
-   localStorage.setItem(k,JSON.stringify(next))
-   sessionStorage.setItem('cloud248',player);sessionStorage.removeItem('syncReload248');location.reload()
-  }catch(e){status(reason(e,'leave','登入時保存退隊紀錄'))}
- }
- async function leave(dissolve=false,remote=false){
-  if(!bound()||closing||dissolve&&room?.owner!==uid)return false
-  if(!remote&&!confirm(dissolve?'解散房間？雙方各自結算，保留未領收益。':'退出隊伍並恢復單人冒險？未領收益會在連線後自動核對。'))return false
-  if(echo86){setTimeout(()=>leave(dissolve,true),50);return}
-  closing=true
-  try{
-   authOK()
-   const next=detached(data,rid,roomKey,dissolve)
-   if(inflight)next.inflightExit248=inflight
-   if(room?.live?.p){
-    next.passes74={...data.passes74};next.crowns=[...data.crowns]
-    if(data.plots)next.plots=clone(data.plots)
-    try{importProgress(room.live.p,next)}catch{} // Recheck the authoritative ledger during settlement.
-   }
-   const raw=JSON.stringify(next)
-   inkStore.setItem(saveKey,raw);expectedSave=raw
-   Object.assign(data,next)
-   for(const k of ['claim248','dispatch248','roomKey248','sync248'])delete data[k]
-   dirty++
-   session='';rid='';roomKey='';room=null
-   disconnect().catch(()=>{}) // Never await a disconnected presence write.
-   localPartner=null;team[0]=vacant();actorKey=rawSeen=published=wire=''
-   pendingAck=0;advanceRequest=null;prize=null;breaks=[];again=false
-   ready=true;fault=warning='';paused=false;apply.fight=null
-   soloStart=true
-   if($('roomStatus248')){D.close();if(!busy&&current)panel(0)}
-   startSolo()
-   status('已恢復單人冒險，正在核對待領紀錄。')
-   queueMicrotask(settleExits)
-   return true
-  }catch(e){status(reason(e,'leave','保存退隊紀錄'));return false}
-  finally{closing=false}
- }
- // Materialize a read-only terminal ledger. Only append victory rows beyond
- // live.sent. Late arrivals cannot change any already claimed sequence number.
- function terminal(r,entry){
-  const ids=[r.owner,r.guest].filter(Boolean),other=ids.find(id=>id!==uid)
-  const markers=Object.values(r.exits||{})
-  const first=markers.reduce((a,b)=>a.at<=b.at?a:b)
-  const cutoff=Math.max(r.live.at,Math.min(first.at,first.cutoff))
-  const mate=r.exits?.[other],proof=mate?JSON.parse(mate.payload):null
-  const rows=proof?.rows||[]
-  check(Array.isArray(rows)&&rows.every(x=>x.to===uid&&num(x.no)>0),'未送收益格式錯誤','exit-rows')
-  const live=evolve(r.live,{ids,t:cutoff,rows,p:null,final:true,sendOnly:false,
-    joined:r.joined||0,actor:other||uid,sid:'exit',spans:[]})
-  check(!mate||num(live.sent?.[other])===proof.last,'尚缺隊友勝利紀錄','exit-gap')
-  return {live,complete:!other||!!mate,progress:proof?.progress}
- }
- async function reconcileExit(entry){
-  const {id,key}=entry,player=uid
-  const ref=R.ref(rt,'rooms/'+id)
-  const read=async()=>{
-   const r=(await R.get(ref)).val()
-   authOK()
-   verifyRoom(r,id,player,key)
-   return r
-  }
-  let r=await read()
-  const out=entry.dispatch248
-  check(!entry.claim248||entry.claim248.key===r.key,'待領房間不符','exit-cursor')
-  check(!out||out.key===r.key&&num(out.last)>=num(r.live.sent?.[uid]),'待送勝利序號異常','exit-outbox')
-  if(!r.exits?.[uid]){
-   const payload=JSON.stringify({last:out?.last||0,rows:out?.rows||[],progress:entry.progress})
-   const changes={['exits/'+uid]:{at:R.serverTimestamp(),cutoff:Math.round(entry.cutoff),payload}}
-   if(entry.dissolve&&!r.closed&&uid===r.owner)changes.closed=true
-   await R.update(ref,changes)
-   r=await read()
-  }
-  check(r.exits?.[uid],'尚未收到退隊確認','exit-missing')
-  const result=terminal(r,entry)
-  if(active25()||gearSaving||busy||echo86||writing||running||!ready||fault||!data.pendingSettlement?.includes(entry))return
-  authOK()
-  collect(result.live,r,entry,result)
-  await checkpoint()
- }
- async function settleExits(){
-  if(active25()||!uid||!ready||fault||!data.pendingSettlement?.length||settling||writing||busy||echo86||running||navigator.onLine===false)return
-  settling=true;settleError=''
-  try{
-   // A server-verified commit fences stale devices before publishing any outbox.
-   if(dirty!==written)await checkpoint()
-   for(const entry of data.pendingSettlement.slice()){
-    if(fault||!ready)break
-    try{await step('leave / 核對 '+entry.id,()=>reconcileExit(entry))}
-    catch(e){settleError=reason(e,'leave','待領收益')}
-   }
-  }catch(e){settleError=reason(e,'leave','存檔')}
-  finally{settling=false;status(msg)}
- }
+ // No legacy room can be bound or redeemed by this client.
+ async function leave(){return false}
  function recoverSoon(){
   clearTimeout(recoveryTimer)
   if(!uid||!fault||document.hidden||!/(deadline-exceeded|unavailable|network-request-failed|disconnected|permission.denied|offline)/i.test(fault))return
@@ -2617,7 +2478,7 @@ const Party246=(()=>{
   backoff=Math.min(60000,backoff*2)
  }
  async function recover(){
-  if(!fault)return settleExits()
+  if(!fault)return
   if(!uid||closing||writing||running||joining||opening||document.hidden||navigator.onLine===false)return recoverSoon()
   const gen=epoch
   try{
@@ -2634,12 +2495,12 @@ const Party246=(()=>{
     fault='';paused=false;connect()
    }else{
     fault='';ready=true
-    await checkpoint(true);await settleExits()
+    await checkpoint(true)
    }
   }catch(e){fail(e,'recover','安全重連')}
  }
  window.addEventListener('online',recover)
- setInterval(()=>{if(!document.hidden&&!atGate)settleExits()},10000)
+
  let pausing
  async function pause(){
   if(pausing)return pausing
@@ -2678,7 +2539,7 @@ const Party246=(()=>{
   gearPending28:()=>!!(scope&&uid&&ready&&!fault&&!gearBackupFailed&&(!rid||liveReady)&&(writing||running)),
   gearPoint:()=>dirty,undoGear:n=>{dirty=n},
   gearFlush:async()=>{try{await checkpoint(true)}catch(e){fail(e,'gear','永久存檔');throw e}},
-  friendMenu33,recheck33,canEnter32:()=>!!uid&&!atGate&&!bound()&&!fieldActive()&&!waitingExit33(),battleLabel,peerXP32,preview19,fieldOpen,active25,reportReady72:after=>!active25()||($("live25")?.receiptAt72??-1)>=after,serverOpen23,download24,recordFX,refreshGear:()=>{if(bound())pump(false)},afterAction,canTravel,requestNext,markIdle,baseRate,prefix,boot,trial,home,google,account,paint,setting,logout,menu,note:()=>status(msg),connect:retry,retry,leave,leaveFromLogin,leader,bound,blocked,win,lord,urgent,touch,pause,resume,diagnostic,hasPeer:()=>!!peer(),canCache:()=>!scope||!!uid&&(!fault||!rid&&Array.isArray(data.pendingSettlement))}
+  friendMenu33,canEnter32:()=>!!uid&&!atGate&&!bound(),battleLabel,peerXP32,preview19,active25,reportReady72:after=>!active25()||($("live25")?.receiptAt72??-1)>=after,serverOpen23,download24,recordFX,refreshGear:()=>{if(bound())pump(false)},afterAction,canTravel,requestNext,markIdle,baseRate,prefix,boot,trial,home,google,account,paint,setting,logout,menu,note:()=>status(msg),connect:retry,retry,leader,bound,blocked,win,lord,urgent,touch,pause,resume,diagnostic,hasPeer:()=>!!peer(),canCache:()=>!scope||!!uid&&!fault}
 })()
 
 const cloudMode=typeof inkCloud!=='undefined'
@@ -2932,13 +2793,14 @@ function eraseConfirmed(n){
 }
 
 // Keep this release identifier in sync with release.json when publishing.
-const gameRelease={build:194,version:'2.0.54',title:'雲端戰場'}
+const gameRelease={build:195,version:'2.0.55',title:'雲端戰場'}
 let latestRelease=null,checkingRelease=false,lastReleaseCheck=0
 function releaseNotes(){
  const next=latestRelease
  show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
+ '<h3>2.0.55 ・ 萬火歸燼</h3><p>七焰合擊，提升黃品與玄品功法掉率。改善裝備比較、掉落明細、上次過關結算與同行介面。靈獸進化提示只計專屬碎片。</p>'+
  '<h3>2.0.54 ・ 狻猊雷擊</h3><p>角色卡回正。神骨觸發時顯示招名，攻擊者身上出現雷光與實際傷害。</p>'+
  '<h3>2.0.53 ・ 招式新編</h3><p>武器流派與元素分開，杖法轉為棍法。新增 39 招可直接配置，共 303 招。冒險右上角可查看每分鐘收益與入帳明細。</p>'+
  '<h3>2.0.52 ・ 裝備與掛機對帳</h3><p>裝備依境界成長、評分排序並區分品質。雲端同行返回遊戲後先核對收益再顯示本次報告，背包與彈窗不停止收益同步。</p>' +
@@ -5858,7 +5720,7 @@ function upgrades41(){
  const realm=rank()
  routes29.forEach((names,i)=>{
   const l=level29(data,i)
-  if(data.pets?.[i]&&l<2&&realm>=(l?4:2)&&(data.shards29?.[i]||0)+(data.wildShard41||0)>=100)
+  if(data.pets?.[i]&&l<2&&realm>=(l?4:2)&&(data.shards29?.[i]||0)>=100)
    rows.push(['pet',i,names[l],'進化',(l+1)+' → '+(l+2)+' 階'])
  })
  const items=data.items||[]
@@ -5926,16 +5788,21 @@ function rate53(){
  return sampleYield53(meter53,JSON.stringify([saveKey,a?.session,a?.zone??data.zone,r.since47]),r.xp||0,r.stones||0,Date.now())
 }
 function label53(){
- const {x,g}=rate53()
- return x===null?'收益／分\n取樣中':'經驗 '+x.toFixed(1)+'/分\n靈石 '+g.toFixed(1)+'/分'
+ if(meter53.view&&typeof D!=='undefined'&&D.open&&D.querySelector('#rates55'))return meter53.view.text
+ const shot=rate53(),{x,g}=shot
+ const text=x===null?'收益／分\n取樣中':'經驗 '+x.toFixed(1)+'/分\n靈石 '+g.toFixed(1)+'/分'
+ meter53.view={...shot,text,key:meter53.key,start:meter53.start}
+ return text
 }
 function detail53(){
- const r=idleLog28(),a=data.adventure25,{seconds,x,g}=rate53()
+ const r=idleLog28(),a=data.adventure25
+ const last=meter53.view,now=rate53()
+ const {seconds,x,g}=last?.key===meter53.key&&last?.start===meter53.start?last:now
  const pair=(x,g)=>'經驗 '+Number(x||0).toLocaleString('zh-TW')+' ・ 靈石 '+Number(g||0).toLocaleString('zh-TW')
  const row=(k,v)=>'<h3>'+k+'</h3><div>'+v+'</div>'
  const stamp=t=>new Date(t).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})
  const off=r.away53,p=pending53?.session===a?.session?pending53:null
- show('<h2>收益明細</h2><div class="idle28">'+
+ show('<h2>收益明細</h2><div class="idle28" id="rates55">'+
  row('近 '+Math.floor(seconds)+' 秒 · 每分鐘',x===null?'取樣中，滿 10 秒開始顯示':pair(+x.toFixed(1),+g.toFixed(1)))+
  row('每小時估計',x===null?'取樣中':pair(Math.round(60*x),Math.round(60*g)))+
  row(a?'本次同行累計 · 戰場收據':'單人累計 · 自報告起算',a?pair(a.xp,a.stones):pair(r.xp,r.stones))+
@@ -5985,7 +5852,7 @@ function toggleDrops33(open=$('dropPanel33').hidden){
  const box=$('dropPanel33')
  box.hidden=!open
  $('drops33').setAttribute('aria-expanded',String(open))
- if(open){paintDrops33();$('dropRows33').scrollTop=0}
+ if(open){$('live25')?.querySelector('.team33')?.remove();paintDrops33();$('dropRows33').scrollTop=0}
 }
 function treasure28(label,n=1){
  if(!Number.isSafeInteger(n)||n<=0||!label)return
@@ -9110,8 +8977,8 @@ function evolution40(i,l,n){
  const use=Math.max(0,100-n),wild=data.wildShard41||0
  if(use>wild)needs.push('尚缺 '+(use-wild)+' 片')
  if(rank()<realm)needs.push('需達'+label+'境')
- const title='進化為'+routes29[i][l+1]+'（專屬 '+(100-use)+' ＋ 萬用 '+use+'）'
- return '<div class="shape">進化加成 '+[0,20][l]+'% → '+[20,45][l+1]+'% ・ '+label+'境<br>'+titles29[i][l]+' → '+titles29[i][l+1]+'<br>'+effects29[i][l+1]+'</div>'+
+ const title='進化至第'+(l+2)+'階'+'（專屬 '+(100-use)+' ＋ 萬用 '+use+'）'
+ return '<div class="shape">目前進化加成 '+[0,35,70][l]+'% ・ 下一階需達'+label+'境</div>'+
  (needs.length?'<p style="color:#ff9287">'+needs.join(' ・ ')+'</p><button disabled style="opacity:.65;filter:grayscale(1)">'+title+'</button>':btn(title,'upgradePet29('+i+')','gold'))
 }
 function upgradePet29(i){
@@ -9137,7 +9004,7 @@ function beastSummary29(i){
 }
 function petDetail(id){
  const l=level29(data,id),r=routes29[id],own=data.pets[id],n=data.shards29[id]||0
- const steps=r.map((name,j)=>'<div class="step29 '+(own&&j===l?'active29':'')+'"><img src="'+petSrc(id,j)+'"><div><b style="color:'+huePet29[j]+'">'+name+' · '+titles29[id][j]+'</b><br>'+effects29[id][j]+'</div></div>').join('')
+ const steps=r.map((name,j)=>j!==(own?l:0)?'':'<div class="step29 '+(own&&j===l?'active29':'')+'"><img src="'+petSrc(id,j)+'"><div><b style="color:'+huePet29[j]+'">'+name+' · '+titles29[id][j]+'</b><br>'+effects29[id][j]+'</div></div>').join('')
  show(btn('‹ 靈獸圖鑑','petBook()')+'<h2>'+petName(id)+'</h2><p>'+summonSource(id)+'</p>'+(own?beastSummary29(id):'')+steps+'<p>普攻'+(dao42(119)?'兩':'三')+'次後施招，與主人共用靈力。'+(own?petStudyText(id):'')+'</p>'+(own?'<p>萬用 '+(data.wildShard41||0)+' 片 ・ 專屬碎片 '+n+(l===2?' · 已滿階':' / 100')+'</p>'+evolution40(id,l,n)+(can57(id)?petSlots(id):'主修或輔修對應功法後可出戰'):'尚未取得'))
 }
 function value29(x,key,now=clock89.ms){const b=x?.buff29?.[key];return b?.end>now?b.v:0}
@@ -10271,7 +10138,7 @@ function pool187(grade,fresh=false){
 }
 // One mutually exclusive draw per won encounter, in basis points.
 const skyPool33=[82,137,141,145,149,153,157,161]
-const rates33={normal:[300,30,0,0],elite:[500,100,5,0],elder:[1000,500,30,0],stage:[1500,1000,100,0],king:[1500,1200,200,0],lord:[4500,3500,1900,100]}
+const rates33={normal:[500,100,0,0],elite:[800,250,5,0],elder:[1400,800,30,0],stage:[2000,1400,100,0],king:[2000,1600,200,0],lord:[4500,3500,1900,100]}
 function manualGrade33(kind,r){
  let n=Math.floor(r*10000)
  return rates33[kind].findIndex(weight=>(n-=weight)<0)
@@ -16072,8 +15939,8 @@ function partnerMenu(){
 }
 </script><script>
 function switch49(){
- data.gender188=data.gender188==='女'?'男':'女'
- save();panel(1,true)
+ const sex=data.gender188==='女'?'女':'男',clan=clans188[legacy188[data.race]??0]
+ show('<h2>切換立繪</h2><div class="look55">'+portraitB(data,true)+'</div><p>'+clan+' ・ '+sex+' ・ 原初立繪（使用中）</p><small>目前僅有這一款同族同性別立繪。</small>')
 }
 function gearG(a){return symbol223(a)}
 function basicModeG(){
@@ -18177,17 +18044,47 @@ function weapon226(host,school,src,target,c,hue,rain=false,lead=true){
  return weapon.motion28
 }
 function element41(school){return school==='雷系'?'雷':school==='火系'?'火':''}
+// All flame streams converge on the same contact frame used by damage numbers.
+function inferno55(host,src,target,major,secondary){
+ const [u,v]=point226(src),[x,y]=point226(target),ms=contact28.skill
+ const dx=u-x,dy=v-y,len=Math.hypot(dx,dy)||1
+ const spread=major?(secondary?1:3):secondary?0:1
+ const size=major?(secondary?85:125):92
+ function flame(width){
+  const node=document.createElement('div')
+  node.style.cssText='width:'+width+'px;height:'+width*.45+'px;filter:drop-shadow(0 0 5px #ff4000)'
+  node.innerHTML='<svg width="100%" height="100%" viewBox="0 0 120 54"><path fill="#ed3210" d="M4 27Q14 0 55 13L41 4Q86 19 118 2L86 25L108 24Q78 46 49 40L63 50Q9 50 4 27"/><path fill="#ff9d13" d="M6 27Q19 7 50 21L76 18L57 27L92 26Q55 39 32 34L38 40Q14 40 6 27"/><path fill="#fff5af" d="M6 27Q15 16 35 26L59 25Q17 40 6 27"/></svg>'
+  return node
+ }
+ let motion
+ for(let j=-spread;j<=spread;j++){
+  const arc=j*(major?32:41),w=size*(j?.72:1)
+  const frames=[0,.24,.48,.73,.9,1].map(t=>{
+   const p=t*t,bend=Math.sin(Math.PI*p)*arc
+   const angle=Math.atan2(dy+dx/len*Math.PI*arc*Math.cos(Math.PI*p),dx-dy/len*Math.PI*arc*Math.cos(Math.PI*p))
+   const scale=.1+.9*Math.sin(t*1.57),shift=w*.36*scale
+   return {...pose226(dx*(1-p)+dy/len*bend+shift*Math.cos(angle),dy*(1-p)-dx/len*bend+shift*Math.sin(angle),scale,angle*180/Math.PI,t?1:0),offset:t}
+  })
+  const shot=layer226(host,'element41',x,y,'#ff721b',frames,ms,0,flame(w))
+  shot.motion28?.effect?.updateTiming?.({easing:'linear'})
+  shot.motion28?.addEventListener('finish',()=>shot.remove(),{once:true})
+  if(!j)motion=shot.motion28
+ }
+ const radius=major&&!secondary?2.6:1.5
+ layer226(host,'ring226',x,y,'#ffb32e',[pose226(0,0,.1,0,0),pose226(0,0,.65),pose226(0,0,radius,0,0)],440,ms)
+ const n=major&&!secondary?7:3
+ for(let j=0;j<n;j++){
+  const a=(j-(n-1)/2)*.38,h=size*(j%2?.79:1),r=90+a*180/Math.PI
+  layer226(host,'element41',x,y,'#ff6114',[pose226(0,0,.04,r,0),pose226(h*.42*Math.sin(a),-h*.42*Math.cos(a),1,r,.98),pose226(h*Math.sin(a),-h*Math.cos(a),.24,r+12,0)],480+45*(j%3),ms,flame(h))
+ }
+ return motion
+}
 function castElement41(host,el,src,target,c,seed){
  const [x,y]=point226(target),[u,v]=point226(src),ms=contact28.skill
- const fire=el==='火',node=document.createElement('div')
+ if(el==='火')return inferno55(host,src,target,false,false)
+ const node=document.createElement('div')
  let frames
- if(fire){
-  const dx=u-x,dy=v-y,angle=Math.atan2(dy,dx)*180/Math.PI
-  node.style.cssText='width:86px;height:38px;filter:drop-shadow(0 0 7px #ff4d00)'
-  node.innerHTML='<svg viewBox="0 0 86 38" width="86" height="38"><path fill="#ff4816" d="M85 3Q64 19 53 12L69 7Q40 9 30 4C-3 -7 -7 41 30 35L69 33L52 28Q76 25 85 3"/><path fill="#ffb419" d="M61 16Q37 23 25 9C-2 0 0 38 28 30L47 27L32 24Z"/><ellipse cx="16" cy="19" rx="11" ry="9" fill="#fffbd5"/></svg>'
-  const frame=(a,b,k,o,t)=>({...pose226(a+27*k*Math.cos(angle*Math.PI/180),b+27*k*Math.sin(angle*Math.PI/180),k,angle,o),offset:t})
-  frames=[frame(dx,dy,.05,0,0),frame(dx,dy,.42,1,.35),frame(dx*.53,dy*.53-32,.8,1,.7),frame(0,0,1,1,1)]
- }else{
+ {
   const height=Math.max(90,Math.min(280,y+10))
   let path='M60 0'
   for(let j=1;j<10;j++)path+=' L'+(60+(j%2?1:-1)*(6+(seed+j*13)%18))+' '+j*20
@@ -18203,7 +18100,7 @@ function castElement41(host,el,src,target,c,seed){
  layer226(host,'ring226',x,y,c,[pose226(0,0,.08,0,0),pose226(0,0,.65),pose226(0,0,1.7,0,0)],370,ms)
  for(let j=0;j<5;j++){
   const a=seed+j*1.257
-  layer226(host,'dot226',x,y,j%2?c:fire?'#ffda64':'#e6f6ff',[pose226(0,0,.3,0,0),pose226(6*Math.cos(a),6*Math.sin(a),1),pose226(38*Math.cos(a),36*Math.sin(a)-(fire?24:0),.3,0,0)],380+j*33,ms)
+  layer226(host,'dot226',x,y,j%2?c:'#e6f6ff',[pose226(0,0,.3,0,0),pose226(6*Math.cos(a),6*Math.sin(a),1),pose226(38*Math.cos(a),36*Math.sin(a),.3,0,0)],380+j*33,ms)
  }
  return shot.motion28
 }
@@ -18523,8 +18420,8 @@ function cast226(i,src,targets,label,k,host=document.body,override='',flight=nul
  const kind=style65(i,legacyFx72(i)||school),accent=art66(i,element)
  const hits=targets.length?targets:[src]
  // Limit graphical repeats only. Damage and floating numbers still use every cell.
- hits.slice(0,fx72?2:4).forEach((el,j)=>{
-  const motion=school==="棍法"?weapon226(host,school,src,el,c,hue,false,j===0):school==="純術法"?castElement41(host,element,src,el,c,i+j):kind?play65(host,kind,src,el,j===0,hits.length>1,c,i):fx72?castElement41(host,element,src,el,c,i+j):weapon226(host,school,src,el,c,hue,scope==='全體',j===0)
+ hits.slice(0,i===139?3:fx72?2:4).forEach((el,j)=>{
+  const motion=element==="火"&&(school==="純術法"||i===139)?inferno55(host,src,el,i===139,j>0):school==="棍法"?weapon226(host,school,src,el,c,hue,false,j===0):school==="純術法"?castElement41(host,element,src,el,c,i+j):kind?play65(host,kind,src,el,j===0,hits.length>1,c,i):fx72?castElement41(host,element,src,el,c,i+j):weapon226(host,school,src,el,c,hue,scope==='全體',j===0)
   if(accent){
    if(j<3)flash66(host,el,accent,contact28.skill,-1,j>0)
   }else if((!kind||kind.startsWith('琴'))&&j<3)impact64(host,el,element,c,hits.length>1)
@@ -18680,7 +18577,7 @@ function offset224(j){
 function stage224(){
  return '<div id="stage224" aria-label="高階功法預覽">'+cycle224.map((id,j)=>{
  const b=library[id],p=offset224(j)
- return `<button type="button" data-pos="${p}" ${Math.abs(p)>1?'disabled':''} aria-label="${b.name}" onclick="select224(${j})" style="--halo:${b.grade===3?'#ff7934':'#ffcd51'}">${manualCover(id,'cover224')}<span>${b.name}</span></button>`
+ return `<button type="button" data-pos="${p}" ${Math.abs(p)>1?'disabled':''} aria-label="${b.name}" onclick="previewBook55(${id})" style="--halo:${b.grade===3?'#ff7934':'#ffcd51'}">${manualCover(id,'cover224')}<span>${b.name}</span></button>`
  }).join('')+'</div><div class="label224">藏經秘攤</div>'
 }
 function schedule224(){
@@ -18690,20 +18587,16 @@ function schedule224(){
   if(!D.open&&!document.hidden&&!atGate&&current===5)select224((center224+1)%cycle224.length)
  },3500)
 }
+function previewBook55(id){
+ const b=library[id]
+ if(!b||!cycle224.includes(id))return
+ const i=b.skill,r=rules73[i],m=skills[i]
+ show(`<div id="preview224">${manualCover(id,'cover224')}<h2>${b.name}</h2><p>${grades221[b.grade]}品 ・ ${b.branch}</p><h3>${m[0]}</h3><p>${m[2]}</p><p>基礎消耗 ${r?.cost??m[1]} 靈力</p><small>僅供預覽，不消耗靈石。</small></div>`)
+}
 function select224(j){
  if(current!==5||D.open||Math.abs(offset224(j))>1)return
  const stage=$('stage224')
  if(!stage)return
- if(j===center224){
-  const b=library[cycle224[j]],i=b.skill,power=i===11?175:b.power
-  const type=spread122(i),scale=type==='single'?100:type==='all'?52:72
-  show(`<div id="preview224">${manualCover(b.id,'cover224')}<h2>${b.name}</h2><p>${grades221[b.grade]}品 ・ ${b.branch} ・ ${moveElement(i)}系</p>
-  <b>${skills[i][0]}</b><p>基礎威力 ${power}　·　${type==='all'?'全體':type==='partial'?'範圍':'單體'}</p>
-  <p>基礎傷害倍率 ${scale}%<br>（攻擊 ＋ ${power+(type==='single'?0:46)}）× ${scale}%</p>
-  <div class="box"><b>第 10 重・圓滿</b><p>功法重數加成 +90%</p>另計招式重數、境界與修習加成</div>
-  <small>未計入體魄、暴擊、目標防禦等戰鬥修正。</small></div>`)
-  return
- }
  center224=j
  stage.querySelectorAll('button').forEach((el,k)=>{
   const p=offset224(k);el.dataset.pos=p;el.disabled=Math.abs(p)>1
@@ -18724,7 +18617,7 @@ function tile223(a,i){
  let score='—',up=false
  try{
   score=score66(a)
-  if(active)up=improves46(a,slot,active)
+  if(active&&score>score66(active))up=assessGear55(a,slot,active)?.safe
  }catch(error){
   console.warn('背包略過單件裝備評分或推薦',error)
  }
@@ -18924,7 +18817,7 @@ function saleBest34(pool){
  }
  return best
 }
-function bulk20(include=false,safe=true){
+function bulk20(include=false,safe=true,compareWorn=false){
  const index=inventoryIndex20(),held=new Map(),normal=[],old=[]
  for(const a of data.items){
   const why=reason20(a,index)
@@ -18934,6 +18827,12 @@ function bulk20(include=false,safe=true){
  }
  const pool=include?normal.concat(old):normal
  const best=safe?saleBest34(pool):new Set()
+ if(safe&&compareWorn){
+  for(const a of best){
+   const i=gearType(a),slots=i===5?[5,6]:[i]
+   if(slots.every(k=>{const x=worn(k);return x&&fitsSlot(a,k)&&score66(a)<score66(x)&&value10(a,k)<=value10(x,k)}))best.delete(a)
+  }
+ }
  const rows=pool.filter(a=>!best.has(a))
  saleBatch=rows
  review20={rows,old:new Set(include?old:[]),snapshot:rows.map(a=>[a.id,a.q,a.name])}
@@ -18944,11 +18843,11 @@ function bulk20(include=false,safe=true){
  }).join('')
  const info=Array.from(held,([k,n])=>k+' '+n+' 件').join('、')
  show('<h2>一鍵出售・全背包</h2>'+
-  (safe?'<p>已保留各部位、各武器流派最高分，法寶保留前兩名。同分一併保留。</p><details><summary>保留清單・'+best.size+' 件</summary>'+[...best].map(a=>plain73(a.name)+' ・ '+score66(a)+' 分').join('<br>')+'</details>':red66('已關閉最高分保護，清單可能包含最佳裝備。'))+
+  (safe?btn(compareWorn?'恢復各流派最高分保護':'加售低於現裝的流派保留品','bulk20('+include+',true,'+(!compareWorn)+')','gearline')+'<p>'+(compareWorn?'已納入評分較低且主屬性不高於現裝的保留品，包含其他武器流派。請核對下方清單。':'預設保留可售裝備中各部位、各武器流派最高分，法寶保留前兩名。同分一併保留。')+'</p><details><summary>保留清單・'+best.size+' 件</summary>'+[...best].map(a=>plain73(a.name)+' ・ '+score66(a)+' 分 ・ '+(gearType(a)===0?(a.weaponSchool||'武器')+'最高分':gearType(a)===5?'法寶前二':'部位最高分')).join('<br>')+'</details>':red66('已關閉最高分保護，清單可能包含最佳裝備。'))+
   btn(safe?'本次取消最高分保護':'恢復最高分保護','bulk20('+include+','+(!safe)+')','gearline')+
   (old.length?'<p>已核對舊裝 '+old.length+' 件 ・ '+(include?'已納入':'尚未納入')+'</p>'+btn(include?'排除舊裝':'納入已核對舊裝 '+old.length+' 件','bulk20('+(!include)+','+safe+')','gearline'):'')+
   (details||'<p>目前可售 0 件</p>')+
-  (info?'<p>保留 ・ '+info+'</p>':'')+
+  (info?'<details><summary>其他保留原因 ・ '+info+'</summary>'+data.items.map(a=>{const why=reason20(a,index);return held.has(why)?plain73(a.name)+' ・ '+why+'<br>':''}).join('')+'</details>':'')+
   (rows.length?'<p>含所有部位及法寶，點品質查看清單。出售後無法復原。</p>'+btn('確認出售 '+rows.length+' 件・＋'+saleTotal(rows)+' 靈石','finishSale(1)','gold action'):'')+
   btn('取消出售','saleBatch=null;review20=null;pop.close()','gearline')+btn('查看出售保護設定','sellMenu()','gearline'))
 }
@@ -19283,7 +19182,7 @@ function more(){
  <select aria-label="選擇已解鎖領地" onchange="travel221(+this.value)">${trail.filter(a=>routeOpen(a)||a===z).map(a=>{const t=boss201(a);return '<option value="'+a+'" '+(a===z?'selected':'')+'>'+t.world+'・'+t.territory+'・'+levels[tier(a)]+'</option>'}).join('')}</select>
  ${btn('查看／征討領地王 ›','panel(4)')}
  <div class="pair221">${arrow(-1)}${arrow(1)}</div></div>
- <style>#path221 .mapBtn47{width:100%;margin:8px 0 0;border:1px solid #d0a358;color:#ffde96;background:linear-gradient(105deg,#292516,#172535);padding:11px 4px;letter-spacing:1px}</style>${mapButton47()}<div style="display:flex;gap:6px;margin:7px 0">${btn("仙友錄・組隊"+pending67(),"circleMenu67()","action")}${btn("掛機報告","idleReport28()")}</div>
+ <style>#path221 .mapBtn47{width:100%;margin:8px 0 0;border:1px solid #d0a358;color:#ffde96;background:linear-gradient(105deg,#292516,#172535);padding:11px 4px;letter-spacing:1px}</style>${mapButton47()}<div style="display:flex;gap:6px;margin:7px 0">${btn("仙友錄・組隊"+pending67(),"Party246.friendMenu33()","action")}${btn("掛機報告","idleReport28()")}</div>
  <div class="stall221">${stage224()}
  <details><summary>尋道機率與升重規則</summary>完整功法　天 0.5%・地 3%・玄 10%・黃 16.5%<br>指定殘頁 ×1　天 5%・地 30%・玄 15%・黃 20%<br>完整天品重置雙保底，完整地品重置小保底。殘頁不重置。升重提高威力，實際倍率見功法詳情。重複功法轉為目前品階的專屬殘頁 ×1。集滿 50 張可手動升一重，不足可用同品萬能殘頁補齊。黃、玄、地品十重可用殘頁升品。天品十重後，同書重複掉落轉為原始品階的萬能殘頁 ×1。熟練度靠修習累積，與重數分開計算。完整書按原品階抽取，升品後也可抽到新品階的同書殘頁。</details>
  ${[['地品小保底','完整地品以上',s.minor,10],['天品大保底','完整天品',s.major,50]].map(([a,b,x,y])=>`<div class="bar221"><b>${a}</b>　${b}<strong>${x} / ${y}</strong>${meter221(x,y)}</div>`).join('')}
@@ -19533,8 +19432,8 @@ function findGear(i){
  const a=worn(i),unit=[1,3,4,5,6].includes(i)?'%':'',label=gearLabels188[i]
  const options=data.items.map((x,k)=>({x,k})).filter(({x})=>fitsSlot(x,i)&&!equipped(x)).sort((a,b)=>compare63(a.x,b.x))
  const rows=options.map(({x,k})=>{
- const diff=+(value10(x,i)-value10(a,i)).toFixed(2)
- return '<div class="swapRow" style="border-color:'+tint223(x)+'!important">'+btn('<b>'+qualityName71(x)+weaponNote110(x)+'</b><br><small>'+gearName77(x)+' '+xpText94(x)+'・評分 '+score66(x)+'　'+label+' ＋'+value10(x,i)+unit+(a?'　差值 '+(diff>0?'+':'')+diff+unit:'')+'</small><br><b style="color:#ffda84;pointer-events:none">查看明細 ›</b>','heroInspect('+k+')')+(gearTier77(x)>rank()?'<button disabled>需達'+gearName77(x)+'</button>':btn(a?'換上':'穿戴','heroEquip('+k+')','gold'))+'</div>'
+ const diff=+(value10(x,i)-value10(a,i)).toFixed(3),sd=score66(x)-score66(a),review=a?assessGear55(x,i,a):null
+ return '<div class="swapRow" style="border-color:'+tint223(x)+'!important">'+btn('<b>'+qualityName71(x)+weaponNote110(x)+'</b><br><small>'+gearName77(x)+' '+xpText94(x)+'・評分 '+score66(x)+'　'+label+' ＋'+value10(x,i)+unit+(a?'<br>評分差 '+(sd>0?'+':'')+sd+' ・ '+label+' '+(diff>0?'+':'')+diff+(unit?' 個百分點':'')+'<br>'+(review?.note||'暫不可比較'):'')+'</small><br><b style="color:#ffda84;pointer-events:none">查看明細 ›</b>','heroInspect('+k+')')+(gearTier77(x)>rank()?'<button disabled>需達'+gearName77(x)+'</button>':btn(a?'換上':'穿戴','heroEquip('+k+')','gold'))+'</div>'
  }).join('')
  show('<h2>更換'+slotTitle(i)+'</h2>'+(a?'<div class="swapRow" style="border-color:'+tint223(a)+'!important">'+btn('現裝・'+qualityName71(a)+weaponNote110(a)+'<br><small>'+gearName77(a)+' '+xpText94(a)+'・評分 '+score66(a)+'　'+label+' ＋'+value10(a,i)+unit+'</small><br><b style="color:#ffda84;pointer-events:none">查看明細 ›</b>','heroInspect('+data.items.indexOf(a)+')')+btn('卸下','heroEquip(-1)')+'</div>':'<p>尚未穿戴</p>')+'<h3>背包可選・'+options.length+' 件</h3>'+(rows||'<p>背包暫無可替換的'+types[i]+'。</p>'))
 }
@@ -19783,35 +19682,54 @@ function drawXP63(){
 
 }
 function compare63(a,b){return score66(b)-score66(a)||scaled30(b,0)-scaled30(a,0)||grade(b)-grade(a)}
-function improves46(a,i,old=worn(i)){
- if(!old)return true
- if(score66(a)<=score66(old)||gearTier77(a)>rank()||!fitsSlot(a,i)||a.pendingRune||a.repairPending)return false
- const saved=data.worn,base=values30(),xp=mod('xp79')
+function assessGear55(a,i,old=worn(i)){
+ if(!a||!fitsSlot(a,i)||gearTier77(a)>rank()||a.pendingRune||a.repairPending||equipped(a))return null
+ if(!old)return {safe:true,net:0,note:'空欄可穿戴',offer:true}
+ const score=score66(a)-score66(old),main=value10(a,i)-value10(old,i)
+ const saved=data.worn,base=values30(),xp=mod('xp79'),path=path44(id49())
+ let net=0,gain=false,loss=[]
  try{
   data.worn={...saved,[i]:a.id}
-  if(mod('xp79')<xp)return false
-  const after=values30()
-  let gain=false
+  const after=values30(),newXP=mod('xp79')
+  if(after.length!==base.length||!Number.isFinite(newXP-xp))return null
   for(const [k,[key,n,unit,lower]] of base.entries()){
-   if(after[k]?.[0]!==key||!Number.isFinite(n)||!Number.isFinite(after[k][1]))return false
-   const delta=(Number(after[k][1].toFixed(2))-Number(n.toFixed(2)))*(lower?-1:1)
-   if(!Number.isFinite(delta)||delta<0)return false
-   if(delta>0)gain=true
+   if(after[k]?.[0]!==key||!Number.isFinite(n)||!Number.isFinite(after[k][1]))return null
+   const delta=(+after[k][1].toFixed(2)- +n.toFixed(2))*(lower?-1:1)
+   if(!delta)continue
+   if(delta<0)loss.push(key)
+   else gain=true
+   let w=1
+   if(key==='靈力上限'&&path.noGuard||key==='氣血上限'&&path.hpHit||key==='DEF 物防'&&path.guard||key==='暴擊'&&path.sword||key==='閃避'&&path.agi||key.includes('治療')&&path.heal||key.endsWith('系增傷')&&path[key.slice(0,-3)])w=2
+   if(key==='直擊格擋'&&path.noGuard)w=0
+   if(key.endsWith('抗性')&&key!=='物理抗性'&&key!=='毒素抗性')w=.15
+   net+=w*delta/Math.max(Math.abs(n),unit==='%'?25:lower?1:100)
   }
-  return gain
+  if(newXP<xp)loss.push('戰鬥經驗')
  }finally{data.worn=saved}
+ const special=old.q==='傳說'||old.setId!=null||old.skill||old.proc!=null||special78(old)
+ const safe=score>0&&main>=0&&gain&&!loss.length&&!special
+ const note=[net>.00001?'面板估算提升':net<-.00001?'面板估算下降':'面板估算持平',loss.length?'下降：'+loss.slice(0,3).join('、')+(loss.length>3?'等':''):'',special?'請確認現裝特殊效果或套裝':''].filter(Boolean).join('・')
+ return {safe,net,note,offer:safe||score>0&&(main>0||net>.00001)}
 }
+function improves46(a,i,old=worn(i)){return !!assessGear55(a,i,old)?.offer}
 function better63(only){
- const level=rank()
- const pool=data.items.filter(a=>a.instanceId&&!a.repairPending&&(gearTier77(a)<=level)&&(!only||a===only)&&!equipped(a)&&!a.pendingRune).sort(compare63)
+ const pool=data.items.filter(a=>a.instanceId&&(!only||a===only)&&!equipped(a)).sort(compare63)
  const rows=[]
  for(const i of [0,1,2,3,4,...[5,6].sort((a,b)=>score66(worn(a))-score66(worn(b)))]){
- const old=worn(i)
- const other=i>=5?(rows.find(row=>row.i===11-i)?.a||worn(11-i)):null
- const j=pool.findIndex(a=>fitsSlot(a,i)&&!duplicateRelic33(a,other)&&improves46(a,i,old))
- if(j<0)continue
- const a=pool.splice(j,1)[0]
- rows.push({i,a,old,id:a.instanceId,oldId:old?.id})
+  const old=worn(i),other=i>=5?(rows.find(row=>row.i===11-i)?.a||worn(11-i)):null
+  const options=[]
+  for(const a of pool){
+   if(!fitsSlot(a,i)||duplicateRelic33(a,other)||old&&score66(a)<=score66(old))continue
+   const r=assessGear55(a,i,old)
+   if(r?.offer)options.push({i,a,old,id:a.instanceId,oldId:old?.id,...r})
+  }
+  options.sort((a,b)=>Number(b.safe)-Number(a.safe)||b.net-a.net)
+  const best=options[0]
+  if(best){pool.splice(pool.indexOf(best.a),1);rows.push(best)}
+  if(i<5&&best){
+   const alt=old&&options.filter(x=>!x.safe&&value10(x.a,i)>value10(old,i)).sort((x,y)=>compare63(x.a,y.a))[0]
+   if(alt&&alt!==best)rows.push(alt)
+  }
  }
  return rows
 }
@@ -19845,20 +19763,21 @@ function open63(only){
   row.xpBefore=mod('xp79')
   try{data.worn={...saved,[row.i]:row.a.id};row.xpAfter=mod('xp79')}finally{data.worn=saved}
  }
- if(!plan63.length)return show('<h2>裝備比較</h2>目前沒有可直接提升的裝備。有升有降或僅改變詞綴的裝備可在背包手動比較。')
+ if(!plan63.length)return show('<h2>裝備比較</h2>目前沒有符合推薦條件的裝備。可點選各部位查看評分差、主屬性與面板增減。')
  const line=(x,i)=>x?qualityName71(x)+'〔'+score66(x)+' 分〕 ＋'+value10(x,i)+gearUnit10(i):'未裝備'
  const traits=x=>{
  if(!x)return ''
  const art=x.q==='傳說'&&relicArts.find(a=>a.name===legendName(x))
  return sealNote(x)+(art?'<p>專屬招式・'+art.move+'</p>':'')+setText(x.setId)+echoText(x)+imprint(x)+runes(x)
  }
- show('<h2>'+(only?'發現更好的裝備':'一鍵穿裝')+'</h2><small>推薦時逐件確認面板有提升且無下降，空欄可直接穿戴。評分不含強化，數值已計入換裝後的欄位加成。依主屬性、天生效果、詞綴及特殊效果估分，不代表實戰傷害。請確認套裝、流派與綁定招式，主屬性或戰鬥經驗加成下降時預設不勾選。</small>'+
- plan63.map(({i,a,old,xpBefore,xpAfter},j)=>'<div class="fit63"><label><input type="checkbox" '+(xpAfter>=xpBefore&&value10(a,i)>=value10(old,i)?'checked':'')+' id="use63_'+j+'"> '+slotTitle(i)+'　'+gearLabels188[i]+(value10(a,i)>value10(old,i)?' ＋':' ')+ +(value10(a,i)-value10(old,i)).toFixed(2)+gearUnit10(i)+'<small>'+line(old,i)+'</small><b>→ '+line(a,i)+'</b>'+(xpAfter<xpBefore?red66('戰鬥經驗加成 '+xpBefore+'% → '+xpAfter+'%（預設保留現裝）'):'')+'</label><details><summary>查看單件換裝增減</summary>'+swapSheet30(a,i)+'</details><details><summary>比較特殊效果</summary>現裝'+(traits(old)||'・無')+'<hr>新裝'+(traits(a)||'・無')+'</details></div>').join('')+btn('取消換裝','pop.close()','gearline')+btn(only?'立即穿上':'一鍵穿上勾選裝備','apply63()','gold action gearline'))
+ show('<h2>'+(only?'新裝備比較':'一鍵穿裝')+'</h2><small>各部位優先列出穩定提升，另列可比較的取捨。同部位只能選一件。面板依體魄加權估算，未計入條件觸發效果。換下傳說或有能力下降時請手動勾選。</small>'+
+ plan63.map(({i,a,old,xpBefore,xpAfter,safe,note},j)=>'<div class="fit63"><label><input type="checkbox" '+(safe?'checked':'')+' id="use63_'+j+'" onchange="if(this.checked)plan63.forEach((r,k)=>{if(r.i==='+i+'&&k!=='+j+')document.getElementById(\'use63_\'+k).checked=false})"> '+(safe?'推薦・':'手動比較・')+slotTitle(i)+'　'+gearLabels188[i]+(value10(a,i)>value10(old,i)?' ＋':' ')+ +(value10(a,i)-value10(old,i)).toFixed(2)+gearUnit10(i)+'<small>'+line(old,i)+'</small><b>→ '+line(a,i)+'</b><small>'+note+'</small>'+(xpAfter<xpBefore?red66('戰鬥經驗加成 '+xpBefore+'% → '+xpAfter+'%（預設保留現裝）'):'')+'</label><details><summary>查看單件換裝增減</summary>'+swapSheet30(a,i)+'</details><details><summary>比較特殊效果</summary>現裝'+(traits(old)||'・無')+'<hr>新裝'+(traits(a)||'・無')+'</details></div>').join('')+btn('取消換裝','pop.close()','gearline')+btn(only?'立即穿上':'一鍵穿上勾選裝備','apply63()','gold action gearline'))
 }
 function apply63(){
  if(!D.open)return
  if(busy||gearSaving||echo86)return show('正在同步，未換裝。請稍後重新比較。')
  const chosen=plan63.filter((_,j)=>$('use63_'+j)?.checked)
+ if(new Set(chosen.map(r=>r.i)).size!==chosen.length)return open63()
  if(!chosen.length){
   if(!$('empty34'))D.querySelector('.popBody').insertAdjacentHTML('afterbegin','<p role="status" id="empty34">尚未勾選任何裝備，已保留現裝。</p>')
   $('empty34').scrollIntoView({block:'nearest'});return
@@ -20010,6 +19929,7 @@ body main header #atlas46{cursor:pointer;display:flex;align-items:center;justify
 body main header strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body main header #friends33,body main header #drops33{display:block;flex:none;width:auto;min-width:42px;position:static;padding:4px 6px;font-size:14px;color:#ffe4a2;background:#342821;border:1px solid #c39753;border-radius:8px}
 body #battleB #dropPanel33{position:absolute;right:6px;top:6px;z-index:190;pointer-events:auto;width:min(79%,310px);padding:10px;box-sizing:border-box;border:1px solid #ba9859;border-radius:12px;color:#fff0cf;background:#101622f5;box-shadow:0 5px 16px #0009;font-size:14px;line-height:1.5;text-align:left}
+body #battleB #dropPanel33 #dropRows33>button{display:block;position:static;width:100%;box-sizing:border-box;min-height:44px;padding:8px;margin:4px 0 8px;border:1px solid #dfbb76;border-radius:8px;background:#38271c;color:#fff1bf;-webkit-text-fill-color:currentColor;font-size:16px;font-weight:700;line-height:1.4;text-align:center;text-shadow:none}
 #dropRows33{max-height:30dvh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
 #dropRows33>div,#dropPanel33 .title33{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #ffffff24;padding:5px 0}
 #dropPanel33 b{color:#ffda84;white-space:nowrap}
@@ -20064,4 +19984,14 @@ body dialog#clear50 > button,body dialog.peek195 button.apply195,body dialog#are
 body dialog#clear50 > button{display:block;box-sizing:border-box;margin-inline:0}
 body dialog#clear50 > button:active{background:#384d64!important}
 body dialog#clear50 > button:focus-visible{outline:2px solid #9bd8ff;outline-offset:3px}
+</style>
+<style>
+#pop section.settings55{display:block!important;overflow-wrap:anywhere;text-align:left;white-space:normal}
+#pop section.settings55 button{display:block;width:100%;margin:6px 0}
+#pop #note248{display:block;line-height:1.7}
+#pop .look55{position:relative;width:176px;height:242px;overflow:hidden;margin:auto}
+body main #battleB #dropPanel33,body main #battleB #live25 .team33{background:#101724!important;opacity:1!important;max-height:78%;overflow:auto;isolation:isolate}
+body main #battleB #dropPanel33 button{color:#ffdf99!important;background:#22344a!important;-webkit-text-fill-color:#ffdf99!important}
+body main #stage #foes.soloKing button img.foe188[src*="-0"]{width:86%!important;left:7%!important;height:67%!important;top:29%!important;opacity:1!important;filter:none!important}
+body main #battleB #live25.play26 .boss36 img.boss26.minor55{width:85%!important;height:85%!important;place-self:center;opacity:1!important;filter:none!important}
 </style>

@@ -6,7 +6,7 @@ import {step,view} from './room.mjs'
 const foe=(cell,chief=false)=>({cell,chief,hp:22603,max:22603,basic:0})
 function cast(id,enemies,roll=.2,linked9=false){
  const p={build:profile({...sample(0),moves:[id],unlocked:[id],rates42:{[id]:{hit:1,status:.45,cut:0,crit:0,linked9}}})}
- reset(p);p.swings=3
+ reset(p);p.swings=3;if(id===9)p.hp-=100
  assert.equal(act(p,[p],enemies,()=>roll).id,id)
  return p
 }
@@ -26,8 +26,14 @@ test('燎原血契 rolls per foe, ticks four times, then expires on boss and gua
 test('resist, stack refresh, linked 赤潮斬, 赤羽焚野 and shared room',()=>{
  const e=foe(4)
  cast(28,[e],.9);assert.equal(e.dots?.bleed,undefined)
- cast(9,[e]);assert.equal(e.dots.bleed.left,4)
- cast(9,[e],.2,true);assert.equal(e.dots.bleed.left,4)
+ // 赤潮斬 consumes up to three stacks and heals 2% max HP per stack.
+ for(const linked of [false,true]){
+  cast(28,[e]);cast(20,[e]);assert.equal(e.dots.bleed.left,4)
+  const p=cast(9,[e],.2,linked)
+  assert.equal(e.dots.bleed,undefined)
+  assert.equal(p.hp,p.build.maxHP-100+Math.round(p.build.maxHP*.06))
+ }
+ cast(28,[e]);cast(20,[e])
  cast(28,[e]);cast(20,[e]);assert.equal(e.dots.bleed.left,4)
  assert.equal(e.dots.bleed.values.length,4)
  let r=step(null,'a',{seq:1,action:'create'},0,true)

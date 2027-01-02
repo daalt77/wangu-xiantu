@@ -2,7 +2,7 @@ const fs=require('fs'),assert=require('node:assert/strict'),s=fs.readFileSync(re
 for(const x of s.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(x[1])
 const cut=(a,b)=>{let i=s.indexOf(a),j=s.indexOf(b,i);assert(i>=0&&j>i,a);return s.slice(i,j)}
 let data={items:[],stash:[],worn:{},sell:['普通'],g:0,sold:0},current=3,busy=false,echo86=false,gearSaving=false,slotCheck=()=>true,saveGear=fn=>fn(),html='',show=h=>html=h,btn=t=>t,red66=x=>x,plain73=x=>x,score66=x=>x.v
-eval([cut('const gearSchools=', 'function rollMaterials'),cut('function keepsake','function allowsCraft'),cut('const gearUUID=', 'function backupGear'),cut('function saleHold18','function noticeGear'),cut('const qualities=', 'function weapon('),cut('function rememberRemoved','function receive('),cut('function equipped(a)','\n'),cut('function protected184','function toggleSale'),cut('const low223=', 'function tint223'),cut('function tradeable223','function detail223')].join('\n')+`
+eval([cut('function staffItem73','function migrateTraining'),cut('const gearSchools=', 'function rollMaterials'),cut('function keepsake','function allowsCraft'),cut('const gearUUID=', 'function backupGear'),cut('function saleHold18','function noticeGear'),cut('const qualities=', 'function weapon('),cut('function rememberRemoved','function receive('),cut('function equipped(a)','\n'),cut('function protected184','function toggleSale'),cut('const low223=', 'function tint223'),cut('function tradeable223','function detail223')].join('\n')+`
 const make=()=>({name:'紫電佩',slot:3,q:'史詩',mods:[],v:5,fresh:true})
 data.items=Array.from({length:280},make)
 data.items.push({...make(),id:'ok'})

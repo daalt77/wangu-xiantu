@@ -4,7 +4,7 @@ import vm from 'node:vm'
 import {readFileSync} from 'node:fs'
 import {divine44} from './divine44.mjs'
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8')
-const source=html.slice(html.indexOf('const motifs64='),html.indexOf('function signal226('))
+const source=html.slice(html.indexOf('function legacyFx72('),html.indexOf('function schoolBase40('))+html.slice(html.indexOf('const motifs64='),html.indexOf('function signal226('))
 const names=[...html.matchAll(/^ \["(?:legend-0-\d+|vault-1)","([^"]+)"/gm)].map(m=>m[1])
 function scene(){
  const actors=[],timers=[]

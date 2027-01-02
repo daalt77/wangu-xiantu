@@ -42,11 +42,13 @@ test('112 territories, 672 boss slots scale by native level within role caps',()
 })
 test('all 112 regions use valid player art, unchanged special mechanics',()=>{
  assert.equal(route.length,112)
+ const solo={};vm.runInNewContext(html.slice(html.indexOf('function bossWeapon51('),html.indexOf('// Total evasion offset',html.indexOf('function bossWeapon51('))),solo)
  for(const [, ,lord,minis] of route)for(const name of [lord,...minis]){
   for(const key of ['瀾甲迴潮','攝靈嘯'])assert.equal(bossMove51(name,key),null)
   for(const key of ['追風雙擊','破山爪','獵魂三噬','裂石重擊']){
    const m=bossMove51(name,key),row=arts.find(x=>x[0]===m.id)
-   assert.deepEqual([m.name,m.power,m.fx,m.wide],[row[1],row[3]/100,row[4],row[5]==='全體'])
+   assert.deepEqual({...solo.bossMove51(name,key)},m)
+   assert.deepEqual([m.name,m.power,m.fx,m.wide],[m.id===51?'枯木抽芽':row[1],row[3]/100,({155:'棍法',24:'雷系',2:'雷系',28:'火系',201:'火系'})[m.id]||row[4],row[5]==='全體'])
   }
  }
  assert.deepEqual(['負劍白猿','斷戟騎兵','風弩校尉','夢境琴師','劍羽鷹'].map(bossWeapon51),['劍法','槍法','弓法','琴法',''])
@@ -66,7 +68,7 @@ import {spellHits188} from './rules37.mjs'
 import {spellElement47} from './elements47.mjs'
 import {effects} from './catalog.mjs'
 test('shared arts resolve the player elemental type',()=>{
- for(const name of ['雷','火','杖','扇','琴','劍'])for(const old of ['追風雙擊','破山爪']){
+ for(const name of ['雷','火','棍','扇','琴','劍'])for(const old of ['追風雙擊','破山爪']){
   const m=bossMove51(name,old)
   if(m.id===92)continue
   assert.ok(spellHits188.has(m.name))
@@ -74,7 +76,7 @@ test('shared arts resolve the player elemental type',()=>{
  }
 })
 test('configured moves precede training moves in cast order',()=>{
- const c={skills:[0,1,2,3,4],schools226:[],practices227:()=>[],ids195:()=>[2,3],order176:()=>[1,0],data:{},record31:()=>true,worn:()=>null,allowed188:i=>i,volume221:id=>({id}),training42:id=>id===4?'主修':'',move242:i=>({level:i}),btn:t=>'<button>'+t+'</button>',moveIcon195:i=>'招'+i,arm227:()=>'',school226:()=>'',practice227:()=>''}
+ const c={atlasElements:['火'],moveElement:()=> '火',skills:[0,1,2,3,4],schools226:[],practices227:()=>[],ids195:()=>[2,3],order176:()=>[1,0],data:{},record31:()=>true,worn:()=>null,allowed188:i=>i,volume221:id=>({id}),training42:id=>id===4?'主修':'',move242:i=>({level:i}),btn:t=>'<button>'+t+'</button>',moveIcon195:i=>'招'+i,arm227:()=>'',school226:()=>'',practice227:()=>''}
  vm.runInNewContext(html.slice(html.indexOf('function movePicker188('),html.indexOf('function clean188(')),c)
  assert.deepEqual(c.movePicker188(1).match(/招[1-4]/g),['招3','招2','招4','招1'])
 })
