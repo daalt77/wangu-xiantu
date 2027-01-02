@@ -69,5 +69,8 @@ test('solo UI raw avoidance and guard match room guard inputs',()=>{
  vm.runInNewContext(part('dexAim52','counter37')+part('block188','projectedGuard37')+part('dodgeChance','guardRecovery'),c)
  assert.equal(c.dodgeChance(true),.8)
  assert.equal(c.dodgeChance(false,.10),.6)
+ c.id49=()=>30
+ assert.equal(c.dodgeChance(false,.01),.75)
+ c.id49=()=>0
  assert.equal(c.block188(false,20),70)
 })

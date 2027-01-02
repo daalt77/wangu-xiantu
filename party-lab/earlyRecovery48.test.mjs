@@ -97,7 +97,7 @@ test('27 turtle uses body resistance and active pulse without rotating passive',
 test('29 poison stack limit, drain and 32 armor cap',()=>{
  const zone=29,fight=encounter(zone,6,2,true,2,5),b=fight.boss=chiefState({zone,fight})
  const r={fight,zone,battleMs:100,players:[{hp:10,mp:100,build:{}}]}
- const solo=new Function('b','a','id',`const en=[a],clock89={ms:100},value29=()=>0,live188=()=>false,proc188=()=>true,boost31=()=>0,mod=()=>0,id49=()=>0;
+ const solo=new Function('b','a','id',`const chance188=()=>1,R=()=>0,en=[a],clock89={ms:100},value29=()=>0,live188=()=>false,proc188=()=>true,boost31=()=>0,mod=()=>0,id49=()=>0;
  ${part(html,'function castEffect128(','function badTick128(')}
  castEffect128(b,id,0)`)
  const s=structuredClone(b)

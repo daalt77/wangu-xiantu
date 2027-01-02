@@ -1,0 +1,69 @@
+// Fixed unequipped HP and attack coefficients. Slot percentages are applied once below.
+const lordTable77=[
+ [1.132352941176,1.029411764706,0],
+ [1.174757281553,1.070388349515,0],
+ [1.326923076923,1.163461538462,3],
+ [1.371428571429,1.204761904762,5],
+ [1.474056603774,1.301886792453,5],
+ [1.50462962963,1.277777777778,5],
+ [1.472727272727,1.2,8],
+ [1.408695652174,1.1,8],
+ [1.083333333333,0.916666666667,5],
+ [0.885245901639,0.774590163934,5],
+ [0.782,0.64,5],
+]
+function lord77(rank,paired=false,gear=lordGear44(rank)){
+ const [baseHp,baseAtk,speed]=lordTable77[rank]||[1,1,0]
+ const seal=gear.find(g=>g.slot==='seal'),weapon=gear.find(g=>g.slot==='weapon')
+ const hp=baseHp*(1+(seal?.pct||0)/100),atk=baseAtk*(1+(weapon?.pct||0)/100)
+ const pen=weapon?.pierce||0
+ const [basic,skill,magic]=[[2,6,2],[3,8,3],[4,9,5],[4,11,6],[5,13,7]][Math.min(4,Math.floor((rank||0)/2))]
+ const life81=rank>=2&&rank<=6?1.4:rank===10&&paired?1.2:1
+ // Territory lords only. Rows follow 鍛骨, 練神, 金丹, 元嬰, 大成.
+ const [hp82,atk82]=(paired
+  ? [[5,12],[3,4.65],[1.25,2.35],[1.25,1.65],[1.1,2.7]]
+  : [[4,7.5],[3,2.5],[1,1.55],[1,1.27],[1,2.55]])[rank-2]||[1,1]
+ return {hp:hp*1.05*(paired?1.1:1)*life81*hp82*(rank===3&&!paired?.85:1),atk:atk*(paired?1.05:1)*atk82*(rank===3?.90:1),speed:(1+speed/100)*(rank===2?1.3:1)*1.10*1.05,basic:basic+pen,skill:skill+pen,magic:magic+pen}
+}
+function race77(name){
+ if(/龜|鯨/.test(name))return '甲'
+ if(/龍|蛟/.test(name))return '龍'
+ if(/蛛|蛇|蜈|虺|蠍/.test(name))return '毒'
+ if(/鳥|鷹|凰|隼|鵬/.test(name))return '羽'
+ if(/狐|鹿|妖靈/.test(name))return '靈'
+ if(/狼|虎|豹|貂|獅|貓/.test(name))return '迅'
+ if(/猿|熊|犀|牛/.test(name))return '力'
+ return '人'
+}
+const traits77={甲:'獲得最大氣血10%護盾一次',龍:'屬性招式傷害提高20%',毒:'中毒上限增加1層',羽:'迴避增加10個百分點',靈:'異常命中增加15個百分點',迅:'攻速提高15%',力:'物理穿透增加10個百分點',人:'蓄力需求減少1次，最低1次'}
+function speed77(b){
+ return lord77(b.t??b.r).speed*(b.active77==='迅'?1.15:1)
+}
+function charge77(b){
+ const need=b.phase&&(b.id===10||(b.t??b.r)<4)?2:3
+ return Math.max(1,need-Number(b.active77==='人'))
+}
+function basic79(rank,name,paired=false){
+ if(name&&name!=='普攻')return 1
+ return rank>=2&&rank<=6?1.2*1.3:rank===10&&paired?1.15:1
+}
+function shield79(d,rank,restore=false){
+ return rank>=2?Math.round(restore?d*10/13:d*13/10):d
+}
+function stats77(m,b){
+ m.rank77=b.t??b.r
+ m.active77=b.active77
+ if(b.active77==='羽')m.dodge=Math.min(1,m.dodge+.1)
+ if(b.active77==='靈'){
+  const mind=m.mind||0
+  m.status42=Math.min(.95,(m.status42??(.45+(m.kit31?.stats?.異常命中||0)/100+.1*Number(!!m.focus)+mind/(300+mind)*.35))+.15)
+ }
+}
+function pierce77(m,name,magic,resistance){
+ const cfg=lord77(m.rank77,false,m.gear)
+ const extra=magic?cfg.magic:(name&&name!=='普攻'?cfg.skill:cfg.basic)+(m.active77==='力'?10:0)
+ return Math.min(Math.max(0,resistance||0),75,((m.pen47||0)+extra)*1.05)
+}
+export {basic79,shield79,lord77,race77,traits77,speed77,charge77,stats77,pierce77}
+
+import {lordGear44} from './encounter.mjs'

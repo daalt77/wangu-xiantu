@@ -19,7 +19,7 @@ test('112 entries agree on books, half shield does not refresh, specials only in
   assert.equal(new Set(b.books55).size,1+Number(z>=33)+Number(z>=81))
   if((z-1)%16<13)assert.deepEqual(b.traits,[])
   e.hp=Math.floor(e.max*.5);checkPhase(r)
-  assert.equal(e.barrier||0,Math.ceil(e.max*b.half55))
+  assert.equal(e.barrier||0,Math.min(Math.ceil(e.max*(10+2*b.t)/100),Math.ceil(e.max*b.half55)+(b.active77==='甲'?Math.ceil(e.max*.1):0)))
   e.barrier=0;e.hp=e.max;checkPhase(r);e.hp=Math.floor(e.max*.49);checkPhase(r)
   assert.equal(e.barrier,0)
  }

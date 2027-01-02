@@ -1,3 +1,4 @@
+import {lord77,stats77} from './lord77.mjs'
 import {foeDue74,foeList74,foeTick74} from './foe74.mjs'
 import {revivePet73,enemyTick73,tickArt73,pen73} from './skills73.mjs'
 import {qi59} from './rules37.mjs'
@@ -112,6 +113,10 @@ export function nextWave(r) {
   const special=!slot&&r.players[0].session?Math.random():1
   const mode=special<.05?1:special<.1?3:0
   r.fight=encounter(r.zone,slot,r.advanced?r.players[0].build.rank:realm(r.zone),r.players.length===2,r.players[0].build.companions?.length||0,r.pass,size,mode)
+  if(slot===6&&r.advanced){
+    const e=r.fight.enemies[0]
+    e.hp=e.max=Math.round(e.max*lord77(r.fight.realm,r.players.length===2).hp)
+  }
   if(slot&&r.advanced)r.fight.boss=chiefState(r)
   r.wave++
   r.score50={damage:0,pet:0,taken:0,blocked:0}
@@ -122,7 +127,7 @@ export function nextWave(r) {
     if(slot&&k===0){e.chief=true;e.bossSlot51=slot}
     if(mode&&k===0)e.special45=true
     const span=(1800+k*115)*1.15
-    e.period=e.wait=teamPeriod33(mode&&k===0?1075:k===0&&slot?(slot===6?Math.round((r.fight.rite===10?1550:2250)/2/1.1025):875):Math.round(span*(k>0&&slot===6&&r.zone===1?1.2:1)),r.players.length===2,slot||mode)
+    e.period=e.wait=!k&&r.fight.boss?.lord?intervalBoss44(r.fight.boss):teamPeriod33(mode&&k===0?1075:k===0&&slot?(slot===6?Math.round((r.fight.rite===10?1550:2250)/2/1.1025):875):Math.round(span*(k>0&&slot===6&&r.zone===1?1.2:1)),r.players.length===2,slot||mode)
   }
   for(const p of r.players) {
     if(p.nextSequence){
@@ -205,6 +210,7 @@ function attack(r) {
     if(slot&&e===chief){
       m.level51=1+Math.round(84*(b?.depth||0))
       m.slot51=slot
+      if(b?.lord)stats77(m,b)
     }
     return m
   }

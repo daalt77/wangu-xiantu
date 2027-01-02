@@ -99,11 +99,20 @@ export function fireHeal44(x,now,damage,hp,max){
  if(n)log.push([now,n])
  return n
 }
+export function harmony76(state,element,max){
+ if(!element||element!=='水'&&element!=='火'){
+  delete state.lastElement76
+  return 0
+ }
+ const previous=state.lastElement76
+ state.lastElement76=element
+ return previous&&previous!==element?Math.ceil(max*.03):0
+}
 export function directGuard47(id,d,max,mp,pay,hp=max,ward=false){
  if(d<=0)return d
  if(id>=41&&id<=43)return Math.min(d,Math.floor(max*.9))
  if(id!==7)return d
- const absorb=Math.min(Math.floor(Math.max(0,mp))*20,Math.floor(d*.30))
+ const absorb=Math.min(Math.floor(Math.max(0,mp))*20,Math.floor(d*.40))
  if(absorb)pay(Math.ceil(absorb/20))
  return d-absorb
 }
@@ -125,7 +134,7 @@ export function pathDescription44(id){
  if(id===33)v.push('氣血35%以下直擊抗性增加15點')
  if(id===38)v.push('雷盾施放後4秒直擊抗性增加8點')
  if(a.noGuard)v.push('格擋率歸零')
- if(id===7)v.push('普攻與招式實傷5%轉靈力，靈力抵銷30%直擊傷害，每1靈力最多抵200氣血，不足時部分抵銷')
+ if(id===7)v.push('混元護身：普攻與招式實傷5%轉靈力，靈力抵銷40%直擊傷害，每1靈力最多抵200氣血，不足時部分抵銷')
  if(id===33)v.push('直擊超過最大氣血25%的部分，抗性增加30點')
  if(id>=41&&id<=43)v.push('普攻與招式直擊吸血5%，單次直擊最多扣除最大氣血90%，超出部分免疫')
  pct('guard','格擋');pct('def','防禦');pct('dr','直擊抗性')
@@ -147,6 +156,8 @@ export function pathDescription44(id){
  if(a.twin)v.push('水火招式合計水傷與火傷加成')
  if(a.cross)v.push('火攻附寒氣、水攻附燃燒')
  if(a.blast)v.push('冰火爆裂 '+a.blast+'%')
+ if(id===48)v.push('虛實轉生：每次成功閃避回復最大氣血2%')
+ if(id===20)v.push('陰陽調和：水、火招式交替施放時回復最大氣血3%，普攻不打斷，其他招式中斷')
  if(id===20)v.push('冰火爆裂使敵混亂4秒，首領2秒，同目標冷卻8秒')
  if(a.attributes)v.push('六項基本能力 +'+a.attributes+'%')
  if(a.reflect)v.push('15% 抵消並反彈')

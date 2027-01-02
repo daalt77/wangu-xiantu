@@ -5,7 +5,7 @@ export const titles29=[
 export const effects29=[
 '單體，主人回靈15%|攻擊三敵，全隊回靈20%|全體攻擊，全隊回靈30%，下次蓄力減一',
 '全隊身法+10%六秒|全隊身法+20%八秒|全隊身法+30%、閃避+10%十秒',
-'治療氣血比例最低的存活角色（最大氣血20%）|治療全隊存活角色及靈獸各自最大氣血12%|治療全隊存活角色及靈獸各自最大氣血12%，8秒內每次主人行動回復各自2.5%最大氣血',
+'治療氣血比例最低的存活角色（最大氣血20%）|治療全隊存活角色及靈獸各自最大氣血12%|治療全隊存活角色及靈獸各自最大氣血3%，8秒內每次主人行動回復各自2.5%最大氣血',
 '兩敵30%感電|四擊40%感電|六擊50%感電，對感電增傷40%',
 '單體點燃2層|三敵點燃3層|全體點燃4層，燃燒增傷30%八秒',
 '主人嘲諷8秒，敵傷+10%、防禦−15%|主人嘲諷12秒，敵傷+10%、防禦−25%|主人嘲諷16秒，敵傷+10%、防禦−35%',
@@ -79,7 +79,14 @@ export function cast29(c){
  switch(i){
  case 0:many(k);(l?party:[p]).forEach(x=>mp(x,[.15,.2,.3][l],l===2));if(l===2)c.petBuff50?.('fast',1,Infinity);break
  case 1:group('wind',.1*(l+1),sec);if(l===2)group('dodge',.1,sec);break
- case 2:(l?party:[lowest()]).forEach(x=>heal(x,c.max(x)*(l?.12:.20)));if(l)c.deer50?.(.12,l===2?now+8000:0);if(l===2)group('regen',.025);break
+ case 2:{
+  const rate=[.20,.12,.03][l]
+  const targets=l?party:[lowest()]
+  targets.forEach(x=>heal(x,c.max(x)*rate))
+  if(l)c.deer50?.(rate,l===2?now+8000:0)
+  if(l===2)group('regen',.025)
+  break
+ }
  case 3:case 8:case 25:
   if(i===8)group('crit',.1+.05*l,sec,[p])
   if(i===8&&l===2)group('critical',.3,sec,[p])

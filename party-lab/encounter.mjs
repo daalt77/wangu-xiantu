@@ -47,8 +47,14 @@ function baseHP48(z,m){
  return Math.round((i>=7&&m!==1?1.90:m)*Math.round(hp*(i>=7?1.15:1)*(i>=8?1.20:1)*(i===8?1.20:1)*(i>=7?1.10:1)))
 }
 export function lordGear44(r){
- const pct=[2,3,4,5,6,8,10,15,20,22,25][r]
- return [{name:'玄武重鎧',stat:'物防與全抗',pct},{name:'長生玉璽',stat:'氣血',pct}]
+ const pct=[2,3,4,5,6,8,10,15,20,22,25][r]??0
+ const pierce=[1,1,2,2,3,3,4,4,5,5,5][r]??0
+ return [
+  {slot:'armor',name:'玄武重鎧',stat:'物防與全抗',pct},
+  {slot:'seal',name:'長生玉璽',stat:'氣血',pct},
+  {slot:'weapon',name:'破陣神兵',stat:'攻擊',pct,pierce},
+  {slot:'ring',name:'洞察靈戒',aim:5,guardBreak:5}
+ ]
 }
 export function lordScale44(r){
  // Only territory lords. Realm 8 is 合道. Do not stack another party multiplier.
