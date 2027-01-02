@@ -18043,17 +18043,47 @@ function weapon226(host,school,src,target,c,hue,rain=false,lead=true){
  return weapon.motion28
 }
 function element41(school){return school==='雷系'?'雷':school==='火系'?'火':''}
+// All flame streams converge on the same contact frame used by damage numbers.
+function inferno55(host,src,target,major,secondary){
+ const [u,v]=point226(src),[x,y]=point226(target),ms=contact28.skill
+ const dx=u-x,dy=v-y,len=Math.hypot(dx,dy)||1
+ const spread=major?(secondary?1:3):secondary?0:1
+ const size=major?(secondary?85:125):92
+ function flame(width){
+  const node=document.createElement('div')
+  node.style.cssText='width:'+width+'px;height:'+width*.45+'px;filter:drop-shadow(0 0 5px #ff4000)'
+  node.innerHTML='<svg width="100%" height="100%" viewBox="0 0 120 54"><path fill="#ed3210" d="M4 27Q14 0 55 13L41 4Q86 19 118 2L86 25L108 24Q78 46 49 40L63 50Q9 50 4 27"/><path fill="#ff9d13" d="M6 27Q19 7 50 21L76 18L57 27L92 26Q55 39 32 34L38 40Q14 40 6 27"/><path fill="#fff5af" d="M6 27Q15 16 35 26L59 25Q17 40 6 27"/></svg>'
+  return node
+ }
+ let motion
+ for(let j=-spread;j<=spread;j++){
+  const arc=j*(major?32:41),w=size*(j?.72:1)
+  const frames=[0,.24,.48,.73,.9,1].map(t=>{
+   const p=t*t,bend=Math.sin(Math.PI*p)*arc
+   const angle=Math.atan2(dy+dx/len*Math.PI*arc*Math.cos(Math.PI*p),dx-dy/len*Math.PI*arc*Math.cos(Math.PI*p))
+   const scale=.1+.9*Math.sin(t*1.57),shift=w*.36*scale
+   return {...pose226(dx*(1-p)+dy/len*bend+shift*Math.cos(angle),dy*(1-p)-dx/len*bend+shift*Math.sin(angle),scale,angle*180/Math.PI,t?1:0),offset:t}
+  })
+  const shot=layer226(host,'element41',x,y,'#ff721b',frames,ms,0,flame(w))
+  shot.motion28?.effect?.updateTiming?.({easing:'linear'})
+  shot.motion28?.addEventListener('finish',()=>shot.remove(),{once:true})
+  if(!j)motion=shot.motion28
+ }
+ const radius=major&&!secondary?2.6:1.5
+ layer226(host,'ring226',x,y,'#ffb32e',[pose226(0,0,.1,0,0),pose226(0,0,.65),pose226(0,0,radius,0,0)],440,ms)
+ const n=major&&!secondary?7:3
+ for(let j=0;j<n;j++){
+  const a=(j-(n-1)/2)*.38,h=size*(j%2?.79:1),r=90+a*180/Math.PI
+  layer226(host,'element41',x,y,'#ff6114',[pose226(0,0,.04,r,0),pose226(h*.42*Math.sin(a),-h*.42*Math.cos(a),1,r,.98),pose226(h*Math.sin(a),-h*Math.cos(a),.24,r+12,0)],480+45*(j%3),ms,flame(h))
+ }
+ return motion
+}
 function castElement41(host,el,src,target,c,seed){
  const [x,y]=point226(target),[u,v]=point226(src),ms=contact28.skill
- const fire=el==='火',node=document.createElement('div')
+ if(el==='火')return inferno55(host,src,target,false,false)
+ const node=document.createElement('div')
  let frames
- if(fire){
-  const dx=u-x,dy=v-y,angle=Math.atan2(dy,dx)*180/Math.PI
-  node.style.cssText='width:86px;height:38px;filter:drop-shadow(0 0 7px #ff4d00)'
-  node.innerHTML='<svg viewBox="0 0 86 38" width="86" height="38"><path fill="#ff4816" d="M85 3Q64 19 53 12L69 7Q40 9 30 4C-3 -7 -7 41 30 35L69 33L52 28Q76 25 85 3"/><path fill="#ffb419" d="M61 16Q37 23 25 9C-2 0 0 38 28 30L47 27L32 24Z"/><ellipse cx="16" cy="19" rx="11" ry="9" fill="#fffbd5"/></svg>'
-  const frame=(a,b,k,o,t)=>({...pose226(a+27*k*Math.cos(angle*Math.PI/180),b+27*k*Math.sin(angle*Math.PI/180),k,angle,o),offset:t})
-  frames=[frame(dx,dy,.05,0,0),frame(dx,dy,.42,1,.35),frame(dx*.53,dy*.53-32,.8,1,.7),frame(0,0,1,1,1)]
- }else{
+ {
   const height=Math.max(90,Math.min(280,y+10))
   let path='M60 0'
   for(let j=1;j<10;j++)path+=' L'+(60+(j%2?1:-1)*(6+(seed+j*13)%18))+' '+j*20
@@ -18069,7 +18099,7 @@ function castElement41(host,el,src,target,c,seed){
  layer226(host,'ring226',x,y,c,[pose226(0,0,.08,0,0),pose226(0,0,.65),pose226(0,0,1.7,0,0)],370,ms)
  for(let j=0;j<5;j++){
   const a=seed+j*1.257
-  layer226(host,'dot226',x,y,j%2?c:fire?'#ffda64':'#e6f6ff',[pose226(0,0,.3,0,0),pose226(6*Math.cos(a),6*Math.sin(a),1),pose226(38*Math.cos(a),36*Math.sin(a)-(fire?24:0),.3,0,0)],380+j*33,ms)
+  layer226(host,'dot226',x,y,j%2?c:'#e6f6ff',[pose226(0,0,.3,0,0),pose226(6*Math.cos(a),6*Math.sin(a),1),pose226(38*Math.cos(a),36*Math.sin(a),.3,0,0)],380+j*33,ms)
  }
  return shot.motion28
 }
@@ -18389,8 +18419,8 @@ function cast226(i,src,targets,label,k,host=document.body,override='',flight=nul
  const kind=style65(i,legacyFx72(i)||school),accent=art66(i,element)
  const hits=targets.length?targets:[src]
  // Limit graphical repeats only. Damage and floating numbers still use every cell.
- hits.slice(0,fx72?2:4).forEach((el,j)=>{
-  const motion=school==="棍法"?weapon226(host,school,src,el,c,hue,false,j===0):school==="純術法"?castElement41(host,element,src,el,c,i+j):kind?play65(host,kind,src,el,j===0,hits.length>1,c,i):fx72?castElement41(host,element,src,el,c,i+j):weapon226(host,school,src,el,c,hue,scope==='全體',j===0)
+ hits.slice(0,i===139?3:fx72?2:4).forEach((el,j)=>{
+  const motion=element==="火"&&(school==="純術法"||i===139)?inferno55(host,src,el,i===139,j>0):school==="棍法"?weapon226(host,school,src,el,c,hue,false,j===0):school==="純術法"?castElement41(host,element,src,el,c,i+j):kind?play65(host,kind,src,el,j===0,hits.length>1,c,i):fx72?castElement41(host,element,src,el,c,i+j):weapon226(host,school,src,el,c,hue,scope==='全體',j===0)
   if(accent){
    if(j<3)flash66(host,el,accent,contact28.skill,-1,j>0)
   }else if((!kind||kind.startsWith('琴'))&&j<3)impact64(host,el,element,c,hits.length>1)
