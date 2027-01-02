@@ -154,6 +154,19 @@ export function partyPets50(party,event,amount,extra){
   }
  })
 }
+export function expireCarp62(p,now){
+ const a=p.carp62
+ if(!a||a.end>now)return
+ p.build={...p.build,maxHP:a.hp,maxMP:a.mp}
+ p.hp=Math.min(p.hp,a.hp);p.mp=Math.min(p.mp,a.mp)
+ delete p.carp62
+}
+function carp(x,pct,time){
+ expireCarp62(x,time)
+ const a=x.carp62??={hp:x.build.maxHP,mp:x.build.maxMP,pct:0}
+ a.pct=Math.max(pct,a.pct);a.end=time+8000
+ x.build={...x.build,maxHP:Math.round(a.hp*(100+a.pct)/100),maxMP:Math.round(a.mp*(100+a.pct)/100)}
+}
 export function petAct(p,u,enemies,rng,mitigate,party=[p],now=0){
  const live=enemies.filter(e=>e.hp).sort((a,b)=>a.hp-b.hp)
  if(!u.hp||!live.length)return null
@@ -186,7 +199,7 @@ export function petAct(p,u,enemies,rng,mitigate,party=[p],now=0){
  }
  cast29({id,l,foes:live,p,party:party.filter(x=>x.hp),now,rng,
   hit:(x,d)=>{if(!x.hp)return 0;const before=x.hp;hit(x,Math.round(d*(1+(u.growth29||0))),true);return before-x.hp},
-  max:x=>x.build.maxHP,heal,petBuff50:(k,v,end)=>partyPets50(party,event,0,pet=>petBuff50(pet,k,v,end)),
+  max:x=>x.build.maxHP,heal,carp,petBuff50:(k,v,end)=>partyPets50(party,event,0,pet=>petBuff50(pet,k,v,end)),
   petGroup50:(n,flat=true)=>partyPets50(party,event,flat?n:x=>petHeal(u,x.max*n)),
   deer50:(base,end)=>{
    party.forEach((member,i)=>{
@@ -391,7 +404,7 @@ export function enemyTurn(e,p,rng,emit,chief=null,casting=false,mitigate){
  if(chief){chief(blocked,bound,scale,sealed);if(!casting)endDaze44(e);return}
  const d=enemyBasic59(foePower44(Math.round(e.basic*scale*(mitigate?.novice??1)*(mitigate?.earlyBoss48&&(e.special45||e.chief)?.5:1)),mitigate?.monster?.(e),false),mitigate?.realm59)
  if(!blocked&&e.confuse188>p.time29)confused44(e,d,emit,mitigate)
- else if(!blocked)defend37(e,p,d,rng,emit,"",mitigate)
+ else if(!blocked&&!mitigate?.petFirst64?.(d))defend37(e,p,d,rng,emit,"",mitigate)
  endDaze44(e)
 }
 export function receive(e,p,d,emit,armorHook=null,rank79){

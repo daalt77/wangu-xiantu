@@ -55,3 +55,54 @@ test('overflow becomes universal, no retroactive conversion',()=>{
  assert.ok(evolve29(d,1));assert.equal(d.wildShard41,0);assert.equal(d.shards29[1],0)
  d.evo29[1]=2;unlock29(d,1,true);assert.equal(d.wildShard41,1)
 })
+
+import {expireCarp62} from './battle-effects.mjs'
+test('鯉魚全隊雙上限，不直接補值，刷新不疊加，期滿還原，三階單體免死',()=>{
+ for(const l of [0,1,2])for(const duo of [false,true]){
+  const make=()=>{const p={build:profile({...sample(0),companions:[20],evo29:{20:l}})};reset(p);p.build.maxHP=10000;p.build.maxMP=1000;p.hp=4000;p.mp=600;return p}
+  const p=make(),party=duo?[p,make()]:[p],low=party.at(-1)
+  low.hp=2000
+  const cast=now=>{p.pets[0].charge=3;petAct(p,p.pets[0],[{hp:99999,max:99999,cell:0}],()=>.1,null,party,now)}
+  cast(1000);cast(8000)
+  for(const x of party){
+   expireCarp62(x,15999)
+   assert.deepEqual([x.build.maxHP,x.build.maxMP,x.hp,x.mp],[[10500,10800,11000][l],[1050,1080,1100][l],x===low?2000:4000,600])
+   assert.equal(x.buff29?.regen,undefined)
+   assert.equal(x.buff29?.rescue?.v,l===2&&x===low?1:undefined)
+   x.hp=x.build.maxHP;x.mp=x.build.maxMP;expireCarp62(x,16000)
+   assert.deepEqual([x.hp,x.mp,x.build.maxHP,x.build.maxMP],[10000,1000,10000,1000])
+  }
+ }
+})
+
+import {step,nextWave,advance} from './room.mjs'
+import vm from 'node:vm'
+test('單人靈獸優先，嘲諷覆蓋、群攻保留、倒下後回到主人',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8')
+ const c={team:[null,{hp:1},{hp:0}],h:100,clock89:{ms:1},companionPet177:()=>null}
+ vm.runInNewContext(html.slice(html.indexOf('function targets177('),html.indexOf('function firstWolf194(')),c)
+ assert.equal(c.targets177({},null,true)[0],1)
+ assert.equal(c.targets177({rage29:10,tank:3},null,true)[0],3)
+ assert.equal(c.targets177({},null,false).length,2)
+ c.team[1].hp=0;assert.equal(c.targets177({},null,true)[0],3)
+})
+for(const slot of [0,1,6])test('雙人優先選存活靈獸，保留嘲諷和群攻 '+slot,()=>{
+ for(const mode of ['pet','taunt','dead',...(slot===6?['all']:[])]){
+  const kit=profile({...sample(0),companions:[2],rank:2,maxHP:50000})
+  let r=step(null,'a',{action:'create',seq:1},0,kit)
+  r=step(r,'b',{action:'join',seq:1},0,kit)
+  r.zone=29;r.pass=slot?slot-1:0;r.push=!!slot
+  for(const p of r.players){p.build=kit;p.until=1e7}
+  nextWave(r)
+  const e=r.fight.enemies[0];e.wait=1
+  r.players[0].pets[0].hp=0
+  if(mode==='dead')r.players[1].pets[0].hp=0
+  if(mode==='taunt'){e.rage29=1000;e.tank29=0}
+  if(mode==='all')r.fight.boss.cast=5
+  advance(r,10)
+  const hits=r.events.filter(x=>x.enemy===e.cell).flatMap(x=>x.incoming||[])
+  if(mode==='all'){assert.ok(hits.some(x=>x.slot===-1)&&hits.some(x=>x.slot===0));continue}
+  if(mode==='pet')assert.ok(hits.some(x=>x.i===1&&x.slot===0))
+  else {assert.ok(!hits.some(x=>x.slot===0));if(slot)assert.ok(hits.some(x=>x.slot===-1))}
+ }
+})

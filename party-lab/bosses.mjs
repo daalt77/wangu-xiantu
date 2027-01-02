@@ -1,4 +1,4 @@
-import {basic79,shield79,lord77,race77,speed77,charge77} from './lord77.mjs'
+import {rite65,basic79,shield79,lord77,race77,speed77,charge77} from './lord77.mjs'
 import {add44,cap44,value44,schedulePoison47,pulsePoison47} from './dot44.mjs'
 import {pathFactor44} from './path44.mjs'
 import {spellElement47} from './elements47.mjs'
@@ -208,39 +208,10 @@ function units(r){
  return r.players.map((p,i)=>({p,i,slot:-1,max:p.build.maxHP})).concat(
  r.players.flatMap((x,i)=>x.pets.map(p=>({p,i,slot:p.slot,max:p.max})))).filter(x=>x.p.hp)
 }
-function volley(r,name,raw,all,emit,id=-1,rng=()=>.5,mitigate){
- const b=r.fight.boss,e=r.fight.enemies[0],now=r.battleMs,list=units(r)
- if(!list.length||!e.hp)return
- const target=list.find(x=>e.rage29>now&&x.i===e.tank29&&x.slot===-1)||list.find(x=>b.taunt>now&&x.i===b.tank&&x.slot===-1)||list[b.turn%list.length]
- const hits=[],rage=now<180000?0:1+Math.floor((now-180000)/10000)
- const scale=Math.min(1,.42+.15*b.t+.09*(b.depth-b.t))*(!b.lord&&r.players[0].build.rank>=b.t+2?.6:1)
- const outgoing=Math.round((b.t<=3?.5:1)*(b.lord?Math.round(Math.round(Math.round(raw*scale)*1.386)*(mitigate?.novice??1)):Math.round(raw*scale)))
- const base=enemyBasic59(foePower44(teamAttack28(b.lord&&[14,21,23,25,29,31,33,34].includes(r.zone)?Math.round(outgoing*(r.zone===25?.56:[14,34].includes(r.zone)?.7:r.zone===31?(name==="普攻"?.60:.75):.85)):outgoing,r.players.length===2,r.fight.slot),mitigate?.monster?.(e),spellHits188.has(name)),r.fight.realm,name)
- if(e.confuse188>now){confused44(e,base,ev=>emit(ev,null),mitigate);return}
- for(const {p,i,slot,max} of all?[...list.slice(1),list[0]]:[target]){
-  if(!p.hp||!e.hp)continue
-  let d=base*chiefBook54(b.book54,name,p.hp,max,b,id)
-  if(b.lord){
-   let mult=(b.active77==='龍'&&name&&name!=='普攻'?1.2:1)*(b.reborn?(r.zone===23?1.15:1.5):1)*(1+(rage&&r.zone<=34?.15+.10*(rage-1):.2*rage))*(1+.08*b.depth)
-   if(b.traits.includes(0))mult*=1+Math.floor((1-e.hp/e.max)*10)*([25,31].includes(r.zone)?.06:.12)
-   if(b.traits.includes(5)&&b.bad.poison?.until>now)mult*=[29,33].includes(r.zone)?1.15:1.35
-   if(b.traits.includes(20)&&b.bad.slow?.until>now)mult*=1.25
-   if(b.traits.includes(17)&&r.fight.enemies.slice(1).some(x=>x.hp))mult*=r.zone===34?1.10:1.2
-   if(p.hp<max*.3)mult*=b.traits.includes(19)?3:b.traits.includes(3)?2:1
-   d*=mult*lord77(b.t,r.players.length===2).atk*basic79(b.t,name,r.players.length===2)
-  }
-  d=Math.round(d)
-  const guard=r.players[b.guard]
-  if(b.share>now&&guard&&guard!==p&&guard.hp>1){
-    const part=Math.min(guard.hp-1,Math.floor(d*.35))
-    guard.hp-=part;d-=part
-    if(part)hits.push({i:b.guard,slot:-1,damage:part})
-  }
-  const hp=p.hp
-  p.absorbed50=0
-  let landed56=false
-  if(slot===-1)landed56=defend37(e,p,d,rng,ev=>emit(ev,i),name,mitigate,!all,id,b.protect)!==false
-  else if(!e.daze||rng()>=.4){
+function petHit64(r,e,{p,i,slot},d,name,all,rng,mitigate){
+ const now=r.battleMs
+ let landed56=false
+  if(!e.daze||rng()>=.4){
    const owner=r.players[i],c=owner.build
    const agi=mitigate?.petAgi44?.(owner)??c.agility??0
    const monster51=mitigate?.monster?.(e)
@@ -257,6 +228,59 @@ function volley(r,name,raw,all,emit,id=-1,rng=()=>.5,mitigate){
     e.hp=Math.max(0,e.hp-Math.round(loss*petBonus50(p,'reflect',now)))
    }
   }
+ return landed56
+}
+export function patrolPet64(r,e,d,rng,emit,mitigate){
+ const pets=units(r).filter(x=>x.slot>=0)
+ if(!pets.length)return false
+ const x=pets[(e.petTurn64||0)%pets.length],{p,i,slot}=x,hp=p.hp
+ e.petTurn64=(e.petTurn64||0)+1
+ p.absorbed50=0
+ const landed=petHit64(r,e,x,d,'普攻',false,rng,mitigate)
+ const damage=hp-p.hp
+ if(!p.hp&&p.id===22&&!p.reborn){p.hp=Math.ceil(p.max*.3);p.reborn=true}
+ emit({enemy:e.cell,name:'普攻',incoming:[{i,slot,damage,...(!landed?{defense56:'閃避'}:{}),absorbed50:p.absorbed50}]},null)
+ return true
+}
+function volley(r,name,raw,all,emit,id=-1,rng=()=>.5,mitigate){
+ const b=r.fight.boss,e=r.fight.enemies[0],now=r.battleMs,list=units(r)
+ if(!list.length||!e.hp)return
+ const pets=list.filter(x=>x.slot>=0)
+ const rite=b.lord&&id>=0&&id<30?rite65(id,b.phase):null
+ const forced=list.find(x=>e.rage29>now&&x.i===e.tank29&&x.slot===-1)||list.find(x=>b.taunt>now&&x.i===b.tank&&x.slot===-1)
+ const focus=rite?.single&&(id===3||id===19)?list.reduce((x,y)=>x.p.hp/x.max<=y.p.hp/y.max?x:y):null
+ const target=forced||focus||(name==='普攻'&&pets.length?pets[b.turn%pets.length]:list[b.turn%list.length])
+ const hits=[],rage=now<180000?0:1+Math.floor((now-180000)/10000)
+ const scale=Math.min(1,.42+.15*b.t+.09*(b.depth-b.t))*(!b.lord&&r.players[0].build.rank>=b.t+2?.6:1)
+ const outgoing=Math.round((b.t<=3?.5:1)*(b.lord?Math.round(Math.round(Math.round(raw*scale)*1.386)*(mitigate?.novice??1)):Math.round(raw*scale)))
+ const ref=rite?"普攻":name
+ const base=enemyBasic59(foePower44(teamAttack28(b.lord&&[14,21,23,25,29,31,33,34].includes(r.zone)?Math.round(outgoing*(r.zone===25?.56:[14,34].includes(r.zone)?.7:r.zone===31?(ref==="普攻"?.60:.75):.85)):outgoing,r.players.length===2,r.fight.slot),mitigate?.monster?.(e),spellHits188.has(ref)),r.fight.realm,ref)*(rite?rite.rate*(1+b.sword*.12)*(id===10&&b.phase?1.3:1):1)
+ if(e.confuse188>now){confused44(e,base,ev=>emit(ev,null),mitigate);return}
+ const targets=all?[...list.slice(1),list[0]]:Array.from({length:rite?.hits||1},(_,j)=>id===2&&!forced?list[j%list.length]:target)
+ for(const {p,i,slot,max} of targets){
+  if(!p.hp||!e.hp)continue
+  let d=base*chiefBook54(b.book54,name,p.hp,max,b,id)
+  if(b.lord){
+   let mult=(b.active77==='龍'&&name&&name!=='普攻'?1.2:1)*(b.reborn?(r.zone===23?1.15:1.5):1)*(1+(rage&&r.zone<=34?.15+.10*(rage-1):.2*rage))*(1+.08*b.depth)
+   if(b.traits.includes(0))mult*=1+Math.floor((1-e.hp/e.max)*10)*([25,31].includes(r.zone)?.06:.12)
+   if(b.traits.includes(5)&&b.bad.poison?.until>now)mult*=[29,33].includes(r.zone)?1.15:1.35
+   if(b.traits.includes(20)&&b.bad.slow?.until>now)mult*=1.25
+   if(b.traits.includes(17)&&r.fight.enemies.slice(1).some(x=>x.hp))mult*=r.zone===34?1.10:1.2
+   if(p.hp<max*.3)mult*=b.traits.includes(19)?3:b.traits.includes(3)?2:1
+   d*=mult*lord77(b.t,r.players.length===2).atk*basic79(b.t,ref,r.players.length===2)
+  }
+  d=Math.round(d)
+  const guard=r.players[b.guard]
+  if(b.share>now&&guard&&guard!==p&&guard.hp>1){
+    const part=Math.min(guard.hp-1,Math.floor(d*.35))
+    guard.hp-=part;d-=part
+    if(part)hits.push({i:b.guard,slot:-1,damage:part})
+  }
+  const hp=p.hp
+  p.absorbed50=0
+  let landed56=false
+  if(slot===-1)landed56=defend37(e,p,d,rng,ev=>emit(ev,i),name,mitigate,!all,id,b.protect)!==false
+  else landed56=petHit64(r,e,{p,i,slot},d,name,all,rng,mitigate)
   if(landed56&&!(b.protect>now)&&!(p.clean29>now)&&!(p.buff29?.immune?.end>now))bookHit56(b,id,i+'_'+slot,now,d,rng,slot<0?p.build?.gear?.mods?.short59:0)
   hits.push({i,slot,...(!landed56?{defense56:'閃避'}:hp===p.hp&&!p.absorbed50&&p.guard31!=='格'?{defense56:'抵消'}:{}),damage:Math.max(0,hp-p.hp),...(p.absorbed50?{absorbed50:p.absorbed50}:{})})
   if(slot>=0&&!p.hp&&p.id===22&&!p.reborn){p.hp=Math.ceil(max*.3);p.reborn=true}
@@ -385,7 +409,7 @@ export function chiefTurn(r,rng,emit,blocked,bound,weak,sealed,mitigate){
  }
  const raw=2*Math.round((60+b.depth*4)*pow*e.force*(1+b.sword*.12)*(id===10&&b.phase?1.3:1)*weak)
  if(!(e.confuse188>now))effect(r,id,raw,rng)
- volley(r,name,r.zone===1&&id===0?raw:Math.max(raw,Math.round((id===10||id===15?105:270)*scale)),true,emit,id,rng,mitigate)
+ volley(r,name,Math.round(Math.min(215,155+(r.zone-1)*6)*scale),!rite65(id).single,emit,id,rng,mitigate)
  if(b.pulses&&--b.pulses){e.wait=1000;return}
  if(b.traits.includes(2))b.sword=Math.min(5,b.sword+1)
  b.cast=null;e.wait=intervalBoss44(b)
