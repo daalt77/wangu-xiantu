@@ -62,28 +62,78 @@ function offlineWins41(p,z,ms){
  p.partial41=Math.max(0,units-count)
  return count
 }
+function patrolSample207(p,z,ms,x,g,type,count){
+ if(!(ms>0)||![0,3,4,5].includes(type))return
+ if(p.window207?.z!==z)p.window207={z,rows:[],ms:0}
+ const w=p.window207,t=Math.max(1,Math.round(ms*4/3))
+ w.rows.push([t,x,g,type,count])
+ w.ms+=t
+ while(w.ms-w.rows[0][0]>=300000)w.ms-=w.rows.shift()[0]
+}
+function patrolRate207(p,z){
+ const w=p.window207
+ if(w?.z!==z||!w.ms)return null
+ const duration=Math.min(300000,w.ms),mix=[]
+ let xp=0,g=0,wins=0
+ for(const [i,[t,x,coins,type,count]] of w.rows.entries()){
+  if(x==null)continue
+  const weight=i===0?1-(w.ms-duration)/t:1
+  xp+=x*weight;g+=coins*weight;wins+=weight
+  mix.push([wins,type,count])
+ }
+ return {xp:xp*1000/duration,g:g*1000/duration,wins,mix,duration}
+}
+function patrolDrops207(p,rate,ms,random,grant){
+ const units=(p.partial41||0)+ms*rate.wins/rate.duration
+ const n=Math.floor(units+1e-9)
+ p.partial41=Math.max(0,units-n)
+ for(let i=0;i<n;i++){
+  const draw=random()*rate.wins
+  const [,type,count]=rate.mix.find(row=>draw<row[0])||rate.mix.at(-1)
+  grant(type,count)
+ }
+}
 export function idle(r, ms) {
+  ms=Math.min(DAY,ms)
+  if(!(ms>0))return
   // Carry fractional experience across offline periods.
   for(const p of r.players) {
-    p.xpDust+=ms*(12+r.zone-1+r.pass)*(realm(r.zone)>=1?.9:1)
-    p.goldDust+=ms*12*(2+realm(r.zone))
+    const rate=p.session&&patrolRate207(p,r.zone)
+    p.xpDust+=rate?ms*rate.xp*150:ms*(12+r.zone-1+r.pass)*(realm(r.zone)>=1?.9:1)
+    p.goldDust+=rate?ms*rate.g*90:ms*12*(2+realm(r.zone))
     p.lootDust+=ms
     p.xp+=Math.floor(p.xpDust/150000)
     p.stones+=Math.floor(p.goldDust/90000)
     const count=Math.floor(p.lootDust/900000)
     if(p.session){
-      if(count)p.idleForge41=(p.idleForge41||0)+count
-      const n=offlineWins41(p,r.zone,ms)
-      if(n){
-        const key='normal:'+route41[r.zone-1][0],books=p.books33??={}
-        books[key]=(books[key]||0)+n
-        let sand=0,drops=0
-        for(let i=0;i<n;i++){
-          for(let j=0;j<6;j++)if(Math.random()<.01)sand+=3
-          if(Math.random()<.08)drops++
+      if(rate||!p.pace41){
+        const mods=p.build?.gear?.mods||p.mods207||{}
+        patrolDrops207(p,rate||{wins:1,duration:60000,mix:[[1,0,6]]},ms,Math.random,(type,size)=>{
+          const key=['normal','','','elite','elder','king'][type]+':'+route41[r.zone-1][0]
+          const books=p.books33??={},wins=p.online41??={}
+          books[key]=(books[key]||0)+1
+          wins[type]=(wins[type]||0)+1
+          p.sand30=(p.sand30||0)+sandRoll41(type,size,Math.random)+Math.round(mods.sand79||0)
+          if(drops41[type][0]===1||Math.random()<drops41[type][0]+(mods.drop79||0)/100){
+            const item=r.zone+'-'+(type||6),loot=p.loot??={}
+            loot[item]=(loot[item]||0)+1;p.drops++
+          }
+        })
+      }else{
+        // Legacy snapshots from before the rolling window was introduced.
+        if(count)p.idleForge41=(p.idleForge41||0)+count
+        const n=offlineWins41(p,r.zone,ms)
+        if(n){
+          const key='normal:'+route41[r.zone-1][0],books=p.books33??={}
+          books[key]=(books[key]||0)+n
+          let sand=0,drops=0
+          for(let i=0;i<n;i++){
+            for(let j=0;j<6;j++)if(Math.random()<.01)sand+=3
+            if(Math.random()<.08)drops++
+          }
+          p.sand30=(p.sand30||0)+sand
+          if(drops){recordDrop(p,r.zone,0,drops);p.drops+=drops}
         }
-        p.sand30=(p.sand30||0)+sand
-        if(drops){recordDrop(p,r.zone,0,drops);p.drops+=drops}
       }
     }else p.drops+=count
     p.xpDust%=150000
@@ -408,14 +458,15 @@ function attack(r) {
     if(p.purge46){delete p.foe74;if(b)b.bad={};p.purge46=false}
   }
   if(enemies.some(e=>e.hp)){
-    if(!r.players.some(p=>p.hp)){if(!slot&&!r.fight.special41)for(const p of r.players)observePatrol41(p,r.zone,r.battleMs,false);r.push=false;nextWave(r)}
+    if(!r.players.some(p=>p.hp)){if(!slot)for(const p of r.players)patrolSample207(p,r.zone,r.battleMs,null,0,0,0);r.push=false;nextWave(r)}
     return
   }
   const before50=slot?r.players.map(p=>[p.xp,p.stones]):[]
   if(r.players[0].session){
+    const prior207=new Map(r.players.map(p=>[p,[p.xp,p.stones]]))
     add(r,xp,stones,0)
     for(const p of r.players){
-      if(!slot&&!r.fight.special41)observePatrol41(p,r.zone,r.battleMs,true)
+
       if(p.build.practiceIds40){
         const points=p.practice40??={}
         for(const id of p.build.practiceIds40)points[id]=(points[id]||0)+1
@@ -425,6 +476,7 @@ function attack(r) {
         earned[id]=(earned[id]||0)+1
       }
       const type=slot===6?2:slot?1:r.fight.special41===1?4:r.fight.special41===3?5:enemies.length>=5?3:0
+      if(!slot)patrolSample207(p,r.zone,r.battleMs,p.xp-prior207.get(p)[0],p.stones-prior207.get(p)[1],type,enemies.length)
       const kind=['normal','stage','lord','elite','elder','king'][type]
       const online=p.online41??={}
       online[type]=(online[type]||0)+1
@@ -529,6 +581,7 @@ export function step(previous, uid, command, now,lab=false) {
     if(!me) {
       // Do not let a late joiner inherit fractional rewards earned before joining.
       me=member(uid,now,1,lab)
+      for(const p of r.players)delete p.window207
       r.players.push(me)
       if(!r.battleMs&&!r.players[0].swings&&r.fight.enemies.every(e=>e.hp===e.max)) nextWave(r)
     } else {
@@ -657,3 +710,5 @@ function castDiv44(r,p,event,rand,mitigate){
  if(name&&c.dao42?.includes(113))p.shield=divineShield45(p.shield,c.maxHP)
  if(name)return {name,divine44:true,hits,misses42,...ev50}
 }
+
+export {patrolRate207}

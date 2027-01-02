@@ -198,7 +198,7 @@ test('停止輪詢後恢復可取回離線收益，重讀不重複領取',()=>{
  const run=setup(),a=run('a','create',0)
  run('b','join',1)
  const after=run('a','open',1800000)
- assert.ok(after.xp>a.xp&&after.stones>a.stones&&after.drops>=a.drops&&Object.keys(after.books33).some(k=>k.startsWith("normal:")))
+ assert.ok(after.xp>a.xp&&after.stones>a.stones&&after.drops>=a.drops&&Object.entries(after.books33).some(([k,n])=>/^(normal|elite|elder|king):/.test(k)&&n>0))
  assert.equal(after.pass,a.pass)
  assert.deepEqual(delta(after,run('a','open',1800000)),{xp:0,stones:0,items:[]})
 })

@@ -1,4 +1,8 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.66</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.67</title><style>
+body.away207 > :is([data-combat207],.damage120,.cast108,.technique73,#bossCue50){display:none!important}
+body #pop .popBody .news207 :is(h3,p){display:block!important;white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere;max-height:none!important;height:auto!important;-webkit-line-clamp:unset!important}
+body #pop .popBody .news207{padding-bottom:24px;flex:none}
+
 .pet93[data-poison69]::before,#live25 .pet26[data-poison69]::before{content:"毒"!important;position:absolute!important;top:0!important;left:0!important;background:#18351e!important;color:#cbff8b!important;border:1px solid #93d965;border-radius:50%;font:bold 12px/16px sans-serif!important;text-align:center;width:16px!important;height:16px!important;z-index:8;pointer-events:none}
 #live25 .pet26[data-poison69]{position:relative}
 
@@ -1636,7 +1640,7 @@ const Party246=(()=>{
   const a=data.adventure25
   const rewards=v.empty?null:delta(a,v)
   pending53=rewards&&(rewards.xp||rewards.stones)?{session:v.session,xp:rewards.xp,stones:rewards.stones}:null
-  if(!v.closed&&JSON.stringify(v.online41||{})===JSON.stringify(a.online41||{})&&(v.idleForge41||0)===(a.idleForge41||0)&&(!v.study40||JSON.stringify(v.study40)===JSON.stringify(a.study40||{}))&&JSON.stringify(v.books33||{})===JSON.stringify(a.books33||{})&&!rewards.xp&&!rewards.stones&&!rewards.items.length&&JSON.stringify(v.training31||{})===JSON.stringify(a.training31||{})&&(v.sand30||0)===(a.sand30||0)&&a.zone===v.zone&&JSON.stringify(a.progress)===JSON.stringify(v.progress))return
+  if(!v.closed&&JSON.stringify(v.rate207)===JSON.stringify(a.rate207)&&JSON.stringify(v.online41||{})===JSON.stringify(a.online41||{})&&(v.idleForge41||0)===(a.idleForge41||0)&&(!v.study40||JSON.stringify(v.study40)===JSON.stringify(a.study40||{}))&&JSON.stringify(v.books33||{})===JSON.stringify(a.books33||{})&&!rewards.xp&&!rewards.stones&&!rewards.items.length&&JSON.stringify(v.training31||{})===JSON.stringify(a.training31||{})&&(v.sand30||0)===(a.sand30||0)&&a.zone===v.zone&&JSON.stringify(a.progress)===JSON.stringify(v.progress))return
   const before=rank(),previous=data
   let summary50
   // Stage the inventory and cursor together. A lost commit acknowledgement
@@ -1673,7 +1677,7 @@ const Party246=(()=>{
      for(let i=0;i<n;i++){if(type===0)rollPet29(.25);receive(type===0?weapon(false,trail[z-1],rareRate):gear41(type===6?0:type,trail[z-1]))}
     }
     data.realmIndex=savedRealm(data)
-    Object.assign(data.adventure25,{xp:v.xp,stones:v.stones,drops:v.drops,loot:v.loot,zone:v.zone,progress:v.progress})
+    Object.assign(data.adventure25,{xp:v.xp,stones:v.stones,drops:v.drops,loot:v.loot,zone:v.zone,progress:v.progress,rate207:v.rate207})
     advance188(before)
     if(v.clear50&&v.clear50.wave>(a.lastWave50||0)&&rewards.xp>0){
      data.adventure25.lastWave50=v.clear50.wave
@@ -1794,7 +1798,7 @@ const Party246=(()=>{
   if($('live25'))return
   loadingAdventure=true
   try{
-   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=venom69'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
+   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=balance207'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
    const info=await health.json()
    if(!health.ok||info.service!=='wangu-beta'||info.version!==25||info.adventure!==26)throw Error('server')
    if(uid!==who||atGate||rid)return
@@ -2796,13 +2800,14 @@ function eraseConfirmed(n){
 }
 
 // Keep this release identifier in sync with release.json when publishing.
-const gameRelease={build:206,version:'2.0.66',title:'雲端戰場'}
+const gameRelease={build:207,version:'2.0.67',title:'雲端戰場'}
 let latestRelease=null,checkingRelease=false,lastReleaseCheck=0
 function releaseNotes(){
  const next=latestRelease
- show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
+ show('<div class="news207"><h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
+ '<h3>2.0.67 ・ 王戰與掛機明細</h3><p>鍛骨起王普攻取消額外一成倍率，保留固定加傷。離線依最近五分鐘巡遊效率全額結算，裝備、功法與靈獸沿用線上機率，掛機報告列出待突破裝備，合併同類掉落。修正敵人退場與跨頁特效。</p>'+
  '<h3>2.0.66 ・ 王戰平衡</h3><p>鍛骨起小關王與領地王直接傷害提高 10%，普攻減傷前另加 560 點，物防、悟性、基礎命中、破格與穿透提高 5%。王補齊六維，神識影響附毒與控制。領地王轉階後仍需蓄力三次。</p>'+
  '<h3>2.0.65 ・ 異常判定與護衛</h3><p>領地王四名護衛氣血提高 75%。角色、靈獸與敵人的中毒、燃燒、流血、感電招式命中即附加，明示機率及控制效果另計。功法、裝備同類附加機率與神識加成合計，最高 100%。</p>'+
  '<h3>2.0.64 ・ 領地王護衛與靈獸中毒</h3><p>各領地四名護衛氣血提高 20%，額外繼承王的物攻與魔攻 18%、物防與元素抗性 50%。靈獸被毒物咬中也可能中毒。深海吞噬按各角色目前靈力分別扣除。</p>'+
@@ -2827,7 +2832,7 @@ function releaseNotes(){
  '<h3>2.0.45 ・ 功法調整</h3><p>金身護道滿盾爆裂。虛天星棍經更名為長河經，千蠱毒經升為天品。雲霄天音經、太清御風經與離火千羽錄更新被動。</p>'+
  '<h3>2.0.44 ・ 領地王與體魄</h3><p>領地王穿戴玄武重鎧與長生玉璽，強度依領地成長。神行百里體迴避回復 1% 氣血，風盾每次 5%，上限 20%。</p><p>流血倍率 10%。失神 3 回合，命中 −40、迴避 −20 個百分點，命中懲罰與角色閃避合計最多 90%，無法暴擊，首次扣一格蓄力，王受連續硬控效果遞減。封招可普攻，禁錮清空蓄力。燃燒滿層保留強火，中毒隨攻擊成長，流血兼計招式與目標氣血。單人、雲端共用特殊王減傷。</p>'+
  '<h3>2.0.43 ・ 戰鬥狀態</h3><p>修正雲端流血、燃燒、失神、易傷等判定及單人中毒重複判定。點選狀態可查看層數與剩餘次數。</p>'+
- '<h3>2.0.42 ・ 天生道韻與功法比較</h3><p>靈獸普攻 3 次即施招，萬靈同契改為 2 次。格擋抵擋 80% 直接傷害，反擊採來傷一半加物防。18 本原生天品於主輔修入門啟用道韻，升品倍率每品加 10%，保留點數與解鎖。配置功法及換招時，修煉中的功法與關聯招式置頂，再依天、地、玄、黃排列。主輔修更換前可預覽屬性差異。</p><h3>2.0.41 ・ 火雷招式與功法排序</h3><p>單人與雲端統一線上掉落。領地王必掉裝備與功法，取消地品保底。重複靈獸給 1 片，滿額轉萬用。離線按一般巡遊估算。火雷術法依招式顯示流火或落雷，劍一保留化劍。功法圖鑑與藏經秘攤依重數、專屬殘頁降序排列。停用舊骨文、寶術、地圖秘典、秘境寶箱及末層天品功法掉落。既有收藏與招式保留。</p><h3>2.0.40 ・ 功法與靈獸</h3><p>招式流派固定，劍一保留化劍。武器專屬詞綴只適用普攻與同流派招式，基礎攻擊及一般屬性保留。雲端每勝，出戰主修與輔修各增 1 點熟練度。靈獸每階消耗 100 碎片，二階需鍛骨、三階需金丹。既有進化保留。</p><h3>2.0.39 ・ 戰鬥節奏</h3><p>單人與雲端戰鬥速度為原速 75%，戰鬥勝利經驗與靈石加三分之一，零頭累計。離線收益不變。招式特效放慢，傷害數字延長顯示。</p><h3>2.0.38 ・ 冒險畫面</h3><p>查看其他分頁或明細時暫停戰場刷新，返回時重新取得戰況。減少血條與文字重繪。單人與雲端戰鬥速度調至原本的 85%，每場獎勵不變。</p><h3>2.0.37 ・ 裝備與戰鬥</h3><p>修復雲端結算後裝備明細無法開啟的問題。角色和背包使用相同的換裝比較。格擋反擊顯示金色護盾與傷害，嘲諷顯示倒數和效果。</p><h3>靈獸進化</h3><p>選定後天體即結契本命靈獸。26 種靈獸各有三階，重複取得獲得 10 碎片，集滿 100 片可在靈獸圖鑑中進化。</p><h3>雲端戰場</h3><p>點選戰場右上角的收益即可查看掛機報告。冒險 → 同行，即可進入雲端戰場。建房即開始掛機，分享新 W- 邀請碼給好友。每人獨立結算經驗、靈石與裝備。雙方皆能推圖，換裝和招式於同步後下一場生效。雙方離線時依時間補算，最多 24 小時。</p><h3>雲端優先</h3><p>雲端版次較新且核對通過時，自動備份手機未同步的存檔，再載入雲端。未同步物品不合併。帳號設定可下載最近一次衝突備份。</p><h3>背包整理</h3><p>一鍵出售可查看保留原因。核對通過的舊裝需手動納入，再確認件數與靈石。鎖定和自訂保護仍有效。</p><h3>同行與打寶</h3><p>雙方在線時加快隊友帶隊畫面更新。巡邏掉裝基礎 8%，菁英傳說基礎 0.05%，小關王傳說基礎 1%。領地王傳說 5%、史詩 45%，每勝獨立抽取，無裝備保底。天運石及功法機率維持原設定。</p><h3>背包出售明細</h3><p>自動出售頁列出各品質可售件數和保留原因。現有裝備仍須確認才出售。</p><h3>舊版隊伍</h3><p>若顯示「寫入暫停」，請保留本機資料，記下錯誤碼並使用「安全重連」。請勿清除網站資料或退出隊伍。</p><h3>啟動畫面與存檔讀取</h3><p>開啟遊戲時先顯示載入狀態。登入或讀取存檔失敗時，可重試登入或選擇本機單機試玩。本機角色與 Google 角色分開保存。</p><h3>Google 登入與重試</h3><p>Google 登入會保存登入狀態。等待超過 10 秒時，遊戲頁會顯示卡住的步驟和錯誤代碼。若登入視窗仍開著，請先關閉，再回遊戲按「重試登入」。</p><h3>破擋與總數值表</h3><p>角色頁可查看傷害、命中、八系增傷和防禦。武器、指環與拳掌型功法可破擋。攻擊與法術格擋上限改為 75%，煉體型功法與檮杌斬可提高上限。青石村小關不新增敵方格擋。</p><h3>掛機收益修正</h3><p>組隊掛機經驗與靈石改按右上角的每分鐘數值計算。戰鬥期間不再因同步延遲補發掛機收益。點選收益欄可查看規則。</p><h3>同行戰鬥修正</h3><p>一人倒地後，存活隊友可繼續戰鬥。降低雙人敵方氣血，青石村第一關雙人巡邏最多三敵。同行選單可直接退隊，線上退隊會解散房間。</p><h3>功法升品</h3><p>本次更新沿用 2.0 存檔。功法十重後可在功法詳情突破，升品保留修習進度。招式不再分品階。</p><h3>十二流派</h3><p>單欄招式詳情、屬性徽章與戰術提示。空手可用拳法。</p><h3>三擊蓄力</h3><p>普攻三下，第四下施放招式。蓄力減一效果仍可提前出招。</p><h3>三書鼎立</h3><p>點兩側典籍移到中央，點中央查看圓滿加成。裝備圖示依品階發光。</p><h3>方格背包</h3><p>每頁 20 件，點選比較與出售。底部可批次出售史詩及以下裝備。</p><h3>藏經秘攤</h3><p>仙途可切換已解鎖領地。每本功法 50 張殘頁合成，同品萬能殘頁可補足。重複取得功法會轉成一張殘頁。已達天品十層時，改送一張原始品階的萬用殘頁。</p><h3>七界推圖</h3><p>過五關，戰領地王，解鎖下一圖。小關首通自動發獎。隊友登入後同步同行進度，掉落分開結算。</p>'+btn('備份與角色管理','slotMenu()','action'))
+ '<h3>2.0.42 ・ 天生道韻與功法比較</h3><p>靈獸普攻 3 次即施招，萬靈同契改為 2 次。格擋抵擋 80% 直接傷害，反擊採來傷一半加物防。18 本原生天品於主輔修入門啟用道韻，升品倍率每品加 10%，保留點數與解鎖。配置功法及換招時，修煉中的功法與關聯招式置頂，再依天、地、玄、黃排列。主輔修更換前可預覽屬性差異。</p><h3>2.0.41 ・ 火雷招式與功法排序</h3><p>單人與雲端統一線上掉落。領地王必掉裝備與功法，取消地品保底。重複靈獸給 1 片，滿額轉萬用。離線按一般巡遊估算。火雷術法依招式顯示流火或落雷，劍一保留化劍。功法圖鑑與藏經秘攤依重數、專屬殘頁降序排列。停用舊骨文、寶術、地圖秘典、秘境寶箱及末層天品功法掉落。既有收藏與招式保留。</p><h3>2.0.40 ・ 功法與靈獸</h3><p>招式流派固定，劍一保留化劍。武器專屬詞綴只適用普攻與同流派招式，基礎攻擊及一般屬性保留。雲端每勝，出戰主修與輔修各增 1 點熟練度。靈獸每階消耗 100 碎片，二階需鍛骨、三階需金丹。既有進化保留。</p><h3>2.0.39 ・ 戰鬥節奏</h3><p>單人與雲端戰鬥速度為原速 75%，戰鬥勝利經驗與靈石加三分之一，零頭累計。離線收益不變。招式特效放慢，傷害數字延長顯示。</p><h3>2.0.38 ・ 冒險畫面</h3><p>查看其他分頁或明細時暫停戰場刷新，返回時重新取得戰況。減少血條與文字重繪。單人與雲端戰鬥速度調至原本的 85%，每場獎勵不變。</p><h3>2.0.37 ・ 裝備與戰鬥</h3><p>修復雲端結算後裝備明細無法開啟的問題。角色和背包使用相同的換裝比較。格擋反擊顯示金色護盾與傷害，嘲諷顯示倒數和效果。</p><h3>靈獸進化</h3><p>選定後天體即結契本命靈獸。26 種靈獸各有三階，重複取得獲得 10 碎片，集滿 100 片可在靈獸圖鑑中進化。</p><h3>雲端戰場</h3><p>點選戰場右上角的收益即可查看掛機報告。冒險 → 同行，即可進入雲端戰場。建房即開始掛機，分享新 W- 邀請碼給好友。每人獨立結算經驗、靈石與裝備。雙方皆能推圖，換裝和招式於同步後下一場生效。雙方離線時依時間補算，最多 24 小時。</p><h3>雲端優先</h3><p>雲端版次較新且核對通過時，自動備份手機未同步的存檔，再載入雲端。未同步物品不合併。帳號設定可下載最近一次衝突備份。</p><h3>背包整理</h3><p>一鍵出售可查看保留原因。核對通過的舊裝需手動納入，再確認件數與靈石。鎖定和自訂保護仍有效。</p><h3>同行與打寶</h3><p>雙方在線時加快隊友帶隊畫面更新。巡邏掉裝基礎 8%，菁英傳說基礎 0.05%，小關王傳說基礎 1%。領地王傳說 5%、史詩 45%，每勝獨立抽取，無裝備保底。天運石及功法機率維持原設定。</p><h3>背包出售明細</h3><p>自動出售頁列出各品質可售件數和保留原因。現有裝備仍須確認才出售。</p><h3>舊版隊伍</h3><p>若顯示「寫入暫停」，請保留本機資料，記下錯誤碼並使用「安全重連」。請勿清除網站資料或退出隊伍。</p><h3>啟動畫面與存檔讀取</h3><p>開啟遊戲時先顯示載入狀態。登入或讀取存檔失敗時，可重試登入或選擇本機單機試玩。本機角色與 Google 角色分開保存。</p><h3>Google 登入與重試</h3><p>Google 登入會保存登入狀態。等待超過 10 秒時，遊戲頁會顯示卡住的步驟和錯誤代碼。若登入視窗仍開著，請先關閉，再回遊戲按「重試登入」。</p><h3>破擋與總數值表</h3><p>角色頁可查看傷害、命中、八系增傷和防禦。武器、指環與拳掌型功法可破擋。攻擊與法術格擋上限改為 75%，煉體型功法與檮杌斬可提高上限。青石村小關不新增敵方格擋。</p><h3>掛機收益修正</h3><p>組隊掛機經驗與靈石改按右上角的每分鐘數值計算。戰鬥期間不再因同步延遲補發掛機收益。點選收益欄可查看規則。</p><h3>同行戰鬥修正</h3><p>一人倒地後，存活隊友可繼續戰鬥。降低雙人敵方氣血，青石村第一關雙人巡邏最多三敵。同行選單可直接退隊，線上退隊會解散房間。</p><h3>功法升品</h3><p>本次更新沿用 2.0 存檔。功法十重後可在功法詳情突破，升品保留修習進度。招式不再分品階。</p><h3>十二流派</h3><p>單欄招式詳情、屬性徽章與戰術提示。空手可用拳法。</p><h3>三擊蓄力</h3><p>普攻三下，第四下施放招式。蓄力減一效果仍可提前出招。</p><h3>三書鼎立</h3><p>點兩側典籍移到中央，點中央查看圓滿加成。裝備圖示依品階發光。</p><h3>方格背包</h3><p>每頁 20 件，點選比較與出售。底部可批次出售史詩及以下裝備。</p><h3>藏經秘攤</h3><p>仙途可切換已解鎖領地。每本功法 50 張殘頁合成，同品萬能殘頁可補足。重複取得功法會轉成一張殘頁。已達天品十層時，改送一張原始品階的萬用殘頁。</p><h3>七界推圖</h3><p>過五關，戰領地王，解鎖下一圖。小關首通自動發獎。隊友登入後同步同行進度，掉落分開結算。</p></div>'+btn('備份與角色管理','slotMenu()','action'))
 }
 function applyRelease(){
  if(!latestRelease||movingSlot)return
@@ -4843,13 +4848,14 @@ function finishBattle68(){
 const shared186=h&&battle===2&&duo68&&!duo68.host&&!data.crowns.includes(data.zone)
 const repeat187=h&&battle===2&&data.crowns.includes(data.zone)
 if(h&&battle===2&&!repeat187&&!shared186&&!lordReady75(data.zone)){end=true;$('msg').textContent='請先通過五個小關';draw();return}
-if(battle===0&&!en[0]?.pass74&&!duo68)observePatrol41(data,data.zone,clock89?.ms,!!h)
+const patrol207=[0,1,3].includes(battle)&&!en[0]?.pass74&&!duo68&&!echo86&&!offline45
+if(patrol207&&!h)patrolSample207(data,data.zone,clock89?.ms,null,0,0,0)
 const carried=h&&battle!==7?capture73():null
 aura=0;end=true;m=mpMax()
 if(h){
 const bossWin50=battle===2||en[0]?.pass74,lootBefore50=bossWin50?{...idleLog28().loot}:null
 const beforeRank=rank(),count=units(),partyGain=battleXP(count,battle>=4?vaults[vaultId][1]:tier(data.zone)),xpGain=tempoReward39(data,settleXP(partyGain,true),'xpThird39');let dropped=!!battle||!!en[0]?.pass74||ordinaryDrop79()
-let item=battle>=4?vaultPrize():sealReward(gear41(type41(battle,en[0]?.pass74,patrol104())),shared186);dropped=dropped&&!!item;if(dropped)inscribe(item);data.wins++;if(dropped)receive(item);const extra181=null;const insights=trainWin(battle);const payout=payout79(count);recordVictory(dropped?item:null,xpGain,payout);if(extra181)data.ledger[0].bonus181=extra181.name;if(carried)data.ledger[0].carry73=carried;creditLog28(xpGain,(en[0]?.pass74||battle===2)&&(Party246.hasPeer()||duo68||team[0]?.friend)?1:0);data.xp+=xpGain;const gains=('經驗 ＋'+xpGain)+'　靈石 ＋'+payout.coins+'　凝靈砂 ＋'+payout.sand
+let item=battle>=4?vaultPrize():sealReward(gear41(type41(battle,en[0]?.pass74,patrol104())),shared186);dropped=dropped&&!!item;if(dropped)inscribe(item);data.wins++;if(dropped)receive(item);const extra181=null;const insights=trainWin(battle);const payout=payout79(count);if(patrol207)patrolSample207(data,data.zone,clock89?.ms,xpGain,payout.coins,type41(battle,0,patrol104()),en.length);recordVictory(dropped?item:null,xpGain,payout);if(extra181)data.ledger[0].bonus181=extra181.name;if(carried)data.ledger[0].carry73=carried;creditLog28(xpGain,(en[0]?.pass74||battle===2)&&(Party246.hasPeer()||duo68||team[0]?.friend)?1:0);data.xp+=xpGain;const gains=('經驗 ＋'+xpGain)+'　靈石 ＋'+payout.coins+'　凝靈砂 ＋'+payout.sand
 $('msg').textContent=dropped?'勝利　拾得 '+item.name:gains
 if(dropped)$('msg').textContent=gearName77(item)+'・'+item.q+'・'+item.name+(item.sale?'　售得 '+item.sale+' 靈石':data.stash.includes(item)?'　已入暫存箱':'　已收入背包')
 if(insights.length&&!dropped)$('msg').textContent=insights.join('・')
@@ -5041,7 +5047,7 @@ function makeFX197(canvas,trial=false){
  return list=>{
   active=list
   if(!list.length||!c){canvas.remove();return}
-  if(!canvas.isConnected)document.body.append(canvas)
+  if(!canvas.isConnected){canvas.setAttribute?.('data-combat207','');document.body.append(canvas)}
   if(!raf)raf=requestAnimationFrame(frame)
  }
 }
@@ -5752,7 +5758,7 @@ function beginChant192(key,c){
   const b=card.getBoundingClientRect(),tag=document.createElement('div')
   tag.className='cast108 chant119';tag.textContent='詠唱・'+plan.name
   tag.style.left=(b.left+b.width/2)+'px';tag.style.top=b.top+'px'
-  document.body.append(tag);pending[key].tag=tag
+  {tag.setAttribute?.('data-combat207','');document.body.append(tag)};pending[key].tag=tag
   return true
  }
 }
@@ -5836,6 +5842,8 @@ function challenge84(){
 let queue84=false
 function idleRate(){
  if(Party246.bound())return Party246.baseRate()
+ const observed=patrolRate207(data,data.zone)
+ if(observed&&!data.adventure25)return observed
  return {
   xp:(tier(data.zone)>=1?.9:1)*(mapXP73(data.zone)+4)*(100+mod('xp79'))/15000,
   g:(12*(2+tier(data.zone))+Math.round(mod('coin79')))/90
@@ -5861,12 +5869,16 @@ function upgrades41(){
    rows.push(['pet',i,names[l],'進化',(l+1)+' → '+(l+2)+' 階'])
  })
  const items=data.items||[]
+ for(const [id,a] of items.entries()){
+  if(!a||a.slot===7||a.repairPending||a.pendingRune||gearTier77(a)>=levels.length-1||!full77(a))continue
+  const ok=canRise77(a)
+  rows.push(['gear',id,a.name,ok?'升境':'查看',ok?gearName77(a)+' → '+levels[gearTier77(a)+1]:'待突破 ・ 角色需達'+levels[gearTier77(a)+1],a.id])
+ }
  const legends=items.filter(a=>a.q==='傳說'&&a.slot!==7&&!a.repairPending&&!a.pendingRune)
  if(legends.length){
   const best=highest33()
   for(const a of legends){
    const id=items.indexOf(a)
-   if(canRise77(a))rows.push(['gear',id,a.name,'升境',gearName77(a)+' → '+levels[gearTier77(a)+1],a.id])
    const b=record31(a),n=spiritLevel(a)
    if(b&&best.get(b.name)===a&&n<5){
     const need=Math.ceil((spiritSteps[n+1]-soul31(a))/500)
@@ -5886,7 +5898,7 @@ function refreshReady41(){
  box.entries41=rows;button.classList.toggle('goldAlert41',!!rows.length||fresh)
  button.setAttribute('aria-label','掉落'+(fresh?'，新傳說裝備':'')+(rows.length?'，'+rows.length+' 項可提升':''))
  box.hidden=!rows.length
- box.innerHTML=rows.length?'<b>可提升 ・ '+rows.length+' 項</b>'+rows.map(([kind,i,name,action,label])=>
+ box.innerHTML=rows.length?'<b>可提升／待突破 ・ '+rows.length+' 項</b>'+rows.map(([kind,i,name,action,label])=>
   '<button type="button" onclick="openReady41(\''+kind+'\','+i+')"><span>'+plain73(name)+'<small>'+label+'</small></span><b>'+action+' ›</b></button>').join('')+'<small>點選查看，手動操作才消耗材料</small>':''
 }
 function openReady41(kind,i){
@@ -5922,12 +5934,12 @@ function sampleYield53(m,key,x,g,t){
 let meter53={},pending53=null
 function rate53(){
  const r=data.idleLog28||{},a=data.adventure25
- return sampleYield53(meter53,JSON.stringify([saveKey,a?.session,a?.zone??data.zone,r.since47]),r.xp||0,r.stones||0,Date.now())
+ return sampleYield53(meter53,JSON.stringify([saveKey,a?.session,r.since47]),r.xp||0,r.stones||0,Date.now())
 }
 function label53(){
  if(meter53.view&&typeof D!=='undefined'&&D.open&&D.querySelector('#rates55'))return meter53.view.text
  const shot=rate53(),{x,g}=shot
- const text=x===null?'收益／分\n取樣中':'經驗 '+x.toFixed(1)+'/分\n靈石 '+g.toFixed(1)+'/分'
+ const text=x===null?'收益／分\n取樣中':(shot.seconds<300?'估算經驗':'實際經驗')+' '+x.toFixed(1)+'/分\n靈石 '+g.toFixed(1)+'/分'
  meter53.view={...shot,text,key:meter53.key,start:meter53.start}
  return text
 }
@@ -5940,13 +5952,13 @@ function detail53(){
  const stamp=t=>new Date(t).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})
  const off=r.away53,p=pending53?.session===a?.session?pending53:null
  show('<h2>收益明細</h2><div class="idle28" id="rates55">'+
- row('近 '+Math.floor(seconds)+' 秒 · 每分鐘',x===null?'取樣中，滿 10 秒開始顯示':pair(+x.toFixed(1),+g.toFixed(1)))+
+ row((seconds<300?'估算 ・ ':'實際 ・ ' )+'近 '+Math.floor(seconds)+' 秒 · 每分鐘',x===null?'取樣中，滿 10 秒開始顯示':pair(+x.toFixed(1),+g.toFixed(1)))+
  row('每小時估計',x===null?'取樣中':pair(Math.round(60*x),Math.round(60*g)))+
  row(a?'本次同行累計 · 戰場收據':'單人累計 · 自報告起算',a?pair(a.xp,a.stones):pair(r.xp,r.stones))+
  row('最近一次掛機報告',off?stamp(off.at)+'<br>'+pair(off.x,off.g):'尚無紀錄')+
  row('最後入帳 · 台灣時間',r.credit53?stamp(r.credit53):'尚無紀錄')+
  row('待入帳',!a?'單人直接入帳':p?pair(p.xp,p.stones):'尚無待入帳收據')+
- '<p>按最近 5 分鐘的實際入帳計算，含自動出售。未滿 5 分鐘按實際取樣時間推估。切換領地、離線重連後重新取樣。</p></div>'+btn('累計掛機報告','idleReport28()')+btn('收益說明','calc84()'))
+ '<p>按最近 5 分鐘的實際入帳計算，含自動出售。未滿 5 分鐘按實際取樣時間推估。跨領地連續取樣，離線重連後重新計算。</p></div>'+btn('累計掛機報告','idleReport28()')+btn('收益說明','calc84()'))
 }
 document.addEventListener('visibilitychange',()=>{meter53={}})
 setInterval(()=>{
@@ -6032,17 +6044,29 @@ function queueReport47(){
  }
  queueReport47.timer=setTimeout(open,Party246.bound()||Party246.active25()?2500:550)
 }
+function groupLoot207(rows){
+ const grouped=new Map()
+ for(const [label,n] of rows){
+  const sale=/^已售・(.+?)\s*＋\s*([0-9]+)\s*靈石$/.exec(label)
+  const key=sale?'已售・'+sale[1]:label
+  const row=grouped.get(key)||[key,0,0]
+  row[1]+=n
+  if(sale)row[2]+=Number(sale[2])*n
+  grouped.set(key,row)
+ }
+ return [...grouped.values()].map(([key,n,sum])=>[key+(sum?' ＋'+sum+' 靈石':''),n])
+}
 function idleReport28(arrived=false){
  quietReport61()
  const r=idleLog28(),fmt=n=>Number(n||0).toLocaleString('zh-TW')
  const base=arrived?r.base47||{}:{},now=Date.now()
  const time=t=>new Date(t).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})
  const delta=(n,v)=>Math.max(0,(n||0)-(v||0))
- const list=Object.entries(r.loot).reverse().map(([k,n])=>[k,delta(n,base.loot?.[k])]).filter(x=>x[1]).map(([k,n])=>'<li><span>'+plain73(k)+'</span><b>× '+fmt(n)+'</b></li>').join('')
+ const list=groupLoot207(Object.entries(r.loot).reverse().map(([k,n])=>[k,delta(n,base.loot?.[k])]).filter(x=>x[1])).map(([k,n])=>'<li><span>'+plain73(k)+'</span><b>× '+fmt(n)+'</b></li>').join('')
  const ready=upgrades41()
  const links=ready.map(([kind,i,name,action,label])=>'<li><span>'+plain73(name)+'<small style="display:block">'+plain73(label)+'</small></span>'+btn(action,'goReport47('+JSON.stringify(kind).replaceAll('"',"'")+','+i+')','gold')+'</li>').join('')
  const row=(k,v)=>'<div><span>'+k+'</span><b>'+v+'</b></div>'
- show('<h2>'+(arrived?'本次掛機報告':'累計掛機報告')+'</h2><div class="idle28"><small>台灣時間 ・ '+time(base.at||r.since47||now)+' ～ '+time(now)+'</small><h3>收益總覽</h3>'+row('獲得經驗','＋'+fmt(delta(r.xp,base.xp)))+row('獲得靈石','＋'+fmt(delta(r.stones,base.stones)))+row('同行通關',fmt(delta(r.clears,base.clears))+' 關')+'<small>含自動出售，依已入帳收益統計。</small><h3>可提升 ・ '+ready.length+' 項</h3><ul>'+(links||'<li>目前沒有可提升項目</li>')+'</ul><h3>本輪掉落</h3><ul>'+(list||'<li>尚無掉落</li>')+'</ul></div>'+(arrived?btn('查看累計報告','idleReport28()'):btn('重新統計','resetLog28()'))+btn('收益說明','calc84()'))
+ show('<h2>'+(arrived?'本次掛機報告':'累計掛機報告')+'</h2><div class="idle28"><small>台灣時間 ・ '+time(base.at||r.since47||now)+' ～ '+time(now)+'</small><h3>收益總覽</h3>'+row('獲得經驗','＋'+fmt(delta(r.xp,base.xp)))+row('獲得靈石','＋'+fmt(delta(r.stones,base.stones)))+row('同行通關',fmt(delta(r.clears,base.clears))+' 關')+'<small>含自動出售，依實際入帳統計。報告期間包含在線及離線時間。單人離線或全隊離線時，按本領地最近 5 分鐘巡遊平均全額計算，最多 24 小時。敗場計時，首通與王戰不計。自動出售按實際掉落另計，無樣本時採基礎速率。</small>'+btn('查看掛機速率','calc84()')+'<h3>可提升／待突破 ・ '+ready.length+' 項</h3><ul>'+(links||'<li>目前沒有可提升或待突破項目</li>')+'</ul><h3>本輪掉落</h3><ul>'+(list||'<li>尚無掉落</li>')+'</ul></div>'+(arrived?btn('查看累計報告','idleReport28()'):btn('重新統計','resetLog28()'))+btn('收益說明','calc84()'))
  if(arrived){meter53={};r.away53={at:now,x:delta(r.xp,base.xp),g:delta(r.stones,base.stones)}}
  if(arrived)r.base47={xp:r.xp,stones:r.stones||0,clears:r.clears,loot:{...r.loot},at:now}
 }
@@ -6059,9 +6083,11 @@ function resetLog28(){
  idleReport28()
 }
 function calc84(){
- const r=idleRate()
- const scope=Party246.bound()?'隊伍依共用領地與通關進度計算。切換分頁照常戰鬥，全隊離線才計算掛機收益。':'遊戲在前景時切頁照常戰鬥，切到背景或離線才算掛機。'
- show('<h2>掛機收益</h2><p>每分鐘經驗 ＋'+(60*r.xp).toFixed(1)+'　靈石 ＋'+(60*r.g).toFixed(1)+'</p><p>'+scope+'</p><p>戰鬥期間不計掛機時間。勝利另計獎勵，戰敗不發經驗或靈石。</p><p>單次離線最多計算 24 小時，不足 1 點的收益會累積。</p>')
+ const a=data.adventure25
+ const stage=a?.zone||routeIndex101(data.zone)+1,z=trail[stage-1]??data.zone
+ const r=a?.rate207||(a?{xp:(11+stage+Math.min(5,a.progress?.[z]||0))*(stage>14?.9:1)/150,g:12*(2+tier(z))/90}:idleRate())
+ const scope=a?'雲端戰場全員離線後，依共用領地與小關進度計算。仍有隊友在線時照常戰鬥。':Party246.bound()?'隊伍依共用領地與通關進度計算。切換分頁照常戰鬥，全隊離線才計算掛機收益。':'遊戲在前景時切頁照常戰鬥，切到背景或離線才算掛機。'
+ show('<h2>掛機收益</h2><p>'+(r.duration?'近 '+Math.round(r.duration/1000)+' 秒巡遊平均':'尚無本領地樣本，採基礎速率')+' ・ 離線估算／分 ・ 經驗 ＋'+(60*r.xp).toFixed(1)+'　靈石 ＋'+(60*r.g).toFixed(1)+'</p><p>同一領地離線 8 小時估算（不含另計的自動出售） ・ 經驗 '+Math.floor(28800*r.xp)+' ・ 靈石 '+Math.floor(28800*r.g)+'</p><p>'+scope+'</p><p>戰鬥期間不計掛機時間。勝利另計獎勵，戰敗不發經驗或靈石。</p><p>單次離線最多計算 24 小時，不足 1 點的收益會累積。</p>')
 }
 function sleep84(r,notify=true){
  if(!r||r!==duo68)return
@@ -6391,7 +6417,7 @@ function slash84(target,enemy=false,weapon=worn(0)){
  ][j]
  el.className='slash94';el.style.cssText='left:'+(r.left+r.width/2-65)+'px;top:'+(r.top+r.height/2-60)+'px;color:'+tone
  el.innerHTML='<svg width="130" height="120" viewBox="0 0 130 120"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'" stroke-width="6" opacity=".65"/><path d="'+path+'" stroke="#fffee8" stroke-width="2"/><circle cx="65" cy="60" r="11" stroke-width="2"/></g></svg>'
- document.body.append(el)
+ {el.setAttribute?.('data-combat207','');document.body.append(el)}
  const duration=enemy?380:540
  if(!reduced.matches)el.animate([{opacity:0,transform:'rotate('+angle+'deg) translateX(-'+dist+'px) scale(.35)'},{opacity:1,offset:.52,transform:'rotate('+angle+'deg) scale(.93)'},{opacity:0,transform:'rotate('+angle+'deg) translateX('+(dist*.35)+'px) scale(1.15)'}],{duration,easing:'ease-out'})
  setTimeout(()=>el.remove(),reduced.matches?90:duration)
@@ -6431,7 +6457,7 @@ function weaponFx95(target,weapon){
    spark.className='hit95 lotus95'
    spark.style.left=rect.left+rect.width/2+'px';spark.style.top=rect.top+rect.height/2+'px'
    spark.innerHTML=burst(7,53)
-   document.body.append(spark);setTimeout(()=>spark.remove(),730)
+   {spark.setAttribute?.('data-combat207','');document.body.append(spark)};setTimeout(()=>spark.remove(),730)
   })
  }else if(kind==='gold'){
   el.innerHTML='<b></b><em></em><strong></strong>'+burst(15,78)
@@ -6444,7 +6470,7 @@ function weaponFx95(target,weapon){
  }else{
   el.innerHTML=needles96()
  }
- document.body.append(el)
+ {el.setAttribute?.('data-combat207','');document.body.append(el)}
  setTimeout(()=>el.remove(),reduced.matches?140:740)
  return true
 }
@@ -6679,7 +6705,7 @@ function emit(peer,event,style=null,from26,to26,visualOnly62=false){
  if(canvas.width!==Math.round(innerWidth*d)||canvas.height!==Math.round(innerHeight*d)){
   canvas.width=Math.round(innerWidth*d);canvas.height=Math.round(innerHeight*d);ctx.setTransform(d,0,0,d,0,0)
  }
- if(!canvas.isConnected)document.body.append(canvas)
+ if(!canvas.isConnected){canvas.setAttribute?.('data-combat207','');document.body.append(canvas)}
  const time=performance.now()
  const {n:count99,first,delay}=visualTiming(k,style)
  const root=style?.[2]??(Number.isInteger(event[5])&&event[5]>=0&&event[5]<=8?event[5]:0)
@@ -6941,7 +6967,7 @@ function portrait107(src,url,label,color,small){
    const icon=new Image();icon.alt='';icon.src=url;icon.style.cssText='width:13px;height:13px;vertical-align:middle;object-fit:contain;margin-right:2px'
    tag.prepend(icon)
   }
-  document.body.append(tag)
+  {tag.setAttribute?.('data-combat207','');document.body.append(tag)}
   tag.animate([{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.75},{opacity:0}],{duration:1080,fill:'both'})
   setTimeout(()=>tag.remove(),1100)
   return
@@ -6963,7 +6989,7 @@ function portrait107(src,url,label,color,small){
  }
  const text=document.createElement('span')
  text.style.cssText='font:bold 16px serif;text-shadow:0 1px 3px black;box-shadow:0 0 0 1px currentColor,0 3px 8px #0009;white-space:nowrap;border-radius:14px;padding:3px 7px;background:#142524ed;color:'+color
- text.textContent=label.slice(0,25);box.append(text);document.body.append(box)
+ text.textContent=label.slice(0,25);box.append(text);{box.setAttribute?.('data-combat207','');document.body.append(box)}
  if(wing){
   box.style.top=(wing.y-w/2+4)+'px'
   text.style.cssText+=';font-size:10px;white-space:normal;max-width:'+Math.max(30,w)+'px;text-align:center;padding:2px;line-height:12px'
@@ -7036,7 +7062,7 @@ function trail107(id,x,y,aim,cells,peer,targets=null,custom=null){
  if(!c)return false
  const w=innerWidth,h=innerHeight,d=Math.min(1.5,devicePixelRatio||1)
  canvas.width=w*d;canvas.height=h*d;canvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:110'
- canvas.className="cast108";document.body.append(canvas);c.scale(d,d)
+ canvas.className="cast108";{canvas.setAttribute?.('data-combat207','');document.body.append(canvas)};c.scale(d,d)
  const path=new Path2D(marks107[mark]),start=performance.now(),pi=Math.PI,clock=clock89
  function ribbon(a,b,t,j){
   const offset=(j-(strands-1)/2)*.76,side=peer?-1:1
@@ -7169,7 +7195,7 @@ function trail27(from,to,pet){
   const node=document.createElement('span')
   node.className='flight27';node.setAttribute('aria-hidden','true')
   node.style.cssText='position:fixed;pointer-events:none;z-index:499;left:'+x+'px;top:'+y+'px;border-radius:100%;'+css
-  document.body.append(node);const a=node.animate(frames,{duration,fill:'both'});a.onfinish=()=>node.remove();return a
+  {node.setAttribute?.('data-combat207','');document.body.append(node)};const a=node.animate(frames,{duration,fill:'both'});a.onfinish=()=>node.remove();return a
  }
  const motion=paint('width:54px;height:8px;margin:-4px 0 0 -54px;transform-origin:right center;background:linear-gradient(90deg,transparent,'+color+',white);filter:drop-shadow(0 0 4px '+color+')',frames,contact28.pet)
  const end='translate('+dx+'px,'+dy+'px)'
@@ -7200,7 +7226,7 @@ function petLabel29(src,label,stage){
  n.style.color=huePet29[stage]||huePet29[0]
  n.style.left=Math.max(42,Math.min(innerWidth-42,r.left+r.width/2))+'px'
  n.style.top=Math.max(18,r.top+2)+'px'
- document.body.append(n)
+ {n.setAttribute?.('data-combat207','');document.body.append(n)}
  n.animate([{opacity:1},{opacity:1,offset:.74},{opacity:0}],{duration:1650,fill:'forwards'})
  setTimeout(()=>n.remove(),1700)
 }
@@ -7227,7 +7253,7 @@ function spark31(node,kind,peer=false){
  fx.className='spiritHit31';fx.setAttribute('aria-hidden','true')
  fx.style.cssText='pointer-events:none;position:fixed;z-index:415;contain:strict;width:'+size+'px;height:'+size+'px;left:'+(b.left+b.width*(peer?.61:.39)-size/2)+'px;top:'+(b.top+(b.height-size)/2)+'px'
  fx.innerHTML='<svg viewBox="-50 -50 100 100" width="100%" height="100%" fill="none"><g stroke="'+ink+'"><circle r="31" stroke-dasharray="28 4 2 5" stroke-width="2"/><circle r="26" stroke="'+light+'" stroke-dasharray="2 5" opacity=".75"/>'+Array.from({length:8},(_,i)=>'<path transform="rotate('+i*45+')" d="M0 -33 -2 -37 0 -46 2 -37Z" fill="'+light+'"/>').join('')+'</g><path d="'+path+'" fill-rule="evenodd" fill="'+ink+'" stroke="'+light+'" stroke-width="1.5" style="filter:drop-shadow(0 0 3px '+ink+')"/></svg>'
- document.body.append(fx)
+ {fx.setAttribute?.('data-combat207','');document.body.append(fx)}
  const ring=fx.querySelector('g')
  ring.animate([{transform:'rotate(0deg) scale(.4)'},{transform:'rotate('+(peer?-65:65)+'deg) scale(1)'}],{duration:390,easing:'ease-out'})
  const anim=fx.animate([{opacity:0,transform:'scale(.55)'},{opacity:1,transform:'scale(1)',offset:.18},{opacity:.88,transform:'scale(.95)',offset:.5},{opacity:0,transform:'scale(1.06)'}],390)
@@ -7243,7 +7269,7 @@ function pulse37(from,to,guard,zero=false){
   const el=document.createElement('div')
   el.className='battlePulse37';el.textContent=text
   el.style.cssText='pointer-events:none;position:fixed;z-index:149;left:'+x+'px;top:'+y+'px;color:'+color+';font:bold 15px/1.4 serif;text-shadow:0 2px 3px #000,0 0 5px #190703;white-space:nowrap;text-align:center;'+css
-  document.body.append(el)
+  {el.setAttribute?.('data-combat207','');document.body.append(el)}
   const anim=el.animate(frames,{duration:ms,easing:'ease-out',fill:'both'})
   anim.onfinish=anim.oncancel=()=>el.remove()
  }
@@ -7519,7 +7545,7 @@ function gold192(label,peer,color){
  const art=cardArt193(card),x=art.left+art.width/2,y=art.top+art.height*.55
  const size=Math.min(28,card.offsetWidth*.88/Math.max(5,label.length*1.12))
  el.style.cssText='position:fixed;pointer-events:none;z-index:119;left:'+x+'px;top:'+y+'px;white-space:nowrap;transform:translate(-50%,-50%);font:bold '+size+'px serif;letter-spacing:.08em;color:#ffe593;text-shadow:0 2px 2px #401800,0 0 5px #653000,0 0 10px #ffb327,0 0 16px '+color
- document.body.append(el)
+ {el.setAttribute?.('data-combat207','');document.body.append(el)}
  const fit=Math.min(1,card.offsetWidth*.88/Math.max(1,el.offsetWidth))
  const pose=(rise,scale,opacity,offset)=>({transform:'translate(-50%,-50%) translateY('+(-rise*art.height)+'px) scale('+(fit*scale)+')',opacity,offset})
  if(!reduced.matches)el.animate?.([pose(0,.8,0,0),pose(.035,1.06,1,.16),pose(.15,1,1,.72),pose(.245,1,0,1)],{duration:900,fill:'both',easing:'ease-out'})
@@ -7550,7 +7576,7 @@ function showCast102([label,slot,cells,move,art,aim,style],peer){if(current||D.o
  function fx(px,py,style,txt,frames,duration){
   const n=document.createElement('span')
   n.style.cssText='position:fixed;pointer-events:none;z-index:120;left:'+px+'px;top:'+py+'px;'+style
-  n.className="cast108";n.textContent=txt;document.body.append(n)
+  n.className="cast108";n.textContent=txt;{n.setAttribute?.('data-combat207','');document.body.append(n)}
   n.animate(frames,{duration,fill:'both'});setTimeout(()=>n.remove(),duration+30)
  }
 
@@ -7730,15 +7756,14 @@ function grid(effectsOnly=false){
   }
  }
  paintMiniD($('foes'))
- const board=$('foes'),keepLast=end&&h>0&&en.every(a=>!a.v)
- if(keepLast&&en.length&&c.last106==null)c.last106=en.reduce((a,b)=>falls[a.cell]>=falls[b.cell]?a:b).cell
+ const board=$('foes')
  const cells=Array.from({length:9},(_,p)=>{
- let k=en.findIndex(a=>a.cell===p&&(a.v||falls[p]>now||keepLast&&p===c.last106))
+ let k=en.findIndex(a=>a.cell===p&&(a.v||falls[p]>now))
  if(k<0)return '<div class="vacant">'+(embers.some(e=>e.c===p)?'<strong class="st-ash">灰燼</strong>':'')+'</div>'
  let a=en[k]
  const pending=impacts.filter(x=>x.cell===p)
  const hp=Math.min(a.max,a.v+pending.reduce((v,x)=>v+x.value,0))
- if(!a.v)return '<button disabled class="fallen99" style="pointer-events:none;opacity:1" data-fall="'+p+'">'+foe188(k,a)+'<b class="foeName">'+a.n+'</b><i><b style="width:'+100*hp/a.max+'%"></b></i><small>'+points10(hp)+'/'+points10(a.max)+'</small><span class="tell">'+(pending.length?'受擊':'擊破')+'</span></button>'
+ if(!a.v)return '<button disabled class="fallen99" style="pointer-events:none;opacity:.35" data-fall="'+p+'">'+foe188(k,a)+'<b class="foeName">'+a.n+'</b><i><b style="width:'+100*hp/a.max+'%"></b></i><small>'+points10(hp)+'/'+points10(a.max)+'</small><span class="tell">'+(pending.length?'受擊':'擊破')+'</span></button>'
  return '<button data-id="'+k+'" style="'+(veteran104(k)?'border-color:#ac5014;box-shadow:inset 0 0 12px #ffb43d99':'')+'" class="'+(t===k?'sel ':'')+(battle&&k===0?'lord':k===5?'beast':'')+'" onclick="if(!busy){t='+k+';draw()}">'+foe188(k,a)+'<b class="foeName">'+(veteran104(k)?'<span style="color:#a34111">◆</span>':'')+a.n+'</b><i><b style="width:'+hp*100/a.max+'%"></b></i><small>'+points10(hp)+'/'+points10(a.max)+'</small><span class="charge188"></span>'+manaBar49(a,k)+enemyTell(a,k)+'</button>'
  })
  board.classList.toggle('chiefB',en.length===1&&isBoss102(en[0],0))
@@ -7763,11 +7788,13 @@ function grid(effectsOnly=false){
   if(move&&next===board.children[p])animate99(next,move,now-move.at)
  }
  for(const node of board.querySelectorAll('[data-fall]')){
-  const p=+node.dataset.fall,until=keepLast&&p===c.last106?Infinity:falls[p]
+  const p=+node.dataset.fall,until=falls[p]
   if(node.until106===until)continue
   node.fade106?.cancel()
   node.until106=until
-  if(node.animate&&Number.isFinite(until))node.fade106=node.animate([{opacity:1},{opacity:0}],{duration:200,delay:Math.max(0,until-now-200),fill:'forwards'})
+  clearTimeout(node.remove207)
+  node.remove207=setTimeout(()=>{if(node.isConnected)node.style.setProperty('visibility','hidden','important')},Math.max(0,until-now))
+  if(node.animate&&Number.isFinite(until))node.fade106=node.animate([{opacity:.35},{opacity:0}],{duration:200,delay:Math.max(0,until-now-200),fill:'forwards'})
  }
  if(!effectsOnly){renderTeam();actionBarsG(clock89,actors89(false))}
 }
@@ -8008,7 +8035,7 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  if(boss&&(battle>=4?vaults[vaultId][1]:tier(data.zone))<=3)raw=Math.round(raw*.5)
  if(boss&&battle===2&&routeIndex101(data.zone)===13)raw=Math.round(raw*.7)
  if(boss&&battle===2&&k===0){const z=routeIndex101(data.zone)+1;if([21,23,25,29,31,33,34].includes(z))raw=Math.round(raw*(z===25?.56:z===34?.7:z===31?(basic?.60:.75):.85))}
- if(battle<4)raw=foePower44(raw,defenseTarget44(k),!rite&&spellHits188.has(name))
+ if(battle<4)raw=foePower44(raw,defenseTarget44(k),!rite&&spellHits188.has(name),id===-1&&(!name||name==="普攻"))
  if(battle<4&&pair109())raw=teamPower37(raw,true,battle||en[0]?.pass74)
  raw=enemyBasic59(raw,battle>=4?vaults[vaultId][1]:tier(data.zone),rite?'普攻':name)
  if(rite)raw*=rite.rate*(1+b.sword*.12)*(id===10&&b.phase?1.3:1)
@@ -8183,7 +8210,7 @@ function enemyShot109(cell,j,guest){
   const n=document.createElement('span')
   n.className='cast108'
   n.style.cssText='position:fixed;z-index:111;pointer-events:none;left:'+x+'px;top:'+y+'px;'+css
-  document.body.append(n);n.animate(frames,{duration,fill:'both'});setTimeout(()=>n.remove(),duration+20)
+  {n.setAttribute?.('data-combat207','');document.body.append(n)};n.animate(frames,{duration,fill:'both'});setTimeout(()=>n.remove(),duration+20)
  }
  const frames=Array.from({length:15},(_,i)=>{
   const u=i/14,angle=Math.atan2(dy,dx+curve*Math.PI*Math.cos(Math.PI*u))
@@ -8221,7 +8248,7 @@ function incoming175(j,label,d,remotePet=null,flight=flight28(contact28.enemy)){
   if(k>=limit)old.remove()
   else old.style.top=Math.round(anchor-(k+1)*step)+'px'
  })
- document.body.append(node)
+ {node.setAttribute?.('data-combat207','');document.body.append(node)}
  const w=node.offsetWidth
  node.style.scale=Math.min(1,(hero?hit.art.width*.44:r.width+8)/Math.max(1,w))
  node.style.left=(cx-w/2)+'px'
@@ -9029,7 +9056,54 @@ function offlineWins41(p,z,ms){
  p.partial41=Math.max(0,units-count)
  return count
 }
+function patrolSample207(p,z,ms,x,g,type,count){
+ if(!(ms>0)||![0,3,4,5].includes(type))return
+ if(p.window207?.z!==z)p.window207={z,rows:[],ms:0}
+ const w=p.window207,t=Math.max(1,Math.round(ms*4/3))
+ w.rows.push([t,x,g,type,count])
+ w.ms+=t
+ while(w.ms-w.rows[0][0]>=300000)w.ms-=w.rows.shift()[0]
+}
+function patrolRate207(p,z){
+ const w=p.window207
+ if(w?.z!==z||!w.ms)return null
+ const duration=Math.min(300000,w.ms),mix=[]
+ let xp=0,g=0,wins=0
+ for(const [i,[t,x,coins,type,count]] of w.rows.entries()){
+  if(x==null)continue
+  const weight=i===0?1-(w.ms-duration)/t:1
+  xp+=x*weight;g+=coins*weight;wins+=weight
+  mix.push([wins,type,count])
+ }
+ return {xp:xp*1000/duration,g:g*1000/duration,wins,mix,duration}
+}
+function patrolDrops207(p,rate,ms,random,grant){
+ const units=(p.partial41||0)+ms*rate.wins/rate.duration
+ const n=Math.floor(units+1e-9)
+ p.partial41=Math.max(0,units-n)
+ for(let i=0;i<n;i++){
+  const draw=random()*rate.wins
+  const [,type,count]=rate.mix.find(row=>draw<row[0])||rate.mix.at(-1)
+  grant(type,count)
+ }
+}
 function idleLoot41(seconds){
+ const rate=patrolRate207(data,data.zone)
+ if(rate||!data.pace41){
+  const notes=[]
+  let sand=0
+  patrolDrops207(data,rate||{wins:1,duration:60000,mix:[[1,0,6]]},seconds*1000,R,(type,size)=>{
+   manualRoll33(['normal','','','elite','elder','king'][type],notes)
+   rollPet29(drops41[type][3])
+   sand+=sandRoll41(type,size,R)+Math.round(mod('sand79'))
+   if(drops41[type][0]===1||R()<drops41[type][0]+mod('drop79')/100){
+    const item=gear41(type);inscribe(item);receive(item)
+   }
+  })
+  if(sand){data.mat=(data.mat||0)+sand;recent33('凝靈砂',sand)}
+  if(notes.length)data.found=[...notes.reverse(),...data.found].slice(0,50)
+  return
+ }
  const count=offlineWins41(data,data.zone,seconds*1000)
  const notes=[]
  let sand=0
@@ -11464,7 +11538,7 @@ function rune51(node,text,color,icon='✦'){
  el.style.cssText='position:fixed;pointer-events:none;z-index:131;text-align:center;white-space:nowrap;left:'+Math.max(65,Math.min(innerWidth-65,r.left+r.width/2))+'px;top:'+(r.top+Math.min(72,r.height*.43)+(text.startsWith("召喚")?52:0))+'px;transform:translate(-50%,-50%);color:'+color+';font:700 14px system-ui;text-shadow:0 1px 3px black,0 0 5px #000'
  const seal=document.createElement('div')
  seal.style.cssText='margin:auto;border:2px double;border-radius:50%;width:42px;line-height:42px;font-size:28px;background:#10142580;box-shadow:0 0 10px,inset 0 0 8px'
- seal.textContent=icon;el.append(seal,text);document.body.append(el)
+ seal.textContent=icon;el.append(seal,text);{el.setAttribute?.('data-combat207','');document.body.append(el)}
  if(!reduced.matches){
   seal.animate?.([{transform:'scale(.45) rotate(-100deg)'},{transform:'scale(1.2) rotate(12deg)',offset:.34},{transform:'scale(1)'}],{duration:560})
   el.animate?.([{opacity:1,offset:.65},{opacity:0,translate:'0 -14px'}],{duration:1050})
@@ -11551,7 +11625,7 @@ function beastImpact62(kind,src,target,strong,tint,delay64=0){
   node.setAttribute('aria-hidden','true');node.className=kind==='contact'?'beastImpact62 contactBurst64':'beastImpact62'
   node.style.cssText='pointer-events:none;position:fixed;z-index:943;width:'+size+'px;height:'+size+'px;left:'+(u-size/2)+'px;top:'+(v-size/2)+'px;color:'+color+';filter:drop-shadow(0 0 4px currentColor)'
   node.innerHTML='<svg style="display:block;width:100%;height:100%;margin:0;background:none;border:0;border-radius:0;stroke:none;stroke-width:1;fill:currentColor;filter:none;overflow:visible" viewBox="-60 -60 120 120">'+art+'</svg>'
-  document.body.append(node)
+  {node.setAttribute?.('data-combat207','');document.body.append(node)}
   const anim=node.animate(frames,{duration:time,delay,fill:'both',easing:'linear'})
   anim.onfinish=anim.oncancel=()=>node.remove()
   return anim
@@ -11611,7 +11685,7 @@ function bossCue50(source,name,left=0,duration=1,casting=false,pulsing=false){
  const now=Date.now()
  let tag=$('bossCue50')
  if(tag?.source69===source&&tag.until69>now&&(basic||casting&&!tag.charging69))return
- if(!tag){tag=document.createElement('div');tag.id='bossCue50';document.body.append(tag)}
+ if(!tag){tag=document.createElement('div');tag.id='bossCue50';{tag.setAttribute?.('data-combat207','');document.body.append(tag)}}
  clearTimeout(tag.hide50)
  tag.charging69=casting
  tag.source69=source
@@ -11653,7 +11727,7 @@ function shieldHit50(node,n){
  const r=node.getBoundingClientRect(),el=document.createElement('span')
  el.style.cssText='position:fixed;z-index:156;pointer-events:none;white-space:nowrap;transform:translateX(-50%);color:#89eaff;font:bold 14px system-ui;text-shadow:0 1px 4px #031223,0 0 4px #031223;left:'+(r.left+r.width/2)+'px;top:'+(r.top+r.height*.3)+'px'
  el.textContent='護盾 −'+points10(n)
- document.body.append(el)
+ {el.setAttribute?.('data-combat207','');document.body.append(el)}
  el.animate?.([{translate:'0 0'},{opacity:1,offset:.7},{translate:'0 -25px',opacity:0}],{duration:1000,fill:'forwards'})
  setTimeout(()=>el.remove(),1000)
 }
@@ -11665,6 +11739,10 @@ function showClear50(s=data.lastBoss50){
  const fmt=n=>Math.round(n||0).toLocaleString('en-US')
  const dialog=document.createElement('dialog')
  dialog.id='clear50'
+ const exit=document.createElement('button')
+ exit.textContent='×';exit.setAttribute('aria-label','關閉戰鬥結算')
+ exit.style.cssText='display:block;position:sticky;top:0;margin-left:auto;width:44px;height:44px;border-radius:50%;background:#672521;color:#ffdb91;font-size:24px;z-index:3'
+ exit.onclick=()=>dialog.close();dialog.append(exit)
  dialog.style.cssText='width:min(88vw,384px);max-height:74dvh;overflow:auto;background:#101925;color:#f5e7c7;border:1px solid #d1ac63;border-radius:14px;padding:19px;box-shadow:0 12px 48px #000b;font:15px/1.65 system-ui'
  function line(label,value,color='#f9d587'){
   const row=document.createElement('div'),key=document.createElement('span'),val=document.createElement('b')
@@ -11679,7 +11757,7 @@ function showClear50(s=data.lastBoss50){
  line('護盾吸收',fmt(points10(s.blocked)),'#87dfff')
  line('本次經驗','+'+fmt(s.xp));line('靈石','+'+fmt(s.stones))
  line(s.batch?'本次同步所得（含巡遊）':'獲得物品',s.items.length?'':'無')
- for(const [label,n] of s.items)line(label,'× '+fmt(n),'#ecf4ff')
+ for(const [label,n] of groupLoot207(s.items))line(label,'× '+fmt(n),'#ecf4ff')
  const close=document.createElement('button');close.textContent='繼續冒險';close.style.cssText='width:100%;margin-top:16px';close.onclick=()=>dialog.close();dialog.append(close)
  dialog.onclose=()=>dialog.remove();$('clear50')?.remove();document.body.append(dialog);dialog.showModal()
 }
@@ -11699,7 +11777,7 @@ function healPop50(card,n,kind=''){
  const r=card.getBoundingClientRect(),el=document.createElement('span')
  el.textContent=n?(kind||'✚')+' +'+points10(n):'✚ 已滿血'
  el.style.cssText='position:fixed;pointer-events:none;z-index:9000;font:bold 17px system-ui;white-space:nowrap;color:#8affbe;text-shadow:0 1px 3px #001b13,0 0 5px #003521;left:'+(r.left+r.width/2)+'px;top:'+(r.top+r.height*.56)+'px;transform:translateX(-50%)'
- document.body.append(el)
+ {el.setAttribute?.('data-combat207','');document.body.append(el)}
  if(n&&kind==='吸血'&&typeof flash66==='function')flash66(document.body,card,['汲取','血','lock'],0,-1,true)
  if(kind==='吸血'){el.style.color='#ff9abc';el.style.top=(r.top+r.height*.56+20)+'px'}
  setTimeout(()=>el.remove(),1100)
@@ -12806,9 +12884,9 @@ function monster44(zone,realm,slot,special,k,count,name){
 function enemyBasic59(power,realm,name){
  return realm>=2&&(!name||name==='普攻')?Math.round(power*1.10):power
 }
-function foePower44(d,m,magic){
+function foePower44(d,m,magic,ordinary=false){
  // Map scaling already includes level and class. Apply specialization and the intrinsic lord multiplier once.
- return m?Math.round(d*(magic?m.int:m.str)/m.base*(m.bossScale73?1.10:1)):d
+ return m?Math.round(d*(magic?m.int:m.str)/m.base*(m.bossScale73&&!ordinary?1.10:1)):d
 }
 function foeEvade44(dodge,m){return opposed52(dodge,dexAim52(m?.dex),1)}
 function foePierce44(physical,base,typed,body){
@@ -18501,7 +18579,7 @@ function layer226(host,cls,x,y,color,frames,ms,delay=0,element=null){
  const node=element||document.createElement('div')
  node.className='fx226 '+cls
  node.style.cssText+=';left:'+x+'px;top:'+y+'px;--glow:'+color+';'
- host.append(node)
+ if(host===document.body)node.setAttribute?.('data-combat207','');host.append(node)
  if(node.animate)node.motion28=node.animate(frames,{duration:ms,delay,fill:'both',easing:['weapon226','sigil66','score65'].includes(cls)?'linear':'ease-out'})
  setTimeout(()=>node.remove(),ms+delay+40)
  return node
@@ -18949,7 +19027,7 @@ function cast226(i,src,targets,label,k,host=document.body,override='',flight=nul
  const size=rules73[i].scope==='全體'?114:80
  node.style.cssText='position:fixed;pointer-events:none;z-index:999;mix-blend-mode:screen;mask-image:radial-gradient(black 30%,transparent 71%);width:'+size+'px;left:'+(u-size/2)+'px;top:'+(v-size/2)+'px'
  const live=host.querySelectorAll('.technique73');if(live.length>=4)live[0].remove()
- host.append(node)
+ if(host===document.body)node.setAttribute?.('data-combat207','');host.append(node)
  const angle=i*47%180,mode=['shot','fan','rain','freeze','bolt','fan','shot','whirl','return','cleave','slam','aura','bolt','shot','rift','rain','rift','return','shot','whirl','shot','slam','quake','wave','slam','wave','whirl','return','whirl','aura','rift','quake','fan','cleave','aura','rain','slam','shot','whirl'][i-308]
  const [dx,dy,rot,zoom]=({shot:[x-u,y-v,0,.3],fan:[-70,40,-80,.3],rain:[0,-95,10,.6],freeze:[0,0,0,1.7],bolt:[12,-130,0,.4],whirl:[0,0,270,.3],return:[70,-40,-150,.6],cleave:[70,-75,50,.4],slam:[0,-75,-45,1.4],aura:[0,10,0,.05],rift:[-55,0,45,.12],quake:[0,-45,0,1.9],wave:[-90,0,20,.8]})[mode]
  const motion=node.animate([{transform:'translate('+dx+'px,'+dy+'px) rotate('+rot+'deg) scale('+zoom+')',opacity:0},{transform:'none',opacity:1,offset:.52},{transform:'rotate('+(angle-90)/4+'deg) scale(1.45)',opacity:0}],{duration:620,delay:Math.max(0,contact28.skill-322),easing:'ease-out'})
@@ -19761,6 +19839,10 @@ function map47(z){
  </div>`)
 }
 
+function seekButton207(n){
+ const cost=n*10000,missing=Math.max(0,cost-data.g)
+ return '<button '+(missing?'disabled':('class="ready221" onclick="seek221('+n+')"'))+'>'+(n===1?'尋道單抽':'十連尋道')+'<small>'+cost.toLocaleString('en-US')+' 靈石'+(missing?'<br>尚缺 '+missing.toLocaleString('en-US')+' 靈石':'')+'</small></button>'
+}
 function more(){
  const s=ledger221(),z=data.zone,r=boss201(z),scene=scenes202.get(z),sky=scene.art214||r.territory
  zone=z;world=z>>4
@@ -19777,7 +19859,7 @@ function more(){
  <div class="stall221">${stage224()}
  <details><summary>尋道機率與升重規則</summary>完整功法　天 0.5%・地 3%・玄 10%・黃 16.5%<br>指定殘頁 ×1　天 5%・地 30%・玄 15%・黃 20%<br>完整天品重置雙保底，完整地品重置小保底。殘頁不重置。升重提高威力，實際倍率見功法詳情。重複功法轉為目前品階的專屬殘頁 ×1。集滿 50 張可手動升一重，不足可用同品萬能殘頁補齊。黃、玄、地品十重可用殘頁升品。天品十重後，同書重複掉落轉為原始品階的萬能殘頁 ×1。熟練度靠修習累積，與重數分開計算。完整書按原品階抽取，升品後也可抽到新品階的同書殘頁。</details>
  ${[['地品小保底','完整地品以上',s.minor,10],['天品大保底','完整天品',s.major,50]].map(([a,b,x,y])=>`<div class="bar221"><b>${a}</b>　${b}<strong>${x} / ${y}</strong>${meter221(x,y)}</div>`).join('')}
- <div class="pair221">${btn('尋道單抽<small>10,000 靈石</small>','seek221(1)')}${btn('十連尋道<small>100,000 靈石</small>','seek221(10)','ready221')}</div><small>十連必得完整地品</small>
+ <div class="pair221">${seekButton207(1)}${seekButton207(10)}</div><small>十連必得完整地品</small>
  <details ontoggle="open221=this.open" ${open221?'open':''}><summary>殘頁合成與升重　◆　同書 50 張</summary>先按重數，再按專屬殘頁由多到少排列。合成優先使用專屬殘頁，差額由同品萬能殘頁補足。${shelf221()}</details></div>
  ${btn('演武場・萬年玄鐵木樁<small>試招專用</small>','arena199()','arenaBanner221')}</div>`
 }
@@ -19881,6 +19963,8 @@ function panel(k,refresh=false){
  }
  if(D.open)D.close()
  if((k===4||k===5)&&!refresh){zone=data.zone;world=zone>>4} current=k;Party246.markIdle();schedule224();scroll.dataset.view=k
+ document.body.classList.toggle('away207',k!==0)
+ if(k)document.querySelectorAll('body > [data-combat207]:not(canvas),body > .damage120,body > .cast108').forEach(node=>node.remove())
  M.classList.toggle('reading',k!==0);M.classList.toggle('born',k===6)
  M.style.setProperty('--bar','url('+(['art','gear','train','bag','map','art'][k]||'art')+'.webp)')
  document.querySelectorAll('nav button').forEach((el,i)=>el.classList.toggle('current',Number(el.dataset.page)===(k===4?5:k)))

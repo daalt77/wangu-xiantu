@@ -123,9 +123,9 @@ export function monster44(zone,realm,slot,special,k,count,name){
 export function enemyBasic59(power,realm,name){
  return realm>=2&&(!name||name==='普攻')?Math.round(power*1.10):power
 }
-export function foePower44(d,m,magic){
+export function foePower44(d,m,magic,ordinary=false){
  // Map scaling already includes level and class. Apply specialization and the intrinsic lord multiplier once.
- return m?Math.round(d*(magic?m.int:m.str)/m.base*(m.bossScale73?1.10:1)):d
+ return m?Math.round(d*(magic?m.int:m.str)/m.base*(m.bossScale73&&!ordinary?1.10:1)):d
 }
 export function foeEvade44(dodge,m){return opposed52(dodge,dexAim52(m?.dex),1)}
 export function foePierce44(physical,base,typed,body){

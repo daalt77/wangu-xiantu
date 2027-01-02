@@ -259,7 +259,7 @@ function volley(r,name,raw,all,emit,id=-1,rng=()=>.5,mitigate){
  const outgoing=Math.round((b.t<=3?.5:1)*(b.lord?Math.round(Math.round(Math.round(raw*scale)*1.386)*(mitigate?.novice??1)):Math.round(raw*scale)))
  b.mind=mitigate?.monster?.(e)?.mind||0
  const ref=rite?"普攻":name
- const base=enemyBasic59(foePower44(teamAttack28(b.lord&&[14,21,23,25,29,31,33,34].includes(r.zone)?Math.round(outgoing*(r.zone===25?.56:[14,34].includes(r.zone)?.7:r.zone===31?(ref==="普攻"?.60:.75):.85)):outgoing,r.players.length===2,r.fight.slot),mitigate?.monster?.(e),spellHits188.has(ref)),r.fight.realm,ref)*(rite?rite.rate*(1+b.sword*.12)*(id===10&&b.phase?1.3:1):1)
+ const base=enemyBasic59(foePower44(teamAttack28(b.lord&&[14,21,23,25,29,31,33,34].includes(r.zone)?Math.round(outgoing*(r.zone===25?.56:[14,34].includes(r.zone)?.7:r.zone===31?(ref==="普攻"?.60:.75):.85)):outgoing,r.players.length===2,r.fight.slot),mitigate?.monster?.(e),spellHits188.has(ref),id===-1&&name==="普攻"),r.fight.realm,ref)*(rite?rite.rate*(1+b.sword*.12)*(id===10&&b.phase?1.3:1):1)
  if(e.confuse188>now){confused44(e,base,ev=>emit(ev,null),mitigate);return}
  const targets=all?[...list.slice(1),list[0]]:Array.from({length:rite?.hits||1},(_,j)=>id===2&&!forced?list[j%list.length]:target)
  for(const {p,i,slot,max} of targets){

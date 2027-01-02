@@ -29,13 +29,13 @@ test('兩種入口顯示同一組入帳速率與時薪，同行累計獨立',()=
  for(const party of [false,true]){
   const r={xp:20,stones:42},data={idleLog28:r,zone:1,adventure25:party?{session:'T',zone:1,xp:800,stones:900}:null}
   let body
-  assert.equal(scenario(data,()=>r,s=>body=s,()=>'',1),'經驗 25.0/分\n靈石 35.0/分')
+  assert.equal(scenario(data,()=>r,s=>body=s,()=>'',1),'估算經驗 25.0/分\n靈石 35.0/分')
   assert.match(body,/1,500 ・ 靈石 2,100/)
   assert.ok(body.includes(party?'經驗 800 ・ 靈石 900':'經驗 45 ・ 靈石 77'))
  }
 })
 
-test('單人與同行右上按鈕都開啟收益明細，換圖與鎖屏回來重新取樣',()=>{
+test('單人與同行右上按鈕都開啟收益明細，換圖保留五分鐘平均，鎖屏回來重新取樣',()=>{
  const team=readFileSync(new URL('./adventure25.mjs',import.meta.url),'utf8')
  const entry=html.match(/<button id="yield84"[^>]*onclick="([^"]+)"/)[1]
  const meter=html.slice(html.indexOf('function sampleYield53('),html.indexOf('setInterval(',html.indexOf('function sampleYield53(')))
@@ -56,7 +56,7 @@ test('單人與同行右上按鈕都開啟收益明細，換圖與鎖屏回來�
   assert.match(body,/收益明細/)
   const zone=data.adventure25||data
   zone.zone++;t+=1000;r.xp+=300
-  assert.match(api.label53(),/取樣中/)
+  assert.match(api.label53(),/估算經驗/)
   t+=10000;api.label53();doc.visibilitychange();r.xp+=400
   assert.match(api.label53(),/取樣中/)
  }
