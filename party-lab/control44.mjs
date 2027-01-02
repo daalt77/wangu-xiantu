@@ -112,6 +112,12 @@ export function monster44(zone,realm,slot,special,k,count,name){
   stats.dodge=stats.agi/1000
   for(const key in stats.res47)stats.res47[key]=Math.min(75,stats.res47[key]*1.05)
  }
+ stats.mind=chief?4*r+quality*2:0
+ if(chief&&!special&&slot>=1&&slot<=6&&r>=2){
+  stats.bossScale73=1.05
+  stats.def*=stats.bossScale73
+  stats.int*=stats.bossScale73
+ }
  return stats
 }
 export function enemyBasic59(power,realm,name){
@@ -119,7 +125,7 @@ export function enemyBasic59(power,realm,name){
 }
 export function foePower44(d,m,magic){
  // Map scaling already includes level and class. Apply specialization and the intrinsic lord multiplier once.
- return m?Math.round(d*(magic?m.int:m.str)/m.base):d
+ return m?Math.round(d*(magic?m.int:m.str)/m.base*(m.bossScale73?1.10:1)):d
 }
 export function foeEvade44(dodge,m){return opposed52(dodge,dexAim52(m?.dex),1)}
 export function foePierce44(physical,base,typed,body){

@@ -287,7 +287,7 @@ export function defend37(e,p,d,rng,emit,name='',mitigate,single=true,rite=-1,pro
  let incoming
  if(g){
   const pts=(p.windWard73>now&&spellElement47(name)==="風"?5:0)+(state73.earthGuard&&!magic?8:0)+(magic?p.build.res47?.[spellElement47(name)]||0:(g.physical||0)*(state73.defence?1.2:1))+(path44(p.build.physique).dr||0)+100*boost29(p,'armor')+(stats.減傷||0)+(p.spirit31?.guard?10:0)+(p.guarded46===true?25:p.guarded46||0)
-  incoming=resisted47(power,pts,p.build.physique,p.hp,p.build.maxHP,p.thunderEnd44>now,monster51?.rank77!=null?pierce77(monster51,name,magic,pts):bossPierce62(slot51,name,magic,g.physical,monster51?.pen47))
+  incoming=resisted47(power,pts,p.build.physique,p.hp,p.build.maxHP,p.thunderEnd44>now,monster51?.rank77!=null?pierce77(monster51,name,magic,pts):bossPierce62(slot51,name,magic,g.physical,monster51?.pen47,monster51?.bossScale73))
  }else incoming=protect29(e,p,Math.round(d*(1-(p.guarded46||0)/100)),rng,true)
  if(state73.reduceTurns){incoming=Math.round(incoming*(1-state73.reduce));state73.reduceTurns=0}
  const before=p.hp

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {lordLife66,lord77,race77,traits77,speed77,charge77,stats77,pierce77} from './lord77.mjs'
+import {basicBonus206,lordLife66,lord77,race77,traits77,speed77,charge77,stats77,pierce77} from './lord77.mjs'
 import {checkPhase} from './bosses.mjs'
 import {step,nextWave} from './room.mjs'
 import {encounter} from './encounter.mjs'
@@ -47,8 +47,9 @@ test('rank scaling and species apply only once, penetration cannot exceed positi
  assert.equal(pierce77(m,'火',true,4),4)
  assert.equal(pierce77(m,'普攻',false,-2),0)
  assert.equal(speed77({...b,active77:'迅'}),1.15)
- assert.equal(charge77({...b,active77:'人'}),2)
- assert.equal(charge77({...b,active77:'人',phase:1,id:10}),1)
+ assert.equal(charge77({...b,active77:'人'}),3)
+ assert.equal(charge77({...b,active77:'人',phase:1,id:10}),3)
+ assert.equal(charge77({r:1,active77:'人'}),2)
 })
 test('領地王普攻試調及原有攻速',()=>{
  const life=[1.155,1.21,1.38,1.44,1.5625,1.625,1.62,1.62,1.30,1.08,.9775]
@@ -72,5 +73,12 @@ test('30 項領地王招式按整招倍率分段，範圍依招式定義',()=>{
   assert.equal(hits,id===10?5:id===15?3:id===2&&phase?4:def[3]||1)
   const expected=single?2.5:[1,5,12,20,21,28].includes(id)?1.2:[7,13].includes(id)?2:1.5
   assert.ok(Math.abs(rate*hits-expected)<1e-10)
+ }
+})
+
+test('鍛骨起小關王與領地王只在普通攻擊減傷前增加五百六十點',()=>{
+ for(let rank=0;rank<11;rank++)for(let slot=0;slot<=6;slot++){
+  for(const name of ['','普攻'])assert.equal(basicBonus206(rank,slot,-1,name)*10,rank>=2&&slot?560:0)
+  for(const [id,name] of [[-1,'破風擊'],[1,'普攻'],[-2,'神骨'],[30,'領域震盪']])assert.equal(basicBonus206(rank,slot,id,name),0)
  }
 })

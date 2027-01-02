@@ -1,6 +1,6 @@
 import {ailment72,bonus72} from './ailment72.mjs'
 import {foeKind74,foeApply74} from './foe74.mjs'
-import {lordInterval67,rite65,basic79,shield79,lord77,race77,speed77,charge77} from './lord77.mjs'
+import {basicBonus206,lordInterval67,rite65,basic79,shield79,lord77,race77,speed77,charge77} from './lord77.mjs'
 import {add44,cap44,value44,schedulePoison47,pulsePoison47} from './dot44.mjs'
 import {pathFactor44} from './path44.mjs'
 import {spellElement47} from './elements47.mjs'
@@ -221,7 +221,7 @@ function petHit64(r,e,{p,i,slot},d,name,all,rng,mitigate,id=-1){
    const inherited=(spellHits188.has(name)?c.res47?.[spellElement47(name)]:c.guard37?.physical)||0
    if(rng()>=Math.max(0,dodge-bossAim51(r.fight.slot,monster51))){
     landed56=true;const armor=100*petBonus50(p,'armor',now)
-    let loss=Math.round(d*(1+.05*charged44(p.foe74||{},now))*(all?.75:1)*(1-Math.max(-100,Math.min(75,inherited*.5+armor+(p.id===23?30:0)+(owner.guarded46===true?25:owner.guarded46||0))-bossPierce62(r.fight.slot,name,spellHits188.has(name),inherited*.5+(p.id===23?30:0),monster51?.pen47))/100))
+    let loss=Math.round(d*(1+.05*charged44(p.foe74||{},now))*(all?.75:1)*(1-Math.max(-100,Math.min(75,inherited*.5+armor+(p.id===23?30:0)+(owner.guarded46===true?25:owner.guarded46||0))-bossPierce62(r.fight.slot,name,spellHits188.has(name),inherited*.5+(p.id===23?30:0),monster51?.pen47,monster51?.bossScale73))/100))
     const block=Math.max(0,petBonus50(p,'block',now)-bossBreak51(r.fight.slot,monster51)/100)
     if(block&&rng()<block)loss=Math.round(loss/5)
     p.absorbed50=Math.min(loss,p.shield31||0)
@@ -257,6 +257,7 @@ function volley(r,name,raw,all,emit,id=-1,rng=()=>.5,mitigate){
  const hits=[],rage=now<180000?0:1+Math.floor((now-180000)/10000)
  const scale=Math.min(1,.42+.15*b.t+.09*(b.depth-b.t))*(!b.lord&&r.players[0].build.rank>=b.t+2?.6:1)
  const outgoing=Math.round((b.t<=3?.5:1)*(b.lord?Math.round(Math.round(Math.round(raw*scale)*1.386)*(mitigate?.novice??1)):Math.round(raw*scale)))
+ b.mind=mitigate?.monster?.(e)?.mind||0
  const ref=rite?"普攻":name
  const base=enemyBasic59(foePower44(teamAttack28(b.lord&&[14,21,23,25,29,31,33,34].includes(r.zone)?Math.round(outgoing*(r.zone===25?.56:[14,34].includes(r.zone)?.7:r.zone===31?(ref==="普攻"?.60:.75):.85)):outgoing,r.players.length===2,r.fight.slot),mitigate?.monster?.(e),spellHits188.has(ref)),r.fight.realm,ref)*(rite?rite.rate*(1+b.sword*.12)*(id===10&&b.phase?1.3:1):1)
  if(e.confuse188>now){confused44(e,base,ev=>emit(ev,null),mitigate);return}
@@ -273,7 +274,7 @@ function volley(r,name,raw,all,emit,id=-1,rng=()=>.5,mitigate){
    if(p.hp<max*.3)mult*=b.traits.includes(19)?3:b.traits.includes(3)?2:1
    d*=mult*lord77(b.t,r.players.length===2).atk*basic79(b.t,ref,r.players.length===2)
   }
-  d=Math.round(d)
+  d=Math.round(d)+basicBonus206(b.t,r.fight.slot,id,name)
   const guard=r.players[b.guard]
   if(b.share>now&&guard&&guard!==p&&guard.hp>1){
     const part=Math.min(guard.hp-1,Math.floor(d*.35))
@@ -296,7 +297,7 @@ function effect(r,id,power,rng){
  const bane=(key,ms,cap=1)=>{
    if(b.protect>now||r.players.some(p=>p.hp&&(p.buff29?.immune?.end>now||p.clean29>now)) )return
    const toxic=key==='poison'&&b.books55?.includes(82)
-   const miss=!['burn','cuts','poison'].includes(key)&&rng()>=(b.active77==='靈'?.60:.45)*(1-Math.max(0,...r.players.map(p=>(p.build.kit31?.stats.異抗||0)+(p.build.gear?.mods?.status57||0)))/100)
+   const miss=!['burn','cuts','poison'].includes(key)&&rng()>=Math.min(.95,(b.active77==='靈'?.60:.45)+bonus72(b))*(1-Math.max(0,...r.players.map(p=>(p.build.kit31?.stats.異抗||0)+(p.build.gear?.mods?.status57||0)))/100)
    if(miss)return
    if(toxic)cap+=5
    if(key==='poison'&&b.active77==='毒')cap++

@@ -17,6 +17,126 @@
    return data
   }finally{clearTimeout(timer)}
  }
+ // Text-only 2.0.66 changes against the verified 2.0.65 chunks. Apply from bottom to top.
+ async function update206(source){
+  const rows=source.split('\n')
+  for(const edit of [
+ [
+  15941,
+  1,
+  " (k<0?'':head('對戰試算・'+plain73(en[k].n))+grid([['力量 STR',defenseTarget44(k).str],['身法 AGI',defenseTarget44(k).agi],['防禦 VIT',defenseTarget44(k).def],['悟性 INT',defenseTarget44(k).int],['靈巧 DEX',defenseTarget44(k).dex],['神識 LUK',defenseTarget44(k).mind],['物抗基礎',pct(resist47(defenseTarget44(k).def/20))],['有效毒抗',pct(effectivePoison47(defenseTarget44(k),en[k].poisonLoss47,mod('toxinCut47')))],...atlasElements.map(el=>[el+'抗性',pct(resist47(defenseTarget44(k).res47?.[el],el==='木'?en[k].woodLoss47||0:0))]),['普攻傷害',preview(false)],['暴擊傷害',preview(true)],['敵方迴避',pct(100*evade44(en[k],defenseTarget44(k).dodge))],['實際命中',pct(100*aim44(hitRate188(),en[k],defenseTarget44(k).dodge))],['敵方格擋',pct(enemy)],['破擋後',pct(guardAfterBreak(enemy,cut))],['敵方額外命中',pct(100*aim52)],['敵方破擋',pct(cut52)],['我方有效迴避',pct(100*dodgeChance(false,aim52))],['我方直擊格擋',pct(block188(false,cut52))]])+note('依目前狀態試算單次普攻，未扣敵方減傷，不含追擊。')+(moves.length?head('出戰招式・單擊傷害')+moves.map(moveRow).join('')+note('以目前目標試算非暴擊單段範圍，未扣減傷，不含持續傷害與後續連擊。'):''))+"
+ ],
+ [
+  15910,
+  1,
+  " const pair=([a,b])=>'<div class=\"aPair\"><span>'+a+'<\/span><b>'+(typeof b==='number'?num(b):b)+'<\/b><\/div>'"
+ ],
+ [
+  14425,
+  1,
+  "  if(value29(clock89,'immune')||clock89.clean29>now||live188('pure')||b.protect>now||!['毒','火','血'].includes(key)&&(R()>=Math.min(.95,(b.active77==='靈'?.60:.45)+bonus72(b))||R()*100<(boost31('異抗')+mod('status57'))))return false"
+ ],
+ [
+  14266,
+  1,
+  " // Keep the weapon contribution independent of the realm adjustment.",
+  " const weapon=m.gear?.find(g=>g.slot==='weapon')?.pierce||0",
+  " return Math.min(Math.max(0,resistance||0),75,(((m.pen47||0)+extra-weapon)*(m.bossScale73||1)+weapon)*1.05)"
+ ],
+ [
+  14239,
+  0,
+  "}",
+  "// One combat unit is ten displayed points. Apply once before target defenses.",
+  "function basicBonus206(rank,slot,id,name){",
+  " return rank>=2&&slot>=1&&slot<=6&&id===-1&&(!name||name==='普攻')?56:0"
+ ],
+ [
+  14237,
+  0,
+  " if((b.t??b.r)>=2)return 3"
+ ],
+ [
+  14223,
+  1,
+  "const traits77={甲:'獲得最大氣血10%護盾一次',龍:'屬性招式傷害提高20%',毒:'中毒上限增加1層',羽:'迴避增加10個百分點',靈:'異常命中增加15個百分點',迅:'攻速提高15%',力:'物理穿透增加10個百分點',人:'練皮、健體蓄力減少1次，鍛骨起固定3次'}"
+ ],
+ [
+  12802,
+  1,
+  " return m?Math.round(d*(magic?m.int:m.str)/m.base*(m.bossScale73?1.10:1)):d"
+ ],
+ [
+  12795,
+  0,
+  " stats.mind=chief?4*r+quality*2:0",
+  " if(chief&&!special&&slot>=1&&slot<=6&&r>=2){",
+  "  stats.bossScale73=1.05",
+  "  stats.def*=stats.bossScale73",
+  "  stats.int*=stats.bossScale73",
+  " }"
+ ],
+ [
+  8079,
+  1,
+  " if(!evade)d=resisted47(power,raw47+timing47+bonus47+100*value29(x,'armor'),j===3?id49():-1,h,hpMax(),clock89.thunderEnd44>clock89.ms,monster51?.rank77!=null?pierce77(monster51,name,spellHits188.has(name),raw47+timing47+bonus47+100*value29(x,'armor')):bossPierce62(slot51,name,spellHits188.has(name),raw47,monster51?.pen47,monster51?.bossScale73))"
+ ],
+ [
+  8074,
+  1,
+  " let d=evade?0:Math.round(power*(wave&&(j===1||j===2)?.75:1)*(1-resist47(timing47+100*value29(team[j],\"armor\")+(j!==3&&team[j]?.pet===23?30:0)+((j===1||j===2)?.5*(spellHits188.has(name)?resPlayer47(spellElement47(name)):reduction188(false)):0),0,bossPierce62(slot51,name,spellHits188.has(name),.5*reduction188(false)+(team[j]?.pet===23?30:0),monster51?.pen47,monster51?.bossScale73))/100))"
+ ],
+ [
+  8054,
+  0,
+  " if(b&&k===0)b.mind=monster51.mind"
+ ],
+ [
+  8044,
+  1,
+  " const power=basicBonus206(tier(data.zone),k?0:battle===2?6:a.pass74||0,id,name)+Math.round((1+.05*charged44((j===3?clock89:team[j])?.foe74||{},clock89.ms))*raw*bonus54*(b?boost128(b,j,name)*lord77(b.r,pair109()).atk*basic79(b.r,rite?\"普攻\":name,pair109()):1)*(a.rage29>clock89.ms?1.1:1))"
+ ],
+ [
+  7971,
+  1,
+  " return Math.min(lord?23:14,(m.bossScale73||1)*((lord?5+(m.gear?.find(g=>g.slot==='ring')?.guardBreak||0):2)+Math.max(0,(m.level51||1)-1)*(lord?.008:.007)+dexBreak52(m.dex)+force+armor))"
+ ],
+ [
+  7964,
+  1,
+  " return existing+Math.min(extra*scale,Math.max(0,(physical||0)-existing))"
+ ],
+ [
+  7959,
+  1,
+  "function bossPierce62(slot,name,magic,physical,existing=0,scale=1){"
+ ],
+ [
+  7957,
+  1,
+  " return (Math.min(lord?16:10,pts*(m.bossScale73||1))+extra79)/100"
+ ],
+ [
+  2805,
+  0,
+  " '<h3>2.0.66 ・ 王戰平衡<\/h3><p>鍛骨起小關王與領地王直接傷害提高 10%，普攻減傷前另加 560 點，物防、悟性、基礎命中、破格與穿透提高 5%。王補齊六維，神識影響附毒與控制。領地王轉階後仍需蓄力三次。<\/p>'+"
+ ],
+ [
+  2798,
+  1,
+  "const gameRelease={build:206,version:'2.0.66',title:'雲端戰場'}"
+ ],
+ [
+  0,
+  1,
+  "<!doctype html><html lang=\"zh-Hant\"><meta charset=utf-8><meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\"><title>萬古仙途・雲端戰場 2.0.66<\/title><style>"
+ ]
+])rows.splice(...edit)
+  const result=rows.join('\n')
+  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(result))
+  if(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')!=='84d9fbedbd53f1f439f3c4878691aaed2daa82183c8c28303b00978115d7978c')throw Error('Build 206')
+  return result
+ }
  async function start(){
   if(!window.DecompressionStream){location.replace('./index.html');return}
   retry.hidden=true
@@ -29,7 +149,8 @@
     bar.value=i+1
    }
    const html=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).text()
-   document.open();document.write(html);document.close()
+   const updated=await update206(html)
+   document.open();document.write(updated);document.close()
   }catch{msg.textContent='遊戲資料下載或驗證失敗，請檢查連線後重試。';retry.hidden=false}
  }
  retry.onclick=start

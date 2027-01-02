@@ -44,7 +44,7 @@ function race77(name){
  if(/猿|熊|犀|牛/.test(name))return '力'
  return '人'
 }
-const traits77={甲:'獲得最大氣血10%護盾一次',龍:'屬性招式傷害提高20%',毒:'中毒上限增加1層',羽:'迴避增加10個百分點',靈:'異常命中增加15個百分點',迅:'攻速提高15%',力:'物理穿透增加10個百分點',人:'蓄力需求減少1次，最低1次'}
+const traits77={甲:'獲得最大氣血10%護盾一次',龍:'屬性招式傷害提高20%',毒:'中毒上限增加1層',羽:'迴避增加10個百分點',靈:'異常命中增加15個百分點',迅:'攻速提高15%',力:'物理穿透增加10個百分點',人:'練皮、健體蓄力減少1次，鍛骨起固定3次'}
 function lordInterval67(b){
  const rank=b.t??b.r??2
  if(rank<2)return (b.id===10?1550:2250)/2/1.1025/1.10/1.05
@@ -58,8 +58,13 @@ function speed77(b){
  return b.active77==='迅'?1.15:1
 }
 function charge77(b){
+ if((b.t??b.r)>=2)return 3
  const need=b.phase&&(b.id===10||(b.t??b.r)<4)?2:3
  return Math.max(1,need-Number(b.active77==='人'))
+}
+// One combat unit is ten displayed points. Apply once before target defenses.
+function basicBonus206(rank,slot,id,name){
+ return rank>=2&&slot>=1&&slot<=6&&id===-1&&(!name||name==='普攻')?56:0
 }
 function basic79(rank,name,paired=false){
  if(name&&name!=='普攻')return 1
@@ -87,8 +92,10 @@ function stats77(m,b){
 function pierce77(m,name,magic,resistance){
  const cfg=lord77(m.rank77,false,m.gear)
  const extra=magic?cfg.magic:(name&&name!=='普攻'?cfg.skill:cfg.basic)+(m.active77==='力'?10:0)
- return Math.min(Math.max(0,resistance||0),75,((m.pen47||0)+extra)*1.05)
+ // Keep the weapon contribution independent of the realm adjustment.
+ const weapon=m.gear?.find(g=>g.slot==='weapon')?.pierce||0
+ return Math.min(Math.max(0,resistance||0),75,(((m.pen47||0)+extra-weapon)*(m.bossScale73||1)+weapon)*1.05)
 }
-export {lordInterval67,lordLife66,rite65,basic79,shield79,lord77,race77,traits77,speed77,charge77,stats77,pierce77}
+export {basicBonus206,lordInterval67,lordLife66,rite65,basic79,shield79,lord77,race77,traits77,speed77,charge77,stats77,pierce77}
 
 import {lordGear44} from './encounter.mjs'
