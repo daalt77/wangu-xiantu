@@ -28,7 +28,7 @@ test('雙穿透只作用對應防禦，舊透甲與體魄取高、總和最多10
  assert.equal(elementHit47(1000,'火',m,{},m.res47.火),1000)
  const ctx={monster:m,max:1e5,hp:1e5,realm:10,shred:0}
  assert.equal(tick44('fire',{values:[1000]},ctx).damage,magic)
- assert.equal(tick44('poison',{values:[1000]},ctx).damage,710)
+ assert.equal(tick44('poison',{values:[1000]},ctx).damage,Math.round(1000*(1-0.29*1.05)))
 })
 test('焚生木傷只乘一次，耗血與停用條件不變',()=>{
  assert.deepEqual(grove44(10000,10000,8,22.4),{damage:9547,cost:200})
@@ -44,7 +44,7 @@ test('天外行藏錄與御靈增傷觸發條件',()=>{
 })
 test('領地王合道六維，護衛與原巡遊不套倍率',()=>{
  const m=monster44(93,8,6,false,0,5,'王')
- assert.deepEqual([m.str,m.int,m.def,m.allRes47,m.agi,m.dex],[306,321,467,35,60,80])
+ assert.deepEqual([m.str,m.int,m.def,m.allRes47,m.agi,m.dex],[306,321,467,35,60,80].map(v=>v*1.05))
  const g=monster44(93,8,6,false,1,5,'護衛')
  assert.deepEqual([g.str,g.int,g.def,g.allRes47,g.agi,g.dex],[116,116,160,16,20,32])
 })

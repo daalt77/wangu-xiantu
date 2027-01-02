@@ -35,7 +35,7 @@ import {intervalBoss44,chiefTurn} from './bosses.mjs'
 test('lord trial shortens only attack periods, including rush',()=>{
  assert.equal(intervalBoss44({lord:false}),875)
  for(const id of [2,10])for(const rush of [0,3]){
-  assert.equal(intervalBoss44({lord:true,id,rush,phase:0}),Math.round((id===10?1550:2250)/2/1.1025/(1+.08*rush)))
+  assert.equal(intervalBoss44({lord:true,id,rush,phase:0}),Math.round((id===10?1550:2250)/2/1.1025/1.1/1.05/(1+.08*rush)))
  }
 })
 test('lord poison and basic attack increase once before defense',()=>{
@@ -43,7 +43,7 @@ test('lord poison and basic attack increase once before defense',()=>{
  const b={lord:true,t:6,depth:6,turn:1,traits:[],charge:0,cast:null,spirit:0,bad:{poison:{count:1,until:2000,left:3}}}
  const r={battleMs:1000,zone:93,players:[{hp:5000,build:{maxHP:5000,rank:6},pets:[pet]}],fight:{boss:b,slot:6,enemies:[{hp:100,max:100}]}}
  chiefTurn(r,()=>1,()=>{},false,false,1,false)
- assert.equal(5000-pet.hp,166+Math.round(Math.round(215*1.6*1.386)*1.48))
+ assert.equal(5000-pet.hp,166+Math.round(Math.round(215*1.6*1.386)*1.48*1.20*1.10*1.2*1.3*2.55))
 })
 import {advance,step,nextWave} from './room.mjs'
 import {bodyStrike44} from './path44.mjs'

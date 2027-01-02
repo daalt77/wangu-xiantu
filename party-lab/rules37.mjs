@@ -62,8 +62,9 @@ function bossMove51(title,old){
 function bossAim51(slot,m={}){
  if(!slot)return dexAim52(m.dex)
  const lord=slot===6
- const pts=(lord?3:1)+Math.max(0,(m.level51||1)-1)*(lord?.007:.005)+dexAim52(m.dex)*100+(m.agi||0)*.015
- return Math.min(lord?16:10,pts)/100
+ const pts=(lord?3+(m.gear?.find(g=>g.slot==='ring')?.aim||0):1)+Math.max(0,(m.level51||1)-1)*(lord?.007:.005)+dexAim52(m.dex)*100+(m.agi||0)*.015
+ const extra79=lord&&m.rank77>=2?(m.rank77<=3?10:m.rank77<=6?15:5):0
+ return (Math.min(lord?16:10,pts)+extra79)/100
 }
 function bossPierce62(slot,name,magic,physical,existing=0){
  // Only bypass positive physical protection on this hit. Preserve existing late lord penetration.
@@ -77,7 +78,7 @@ function bossBreak51(slot,m={}){
  const lord=slot===6
  const force=Math.max(0,(m.str||0)+(m.int||0)-200)*.008
  const armor=(m.def||0)*.00015+(m.allRes47||0)*.025
- return Math.min(lord?23:14,(lord?5:2)+Math.max(0,(m.level51||1)-1)*(lord?.008:.007)+dexBreak52(m.dex)+force+armor)
+ return Math.min(lord?23:14,(lord?5+(m.gear?.find(g=>g.slot==='ring')?.guardBreak||0):2)+Math.max(0,(m.level51||1)-1)*(lord?.008:.007)+dexBreak52(m.dex)+force+armor)
 }
 function guardCheck37(g,magic,bonus,forced,dodge,rng,slot=0,m){
  if(forced&&!g.disabled)return '格擋'

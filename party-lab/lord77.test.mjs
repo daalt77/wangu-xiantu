@@ -1,0 +1,58 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {lord77,race77,traits77,speed77,charge77,stats77,pierce77} from './lord77.mjs'
+import {checkPhase} from './bosses.mjs'
+import {step,nextWave} from './room.mjs'
+import {encounter} from './encounter.mjs'
+import route from './route.mjs'
+test('solo and team share all lord rules',()=>{
+ const read=f=>readFileSync(new URL(f,import.meta.url),'utf8')
+ assert.ok(read('../index.html').includes(read('./lord77.mjs').split('export {')[0]))
+})
+test('112 lord encounters per mode preserve base rewards and guard HP',()=>{
+ for(const paired of [false,true]){
+  let r=step(null,'a',{action:'create',seq:1},0,true)
+  if(paired)r=step(r,'b',{action:'join',seq:1},0,true)
+  for(let zone=1;zone<=112;zone++){
+   Object.assign(r,{zone,push:true,pass:5});nextWave(r)
+   const f=r.fight,b=f.boss,e=f.enemies[0],base=encounter(zone,6,r.players[0].build.rank,paired,r.players[0].build.companions?.length||0,5)
+   assert.equal(e.max,Math.round(base.enemies[0].max*lord77(b.t,paired).hp))
+   assert.equal(e.hp,e.max)
+   assert.equal(f.xp,base.xp);assert.equal(f.stones,base.stones)
+   assert.deepEqual(f.enemies.slice(1).map(x=>x.max),base.enemies.slice(1).map(x=>x.max))
+   e.hp=Math.floor(e.max/2);checkPhase(r)
+   assert.equal(b.active77,race77(route[zone-1][2]));assert.ok(traits77[b.active77])
+   if(b.active77==='甲'){
+    const old=e.barrier;assert.ok(old>=Math.ceil(e.max*.1))
+    checkPhase(r);assert.equal(e.barrier,old)
+   }
+  }
+ }
+})
+test('rank scaling and species apply only once, penetration cannot exceed positive resistance',()=>{
+ const m={dodge:.05},b={t:8,active77:'羽'}
+ stats77(m,b);assert.ok(Math.abs(m.dodge-.15)<1e-6)
+ stats77(m,{...b,active77:'靈'});assert.equal(m.status42,.6)
+ stats77(m,{...b,active77:'力'})
+ assert.equal(pierce77(m,'普攻',false,60),20*1.05)
+ assert.equal(pierce77(m,'爪',false,60),28*1.05)
+ assert.equal(pierce77(m,'火',true,60),12*1.05)
+ assert.equal(pierce77(m,'火',true,4),4)
+ assert.equal(pierce77(m,'普攻',false,-2),0)
+ assert.equal(speed77({...b,active77:'迅'}),1.05*1.1*1.05*1.15)
+ assert.equal(charge77({...b,active77:'人'}),2)
+ assert.equal(charge77({...b,active77:'人',phase:1,id:10}),1)
+})
+test('第六輪單雙人倍率與鍛骨攻速',()=>{
+ const life=[1.155,1.21,1.38,1.44,1.5625,1.625,1.62,1.62,1.30,1.08,.9775]
+ const power=[1.05,1.1025,1.21,1.265,1.38,1.38,1.32,1.265,1.10,.945,.8]
+ for(const duo of [false,true])for(let r=0;r<11;r++){
+  const x=lord77(r,duo)
+  const health=(duo?[5,3,1.25,1.25,1.1]:[4,3,1,1,1])[r-2]??1
+  const damage=(duo?[12,4.65,2.35,1.65,2.7]:[7.5,2.5,1.55,1.27,2.55])[r-2]??1
+  assert.ok(Math.abs(x.hp-1.05*(r===3&&!duo?.85:1)*health*life[r]*(duo?1.1:1)*(r>=2&&r<=6?1.4:r===10&&duo?1.2:1))<1e-8)
+  assert.ok(Math.abs(x.atk-(r===3?.9:1)*damage*power[r]*(duo?1.05:1))<1e-8)
+  assert.equal(x.speed,[1,1,1.03*1.3,1.05,1.05,1.05,1.08,1.08,1.05,1.05,1.05][r]*1.1*1.05)
+ }
+})

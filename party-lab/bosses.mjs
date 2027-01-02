@@ -1,3 +1,4 @@
+import {basic79,shield79,lord77,race77,speed77,charge77} from './lord77.mjs'
 import {add44,cap44,value44,schedulePoison47,pulsePoison47} from './dot44.mjs'
 import {pathFactor44} from './path44.mjs'
 import {spellElement47} from './elements47.mjs'
@@ -46,9 +47,9 @@ function bookHit56(b,id,target,now,base,rng,short=0){
  if(gu&&state.cast56!==b.cast56){state.cast56=b.cast56;n++}
  if(venom&&rng()<.30&&rng()<.45)n++
  if(!n)return
- const value=Math.round(value44('poison',base,0,false,0,0)*poison55(b))
+ const value=Math.round(value44('poison',base,0,false,0,0)*poison55(b)*(b.lord===false?1:b.zone48===101?.55:[88,90].includes(b.zone48)?.65:1))
  const prior59=state.values.length
- add44(state,'poison',cap44('poison',gu?5:0,-1),n,value,-1)
+ add44(state,'poison',cap44('poison',(gu?5:0)+Number(b.active77==='毒'),-1),n,value,-1)
  schedulePoison47(state,now,0)
  if(short)for(let j=prior59;j<state.ttl47.length;j++)if(j>=0)state.ttl47[j]=Math.max(1,Math.floor(3*(1-short/100)))
 }
@@ -87,7 +88,7 @@ export function chiefState(r){
   cast:null,pulses:0,rush:0,sword:0,bad:{},history:[r.fight.enemies[0].hp],
   wait:1000,depth:depth(r.zone,slot)}
 }
-export const intervalBoss44=b=>b.lord?Math.round((b.id===10?1550:2250)/2/1.1025/(1+.08*b.rush+(b.id===10&&b.phase?.25:0)+(b.phase===2?.2:0))):875
+export const intervalBoss44=b=>b.lord?Math.round((b.id===10?1550:2250)/2/1.1025/speed77(b)/(1+.08*b.rush+(b.id===10&&b.phase?.25:0)+(b.phase===2?.2:0))):875
 function shield(b,e,p){if(e.noBuff73){if(e.noBuff73===148)e.daze=Math.max(e.daze||0,1);e.noBuff73=0;return}
  if(b.lord&&b.zone48<=34)p=Math.min(p,.005)
  e.barrier=Math.min(Math.ceil(e.max*(10+2*b.t)/100),(e.barrier||0)+Math.ceil(e.max*p))
@@ -141,6 +142,10 @@ export function checkPhase(r){
    b.reborn=true;e.hp=Math.ceil(e.max*(r.zone<=34?.2:r.zone===64?.25:.4));cancel(b,e)
  }
  if(!e.hp){for(const x of r.fight.enemies)if(x.summoned)x.hp=0;return}
+ if(!b.active77&&e.hp<=e.max/2){
+   b.active77=race77(e.title)
+   if(b.active77==='甲')e.barrier=(e.barrier||0)+Math.ceil(e.max*.1)
+ }
  if(e.hp<=e.max/2&&b.half55&&!b.halfUsed55){
    b.halfUsed55=true
    e.barrier=Math.min(Math.ceil(e.max*(10+2*b.t)/100),(e.barrier||0)+Math.ceil(e.max*b.half55))
@@ -216,13 +221,13 @@ function volley(r,name,raw,all,emit,id=-1,rng=()=>.5,mitigate){
   if(!p.hp||!e.hp)continue
   let d=base*chiefBook54(b.book54,name,p.hp,max,b,id)
   if(b.lord){
-   let mult=(b.phase&&b.id!==10?1.15:1)*(b.reborn?(r.zone===23?1.15:1.5):1)*(1+(rage&&r.zone<=34?.15+.10*(rage-1):.2*rage))*(1+.08*b.depth)
+   let mult=(b.active77==='龍'&&name&&name!=='普攻'?1.2:1)*(b.reborn?(r.zone===23?1.15:1.5):1)*(1+(rage&&r.zone<=34?.15+.10*(rage-1):.2*rage))*(1+.08*b.depth)
    if(b.traits.includes(0))mult*=1+Math.floor((1-e.hp/e.max)*10)*([25,31].includes(r.zone)?.06:.12)
    if(b.traits.includes(5)&&b.bad.poison?.until>now)mult*=[29,33].includes(r.zone)?1.15:1.35
    if(b.traits.includes(20)&&b.bad.slow?.until>now)mult*=1.25
    if(b.traits.includes(17)&&r.fight.enemies.slice(1).some(x=>x.hp))mult*=r.zone===34?1.10:1.2
    if(p.hp<max*.3)mult*=b.traits.includes(19)?3:b.traits.includes(3)?2:1
-   d*=mult
+   d*=mult*lord77(b.t,r.players.length===2).atk*basic79(b.t,name,r.players.length===2)
   }
   d=Math.round(d)
   const guard=r.players[b.guard]
@@ -247,7 +252,7 @@ function volley(r,name,raw,all,emit,id=-1,rng=()=>.5,mitigate){
     const block=Math.max(0,petBonus50(p,'block',now)-bossBreak51(r.fight.slot,monster51)/100)
     if(block&&rng()<block)loss=Math.round(loss/5)
     p.absorbed50=Math.min(loss,p.shield31||0)
-    loss=Math.min(p.hp,petAbsorb50(p,loss))
+    loss=Math.min(p.hp,shield79(petAbsorb50(p,shield79(loss,monster51?.rank77)),monster51?.rank77,true))
     p.hp-=loss
     e.hp=Math.max(0,e.hp-Math.round(loss*petBonus50(p,'reflect',now)))
    }
@@ -263,9 +268,10 @@ function effect(r,id,power,rng){
  const bane=(key,ms,cap=1)=>{
    if(b.protect>now||r.players.some(p=>p.hp&&(p.buff29?.immune?.end>now||p.clean29>now)) )return
    const toxic=key==='poison'&&b.books55?.includes(82)
-   const miss=rng()>=.45*(1-Math.max(0,...r.players.map(p=>(p.build.kit31?.stats.異抗||0)+(p.build.gear?.mods?.status57||0)))/100)
+   const miss=rng()>=(b.active77==='靈'?.60:.45)*(1-Math.max(0,...r.players.map(p=>(p.build.kit31?.stats.異抗||0)+(p.build.gear?.mods?.status57||0)))/100)
    if(miss)return
    if(toxic)cap+=5
+   if(key==='poison'&&b.active77==='毒')cap++
    const old=b.bad[key]
    b.bad[key]={start44:now,until:now+ms,count:Math.min(cap,1+(old?.until>now?old.count:0)),power,left:3}
  }
@@ -349,7 +355,7 @@ export function chiefTurn(r,rng,emit,blocked,bound,weak,sealed,mitigate){
   if(e.freshVoid44)drain44(e,b)
   if(b.lord&&b.traits.includes(18))b.rush=Math.min(10,b.rush+1)
   e.wait=intervalBoss44(b)
-  if(!e.hp||sealed||bound||b.silence>now||b.charge<(b.lord&&b.phase&&(b.id===10||b.t<4)?2:3)||b.spirit<(b.lord?90:50))return
+  if(!e.hp||sealed||bound||b.silence>now||b.charge<(b.lord?charge77(b):3)||b.spirit<(b.lord?90:50))return
   if(b.lord)b.cast=b.acts[b.index++%b.acts.length]
   if(b.counter>now){
    b.counter=0;cancel(b,e)

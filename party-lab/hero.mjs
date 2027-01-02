@@ -53,6 +53,7 @@ export function speed(c) {
 }
 export const interval=c=>Math.max(1,Math.round(2070/speed(c)))
 export function reset(p){
+  delete p.lastElement76
   p.s73={};p.cooldown73={};p.regen51=p.drain51=0;p.siphon47=[];p.carry47=0;p.hp=p.build.maxHP;p.mp=p.build.maxMP;p.pos=0;p.swings=0;p.fast=false;p.aura=0
   p.stepGuard46=p.guarded46=false;p.saved46=p.purge46=false;p.moves46=0;delete p.toxic46;delete p.renew46
   if(p.build.spring46)ward46(p,p.build.maxHP,0)

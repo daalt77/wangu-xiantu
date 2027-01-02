@@ -25,7 +25,7 @@ function foeApply74(unit,title,name,base,now,rng,resist,immune,stats,drain){
  if(key==='volt'){addVolt44(s,now,/紫霄雷落|天鼓震魂/.test(name)?2:1);return}
  if(key==='daze'){if(!s.daze)drain?.();s.daze=3;return}
  const d=s[key]??={values:[],next:now+1000}
- add44(d,key,cap44(key,0,-1),1,value44(key,base,0,false,0,0),-1)
+ add44(d,key,cap44(key,key==='poison'&&stats?.active77==='毒'?1:0,-1),1,value44(key,base,0,false,0,0),-1)
  if(key==='poison')schedulePoison47(d,now,0)
 }
 function foeDue74(s){

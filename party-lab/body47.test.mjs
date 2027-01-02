@@ -5,8 +5,8 @@ import {directGuard47,wardAbsorb44,wardLeft44,path44,grove44} from './path44.mjs
 test('混元保留禁格擋，靈力不足只抵可付部分',()=>{
  let mp=8;const hit=d=>directGuard47(7,d,1000,mp,n=>mp-=n)
  assert.ok(path44(7).noGuard)
- assert.equal(hit(250),175);assert.equal(mp,4)
- assert.equal(hit(500),420);assert.equal(mp,0)
+ assert.equal(hit(250),150);assert.equal(mp,3)
+ assert.equal(hit(500),440);assert.equal(mp,0)
  assert.equal(hit(500),500)
 })
 test('太初僅對單次超額部分減傷',()=>{

@@ -9,7 +9,7 @@ test('穿透依王本身境界，巡遊、精英、小王及護衛不繼承',()=
   for(const [slot,k] of [[0,0],[1,0],[5,0],[6,0],[6,1]]){
    const value=monster44(z,rank,slot,false,k,5,'王')
    assert.equal(value.pen47,slot===6&&!k&&rank>=7?[5,8,12,15][rank-7]:0)
-   if(slot===6&&!k&&rank>=7)assert.equal(value.poisonRes47,2*rank+9)
+   if(slot===6&&!k&&rank>=7)assert.equal(value.poisonRes47,(2*rank+9)*1.05)
   }
  }
 })

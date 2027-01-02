@@ -1,9 +1,10 @@
+import {shield79,pierce77} from './lord77.mjs'
 import {foeApply74} from './foe74.mjs'
 import {replyTargets73,resetShortest73,saveArt73,blockArt73,guardArt73,petPower73,rules73,respond73,enemy73} from './skills73.mjs'
 import {leechHit47,spellElement47,resist47} from './elements47.mjs'
 import {spring46,toxic46,rescue46} from './path44.mjs'
 import {giftBuff44} from './divine44.mjs'
-import {directGuard47,swiftDelta44,petEl44,petScale44,thorns44,path44,pathFactor44,pathBonus44,bodyHit44,bodyDefense44,goldGuard45,goldAbsorb45,gust44,wind44,wardAbsorb44,frostHit44} from './path44.mjs'
+import {harmony76,directGuard47,swiftDelta44,petEl44,petScale44,thorns44,path44,pathFactor44,pathBonus44,bodyHit44,bodyDefense44,goldGuard45,goldAbsorb45,gust44,wind44,wardAbsorb44,frostHit44} from './path44.mjs'
 import {enemyBasic59,foePower44,discharge44,voidDodge44,voidDamage44,voidTurns44,voidHeal44,voidEvade44,endDaze44,addVolt44,charged44,electric44,daze44,miss44} from './control44.mjs'
 import {resisted47,schedulePoison47,agePoison47,cap44,add44,value44,context44,tick44} from './dot44.mjs'
 import {opposed52,bossAim51,guardedDamage42,shock37,guardCheck37,counter37,spellHits188} from './rules37.mjs'
@@ -97,6 +98,10 @@ export function onHit(c,a,e,v,rng,first=true,now=0,others=[],discharged=false){
 const petHeal=(u,v)=>Math.round(v+u.heal*u.scale)
 export function after(p,a,foes,hits,rng,mitigate,over=0,healed=false,mpHit44=p.mp){
  const c=p.build,b=c.physique,i=a.id,el=effects[i][0]
+ if(b===20&&i&&p.hp){
+  const heal=harmony76(p,el,c.maxHP)
+  if(heal)clampHeal(p,heal)
+ }
  if(i===48||effects[i][1]==='護盾')p.shield=Math.max(p.shield,Math.min(Math.round(c.maxHP*.4),p.shield+Math.round(c.maxHP*.12*(1+mod(c,"ward57")/100))))
  if(i&&[25,47,48].includes(b)){mana(p,10);if(b===48)clampHeal(p,voidHeal44(c.maxHP))}
  const card=path44(b),now=p.time29||0,attack=c.attack+(c.gear?.attack||0)
@@ -250,6 +255,7 @@ export function defend37(e,p,d,rng,emit,name='',mitigate,single=true,rite=-1,pro
  })}
  if(roll==='完全閃避'){
   respond(true,false,0)
+  if(p.build.physique===48&&firstRoll44<evade51)clampHeal(p,voidHeal44(p.build.maxHP))
   if(p.build.physique===30&&firstRoll44<evade51){const before=p.hp;p.hp=wind44(p,p.build.maxHP,now,p.hp);p.regen51=(p.regen51||0)+p.hp-before;if(e.hp&&rng()<.2)counterDiv(2*Math.round(p.build.agility*(1+.05*gust44(p,now))*(1+giftBuff44(p,'agi',now))),'疾風反擊')}
   if(p.evadeDiv44){p.evadeDiv44=false;counterDiv(2*(p.build.attack+(p.build.gear?.attack||0)),'歸墟反擊')}
   p.guard31='閃'
@@ -266,7 +272,7 @@ export function defend37(e,p,d,rng,emit,name='',mitigate,single=true,rite=-1,pro
  let incoming
  if(g){
   const pts=(p.windWard73>now&&spellElement47(name)==="風"?5:0)+(state73.earthGuard&&!magic?8:0)+(magic?p.build.res47?.[spellElement47(name)]||0:(g.physical||0)*(state73.defence?1.2:1))+(path44(p.build.physique).dr||0)+100*boost29(p,'armor')+(stats.減傷||0)+(p.spirit31?.guard?10:0)+(p.guarded46===true?25:p.guarded46||0)
-  incoming=resisted47(power,pts,p.build.physique,p.hp,p.build.maxHP,p.thunderEnd44>now,bossPierce62(slot51,name,magic,g.physical,monster51?.pen47))
+  incoming=resisted47(power,pts,p.build.physique,p.hp,p.build.maxHP,p.thunderEnd44>now,monster51?.rank77!=null?pierce77(monster51,name,magic,pts):bossPierce62(slot51,name,magic,g.physical,monster51?.pen47))
  }else incoming=protect29(e,p,Math.round(d*(1-(p.guarded46||0)/100)),rng,true)
  if(state73.reduceTurns){incoming=Math.round(incoming*(1-state73.reduce));state73.reduceTurns=0}
  const before=p.hp
@@ -286,7 +292,7 @@ export function defend37(e,p,d,rng,emit,name='',mitigate,single=true,rite=-1,pro
   if(a.thorn)counterDiv(a.thorn,'荊棘玄甲')
   if(a.shield)p.shield=Math.max(p.shield,Math.min(Math.floor(p.build.maxHP*.15),p.shield+a.shield))
   return a
- })
+ },monster51?.rank77)
  if(!p.hp&&card.save&&!p.saved44){p.saved44=true;p.hp=Math.ceil(p.build.maxHP*card.save/100)}
  const taken=before-p.hp
  respond(false,blocked,taken)
@@ -388,13 +394,15 @@ export function enemyTurn(e,p,rng,emit,chief=null,casting=false,mitigate){
  else if(!blocked)defend37(e,p,d,rng,emit,"",mitigate)
  endDaze44(e)
 }
-export function receive(e,p,d,emit,armorHook=null){
+export function receive(e,p,d,emit,armorHook=null,rank79){
+ d=shield79(d,rank79)
  const start50=d
  if(p.build.spring46)d=toxic46(p,p.build.maxHP,p.time29||0,d,()=>stack(p.build,e,'poison',()=>0,undefined,1,5,true))
  d=wardAbsorb44(p,d,p.time29)
  p.shield??=0
  const absorbed=Math.min(d,p.shield)
  p.shield-=absorbed;d-=absorbed;d=goldAbsorb45(p,d);p.absorbed50=start50-d
+ d=shield79(d,rank79,true)
  for(const id of [9,5]){
    const u=active(p,id)
    if(!u)continue

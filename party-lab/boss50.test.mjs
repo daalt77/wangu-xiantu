@@ -29,7 +29,7 @@ test('boss attacks record full absorption, hits, named cast',()=>{
  r=step(r,'a',{action:'sync',seq:3},1600,true)
  const first=r.events.find(x=>x.name==='普攻').incoming[0]
  assert.ok(first.absorbed50>0);assert.equal(first.damage,0)
- assert.equal(r.score50.blocked,first.absorbed50)
+ assert.equal(r.score50.blocked,r.events.flatMap(x=>x.incoming||[]).reduce((total,hit)=>total+(hit.absorbed50||0),0))
  r=step(r,'a',{action:'sync',seq:4},4200,true)
  assert.ok(r.events.some(x=>x.cast!=null&&x.name&&x.delay))
 })

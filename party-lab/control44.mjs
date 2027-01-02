@@ -92,7 +92,7 @@ export function monster44(zone,realm,slot,special,k,count,name){
  // Native lord progression, independent of the attacking player.
  const lord=slot===6&&chief
  const [atk,armor,speed,aim]=lord?[[1.05,1.1,1.1,1.1],[1.15,1.25,1.25,1.25],[1.4,1.5,1.5,1.5],[2,2,2,2],[2.2,2.12,2.1,2.1],[2.4,2.22,2.2,2.2]][Math.max(0,Math.min(5,r-5))]:[1,1,1,1]
- const gear=lord?lordGear44(r):[],armorBonus=lord?(1+gear[0].pct/100)*(r>=7?1.12:1)*(1+Math.max(0,Math.min(19,zone-93))/190):1,attack47=lord&&r>=7?1.08*(r===8?1.21:1):1
+ const gear=lord?lordGear44(r):[],armorBonus=lord?(1+(gear.find(g=>g.slot==='armor')?.pct||0)/100)*(r>=7?1.12:1)*(1+Math.max(0,Math.min(19,zone-93))/190):1,attack47=lord&&r>=7?1.08*(r===8?1.21:1):1
  const agi=Math.round(initial.dodge*1000*speed),base=100+2*r+quality
  const lateLord47=lord&&r>=7,pen47=lateLord47?Math.round(5+10*(Math.min(10,r)-7)/3):0
  const baseDef47=Math.round((20*r*(1+.12*type)+quality)*armor*armorBonus)
@@ -100,7 +100,7 @@ export function monster44(zone,realm,slot,special,k,count,name){
  const stats={pen47,poisonRes47:Math.min(75,2*r+quality+(lateLord47?5:0)),base,str:Math.round((base+3*type)*atk*attack47),int:Math.round((base-3*type)*atk*attack47),
   def:lateLord47?Math.round(baseDef47*1.2):baseDef47,allRes47:elemental47,res47:Object.fromEntries(["空間","風","雷","金","木","水","火","土"].map((el,j)=>[el,Math.min(75,elemental47+(j===(z+k)%8?8:0))])),
   gear,agi,dex:Math.round((r*4+quality*2)*aim),guard:initial.guard,dodge:agi/1000}
- if(!slot&&!special){
+ if(lord||(!slot&&!special)){
   for(const key of ['str','int','def','agi','dex','guard','allRes47','poisonRes47'])stats[key]*=1.05
   stats.dodge=stats.agi/1000
   for(const key in stats.res47)stats.res47[key]=Math.min(75,stats.res47[key]*1.05)
