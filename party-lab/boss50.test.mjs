@@ -26,11 +26,11 @@ function room(paired,pass){
 test('boss attacks record full absorption, hits, named cast',()=>{
  let r=room(true,5)
  for(const p of r.players){p.shield=50000;p.wait=15000;p.pets=[];p.build.physique=0}
- r=step(r,'a',{action:'sync',seq:3},1600,true)
+ r=step(r,'a',{action:'sync',seq:3},r.fight.enemies[0].period+1,true)
  const first=r.events.find(x=>x.name==='普攻').incoming[0]
  assert.ok(first.absorbed50>0);assert.equal(first.damage,0)
  assert.equal(r.score50.blocked,r.events.flatMap(x=>x.incoming||[]).reduce((total,hit)=>total+(hit.absorbed50||0),0))
- r=step(r,'a',{action:'sync',seq:4},4200,true)
+ r=step(r,'a',{action:'sync',seq:4},3*r.fight.enemies[0].period+1,true)
  assert.ok(r.events.some(x=>x.cast!=null&&x.name&&x.delay))
 })
 for(const paired of [false,true])for(const pass of [4,5])test('clear survives next wave and reload '+paired+'/'+pass,()=>{

@@ -1,4 +1,4 @@
-import {rite65,basic79,shield79,lord77,race77,speed77,charge77} from './lord77.mjs'
+import {lordInterval67,rite65,basic79,shield79,lord77,race77,speed77,charge77} from './lord77.mjs'
 import {add44,cap44,value44,schedulePoison47,pulsePoison47} from './dot44.mjs'
 import {pathFactor44} from './path44.mjs'
 import {spellElement47} from './elements47.mjs'
@@ -82,13 +82,13 @@ export function chiefState(r){
  const n=Math.min(7,t)
  const pick=(len,stride)=>Array.from({length:len},(_,j)=>(id+j*stride)%30)
  const lord=slot===6
- return {lord,id,t,zone48:r.zone,phase:0,index:0,charge:0,spirit:lord?180:100,turn:0,
+ return {lord,id,t,kind68:lord?race77(r.fight.enemies[0].title):null,zone48:r.zone,phase:0,index:0,charge:0,spirit:lord?180:100,turn:0,
   acts:pick([1,2,2,3,3,3,4,5][n],t===6?13:t+4),
   ...(lord?build55(r.zone,id):{book54:manual54(id,slot),traits:[]}),
   cast:null,pulses:0,rush:0,sword:0,bad:{},history:[r.fight.enemies[0].hp],
   wait:1000,depth:depth(r.zone,slot)}
 }
-export const intervalBoss44=b=>b.lord?Math.round((b.id===10?1550:2250)/2/1.1025/speed77(b)/(1+.08*b.rush+(b.id===10&&b.phase?.25:0)+(b.phase===2?.2:0))):875
+export const intervalBoss44=b=>b.lord?Math.round(lordInterval67(b)/speed77(b)/(1+.08*b.rush+(b.id===10&&b.phase?.25:0)+(b.phase===2?.2:0))):875
 function shield(b,e,p){if(e.noBuff73){if(e.noBuff73===148)e.daze=Math.max(e.daze||0,1);e.noBuff73=0;return}
  if(b.lord&&b.zone48<=34)p=Math.min(p,.005)
  e.barrier=Math.min(Math.ceil(e.max*(10+2*b.t)/100),(e.barrier||0)+Math.ceil(e.max*p))

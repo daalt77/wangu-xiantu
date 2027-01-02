@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.62</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.63</title><style>
 #foes.hasMiniD{position:relative}
 #foes.hasMiniD::before{content:"";position:absolute;inset:1% 16% 33.6%;background:var(--miniD) center bottom/contain no-repeat;pointer-events:none;z-index:1;filter:drop-shadow(0 4px 4px #080811cc) drop-shadow(0 0 6px #ffc46270);animation:miniBreathD 3.6s ease-in-out infinite;transform-origin:bottom center;transition:opacity .35s}
 #foes.hasMiniD.downMiniD::before{opacity:0}
@@ -2793,13 +2793,14 @@ function eraseConfirmed(n){
 }
 
 // Keep this release identifier in sync with release.json when publishing.
-const gameRelease={build:202,version:'2.0.62',title:'雲端戰場'}
+const gameRelease={build:203,version:'2.0.63',title:'雲端戰場'}
 let latestRelease=null,checkingRelease=false,lastReleaseCheck=0
 function releaseNotes(){
  const next=latestRelease
  show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
+ '<h3>2.0.63 ・ 領地王攻速與氣血</h3><p>鍛骨起，領地王依種類、境界與領地進度決定普攻間隔。鍛骨領地王氣血調整至約 200 萬。</p>'+
  '<h3>2.0.62 ・ 靈獸護主與領地王</h3><p>敵方普攻優先選擇存活靈獸，保留嘲諷。調整領地王普攻及招式倍率。鹿系恢復治療，鯉系暫時提升全隊氣血與靈力上限。</p>'+ 
  '<h3>2.0.61 ・ 領地王與體魄</h3><p>領地王穿戴四件王裝，攻略可查看加成。調整領地王攻速、能力與境界難度，練神境降低攻擊，單人另降低氣血。調整體魄效果，長生仙鹿即時群療改為 3%。</p>'+
  '<h3>2.0.60 ・ 妖獸異常</h3><p>星斑蛛等妖獸命中後可附加中毒、流血、燃燒、感電或失神。點角色狀態圖示查看層數與剩餘時間。</p>'+
@@ -8792,7 +8793,7 @@ function health101(a,k){
  const base50=Math.round(scaled*pressure)
  if(!lord&&!a.pass74)return base50
  const cap50=hp47(routeIndex101(data.zone)+1,multiplier)
- if(lord)return Math.round(cap50*lord77(tier(data.zone),pair109()).hp)
+ if(lord)return lordLife66(cap50,tier(data.zone),pair109())
  const hp56=stageHP50(base50,a.pass74,hp47(routeIndex101(data.zone)+1,1)*multiplier)
  return tier(data.zone)>=rank()?Math.round(hp56*1.12):hp56
 }
@@ -14108,7 +14109,7 @@ function guide128(z,launch=false){
 }
 function initLord128(){
  if(battle!==2)return
- const b=clock89.lord128={...codex128(data.zone),zone48:routeIndex101(data.zone)+1,index:0,phase:0,shield:0,rush:0,sword:0,history:[],bad:{},thorns:0,guards:en.length}
+ const b=clock89.lord128={...codex128(data.zone),kind68:race77(en[0].n),zone48:routeIndex101(data.zone)+1,index:0,phase:0,shield:0,rush:0,sword:0,history:[],bad:{},thorns:0,guards:en.length}
  for(const id of b.acts)foes108[rites128[id][0]]=rites128[id][7]
  b.history.push(en[0].v)
 }
@@ -14150,7 +14151,7 @@ const lordTable77=[
  [0.782,0.64,5],
 ]
 function lord77(rank,paired=false,gear=lordGear44(rank)){
- const [baseHp,baseAtk,speed]=lordTable77[rank]||[1,1,0]
+ const [baseHp,baseAtk]=lordTable77[rank]||[1,1,0]
  const seal=gear.find(g=>g.slot==='seal'),weapon=gear.find(g=>g.slot==='weapon')
  const hp=baseHp*(1+(seal?.pct||0)/100),atk=baseAtk*(1+(weapon?.pct||0)/100)
  const pen=weapon?.pierce||0
@@ -14161,7 +14162,15 @@ function lord77(rank,paired=false,gear=lordGear44(rank)){
  const atk82=(paired
   ? [.90,.64,.224,.204,.178,.19,.114,.135,.12]
   : [1,.70,.246,.225,.196,.21,.125,.149,.152])[rank-2]??1
- return {hp:hp*1.05*(paired?1.1:1)*life81*hp82*(rank===3&&!paired?.85:1),atk:atk*(paired?1.05:1)*atk82*(rank===3?.90:1),speed:(1+speed/100)*(rank===2?1.3:1)*1.10*1.05,basic:basic+pen,skill:skill+pen,magic:magic+pen}
+ return {hp:hp*1.05*(paired?1.1:1)*life81*hp82*(rank===3&&!paired?.85:1),atk:atk*(paired?1.05:1)*atk82*(rank===3?.90:1),speed:1,basic:basic+pen,skill:skill+pen,magic:magic+pen}
+}
+function lordLife66(base,rank,paired,gear=lordGear44(rank)){
+ const cfg=lord77(rank,paired,gear)
+ if(rank!==2)return Math.round(base*cfg.hp)
+ // Centre the curve at 永夜宮's 65,930 unscaled HP. Keep half the territory spread.
+ const relative=base/(65930*(paired?1.65:1))
+ const seal=1+(gear.find(g=>g.slot==="seal")?.pct||0)/100
+ return Math.round((200000/1.04)*(1+relative)/2*seal)
 }
 function race77(name){
  if(/龜|鯨/.test(name))return '甲'
@@ -14174,8 +14183,17 @@ function race77(name){
  return '人'
 }
 const traits77={甲:'獲得最大氣血10%護盾一次',龍:'屬性招式傷害提高20%',毒:'中毒上限增加1層',羽:'迴避增加10個百分點',靈:'異常命中增加15個百分點',迅:'攻速提高15%',力:'物理穿透增加10個百分點',人:'蓄力需求減少1次，最低1次'}
+function lordInterval67(b){
+ const rank=b.t??b.r??2
+ if(rank<2)return (b.id===10?1550:2250)/2/1.1025/1.10/1.05
+ // Invert the territory rank formula to center each realm on its own midpoint.
+ const first=15+Math.ceil((rank-1)*98/10),last=14+Math.ceil(rank*98/10)
+ const stage=b.zone48==null?0:Math.round(150*(.5-(b.zone48-first)/(last-first)))
+ const type=({甲:40,力:30,龍:20,人:0,毒:-5,靈:-10,羽:-25,迅:-30})[b.kind68]??0
+ return 1500-50*(rank-2)+stage+type
+}
 function speed77(b){
- return lord77(b.t??b.r).speed*(b.active77==='迅'?1.15:1)
+ return b.active77==='迅'?1.15:1
 }
 function charge77(b){
  const need=b.phase&&(b.id===10||(b.t??b.r)<4)?2:3
@@ -14210,7 +14228,7 @@ function pierce77(m,name,magic,resistance){
  return Math.min(Math.max(0,resistance||0),75,((m.pen47||0)+extra)*1.05)
 }
 function needLord128(b){return charge77(b)}
-function interval128(b){return (en[0]?.slow73?1/(1-(en[0].slowPct73||.15)):1)* (en[0]?.slow188>clock89.ms?1/.7:1)*(b.id===10?1550:2250)/2/1.1025/speed77(b)/(1+b.rush*.08+(b.id===10&&b.phase?.25:0)+(b.phase===2?.2:0))}
+function interval128(b){return (en[0]?.slow73?1/(1-(en[0].slowPct73||.15)):1)* (en[0]?.slow188>clock89.ms?1/.7:1)*lordInterval67(b)/speed77(b)/(1+b.rush*.08+(b.id===10&&b.phase?.25:0)+(b.phase===2?.2:0))}
 function cancel128(b){
  if(b.cast==null)return
  tell128(b,'打斷・'+rites128[b.cast][0])

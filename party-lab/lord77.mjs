@@ -13,7 +13,7 @@ const lordTable77=[
  [0.782,0.64,5],
 ]
 function lord77(rank,paired=false,gear=lordGear44(rank)){
- const [baseHp,baseAtk,speed]=lordTable77[rank]||[1,1,0]
+ const [baseHp,baseAtk]=lordTable77[rank]||[1,1,0]
  const seal=gear.find(g=>g.slot==='seal'),weapon=gear.find(g=>g.slot==='weapon')
  const hp=baseHp*(1+(seal?.pct||0)/100),atk=baseAtk*(1+(weapon?.pct||0)/100)
  const pen=weapon?.pierce||0
@@ -24,7 +24,15 @@ function lord77(rank,paired=false,gear=lordGear44(rank)){
  const atk82=(paired
   ? [.90,.64,.224,.204,.178,.19,.114,.135,.12]
   : [1,.70,.246,.225,.196,.21,.125,.149,.152])[rank-2]??1
- return {hp:hp*1.05*(paired?1.1:1)*life81*hp82*(rank===3&&!paired?.85:1),atk:atk*(paired?1.05:1)*atk82*(rank===3?.90:1),speed:(1+speed/100)*(rank===2?1.3:1)*1.10*1.05,basic:basic+pen,skill:skill+pen,magic:magic+pen}
+ return {hp:hp*1.05*(paired?1.1:1)*life81*hp82*(rank===3&&!paired?.85:1),atk:atk*(paired?1.05:1)*atk82*(rank===3?.90:1),speed:1,basic:basic+pen,skill:skill+pen,magic:magic+pen}
+}
+function lordLife66(base,rank,paired,gear=lordGear44(rank)){
+ const cfg=lord77(rank,paired,gear)
+ if(rank!==2)return Math.round(base*cfg.hp)
+ // Centre the curve at 永夜宮's 65,930 unscaled HP. Keep half the territory spread.
+ const relative=base/(65930*(paired?1.65:1))
+ const seal=1+(gear.find(g=>g.slot==="seal")?.pct||0)/100
+ return Math.round((200000/1.04)*(1+relative)/2*seal)
 }
 function race77(name){
  if(/龜|鯨/.test(name))return '甲'
@@ -37,8 +45,17 @@ function race77(name){
  return '人'
 }
 const traits77={甲:'獲得最大氣血10%護盾一次',龍:'屬性招式傷害提高20%',毒:'中毒上限增加1層',羽:'迴避增加10個百分點',靈:'異常命中增加15個百分點',迅:'攻速提高15%',力:'物理穿透增加10個百分點',人:'蓄力需求減少1次，最低1次'}
+function lordInterval67(b){
+ const rank=b.t??b.r??2
+ if(rank<2)return (b.id===10?1550:2250)/2/1.1025/1.10/1.05
+ // Invert the territory rank formula to center each realm on its own midpoint.
+ const first=15+Math.ceil((rank-1)*98/10),last=14+Math.ceil(rank*98/10)
+ const stage=b.zone48==null?0:Math.round(150*(.5-(b.zone48-first)/(last-first)))
+ const type=({甲:40,力:30,龍:20,人:0,毒:-5,靈:-10,羽:-25,迅:-30})[b.kind68]??0
+ return 1500-50*(rank-2)+stage+type
+}
 function speed77(b){
- return lord77(b.t??b.r).speed*(b.active77==='迅'?1.15:1)
+ return b.active77==='迅'?1.15:1
 }
 function charge77(b){
  const need=b.phase&&(b.id===10||(b.t??b.r)<4)?2:3
@@ -72,6 +89,6 @@ function pierce77(m,name,magic,resistance){
  const extra=magic?cfg.magic:(name&&name!=='普攻'?cfg.skill:cfg.basic)+(m.active77==='力'?10:0)
  return Math.min(Math.max(0,resistance||0),75,((m.pen47||0)+extra)*1.05)
 }
-export {rite65,basic79,shield79,lord77,race77,traits77,speed77,charge77,stats77,pierce77}
+export {lordInterval67,lordLife66,rite65,basic79,shield79,lord77,race77,traits77,speed77,charge77,stats77,pierce77}
 
 import {lordGear44} from './encounter.mjs'
