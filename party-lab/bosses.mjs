@@ -164,6 +164,8 @@ export function reply(r,actor,a,event){
  const b=r.fight.boss,e=r.fight.enemies[0],now=r.battleMs
  const key=replyKey43(a)
  if(!key)return
+ if(key==='淨化')for(const p of r.players||[])delete p.foe74
+ if(key==='霸體')for(const p of r.players||[])p.protect74=now+5000
  for(const foe of r.fight.enemies){
   if(!foe.hp||b&&foe===e||!event.hits.some(h=>h.cell===foe.cell&&!h.shared&&!h.spirit31))continue
   switch(key){
@@ -232,7 +234,7 @@ function volley(r,name,raw,all,emit,id=-1,rng=()=>.5,mitigate){
   const hp=p.hp
   p.absorbed50=0
   let landed56=false
-  if(slot===-1)landed56=defend37(e,p,d,rng,ev=>emit(ev,i),name,mitigate,!all)!==false
+  if(slot===-1)landed56=defend37(e,p,d,rng,ev=>emit(ev,i),name,mitigate,!all,id,b.protect)!==false
   else if(!e.daze||rng()>=.4){
    const owner=r.players[i],c=owner.build
    const agi=mitigate?.petAgi44?.(owner)??c.agility??0

@@ -1,3 +1,4 @@
+import {foeDue74,foeList74,foeTick74} from './foe74.mjs'
 import {revivePet73,enemyTick73,tickArt73,pen73} from './skills73.mjs'
 import {qi59} from './rules37.mjs'
 import {leechTime47,elementHit47} from './elements47.mjs'
@@ -130,7 +131,7 @@ export function nextWave(r) {
     }
     p.build={...p.build,owner44:r.players.indexOf(p)}
     p.sealed=false
-    p.buff29={};p.revive29=p.rescued29=false;p.time29=0;p.uses47={};reset(p)
+    delete p.foe74;delete p.protect74;p.buff29={};p.revive29=p.rescued29=false;p.time29=0;p.uses47={};reset(p)
   }
 }
 
@@ -221,6 +222,12 @@ function attack(r) {
   mitigate.evasion44=e=>defense(e).dodge
   for(const p of r.players){
     p.time29=r.battleMs
+    if(p.clean29>p.time29||!p.hp)delete p.foe74
+    if(p.foe74&&foeDue74(p.foe74)<=p.time29){
+      const c=p.build,x={hp:p.hp,max:c.maxHP,shield:p.shield||0,monster:{def:20*(c.guard37?.physical||0),res47:c.res47,poisonRes47:(c.toxinRes47||0)+(p.toxinWard73>p.time29?10:0)}}
+      foeTick74(p.foe74,p.time29,x,(dot,damage,absorbed50)=>emit({dot,name:({fire:'燃燒',bleed:'流血',poison:'中毒'})[dot],incoming:[{i:r.players.indexOf(p),slot:-1,damage,absorbed50}]},null))
+      p.hp=x.hp;p.shield=x.shield;low46(p)
+    }
     revivePet73(p.s73,p.pets||[])
     const max=p.build.maxHP
     if(p.hp&&p.s73?.sun&&p.hp<max*.2){p.s73.sun=false;p.s73.sunUsed=true;p.fire=0;p.hp+=Math.round(max*.1)}
@@ -230,7 +237,7 @@ function attack(r) {
     for(const x of p.pets||[])if(x.hp)tickArt73(x,r.battleMs,v=>x.hp=Math.min(x.max,x.hp+Math.round(x.max*v)),()=>{},()=>false)
     if(p.hp&&p.build.gear?.mods?.qi59)p.shield=qi59(p.armor59??={},p.time29,p.shield||0,p.build.maxHP,p.build.gear.mods.qi59)
     if(p.build.spring46)ward46(p,p.build.maxHP,p.time29)
-    low46(p);if(p.purge46){if(b)b.bad={};p.purge46=false}
+    low46(p);if(p.purge46){delete p.foe74;if(b)b.bad={};p.purge46=false}
   }
   for(const e of enemies)if(e.hp)enemyTick73(e,r.battleMs,n=>{const damage=absorb(e,n);e.hp-=damage;emit({name:'十里紅霧',hits:[{cell:e.cell,damage}]},null)},f=>e.wait+=Math.round(e.period*f))
   for(const e of enemies)resolve46(e,r.battleMs,x=>{
@@ -326,6 +333,7 @@ function attack(r) {
        if(div){emit(div,index);controls44();checkPhase(r)}
       }
       const winds=gust44(p,r.battleMs),wind=1+boost29(p,'wind')
+      if(p.foe74?.daze)p.foe74.daze--
       p.wait=Math.round(1/giftSpeed44(p,p.build.agility*(1+.05*winds)*wind,r.battleMs)*interval({...p.build,agility:Math.round(p.build.agility*(1+.05*winds)*wind)})/(p.spirit31?.fast?1.15:1)*(affected('slow')?1/.65:1))
     }
     for(const u of p.pets)if(u.hp&&!u.wait){
@@ -379,7 +387,7 @@ function attack(r) {
   }
   for(const p of r.players){
     low46(p)
-    if(p.purge46){if(b)b.bad={};p.purge46=false}
+    if(p.purge46){delete p.foe74;if(b)b.bad={};p.purge46=false}
   }
   if(enemies.some(e=>e.hp)){
     if(!r.players.some(p=>p.hp)){if(!slot&&!r.fight.special41)for(const p of r.players)observePatrol41(p,r.zone,r.battleMs,false);r.push=false;nextWave(r)}
@@ -448,6 +456,10 @@ export function advance(r, now) {
     if(r.fight.boss?.lord)actors.push(r.fight.boss)
     const due46=r.fight.enemies.flatMap(e=>e.hp?(e.board46||[]).map(x=>x.end-r.battleMs):[]).filter(n=>n>0)
     for(const e of r.fight.enemies)if(e.hp)for(const t of e.dots?.poison?.next47||[])if(t>r.battleMs)due46.push(t-r.battleMs)
+    for(const p of r.players)if(p.hp){
+      const dt=foeDue74(p.foe74)-r.battleMs
+      if(Number.isFinite(dt)&&dt>0)due46.push(dt)
+    }
     const delay=Math.min(remaining,...actors.map(p=>p.wait),...due46)
     valid(Number.isSafeInteger(delay)&&delay>0)
     for(const p of actors)p.wait-=delay
@@ -550,7 +562,7 @@ export function view(r,uid) {
   const {zone,pass,wave,revision,at,closed,push,cleared}=r
   return {...(me.clear50?{clear50:me.clear50}:{}),maxZone47:maxZone47(r.players),battleMs:r.battleMs,fight:structuredClone(r.fight),zone,pass,hp,wave,revision,at,closed,push,cleared,
     events:structuredClone(r.events),nextSequence:me.nextSequence?.slice(),
-    party:r.players.map(p=>({self:p===me,regen51:p.regen51||0,drain51:p.drain51||0,short50:!!path44(p.build.physique).short,clean29:p.clean29||0,immune50:p.buff29?.immune?.end||0,earned32:p.xp,
+    party:r.players.map(p=>({self:p===me,foe74:foeList74(p.foe74,r.battleMs),regen51:p.regen51||0,drain51:p.drain51||0,short50:!!path44(p.build.physique).short,clean29:p.clean29||0,immune50:Math.max(p.buff29?.immune?.end||0,p.protect74||0),earned32:p.xp,
       xp32:Number.isSafeInteger(p.build.baseXP32)?p.build.baseXP32+p.xp:null,weapon:p.build.weapon,...(p.build.legend66?{legend66:p.build.legend66}:{}),identity:structuredClone(p.build.identity),rank:p.build.rank,physique:p.build.physique,maxHP:p.build.maxHP,maxMP:p.build.maxMP,pets:structuredClone(p.pets),toxic46:p.toxic46||0,shield:(p.shield||0)+(p.toxic46||0)+wardLeft44(p,r.battleMs),ward:p.ward,hp:p.hp,mp:p.mp,pos:p.pos,basicOnlyG:p.build.basicOnlyG,online:!closed&&p.until>at,chargeDiv44:p.chargeDiv44,swings:p.swings,goal56:p.fast?2:3})),
     leader:r.players[0]===me,seq:me.lastSeq,xp:me.xp,stones:me.stones,drops:me.drops}
 }

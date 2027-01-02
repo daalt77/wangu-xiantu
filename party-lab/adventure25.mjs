@@ -164,7 +164,7 @@ function chip49(name,count,time='',fresh=false,compact=false){
  if(name==='封靈')name='封招'
  const fill=['重傷','感電','燃燒','流血','無敵','反制','暈眩','破甲'].includes(name)
  const svg='<svg aria-hidden="true" viewBox="0 0 20 20" fill="'+(fill?'currentColor':'none')+'" fill-rule="evenodd" stroke="currentColor" stroke-width="'+(fill?1:2.1)+'" stroke-linejoin="round" stroke-linecap="round"><path d="'+glyph49[name]+'"/></svg>'
- return '<b class="chip49'+(fresh?' enter49':'')+(compact?' icon49':'')+'" data-state="'+name+'" aria-label="'+name+(count?' '+count+' 層':'')+'"'+(compact&&count>1?' data-stack="'+count+'"':'')+' style="--ink49:'+tone49(name)+'">'+svg+(compact?'':name+(count?'×'+count:time?' '+time:''))+'</b>'
+ return '<b class="chip49'+(fresh?' enter49':'')+(compact?' icon49':'')+'" data-state="'+name+'" aria-label="'+name+(count?' '+count+' 層':'')+'"'+(compact&&count>1?' data-stack="'+count+'"':'')+' style="--ink49:'+tone49(name)+'">'+svg+(compact?(time?'<small style="position:absolute;top:-3px;left:-2px;color:white;background:#121820de;border-radius:2px;font:700 9px/10px sans-serif">'+parseInt(time,10)+(time.endsWith('回合')?'回':'s')+'</small>':''):name+(count?'×'+count:time?' '+time:''))+'</b>'
 }
 function endFlash50(node,list,alive){
  const dazed=list.some(x=>(x.name||x[0])==='失神')
@@ -183,9 +183,9 @@ function strip49(bar,items,width){
  const list=items.slice().sort((a,b)=>Number(b.name==='嘲諷')-Number(a.name==='嘲諷'))
  const slots=Math.max(1,Math.floor(width/20))
  const n=list.length>slots?slots-1:list.length
- const key=JSON.stringify([n,list.map(x=>[x.name,x.count])])
+ const key=JSON.stringify([n,list.map(x=>[x.name,x.count,x.time])])
  if(bar.render49===key)return
- bar.innerHTML=list.slice(0,n).map(x=>chip49(x.name,x.count,'',!before.includes(x.name),true)).join('')+(n<list.length?'<b class="more49">+'+(list.length-n)+'</b>':'')
+ bar.innerHTML=list.slice(0,n).map(x=>chip49(x.name,x.count,x.time,!before.includes(x.name),true)).join('')+(n<list.length?'<b class="more49">+'+(list.length-n)+'</b>':'')
  bar.render49=key;bar.names49=list.map(x=>x.name)
 }
 const legend196={
@@ -208,6 +208,7 @@ export function statusList43(e,b,now,hero=false){
  }
  const time=(name,end)=>{if(end>now)add(name,0,'剩餘 '+Math.ceil((end-now)/1000)+' 秒')}
  if(hero){
+  for(const [label,n,duration] of e.foe74||[])add(label,n,'剩餘 '+duration)
   for(const [k,name] of Object.entries({burn:'燃燒',poison:'中毒',cuts:'流血',seal:'封招',curse:'詛咒',slow:'緩速'})){
    let d=b?.bad?.[k]
    if(k==='seal'&&e.clean29>now)continue
@@ -282,7 +283,7 @@ function badges43(node,list,title,wide=false){
  node.title49=title;node.states43=list
  bar.title=list.map(s=>s.name+(s.count?' '+s.count+' 層':'')+' '+s.detail).join('、')
  bar.setAttribute('aria-label',bar.title)
- strip49(bar,list.map(s=>({...s,time:s.name==='嘲諷'?s.detail.replace(/剩餘 | /g,''):''})),width)
+ strip49(bar,list.map(s=>({...s,time:s.detail?.match(/^剩餘 (\d+秒|\d+回合)$/)?.[1]||(s.name==='嘲諷'?s.detail.replace(/剩餘 | /g,''):'')})),width)
 }
 function taunt37(arena,v,api,now){
  const order=[...v.party].sort((a,b)=>Number(b.self)-Number(a.self)),holders=new Map()

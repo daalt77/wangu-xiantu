@@ -179,7 +179,7 @@ function act40(p,party,enemies,rand,mitigate,a){
   const accuracy=((rates?.hit??1)-1)+hitBudget44(c.wisdom,(rates?.reserve44??((kit?.stats.命中||0)/100))+(c.gear?.mods?.aim57||0)/100+boost29(p,'aim'))
   let bypass=!!rates?.bypass&&rand()<.2
   const critRate=Math.min(80,(id===30&&p.hp===c.maxHP?12:id===121&&enemies.filter(e=>e.hp).length===1?15:0)+(st.critChance||0)+(id?card.crit||0:0)+(rates?.crit??kit?.stats.暴擊??0)+(p.eyesUntil37>p.time29?25:0)+(p.pets?.some(u=>u.hp&&u.id===17)?5:0)+100*boost29(p,'crit'))
-  let crit=!!(st.guarantee||id===94&&st.basics>=2||id===325&&st.evaded||s.crit||(!s.started&&kit?.levels.裂雲長弓>=3)||critRate>0&&rand()*100<critRate)
+  let crit=!p.foe74?.daze&&!!(st.guarantee||id===94&&st.basics>=2||id===325&&st.evaded||s.crit||(!s.started&&kit?.levels.裂雲長弓>=3)||critRate>0&&rand()*100<critRate)
   if(c.fan45&&id&&effects[id]?.[0]==='風')p.fan45=Math.min(5,(p.fan45||0)+1)
   const poisonTargets47=new Set(),guTargets45=new Set(),sig=trigger47(c.signatures46?.[id],p,p.hp,c.maxHP,p.mp,c.maxMP,p.shield,p.pets?.some(u=>u.hp>0),enemies.filter(e=>e.hp>0).length,enemies.some(e=>e.hp>0&&(e.chief||e.special45))),proc46=new Set()
   if(c.chess46&&id&&![3,5,7,8,133].includes(id))board46(p,enemies,p.time29||0,Math.max(1,Math.round((c.attack+(c.gear?.attack||0))*(1+(c.magic||0)/500))),party.indexOf(p),e=>e.chief||e.special45)
@@ -226,12 +226,13 @@ function act40(p,party,enemies,rand,mitigate,a){
     const amount=(raw*mult*rankFactor*(scope==='全體轉單體'?1.5:1)*(p.aura?1.25:1))
     const passes=([40,83].includes(id)?2:[96,117].includes(id)?3:id>=308?hits73(id,charged44(enemies.find(e=>e.hp>0)||{},p.time29)):scatter?5:id===247?3:1)+extraBook44(id&&ctx.attack&&id!==5&&c.extraBook44,rand)
     for(let i=0;i<passes;i++){
-      if(i&&(id>=308||[40,83,96,117].includes(id)))crit=critRate>0&&rand()*100<critRate
+      if(i&&(id>=308||[40,83,96,117].includes(id)))crit=!p.foe74?.daze&&critRate>0&&rand()*100<critRate
       const live=enemies.filter(e=>e.hp>0)
       if(!live.length)break
       for(const foe of targets(live,scope,rand)){
         const hitChance=true73||id===324?1:style73.accuracy+(foe.avoid73?foe.avoidPct73:0)+(id===308?.3:0)+aim44(accuracy,foe,mitigate?.evasion44?.(foe))
-        if(hitChance<1&&rand()>=hitChance){(event.misses42??=[]).push({cell:foe.cell});continue}
+        const adjusted74=p.foe74?.daze&&!true73&&id!==324?Math.max(.1,hitChance-.4):hitChance
+        if(adjusted74<1&&rand()>=adjusted74){(event.misses42??=[]).push({cell:foe.cell});continue}
         let weakBlock73=false
         const guard=mitigate?.guard42?.(foe)||0
         if(guard){
@@ -340,7 +341,7 @@ export function trigger31(p,party,enemies,rng,mitigate,event,x){
   p.mp=Math.min(c.maxMP,p.mp+o.mp+(o.refund?x.mana||0:0))
   p.shield=Math.max(p.shield,Math.min(Math.floor(c.maxHP*.25),p.shield+Math.round(c.maxHP*o.shield/100*(1+(c.gear?.mods?.ward57||0)/100))))
   p.swings=Math.min(3,p.swings+o.charge)
-  if(o.clean){p.clean29=(p.time29||0)+3000;p.sealed=false}
+  if(o.clean){delete p.foe74;p.clean29=(p.time29||0)+3000;p.sealed=false}
  }
  if(o.groupHP||o.groupShield||o.speed||o.evade)partyPets50(party,event,u=>Math.round(u.max*(o.groupHP||0)/100),u=>{
   if(o.groupShield)u.shield31=Math.min(u.max,(u.shield31||0)+Math.round(u.max*o.groupShield/100))
