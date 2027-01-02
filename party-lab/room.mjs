@@ -9,7 +9,7 @@ import {venomBurst46,boardStats46,resolve46,ward46} from './path44.mjs'
 import {effects as effects47} from './catalog.mjs'
 import {divineShield45,bodyStrike44,grove44,wardLeft44,fireHeal44} from './path44.mjs'
 import {divineTurn44,giftBuff44,giftSpeed44} from './divine44.mjs'
-import {petBonus50} from './beast29.mjs'
+import {petBonus50,petAbsorb50} from './beast29.mjs'
 import {partyPets50,clampHeal,low46,stack,absorb} from './battle-effects.mjs?pets=1'
 import {path44,gust44,swiftDelta44,thunderWard44} from './path44.mjs'
 import {monster44,foeRating44,foePierce44,charged44,drain44,hard44,resistance44,speed44,shred44} from './control44.mjs'
@@ -229,6 +229,15 @@ function attack(r) {
   mitigate.evasion44=e=>defense(e).dodge
   for(const p of r.players){
     p.time29=r.battleMs
+    for(const u of p.pets||[]){
+      if(!u.hp||p.clean29>p.time29||petBonus50(u,'immune',p.time29))delete u.foe74
+      if(foeDue74(u.foe74)>p.time29)continue
+      const x={hp:u.hp,max:u.max,shield:0,monster:{poisonRes47:(p.build.toxinRes47||0)+(u.toxinWard73>p.time29?10:0)}}
+      foeTick74(u.foe74,p.time29,x,(dot,n)=>{
+        const damage=petAbsorb50(u,n);u.hp-=damage
+        emit({dot,name:'中毒',incoming:[{i:r.players.indexOf(p),slot:u.slot,damage,absorbed50:n-damage}]},null)
+      })
+    }
     if(p.clean29>p.time29||!p.hp)delete p.foe74
     if(p.foe74&&foeDue74(p.foe74)<=p.time29){
       const c=p.build,x={hp:p.hp,max:c.maxHP,shield:p.shield||0,monster:{def:20*(c.guard37?.physical||0),res47:c.res47,poisonRes47:(c.toxinRes47||0)+(p.toxinWard73>p.time29?10:0)}}
@@ -466,7 +475,7 @@ export function advance(r, now) {
     const due46=r.fight.enemies.flatMap(e=>e.hp?(e.board46||[]).map(x=>x.end-r.battleMs):[]).filter(n=>n>0)
     for(const e of r.fight.enemies)if(e.hp)for(const t of e.dots?.poison?.next47||[])if(t>r.battleMs)due46.push(t-r.battleMs)
     for(const p of r.players)if(p.hp){
-      const dt=foeDue74(p.foe74)-r.battleMs
+      const dt=Math.min(foeDue74(p.foe74),...(p.pets||[]).filter(u=>u.hp).map(u=>foeDue74(u.foe74)))-r.battleMs
       if(Number.isFinite(dt)&&dt>0)due46.push(dt)
     }
     const delay=Math.min(remaining,...actors.map(p=>p.wait),...due46)

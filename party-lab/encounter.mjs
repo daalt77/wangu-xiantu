@@ -76,7 +76,7 @@ export function encounter(zone,slot,rank,paired,pets,pass,size=6,special41=0){
       base=k?245:special41===1?920:1100
       title=[special41===1?'守境長老':['霜牙妖王','夜魘妖王','赤藤妖王','碧鱗妖王','石心妖王','逐日妖王','玄焰妖王'][map>>4],'護衛','弓手','咒師'][k]
     }else if(boss){
-      base=k?245:1720+Math.min(120,6*(zone-1))
+      base=k?294:1720+Math.min(120,6*(zone-1))
       title=[lord,'護衛','弓手','咒師','近衛'][k]
     }else if(slot){
       base=k?(210+20*k)*Math.sqrt(6/5):740+Math.min(700,Math.round(d*84)*45)+d*62

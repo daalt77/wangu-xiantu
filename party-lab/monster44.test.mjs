@@ -42,9 +42,11 @@ test('天外行藏錄與御靈增傷觸發條件',()=>{
  assert.equal(beastSkill44(12,false),1)
  assert.equal(beastSkill44(14,true),1)
 })
-test('領地王合道六維，護衛與原巡遊不套倍率',()=>{
+test('領地王合道六維，護衛額外繼承攻擊與雙抗',()=>{
  const m=monster44(93,8,6,false,0,5,'王')
  assert.deepEqual([m.str,m.int,m.def,m.allRes47,m.agi,m.dex],[306,321,467,35,60,80].map(v=>v*1.05))
  const g=monster44(93,8,6,false,1,5,'護衛')
- assert.deepEqual([g.str,g.int,g.def,g.allRes47,g.agi,g.dex],[116,116,160,16,20,32])
+ assert.deepEqual([g.str,g.int,g.def,g.allRes47,g.agi,g.dex],[116+Math.round(.18*m.str),116+Math.round(.18*m.int),160+m.def/2,16+m.allRes47/2,20,32])
+ assert.equal(g.res47.火,24+m.res47.火/2)
+ assert.equal(monster44(93,8,6,false,1,5,'山狼').str,116)
 })

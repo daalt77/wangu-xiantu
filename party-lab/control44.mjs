@@ -100,6 +100,13 @@ export function monster44(zone,realm,slot,special,k,count,name){
  const stats={pen47,poisonRes47:Math.min(75,2*r+quality+(lateLord47?5:0)),base,str:Math.round((base+3*type)*atk*attack47),int:Math.round((base-3*type)*atk*attack47),
   def:lateLord47?Math.round(baseDef47*1.2):baseDef47,allRes47:elemental47,res47:Object.fromEntries(["空間","風","雷","金","木","水","火","土"].map((el,j)=>[el,Math.min(75,elemental47+(j===(z+k)%8?8:0))])),
   gear,agi,dex:Math.round((r*4+quality*2)*aim),guard:initial.guard,dodge:agi/1000}
+ if(slot===6&&k>0&&k<=4&&['護衛','弓手','咒師','近衛'].includes(name)){
+  const owner=monster44(zone,realm,6,false,0,count,'')
+  for(const key of ['str','int'])stats[key]+=Math.round(owner[key]*.18)
+  stats.def+=owner.def*.5
+  stats.allRes47+=owner.allRes47*.5
+  for(const key in stats.res47)stats.res47[key]+=owner.res47[key]*.5
+ }
  if(lord||(!slot&&!special)){
   for(const key of ['str','int','def','agi','dex','guard','allRes47','poisonRes47'])stats[key]*=1.05
   stats.dodge=stats.agi/1000
