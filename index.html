@@ -1114,26 +1114,24 @@ const Party246=(()=>{
  const num=n=>Number.isSafeInteger(n)&&n>=0?n:0,clone=x=>JSON.parse(JSON.stringify(x))
  const now=()=>Date.now()+offset,path=(k='')=>R.ref(rt,'rooms/'+rid+(k?'/'+k:''))
  const bound=()=>!!(uid&&rid),peer=()=>room?.owner===uid?room.guest:room?.owner
- function waitingExit33(){
-  return (data.pendingSettlement||[]).some(x=>x?.confirmed!==true||!x.key||x.claim248?.key!==x.key||!counters(x.claim248))
- }
- async function recheck33(){
-  if(fault)await recover()
-  else await settleExits()
-  if($('note248')&&D.open)partnerMenu()
+ // Only legacy team metadata. adventure25 and friend records belong to the current service.
+ function retireRooms55(a){
+  if(!a||typeof a!=='object')return false
+  let changed=!!a.room248
+  for(const key of ['pendingSettlement','inflightExit248','roomKey248','claim248','dispatch248','linkChange248','field25']){
+   if(Object.hasOwn(a,key)){delete a[key];changed=true}
+  }
+  if(changed)a.room248=''
+  return changed
  }
  function active25(){return !!(uid&&data.adventure25?.session)}
  const owns=l=>!!session&&l?.session===session&&l.leaderId===uid
  const leader=()=>bound()&&ready&&!fault&&liveReady&&!room?.closed&&connected&&!document.hidden&&!atGate&&!paused&&owns(room?.live)&&until>now()
- const blocked=()=>active25()||soloStart||!!fault&&!(uid&&!rid&&Array.isArray(data.pendingSettlement))||bound()&&(!leader()||!was||!!peer()&&actorKey==='')
+ const blocked=()=>active25()||soloStart||!!fault||bound()&&(!leader()||!was||!!peer()&&actorKey==='')
  const label=()=>room?.closed?'隊伍已解散，請退出隊伍。':bound()?'房號 '+rid+' ・ '+(fault?'寫入暫停':leader()?'隊長':!connected||!liveReady?'核對中':!peer()?'房主':remotePilot(room?.live?.p)?'隊員':'同步中')+' ・ '+(peer()?room.presence?.[peer()]?'道友在線':'道友離線・保留同行':'等待道友'):'單機'
  function diagnostic(){
-  const b=room?.live?.bank?.[uid],c=room&&data.claim248?.key===room.key?data.claim248:null
-  const pending=b?Math.floor(b.xp)-(c?.xp||0):room?.live?0:null
   return [uid?'Google 已登入':'本機遊玩',active25()?'雲端戰場':bound()?label():uid?'雲端存檔・單人':'單機','最後同步 '+(lastOK?new Date(lastOK).toLocaleString('zh-TW'):'尚未完成')+' ・ 存檔版次 '+rev,
-   bound()?'舊隊伍待領經驗 '+(pending==null||pending<0?'待核對':pending)+' ・ 掉落序號 '+(c?.seq||0)+' / '+(b?.seq||0)+' ・ 已確認 '+(room?.acks?.[uid]||0):'',
-   data.pendingSettlement?.length?'舊隊伍對帳 '+data.pendingSettlement.length+' 筆 ・ '+data.pendingSettlement.map(x=>'房號 '+x.id+(x.confirmed?'（已領，待核對）':'（待結算）')).join('、'):'',
-   settleError,fault||warning||msg].filter(Boolean).join('｜')
+   fault||warning||msg].filter(Boolean).join('｜')
  }
  function status(t){
   msg=t
@@ -1182,7 +1180,7 @@ const Party246=(()=>{
  const counters=c=>keys.every(k=>Number.isSafeInteger(c?.[k])&&c[k]>=0)
  const roomId=s=>typeof s==='string'&&/^\d{6}$/.test(s)?s:''
  function validateSave(a){
-  check(a?.created&&Array.isArray(a.moves)&&Number.isSafeInteger(a.xp)&&a.xp>=0&&Number.isFinite(a.g)&&a.g>=0&&Array.isArray(a.items)&&(!a.claim248||counters(a.claim248)),'角色或領取紀錄不完整','save-invalid')
+  check(a?.created&&Array.isArray(a.moves)&&Number.isSafeInteger(a.xp)&&a.xp>=0&&Number.isFinite(a.g)&&a.g>=0&&Array.isArray(a.items),'角色或領取紀錄不完整','save-invalid')
  }
  function noRollback(a,b){
   if(!b?.created)return
@@ -1444,14 +1442,12 @@ const Party246=(()=>{
    doc=F.doc(db,'players',u.uid)
    const v=await read('Firestore 讀取永久存檔',async()=>(await F.getDocFromServer(doc)).data())
    if(choosing)return
-   loginExit=null;$('exitLogin248')?.remove();$('compare21')?.remove()
+   $('compare21')?.remove()
    const k='wangu_xiantu_v2.g248.'+u.uid+'.ink2',raw=localStorage.getItem(k)
    const local=parseSlot(raw),cloud=v&&parseSlot(v.state)
    if(v){
     validateSave(cloud)
     check(num(v.revision)===v.revision&&(!v.schema||v.schema<=248)&&(!cloud.base248||cloud.base248===v.revision),'存檔版本不相容','revision-invalid')
-    check(!v.roomId||v.schema===248&&roomId(v.roomId),'房間版本需人工核對','schema-conflict')
-    check(!cloud.room248||cloud.room248===v.roomId,'雲端房間欄位不一致','room-conflict')
    }
    check(!raw||local,'本機角色無法解讀，請保留備份','local-invalid')
    rev=num(v?.revision);baseline=v
@@ -1462,6 +1458,8 @@ const Party246=(()=>{
     delete local.inflightExit248
     if(scope===u.uid&&raw===expectedSave)Object.assign(data,hydrateGear(local))
    }
+   const cleanup55=retireRooms55(cloud)||!!v?.roomId
+   retireRooms55(local)
    reconcile21(local,cloud,rev)
    const auto24=!!local?.dirty248&&preferCloud24(local,cloud,rev)
    const pending=!!local?.dirty248&&!auto24
@@ -1478,18 +1476,7 @@ const Party246=(()=>{
    }
    const chosen=pending?local:cloud
    if(!chosen&&local?.created)check(false,'找不到永久存檔','cloud-missing')
-   const id=roomId(pending?local.room248:v?.roomId)
-   if(pending&&id!==roomId(v?.roomId))check(local.linkChange248===rev,'房間關係存在衝突','link-conflict')
-   let verified
-   if(id){
-    try{verified=await read('RTDB 核對房間',async()=>(await R.get(R.ref(rt,'rooms/'+id))).val())
-    verifyRoom(verified,id,u.uid);if(!ended(verified))verifyPersonal(verified,u.uid,chosen)
-    }catch(e){
-     loginExit={k,raw,id,chosen,player:u.uid}
-     if($('auth248')&&!$('exitLogin248'))$('auth248').insertAdjacentHTML('afterend','<button id="exitLogin248" onclick="Party246.leaveFromLogin()">退出隊伍，稍後結算</button>')
-     throw e
-    }
-   }
+   const id=''
    for(const suffix of ['.bak','.conflict','.before248']){
     const old=parseSlot(localStorage.getItem(k+suffix))
     if(old?.created){
@@ -1521,17 +1508,16 @@ const Party246=(()=>{
     return read('重新載入角色',()=>new Promise(()=>location.reload()))
    }
    sessionStorage.removeItem('syncReload248')
-   uid=u.uid;rid=id;room=verified;roomKey=verified?.key||'';dirty=pending?1:0
+   uid=u.uid;rid='';room=null;roomKey='';dirty=pending?1:0
+   const retired55=retireRooms55(data)
    if(pending){data.base248=rev;data.commit248=local.commit248;delete data.sending21}
-   if(roomKey)data.roomKey248=roomKey
+   if((cleanup55||retired55)&&data.created)touch()
    if(chosen){validateSave(data);noRollback(data,chosen)}
    ready=!rid;lastOK=Date.now();status('')
    if(await loginSlot(1)===false)throw {code:'save/slot-conflict'}
+   if((cleanup55||retired55)&&data.created)await checkpoint(true)
    login33=true;socialPulse33()
    if(active25())void serverOpen23()
-   else if(fieldActive())void fieldOpen(false)
-   if(ended(verified))await leave(false,true)
-   else if(data.pendingSettlement?.length)queueMicrotask(settleExits)
   }finally{joining=false}
  }
  function setting(){return uid?'<section class="shape settings55">Google ・ <span id="user248"></span>'+btn('登出','Party246.logout()','gearline')+btn('安全重連','Party246.retry()','gearline')+(scope===uid&&readSlot(saveKey+'.auto24')?btn('下載最近手機衝突備份','Party246.download24()','gearline'):'')+'<small id="note248"></small></section>':btn('使用 Google 帳號登入','Party246.home()','gearline')}
@@ -1564,6 +1550,7 @@ const Party246=(()=>{
   authOK()
   const stamp=dirty,n=rev+1,id=rid,commit=crypto.randomUUID()
   const o={...data,base248:n,dirty248:false,room248:id,commit248:commit}
+  retireRooms55(o)
   for(const k of ['link245','contact242','ledger','trip','pending245','notice188','linkChange248'])delete o[k]
   delete o.sending21
   validateSave(o)
@@ -1761,7 +1748,7 @@ const Party246=(()=>{
   if(op==='add'&&!/^[0-9a-f]{16}$/.test(tag||''))return $('friendNote33').textContent='請輸入 16 碼好友碼。'
   if(op==='remove'&&!confirm('確定移除此好友關係或申請？目前的隊伍與已取得的物品都會保留。'))return
   if(op==='join'||op==='host'){
-   if(bound()||fieldActive()||waitingExit33())return show('請先完成舊隊伍結算。'+menu())
+
    if(active25())return show('請先結算目前戰場，才能加入新隊伍。')
    if($('live25')){stop25?.();stop25=null;$('live25').remove()}
    return serverOpen23({op,tag})
@@ -1796,7 +1783,7 @@ const Party246=(()=>{
  }
  async function serverOpen23(friendAction=null){
   if(!uid||atGate||!data.created||loadingAdventure)return
-  if(bound()||fieldActive()||waitingExit33()||localPartner?.owner===data||duo68||echo86||gearSaving||busy||fault||!ready)
+  if(bound()||localPartner?.owner===data||duo68||echo86||gearSaving||busy||fault||!ready)
    return show('請先完成目前的戰鬥、退出舊隊伍並結算，再加入雲端戰場。')
   const who=uid
   if(D.open)D.close()
@@ -1804,15 +1791,15 @@ const Party246=(()=>{
   if($('live25'))return
   loadingAdventure=true
   try{
-   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=ui55'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
+   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=retire55'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
    const info=await health.json()
    if(!health.ok||info.service!=='wangu-beta'||info.version!==25||info.adventure!==26)throw Error('server')
-   if(uid!==who||atGate||rid||fieldActive())return
+   if(uid!==who||atGate||rid)return
    const root=document.createElement('div')
    root.id='live25'
    root.style.cssText='position:absolute;inset:0;z-index:100;overflow:auto;background:linear-gradient(#101b29,#131117);padding:10px;box-sizing:border-box;pointer-events:auto'
    $('battleB').append(root)
-   stop25=client.connect({root,pulse37,tankMark37,friendAction,oldReceipt:!!data.pendingSettlement?.length,xpStats:(xp,r)=>{r=savedRealm({xp,realmIndex:r});return {...progress63(r,xp),realm:levels[r]+'・第'+(floor73(r,xp)+1)+'層'}},invite33:tag=>callFriends33("invite",tag),petSrc,petLabel29,points10,xpLine32:(xp,realmIndex)=>{
+   stop25=client.connect({root,pulse37,tankMark37,friendAction,xpStats:(xp,r)=>{r=savedRealm({xp,realmIndex:r});return {...progress63(r,xp),realm:levels[r]+'・第'+(floor73(r,xp)+1)+'層'}},invite33:tag=>callFriends33("invite",tag),petSrc,petLabel29,points10,xpLine32:(xp,realmIndex)=>{
      const r=savedRealm({xp,realmIndex})
      return levels[r]+'・第'+(floor73(r,xp)+1)+'層　'+progress63(r,xp).label
     },map47:remember47,scene62:backdrop202,god66,progress:()=>progress63(rank(),data.xp).label,controlFX51,rune51,healPop50,shieldBar50,shieldHit50,bossCue50,fx:cloudFx26,report:idleReport28,rate53:label53,detail53,cast:(card,name)=>banner226(card,name,[],'#ffe292',document.body),
@@ -1833,7 +1820,7 @@ const Party246=(()=>{
     },
     prepare:async()=>{
      authOK()
-     if(uid!==who||atGate||fault||!ready||busy||echo86||gearSaving||rid||active25()||fieldActive()||localPartner?.owner===data||waitingExit33())throw Error('save')
+     if(uid!==who||atGate||fault||!ready||busy||echo86||gearSaving||rid||active25()||localPartner?.owner===data)throw Error('save')
      data.adventure25={session:crypto.randomUUID(),xp:0,stones:0,drops:0,loot:{}}
      if(!save()){delete data.adventure25;throw Error('save')}
      await checkpoint(true)
@@ -1848,27 +1835,9 @@ const Party246=(()=>{
   }catch{ $('live25')?.remove();show('雲端戰場尚未連線，請稍後再試。'+btn('重連','Party246.serverOpen23()'))}
   finally{loadingAdventure=false}
  }
- let field25,loading25
- function fieldActive(){return !!(uid&&!rid&&/^\d{6}$/.test(data.field25?.id))}
- async function fieldOpen(view=true){
-  if(!fieldActive()||active25()||!data.created||atGate)return
-  try{
-   loading25??=import('./party-lab/field25.mjs?v=32')
-   const m=await loading25
-   field25??=m.connect({uid,R,rt,show,dialog:D,portrait:portraitB,
-    allowed:()=>!!uid&&auth.currentUser?.uid===uid&&!rid&&!atGate&&!closing&&ready&&!fault&&data.created,
-    load:()=>data.field25,
-    remember:v=>{data.field25=v;save();urgent()}})
-   if(view)field25.open()
-  }catch(e){loading25=null;if(view)show('戰場暫時無法載入，個人掛機持續中。'+btn('重試','Party246.fieldOpen()'))}
- }
  function menu(){
   if(!uid)return '<p>請先使用 Google 帳號登入，才能建立或加入雲端戰場。</p>'+btn('返回登入','Party246.home()','gearline')
   const note='<p style="overflow-wrap:anywhere" id="note248" role="status"></p>'
-  if(bound())return '<section id="legacy33"><b id="roomStatus248">舊隊伍結算</b><p id="friend33"></p><p>請雙方各自退出並完成結算，再由一人建立雲端戰場，分享 W- 邀請碼給另一人。</p><details><summary>同步與結算明細</summary>'+note+'</details>'+
-   btn('退出舊隊伍並結算','Party246.leave()','gold action gearline')+btn('安全重連','Party246.retry()','gearline')+'</section>'
-  if(fieldActive())return btn('結束舊試戰','Party246.fieldOpen()','gold action gearline')+note
-  if(waitingExit33())return '<p>正在核對舊隊伍收益。完成後可以進入雲端戰場。</p>'+note+btn('重新核對','Party246.recheck33()','gearline')
   return btn(active25()?'返回雲端戰場':'建立或加入雲端戰場','Party246.serverOpen23()','gold action gearline')
  }
  // Visual events only. Never apply damage or rewards from a replay.
@@ -2484,7 +2453,7 @@ const Party246=(()=>{
  // Exit intents are part of the private save. Room membership remains immutable
  // for read access to the ledger. Neither member writes the other's save.
  const ended=r=>!!(r?.closed||r?.exits)
- let inflight='',soloStart=false,settling=false,settleError='',recoveryTimer,backoff=2000
+ let inflight='',soloStart=false,recoveryTimer,backoff=2000
  function startSolo(){
   if(!soloStart||busy||echo86||atGate)return
   soloStart=false;start(false);draw()
@@ -2500,117 +2469,8 @@ const Party246=(()=>{
   for(const n of trail)if(num(passes[n])>num(a.passes74[n]))a.passes74[n]=Math.min(5,passes[n])
   a.highest248=Math.max(a.highest248||0,Math.min(trail.length,num(p.currentStage)),Math.min(trail.length,num(p.highestStage)))
  }
- function detached(a,id,key,dissolve){
-  const {claim248,dispatch248}=a
-  const entry={id,key,claim248,dispatch248,dissolve,cutoff:now(),zone:a.zone,
-   progress:{crowns:a.crowns||[],passes:JSON.stringify(a.passes74||{}),highestStage:a.highest248||0}}
-  const next={...a,pendingSettlement:[...(a.pendingSettlement||[]),entry],room248:'',linkChange248:rev,
-   dirty248:true,base248:rev,lastTickAt:Date.now()}
-  for(const k of ['claim248','dispatch248','roomKey248','sync248'])delete next[k]
-  return next
- }
- // During a room read failure the login screen can still exit from a verified personal save.
- let loginExit
- function leaveFromLogin(){
-  if(!loginExit||!confirm('保留個人存檔與待領紀錄，退出隊伍？'))return
-  const {k,raw,id,chosen,player}=loginExit
-  try{
-   check(auth.currentUser?.uid===player&&localStorage.getItem(k)===raw,'存檔已變更','tab-conflict')
-   const next=detached(chosen,id,chosen.roomKey248||chosen.claim248?.key||'',false)
-   if(raw)localStorage.setItem(k+'.beforeExit',raw)
-   localStorage.setItem(k,JSON.stringify(next))
-   sessionStorage.setItem('cloud248',player);sessionStorage.removeItem('syncReload248');location.reload()
-  }catch(e){status(reason(e,'leave','登入時保存退隊紀錄'))}
- }
- async function leave(dissolve=false,remote=false){
-  if(!bound()||closing||dissolve&&room?.owner!==uid)return false
-  if(!remote&&!confirm(dissolve?'解散房間？雙方各自結算，保留未領收益。':'退出隊伍並恢復單人冒險？未領收益會在連線後自動核對。'))return false
-  if(echo86){setTimeout(()=>leave(dissolve,true),50);return}
-  closing=true
-  try{
-   authOK()
-   const next=detached(data,rid,roomKey,dissolve)
-   if(inflight)next.inflightExit248=inflight
-   if(room?.live?.p){
-    next.passes74={...data.passes74};next.crowns=[...data.crowns]
-    if(data.plots)next.plots=clone(data.plots)
-    try{importProgress(room.live.p,next)}catch{} // Recheck the authoritative ledger during settlement.
-   }
-   const raw=JSON.stringify(next)
-   inkStore.setItem(saveKey,raw);expectedSave=raw
-   Object.assign(data,next)
-   for(const k of ['claim248','dispatch248','roomKey248','sync248'])delete data[k]
-   dirty++
-   session='';rid='';roomKey='';room=null
-   disconnect().catch(()=>{}) // Never await a disconnected presence write.
-   localPartner=null;team[0]=vacant();actorKey=rawSeen=published=wire=''
-   pendingAck=0;advanceRequest=null;prize=null;breaks=[];again=false
-   ready=true;fault=warning='';paused=false;apply.fight=null
-   soloStart=true
-   if($('roomStatus248')){D.close();if(!busy&&current)panel(0)}
-   startSolo()
-   status('已恢復單人冒險，正在核對待領紀錄。')
-   queueMicrotask(settleExits)
-   return true
-  }catch(e){status(reason(e,'leave','保存退隊紀錄'));return false}
-  finally{closing=false}
- }
- // Materialize a read-only terminal ledger. Only append victory rows beyond
- // live.sent. Late arrivals cannot change any already claimed sequence number.
- function terminal(r,entry){
-  const ids=[r.owner,r.guest].filter(Boolean),other=ids.find(id=>id!==uid)
-  const markers=Object.values(r.exits||{})
-  const first=markers.reduce((a,b)=>a.at<=b.at?a:b)
-  const cutoff=Math.max(r.live.at,Math.min(first.at,first.cutoff))
-  const mate=r.exits?.[other],proof=mate?JSON.parse(mate.payload):null
-  const rows=proof?.rows||[]
-  check(Array.isArray(rows)&&rows.every(x=>x.to===uid&&num(x.no)>0),'未送收益格式錯誤','exit-rows')
-  const live=evolve(r.live,{ids,t:cutoff,rows,p:null,final:true,sendOnly:false,
-    joined:r.joined||0,actor:other||uid,sid:'exit',spans:[]})
-  check(!mate||num(live.sent?.[other])===proof.last,'尚缺隊友勝利紀錄','exit-gap')
-  return {live,complete:!other||!!mate,progress:proof?.progress}
- }
- async function reconcileExit(entry){
-  const {id,key}=entry,player=uid
-  const ref=R.ref(rt,'rooms/'+id)
-  const read=async()=>{
-   const r=(await R.get(ref)).val()
-   authOK()
-   verifyRoom(r,id,player,key)
-   return r
-  }
-  let r=await read()
-  const out=entry.dispatch248
-  check(!entry.claim248||entry.claim248.key===r.key,'待領房間不符','exit-cursor')
-  check(!out||out.key===r.key&&num(out.last)>=num(r.live.sent?.[uid]),'待送勝利序號異常','exit-outbox')
-  if(!r.exits?.[uid]){
-   const payload=JSON.stringify({last:out?.last||0,rows:out?.rows||[],progress:entry.progress})
-   const changes={['exits/'+uid]:{at:R.serverTimestamp(),cutoff:Math.round(entry.cutoff),payload}}
-   if(entry.dissolve&&!r.closed&&uid===r.owner)changes.closed=true
-   await R.update(ref,changes)
-   r=await read()
-  }
-  check(r.exits?.[uid],'尚未收到退隊確認','exit-missing')
-  const result=terminal(r,entry)
-  if(active25()||gearSaving||busy||echo86||writing||running||!ready||fault||!data.pendingSettlement?.includes(entry))return
-  authOK()
-  collect(result.live,r,entry,result)
-  await checkpoint()
- }
- async function settleExits(){
-  if(active25()||!uid||!ready||fault||!data.pendingSettlement?.length||settling||writing||busy||echo86||running||navigator.onLine===false)return
-  settling=true;settleError=''
-  try{
-   // A server-verified commit fences stale devices before publishing any outbox.
-   if(dirty!==written)await checkpoint()
-   for(const entry of data.pendingSettlement.slice()){
-    if(fault||!ready)break
-    try{await step('leave / 核對 '+entry.id,()=>reconcileExit(entry))}
-    catch(e){settleError=reason(e,'leave','待領收益')}
-   }
-  }catch(e){settleError=reason(e,'leave','存檔')}
-  finally{settling=false;status(msg)}
- }
+ // No legacy room can be bound or redeemed by this client.
+ async function leave(){return false}
  function recoverSoon(){
   clearTimeout(recoveryTimer)
   if(!uid||!fault||document.hidden||!/(deadline-exceeded|unavailable|network-request-failed|disconnected|permission.denied|offline)/i.test(fault))return
@@ -2618,7 +2478,7 @@ const Party246=(()=>{
   backoff=Math.min(60000,backoff*2)
  }
  async function recover(){
-  if(!fault)return settleExits()
+  if(!fault)return
   if(!uid||closing||writing||running||joining||opening||document.hidden||navigator.onLine===false)return recoverSoon()
   const gen=epoch
   try{
@@ -2635,12 +2495,12 @@ const Party246=(()=>{
     fault='';paused=false;connect()
    }else{
     fault='';ready=true
-    await checkpoint(true);await settleExits()
+    await checkpoint(true)
    }
   }catch(e){fail(e,'recover','安全重連')}
  }
  window.addEventListener('online',recover)
- setInterval(()=>{if(!document.hidden&&!atGate)settleExits()},10000)
+
  let pausing
  async function pause(){
   if(pausing)return pausing
@@ -2679,7 +2539,7 @@ const Party246=(()=>{
   gearPending28:()=>!!(scope&&uid&&ready&&!fault&&!gearBackupFailed&&(!rid||liveReady)&&(writing||running)),
   gearPoint:()=>dirty,undoGear:n=>{dirty=n},
   gearFlush:async()=>{try{await checkpoint(true)}catch(e){fail(e,'gear','永久存檔');throw e}},
-  friendMenu33,recheck33,canEnter32:()=>!!uid&&!atGate&&!bound()&&!fieldActive()&&!waitingExit33(),battleLabel,peerXP32,preview19,fieldOpen,active25,reportReady72:after=>!active25()||($("live25")?.receiptAt72??-1)>=after,serverOpen23,download24,recordFX,refreshGear:()=>{if(bound())pump(false)},afterAction,canTravel,requestNext,markIdle,baseRate,prefix,boot,trial,home,google,account,paint,setting,logout,menu,note:()=>status(msg),connect:retry,retry,leave,leaveFromLogin,leader,bound,blocked,win,lord,urgent,touch,pause,resume,diagnostic,hasPeer:()=>!!peer(),canCache:()=>!scope||!!uid&&(!fault||!rid&&Array.isArray(data.pendingSettlement))}
+  friendMenu33,canEnter32:()=>!!uid&&!atGate&&!bound(),battleLabel,peerXP32,preview19,active25,reportReady72:after=>!active25()||($("live25")?.receiptAt72??-1)>=after,serverOpen23,download24,recordFX,refreshGear:()=>{if(bound())pump(false)},afterAction,canTravel,requestNext,markIdle,baseRate,prefix,boot,trial,home,google,account,paint,setting,logout,menu,note:()=>status(msg),connect:retry,retry,leader,bound,blocked,win,lord,urgent,touch,pause,resume,diagnostic,hasPeer:()=>!!peer(),canCache:()=>!scope||!!uid&&!fault}
 })()
 
 const cloudMode=typeof inkCloud!=='undefined'
@@ -5859,7 +5719,7 @@ function upgrades41(){
  const realm=rank()
  routes29.forEach((names,i)=>{
   const l=level29(data,i)
-  if(data.pets?.[i]&&l<2&&realm>=(l?4:2)&&(data.shards29?.[i]||0)+(data.wildShard41||0)>=100)
+  if(data.pets?.[i]&&l<2&&realm>=(l?4:2)&&(data.shards29?.[i]||0)>=100)
    rows.push(['pet',i,names[l],'進化',(l+1)+' → '+(l+2)+' 階'])
  })
  const items=data.items||[]
