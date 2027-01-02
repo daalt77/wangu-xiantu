@@ -1791,7 +1791,7 @@ const Party246=(()=>{
   if($('live25'))return
   loadingAdventure=true
   try{
-   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=retire55'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
+   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=defense56'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
    const info=await health.json()
    if(!health.ok||info.service!=='wangu-beta'||info.version!==25||info.adventure!==26)throw Error('server')
    if(uid!==who||atGate||rid)return
@@ -7095,7 +7095,7 @@ function spark31(node,kind,peer=false){
  anim.onfinish=anim.oncancel=()=>fx.remove()
 }
 // Shared presentation for local hits and authoritative battle events.
-function pulse37(from,to,guard){
+function pulse37(from,to,guard,zero=false){
  if(!from?.offsetWidth||document.hidden||current||D.open)return
  const r=from.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.46
  const gold='#ffe191',red='#ff8768',color=guard?gold:red
@@ -7109,7 +7109,8 @@ function pulse37(from,to,guard){
   anim.onfinish=anim.oncancel=()=>el.remove()
  }
  const center='translate(-50%,-50%)'
- draw(guard?'格擋':'嘲諷', '',[{transform:center},{transform:center+(reduced?'':' translateY(-30px)'),opacity:0}],900)
+ const start=guard?center+' translateY(-12px)':center
+ draw(guard?(zero?'格擋 0':'格擋'):'嘲諷',guard?'font:900 24px/1.2 system-ui;color:#ffe68b;background:#261504e8;border:1px solid #ffcb58;border-radius:8px;padding:2px 7px;z-index:525;':'',[{transform:start},{transform:start,opacity:1,offset:.58},{transform:start+(reduced?'':' translateY(-22px)'),opacity:0}],guard?1150:900)
  if(reduced)return
  draw('','width:68px;height:68px;border:2px solid '+color+';box-shadow:inset 0 0 20px '+color+',0 0 12px '+color+';border-radius:'+(guard?'45% 45% 75% 75%':'50%'),[{transform:center+' scale(.5)'},{transform:center+' scale('+(guard?1.3:6)+')',opacity:0}],580)
  if(guard&&to?.offsetWidth){
@@ -7148,8 +7149,12 @@ function cloudFx26(actor,target,p,event,damage,name,targets,spirit31){
  if(current||D.open||atGate||document.hidden||!target.offsetWidth)return
  const pet=event.pet!=null
  function float(f,text,color,crit=false){
-  if(!damage)return
+  if(!damage&&!event.defense56)return
   onContact28(f,()=>{
+   if(!damage&&event.defense56){
+    if(target.isConnected&&target.offsetWidth)number212(target.getBoundingClientRect(),event.defense56,'#9af9ff',false,document.body,pet)
+    return
+   }
    if(spirit31)spark31(target,spirit31,!p?.self)
    if(target.isConnected&&target.offsetWidth)number212(target.getBoundingClientRect(),text+'−'+points10(damage),color,crit,document.body,pet)
   })
@@ -7955,7 +7960,7 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  if(h&&dao42(115))burstGuard45()
  const counter=counter37(power,defenseRating188(false),hpMax(),hasP(115),hasP(102))+Math.round(defenseRating188(false)*mod("counter59")/1000)
  const before=a.v
- pulse37(target,$('foes').querySelector('[data-id="'+k+'"]'),true)
+ pulse37(target,$('foes').querySelector('[data-id="'+k+'"]'),true,!d)
  strike(k,Math.round(counter*(1+mod('staffCounter73')/100+(clock89.s73?.riposte?.4:0))),'格擋反擊')
  report.push('反擊 '+a.n+' −'+points10(before-a.v))
  }
@@ -8639,19 +8644,22 @@ function health101(a,k){
  const elite=veteran104(k)
  const lord=k===0&&battle===2
  const minor=a.pass74||k===0&&(battle===1||battle===3)
- if(!elite&&!lord&&!minor)return scaled
+ if(!elite&&!lord&&!minor)return !battle&&!en[0]?.pass74?Math.round(scaled*1.10):scaled
  const early=Math.min(1,depth)
  const pressure=lord?1.15+.30*early:elite?1.05+.10*early:1.10+.20*early
  const base50=Math.round(scaled*pressure)
  if(!lord&&!a.pass74)return base50
  const cap50=hp47(routeIndex101(data.zone)+1,multiplier)
- return lord?cap50:stageHP50(base50,a.pass74,hp47(routeIndex101(data.zone)+1,1)*multiplier)
+ if(lord)return cap50
+ const hp56=stageHP50(base50,a.pass74,hp47(routeIndex101(data.zone)+1,1)*multiplier)
+ return tier(data.zone)>=rank()?Math.round(hp56*1.12):hp56
 }
 function force101(k){
  if(battle>=4)return .73
  const depth=combatDepth206()
  const scale=en[k].pass74 ? 1.08 : en[0]?.pass74 ? .62 : battle ? (k ? 0.54 : 0.94) : 0.51*6/Math.max(5,en.length)
- return (battle===2&&k===0?lordScale44(tier(data.zone))[1]:1)*(king177(k)?1:difficulty187())*scale*(1+.27*depth)*(veteran104(k)?1.2:1)
+ const pressure56=en[k].pass74&&tier(data.zone)>=rank()?1.06:!battle&&!en[0]?.pass74&&!veteran104(k)?1.05:1
+ return (battle===2&&k===0?lordScale44(tier(data.zone))[1]:1)*(king177(k)?1:difficulty187())*scale*(1+.27*depth)*(veteran104(k)?1.2:1)*pressure56
 }
 function pathInfo(){
  const i=rank(),xp=data.xp
@@ -17144,6 +17152,7 @@ function showGauges188(){
   if(!hp)continue
   if(!hp.nextElementSibling?.classList.contains('charge188'))hp.insertAdjacentHTML('afterend','<span class="charge188"></span>')
   paintCharge188(hp.nextElementSibling,key,p)
+  hp.nextElementSibling.dataset.label56=id==='self93'&&data.basicOnlyG?'僅普攻':'蓄力 '+Math.round(p*100)+'%'
  }
  for(const node of $('front').querySelectorAll('[data-unit]')){
   const id=node.dataset.unit,peer=id.startsWith('peer'),j=peer?Number(id.slice(4))+1:Number(id)
@@ -19930,6 +19939,8 @@ body main header strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white
 body main header #friends33,body main header #drops33{display:block;flex:none;width:auto;min-width:42px;position:static;padding:4px 6px;font-size:14px;color:#ffe4a2;background:#342821;border:1px solid #c39753;border-radius:8px}
 body #battleB #dropPanel33{position:absolute;right:6px;top:6px;z-index:190;pointer-events:auto;width:min(79%,310px);padding:10px;box-sizing:border-box;border:1px solid #ba9859;border-radius:12px;color:#fff0cf;background:#101622f5;box-shadow:0 5px 16px #0009;font-size:14px;line-height:1.5;text-align:left}
 body #battleB #dropPanel33 #dropRows33>button{display:block;position:static;width:100%;box-sizing:border-box;min-height:44px;padding:8px;margin:4px 0 8px;border:1px solid #dfbb76;border-radius:8px;background:#38271c;color:#fff1bf;-webkit-text-fill-color:currentColor;font-size:16px;font-weight:700;line-height:1.4;text-align:center;text-shadow:none}
+body main #battleB #party93 :is(#self93,#peer93) span.charge188[data-label56]{display:block!important;position:relative!important;inset:auto!important;flex:none!important;height:14px!important;width:100%!important;background:#201a11!important;opacity:1!important}
+body main #battleB #party93 span.charge188[data-label56]::after{content:attr(data-label56);position:absolute;inset:0;z-index:2;text-align:center;font:bold 11px/14px system-ui;color:#fff6ca;text-shadow:0 1px 2px #000,0 0 3px #000}
 #dropRows33{max-height:30dvh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
 #dropRows33>div,#dropPanel33 .title33{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #ffffff24;padding:5px 0}
 #dropPanel33 b{color:#ffda84;white-space:nowrap}

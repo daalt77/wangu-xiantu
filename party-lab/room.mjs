@@ -362,6 +362,7 @@ function attack(r) {
       if(!cast44&&e.age>0)e.age--
     }
     burst46()
+    const evade56=r.players[target].guard31==='閃'
     for(const [idx,actor31] of r.players.entries()){
     const loss=prior[idx]-actor31.hp
     if(actor31.build.kit31&&(actor31.guard31||loss>0)){
@@ -372,8 +373,8 @@ function attack(r) {
     if(actor31.guard31||loss>0)controls44()
     delete actor31.guard31
     }
-    if(!handler&&r.players[0].session&&(previousHP>r.players[target].hp||r.players[target].absorbed50))
-     emit({enemy:e.cell,incoming:[{i:target,slot:-1,damage:Math.max(0,previousHP-r.players[target].hp),absorbed50:r.players[target].absorbed50}]},null)
+    if(!handler&&r.players[0].session&&(evade56||previousHP>r.players[target].hp||r.players[target].absorbed50))
+     emit({enemy:e.cell,incoming:[{i:target,slot:-1,...(evade56?{defense56:'閃避'}:{}),damage:Math.max(0,previousHP-r.players[target].hp),absorbed50:r.players[target].absorbed50}]},null)
     checkPhase(r)
   }
   for(const p of r.players){
@@ -550,7 +551,7 @@ export function view(r,uid) {
   return {...(me.clear50?{clear50:me.clear50}:{}),maxZone47:maxZone47(r.players),battleMs:r.battleMs,fight:structuredClone(r.fight),zone,pass,hp,wave,revision,at,closed,push,cleared,
     events:structuredClone(r.events),nextSequence:me.nextSequence?.slice(),
     party:r.players.map(p=>({self:p===me,regen51:p.regen51||0,drain51:p.drain51||0,short50:!!path44(p.build.physique).short,clean29:p.clean29||0,immune50:p.buff29?.immune?.end||0,earned32:p.xp,
-      xp32:Number.isSafeInteger(p.build.baseXP32)?p.build.baseXP32+p.xp:null,weapon:p.build.weapon,...(p.build.legend66?{legend66:p.build.legend66}:{}),identity:structuredClone(p.build.identity),rank:p.build.rank,physique:p.build.physique,maxHP:p.build.maxHP,maxMP:p.build.maxMP,pets:structuredClone(p.pets),toxic46:p.toxic46||0,shield:(p.shield||0)+(p.toxic46||0)+wardLeft44(p,r.battleMs),ward:p.ward,hp:p.hp,mp:p.mp,pos:p.pos,basicOnlyG:p.build.basicOnlyG,online:!closed&&p.until>at,chargeDiv44:p.chargeDiv44,swings:p.swings})),
+      xp32:Number.isSafeInteger(p.build.baseXP32)?p.build.baseXP32+p.xp:null,weapon:p.build.weapon,...(p.build.legend66?{legend66:p.build.legend66}:{}),identity:structuredClone(p.build.identity),rank:p.build.rank,physique:p.build.physique,maxHP:p.build.maxHP,maxMP:p.build.maxMP,pets:structuredClone(p.pets),toxic46:p.toxic46||0,shield:(p.shield||0)+(p.toxic46||0)+wardLeft44(p,r.battleMs),ward:p.ward,hp:p.hp,mp:p.mp,pos:p.pos,basicOnlyG:p.build.basicOnlyG,online:!closed&&p.until>at,chargeDiv44:p.chargeDiv44,swings:p.swings,goal56:p.fast?2:3})),
     leader:r.players[0]===me,seq:me.lastSeq,xp:me.xp,stones:me.stones,drops:me.drops}
 }
 

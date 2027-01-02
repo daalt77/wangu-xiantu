@@ -251,7 +251,7 @@ function volley(r,name,raw,all,emit,id=-1,rng=()=>.5,mitigate){
    }
   }
   if(landed56&&!(b.protect>now)&&!(p.clean29>now)&&!(p.buff29?.immune?.end>now))bookHit56(b,id,i+'_'+slot,now,d,rng,slot<0?p.build?.gear?.mods?.short59:0)
-  hits.push({i,slot,damage:Math.max(0,hp-p.hp),...(p.absorbed50?{absorbed50:p.absorbed50}:{})})
+  hits.push({i,slot,...(!landed56?{defense56:'閃避'}:hp===p.hp&&!p.absorbed50&&p.guard31!=='格'?{defense56:'抵消'}:{}),damage:Math.max(0,hp-p.hp),...(p.absorbed50?{absorbed50:p.absorbed50}:{})})
   if(slot>=0&&!p.hp&&p.id===22&&!p.reborn){p.hp=Math.ceil(max*.3);p.reborn=true}
  }
  emit({enemy:e.cell,name,rite:id,incoming:hits},null)

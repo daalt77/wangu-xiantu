@@ -302,7 +302,7 @@ export function defend37(e,p,d,rng,emit,name='',mitigate,single=true){
    clampHeal(p,g.hp)
    p.mp=Math.min(p.build.maxMP,p.mp+g.mp)
   }
-  const ev={counter:true,guard37:true,name:'格擋反擊',hits:[]}
+  const ev={counter:true,guard37:true,zero56:taken<=0,name:'格擋反擊',hits:[]}
   const shock=p.build.physique===4?thorns44(g?.def??102+(p.build.root||0),g?.def??102+(p.build.root||0)):shock37(p.build.physique,power,p.build.root||0)
   if(shock)for(const foe of (p.build.physique===4&&mitigate?.foes||[e])){
    if(!foe.hp)continue
