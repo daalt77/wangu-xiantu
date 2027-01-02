@@ -1130,9 +1130,9 @@ const Party246=(()=>{
  function diagnostic(){
   const b=room?.live?.bank?.[uid],c=room&&data.claim248?.key===room.key?data.claim248:null
   const pending=b?Math.floor(b.xp)-(c?.xp||0):room?.live?0:null
-  return [label(),'最後同步 '+(lastOK?new Date(lastOK).toLocaleString('zh-TW'):'尚未完成')+' ・ 存檔版次 '+rev,
-   '待領經驗 '+(pending==null||pending<0?'待核對':pending)+' ・ 掉落序號 '+(c?.seq||0)+' / '+(b?.seq||0)+' ・ 已確認 '+(room?.acks?.[uid]||0),
-   data.pendingSettlement?.length?'待結算 '+data.pendingSettlement.map(x=>x.id+(x.confirmed?'（已領，等候最後對帳）':'')).join('、'):'',
+  return [uid?'Google 已登入':'本機遊玩',active25()?'雲端戰場':bound()?label():uid?'雲端存檔・單人':'單機','最後同步 '+(lastOK?new Date(lastOK).toLocaleString('zh-TW'):'尚未完成')+' ・ 存檔版次 '+rev,
+   bound()?'舊隊伍待領經驗 '+(pending==null||pending<0?'待核對':pending)+' ・ 掉落序號 '+(c?.seq||0)+' / '+(b?.seq||0)+' ・ 已確認 '+(room?.acks?.[uid]||0):'',
+   data.pendingSettlement?.length?'舊隊伍對帳 '+data.pendingSettlement.length+' 筆 ・ '+data.pendingSettlement.map(x=>'房號 '+x.id+(x.confirmed?'（已領，待核對）':'（待結算）')).join('、'):'',
    settleError,fault||warning||msg].filter(Boolean).join('｜')
  }
  function status(t){
@@ -1534,7 +1534,7 @@ const Party246=(()=>{
    else if(data.pendingSettlement?.length)queueMicrotask(settleExits)
   }finally{joining=false}
  }
- function setting(){return uid?'<section class="shape">Google ・ <span id="user248"></span>'+btn('登出','Party246.logout()','gearline')+btn('安全重連','Party246.retry()','gearline')+(scope===uid&&readSlot(saveKey+'.auto24')?btn('下載最近手機衝突備份','Party246.download24()','gearline'):'')+'<small id="note248"></small></section>':btn('使用 Google 帳號登入','Party246.home()','gearline')}
+ function setting(){return uid?'<section class="shape settings55">Google ・ <span id="user248"></span>'+btn('登出','Party246.logout()','gearline')+btn('安全重連','Party246.retry()','gearline')+(scope===uid&&readSlot(saveKey+'.auto24')?btn('下載最近手機衝突備份','Party246.download24()','gearline'):'')+'<small id="note248"></small></section>':btn('使用 Google 帳號登入','Party246.home()','gearline')}
  function paint(){if(uid&&$('user248'))$('user248').textContent=auth.currentUser.displayName||auth.currentUser.email||'Google';status(msg)}
  function account(){show('<h2>帳號設定</h2>'+setting());paint()}
  async function logout(){
@@ -1767,10 +1767,11 @@ const Party246=(()=>{
    return serverOpen23({op,tag})
   }
   friendsBusy33=true
+  if(op==='sync')show('<h2>仙友錄</h2>正在同步名單…')
   if(cloudMode&&op==='sync'&&!circle67.list.length){
    try{
     const oldRoster=await inkCloud.aid('roster','',slotNo)
-    if(who!==uid||atGate){friendsBusy33=false;return}
+    if(who!==uid||atGate||!D.open||!D.textContent.includes('正在同步名單')){friendsBusy33=false;return}
     if(Array.isArray(oldRoster?.list))circle67.list=oldRoster.list
    }catch{}
   }
@@ -1803,7 +1804,7 @@ const Party246=(()=>{
   if($('live25'))return
   loadingAdventure=true
   try{
-   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=yield54'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
+   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=ui55'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
    const info=await health.json()
    if(!health.ok||info.service!=='wangu-beta'||info.version!==25||info.adventure!==26)throw Error('server')
    if(uid!==who||atGate||rid||fieldActive())return
@@ -5926,16 +5927,21 @@ function rate53(){
  return sampleYield53(meter53,JSON.stringify([saveKey,a?.session,a?.zone??data.zone,r.since47]),r.xp||0,r.stones||0,Date.now())
 }
 function label53(){
- const {x,g}=rate53()
- return x===null?'收益／分\n取樣中':'經驗 '+x.toFixed(1)+'/分\n靈石 '+g.toFixed(1)+'/分'
+ if(meter53.view&&typeof D!=='undefined'&&D.open&&D.querySelector('#rates55'))return meter53.view.text
+ const shot=rate53(),{x,g}=shot
+ const text=x===null?'收益／分\n取樣中':'經驗 '+x.toFixed(1)+'/分\n靈石 '+g.toFixed(1)+'/分'
+ meter53.view={...shot,text,key:meter53.key,start:meter53.start}
+ return text
 }
 function detail53(){
- const r=idleLog28(),a=data.adventure25,{seconds,x,g}=rate53()
+ const r=idleLog28(),a=data.adventure25
+ const last=meter53.view,now=rate53()
+ const {seconds,x,g}=last?.key===meter53.key&&last?.start===meter53.start?last:now
  const pair=(x,g)=>'經驗 '+Number(x||0).toLocaleString('zh-TW')+' ・ 靈石 '+Number(g||0).toLocaleString('zh-TW')
  const row=(k,v)=>'<h3>'+k+'</h3><div>'+v+'</div>'
  const stamp=t=>new Date(t).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})
  const off=r.away53,p=pending53?.session===a?.session?pending53:null
- show('<h2>收益明細</h2><div class="idle28">'+
+ show('<h2>收益明細</h2><div class="idle28" id="rates55">'+
  row('近 '+Math.floor(seconds)+' 秒 · 每分鐘',x===null?'取樣中，滿 10 秒開始顯示':pair(+x.toFixed(1),+g.toFixed(1)))+
  row('每小時估計',x===null?'取樣中':pair(Math.round(60*x),Math.round(60*g)))+
  row(a?'本次同行累計 · 戰場收據':'單人累計 · 自報告起算',a?pair(a.xp,a.stones):pair(r.xp,r.stones))+
@@ -5985,7 +5991,7 @@ function toggleDrops33(open=$('dropPanel33').hidden){
  const box=$('dropPanel33')
  box.hidden=!open
  $('drops33').setAttribute('aria-expanded',String(open))
- if(open){paintDrops33();$('dropRows33').scrollTop=0}
+ if(open){$('live25')?.querySelector('.team33')?.remove();paintDrops33();$('dropRows33').scrollTop=0}
 }
 function treasure28(label,n=1){
  if(!Number.isSafeInteger(n)||n<=0||!label)return
@@ -9110,8 +9116,8 @@ function evolution40(i,l,n){
  const use=Math.max(0,100-n),wild=data.wildShard41||0
  if(use>wild)needs.push('尚缺 '+(use-wild)+' 片')
  if(rank()<realm)needs.push('需達'+label+'境')
- const title='進化為'+routes29[i][l+1]+'（專屬 '+(100-use)+' ＋ 萬用 '+use+'）'
- return '<div class="shape">進化加成 '+[0,20][l]+'% → '+[20,45][l+1]+'% ・ '+label+'境<br>'+titles29[i][l]+' → '+titles29[i][l+1]+'<br>'+effects29[i][l+1]+'</div>'+
+ const title='進化至第'+(l+2)+'階'+'（專屬 '+(100-use)+' ＋ 萬用 '+use+'）'
+ return '<div class="shape">目前進化加成 '+[0,35,70][l]+'% ・ 下一階需達'+label+'境</div>'+
  (needs.length?'<p style="color:#ff9287">'+needs.join(' ・ ')+'</p><button disabled style="opacity:.65;filter:grayscale(1)">'+title+'</button>':btn(title,'upgradePet29('+i+')','gold'))
 }
 function upgradePet29(i){
@@ -9137,7 +9143,7 @@ function beastSummary29(i){
 }
 function petDetail(id){
  const l=level29(data,id),r=routes29[id],own=data.pets[id],n=data.shards29[id]||0
- const steps=r.map((name,j)=>'<div class="step29 '+(own&&j===l?'active29':'')+'"><img src="'+petSrc(id,j)+'"><div><b style="color:'+huePet29[j]+'">'+name+' · '+titles29[id][j]+'</b><br>'+effects29[id][j]+'</div></div>').join('')
+ const steps=r.map((name,j)=>j!==(own?l:0)?'':'<div class="step29 '+(own&&j===l?'active29':'')+'"><img src="'+petSrc(id,j)+'"><div><b style="color:'+huePet29[j]+'">'+name+' · '+titles29[id][j]+'</b><br>'+effects29[id][j]+'</div></div>').join('')
  show(btn('‹ 靈獸圖鑑','petBook()')+'<h2>'+petName(id)+'</h2><p>'+summonSource(id)+'</p>'+(own?beastSummary29(id):'')+steps+'<p>普攻'+(dao42(119)?'兩':'三')+'次後施招，與主人共用靈力。'+(own?petStudyText(id):'')+'</p>'+(own?'<p>萬用 '+(data.wildShard41||0)+' 片 ・ 專屬碎片 '+n+(l===2?' · 已滿階':' / 100')+'</p>'+evolution40(id,l,n)+(can57(id)?petSlots(id):'主修或輔修對應功法後可出戰'):'尚未取得'))
 }
 function value29(x,key,now=clock89.ms){const b=x?.buff29?.[key];return b?.end>now?b.v:0}
@@ -16072,8 +16078,8 @@ function partnerMenu(){
 }
 </script><script>
 function switch49(){
- data.gender188=data.gender188==='女'?'男':'女'
- save();panel(1,true)
+ const sex=data.gender188==='女'?'女':'男',clan=clans188[legacy188[data.race]??0]
+ show('<h2>切換立繪</h2><div class="look55">'+portraitB(data,true)+'</div><p>'+clan+' ・ '+sex+' ・ 原初立繪（使用中）</p><small>目前僅有這一款同族同性別立繪。</small>')
 }
 function gearG(a){return symbol223(a)}
 function basicModeG(){
@@ -18680,7 +18686,7 @@ function offset224(j){
 function stage224(){
  return '<div id="stage224" aria-label="高階功法預覽">'+cycle224.map((id,j)=>{
  const b=library[id],p=offset224(j)
- return `<button type="button" data-pos="${p}" ${Math.abs(p)>1?'disabled':''} aria-label="${b.name}" onclick="select224(${j})" style="--halo:${b.grade===3?'#ff7934':'#ffcd51'}">${manualCover(id,'cover224')}<span>${b.name}</span></button>`
+ return `<button type="button" data-pos="${p}" ${Math.abs(p)>1?'disabled':''} aria-label="${b.name}" onclick="previewBook55(${id})" style="--halo:${b.grade===3?'#ff7934':'#ffcd51'}">${manualCover(id,'cover224')}<span>${b.name}</span></button>`
  }).join('')+'</div><div class="label224">藏經秘攤</div>'
 }
 function schedule224(){
@@ -18690,20 +18696,16 @@ function schedule224(){
   if(!D.open&&!document.hidden&&!atGate&&current===5)select224((center224+1)%cycle224.length)
  },3500)
 }
+function previewBook55(id){
+ const b=library[id]
+ if(!b||!cycle224.includes(id))return
+ const i=b.skill,r=rules73[i],m=skills[i]
+ show(`<div id="preview224">${manualCover(id,'cover224')}<h2>${b.name}</h2><p>${grades221[b.grade]}品 ・ ${b.branch}</p><h3>${m[0]}</h3><p>${m[2]}</p><p>基礎消耗 ${r?.cost??m[1]} 靈力</p><small>僅供預覽，不消耗靈石。</small></div>`)
+}
 function select224(j){
  if(current!==5||D.open||Math.abs(offset224(j))>1)return
  const stage=$('stage224')
  if(!stage)return
- if(j===center224){
-  const b=library[cycle224[j]],i=b.skill,power=i===11?175:b.power
-  const type=spread122(i),scale=type==='single'?100:type==='all'?52:72
-  show(`<div id="preview224">${manualCover(b.id,'cover224')}<h2>${b.name}</h2><p>${grades221[b.grade]}品 ・ ${b.branch} ・ ${moveElement(i)}系</p>
-  <b>${skills[i][0]}</b><p>基礎威力 ${power}　·　${type==='all'?'全體':type==='partial'?'範圍':'單體'}</p>
-  <p>基礎傷害倍率 ${scale}%<br>（攻擊 ＋ ${power+(type==='single'?0:46)}）× ${scale}%</p>
-  <div class="box"><b>第 10 重・圓滿</b><p>功法重數加成 +90%</p>另計招式重數、境界與修習加成</div>
-  <small>未計入體魄、暴擊、目標防禦等戰鬥修正。</small></div>`)
-  return
- }
  center224=j
  stage.querySelectorAll('button').forEach((el,k)=>{
   const p=offset224(k);el.dataset.pos=p;el.disabled=Math.abs(p)>1
@@ -18924,7 +18926,7 @@ function saleBest34(pool){
  }
  return best
 }
-function bulk20(include=false,safe=true){
+function bulk20(include=false,safe=true,compareWorn=false){
  const index=inventoryIndex20(),held=new Map(),normal=[],old=[]
  for(const a of data.items){
   const why=reason20(a,index)
@@ -18934,6 +18936,12 @@ function bulk20(include=false,safe=true){
  }
  const pool=include?normal.concat(old):normal
  const best=safe?saleBest34(pool):new Set()
+ if(safe&&compareWorn){
+  for(const a of best){
+   const i=gearType(a),slots=i===5?[5,6]:[i]
+   if(slots.every(k=>{const x=worn(k);return x&&fitsSlot(a,k)&&score66(a)<score66(x)&&value10(a,k)<=value10(x,k)}))best.delete(a)
+  }
+ }
  const rows=pool.filter(a=>!best.has(a))
  saleBatch=rows
  review20={rows,old:new Set(include?old:[]),snapshot:rows.map(a=>[a.id,a.q,a.name])}
@@ -18944,11 +18952,11 @@ function bulk20(include=false,safe=true){
  }).join('')
  const info=Array.from(held,([k,n])=>k+' '+n+' 件').join('、')
  show('<h2>一鍵出售・全背包</h2>'+
-  (safe?'<p>已保留各部位、各武器流派最高分，法寶保留前兩名。同分一併保留。</p><details><summary>保留清單・'+best.size+' 件</summary>'+[...best].map(a=>plain73(a.name)+' ・ '+score66(a)+' 分').join('<br>')+'</details>':red66('已關閉最高分保護，清單可能包含最佳裝備。'))+
+  (safe?btn(compareWorn?'恢復各流派最高分保護':'加售低於現裝的流派保留品','bulk20('+include+',true,'+(!compareWorn)+')','gearline')+'<p>'+(compareWorn?'已納入評分較低且主屬性不高於現裝的保留品，包含其他武器流派。請核對下方清單。':'預設保留可售裝備中各部位、各武器流派最高分，法寶保留前兩名。同分一併保留。')+'</p><details><summary>保留清單・'+best.size+' 件</summary>'+[...best].map(a=>plain73(a.name)+' ・ '+score66(a)+' 分 ・ '+(gearType(a)===0?(a.weaponSchool||'武器')+'最高分':gearType(a)===5?'法寶前二':'部位最高分')).join('<br>')+'</details>':red66('已關閉最高分保護，清單可能包含最佳裝備。'))+
   btn(safe?'本次取消最高分保護':'恢復最高分保護','bulk20('+include+','+(!safe)+')','gearline')+
   (old.length?'<p>已核對舊裝 '+old.length+' 件 ・ '+(include?'已納入':'尚未納入')+'</p>'+btn(include?'排除舊裝':'納入已核對舊裝 '+old.length+' 件','bulk20('+(!include)+','+safe+')','gearline'):'')+
   (details||'<p>目前可售 0 件</p>')+
-  (info?'<p>保留 ・ '+info+'</p>':'')+
+  (info?'<details><summary>其他保留原因 ・ '+info+'</summary>'+data.items.map(a=>{const why=reason20(a,index);return held.has(why)?plain73(a.name)+' ・ '+why+'<br>':''}).join('')+'</details>':'')+
   (rows.length?'<p>含所有部位及法寶，點品質查看清單。出售後無法復原。</p>'+btn('確認出售 '+rows.length+' 件・＋'+saleTotal(rows)+' 靈石','finishSale(1)','gold action'):'')+
   btn('取消出售','saleBatch=null;review20=null;pop.close()','gearline')+btn('查看出售保護設定','sellMenu()','gearline'))
 }
@@ -19283,7 +19291,7 @@ function more(){
  <select aria-label="選擇已解鎖領地" onchange="travel221(+this.value)">${trail.filter(a=>routeOpen(a)||a===z).map(a=>{const t=boss201(a);return '<option value="'+a+'" '+(a===z?'selected':'')+'>'+t.world+'・'+t.territory+'・'+levels[tier(a)]+'</option>'}).join('')}</select>
  ${btn('查看／征討領地王 ›','panel(4)')}
  <div class="pair221">${arrow(-1)}${arrow(1)}</div></div>
- <style>#path221 .mapBtn47{width:100%;margin:8px 0 0;border:1px solid #d0a358;color:#ffde96;background:linear-gradient(105deg,#292516,#172535);padding:11px 4px;letter-spacing:1px}</style>${mapButton47()}<div style="display:flex;gap:6px;margin:7px 0">${btn("仙友錄・組隊"+pending67(),"circleMenu67()","action")}${btn("掛機報告","idleReport28()")}</div>
+ <style>#path221 .mapBtn47{width:100%;margin:8px 0 0;border:1px solid #d0a358;color:#ffde96;background:linear-gradient(105deg,#292516,#172535);padding:11px 4px;letter-spacing:1px}</style>${mapButton47()}<div style="display:flex;gap:6px;margin:7px 0">${btn("仙友錄・組隊"+pending67(),"Party246.friendMenu33()","action")}${btn("掛機報告","idleReport28()")}</div>
  <div class="stall221">${stage224()}
  <details><summary>尋道機率與升重規則</summary>完整功法　天 0.5%・地 3%・玄 10%・黃 16.5%<br>指定殘頁 ×1　天 5%・地 30%・玄 15%・黃 20%<br>完整天品重置雙保底，完整地品重置小保底。殘頁不重置。升重提高威力，實際倍率見功法詳情。重複功法轉為目前品階的專屬殘頁 ×1。集滿 50 張可手動升一重，不足可用同品萬能殘頁補齊。黃、玄、地品十重可用殘頁升品。天品十重後，同書重複掉落轉為原始品階的萬能殘頁 ×1。熟練度靠修習累積，與重數分開計算。完整書按原品階抽取，升品後也可抽到新品階的同書殘頁。</details>
  ${[['地品小保底','完整地品以上',s.minor,10],['天品大保底','完整天品',s.major,50]].map(([a,b,x,y])=>`<div class="bar221"><b>${a}</b>　${b}<strong>${x} / ${y}</strong>${meter221(x,y)}</div>`).join('')}
@@ -20084,4 +20092,14 @@ body dialog#clear50 > button,body dialog.peek195 button.apply195,body dialog#are
 body dialog#clear50 > button{display:block;box-sizing:border-box;margin-inline:0}
 body dialog#clear50 > button:active{background:#384d64!important}
 body dialog#clear50 > button:focus-visible{outline:2px solid #9bd8ff;outline-offset:3px}
+</style>
+<style>
+#pop section.settings55{display:block!important;overflow-wrap:anywhere;text-align:left;white-space:normal}
+#pop section.settings55 button{display:block;width:100%;margin:6px 0}
+#pop #note248{display:block;line-height:1.7}
+#pop .look55{position:relative;width:176px;height:242px;overflow:hidden;margin:auto}
+body main #battleB #dropPanel33,body main #battleB #live25 .team33{background:#101724!important;opacity:1!important;max-height:78%;overflow:auto;isolation:isolate}
+body main #battleB #dropPanel33 button{color:#ffdf99!important;background:#22344a!important;-webkit-text-fill-color:#ffdf99!important}
+body main #stage #foes.soloKing button img.foe188[src*="-0"]{width:86%!important;left:7%!important;height:67%!important;top:29%!important;opacity:1!important;filter:none!important}
+body main #battleB #live25.play26 .boss36 img.boss26.minor55{width:85%!important;height:85%!important;place-self:center;opacity:1!important;filter:none!important}
 </style>
