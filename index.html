@@ -1,4 +1,7 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.63</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.64</title><style>
+.pet93[data-poison69]::before,#live25 .pet26[data-poison69]::before{content:"毒"!important;position:absolute!important;top:0!important;left:0!important;background:#18351e!important;color:#cbff8b!important;border:1px solid #93d965;border-radius:50%;font:bold 12px/16px sans-serif!important;text-align:center;width:16px!important;height:16px!important;z-index:8;pointer-events:none}
+#live25 .pet26[data-poison69]{position:relative}
+
 #foes.hasMiniD{position:relative}
 #foes.hasMiniD::before{content:"";position:absolute;inset:1% 16% 33.6%;background:var(--miniD) center bottom/contain no-repeat;pointer-events:none;z-index:1;filter:drop-shadow(0 4px 4px #080811cc) drop-shadow(0 0 6px #ffc46270);animation:miniBreathD 3.6s ease-in-out infinite;transform-origin:bottom center;transition:opacity .35s}
 #foes.hasMiniD.downMiniD::before{opacity:0}
@@ -1791,7 +1794,7 @@ const Party246=(()=>{
   if($('live25'))return
   loadingAdventure=true
   try{
-   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=foe74'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
+   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=venom69'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
    const info=await health.json()
    if(!health.ok||info.service!=='wangu-beta'||info.version!==25||info.adventure!==26)throw Error('server')
    if(uid!==who||atGate||rid)return
@@ -2793,13 +2796,14 @@ function eraseConfirmed(n){
 }
 
 // Keep this release identifier in sync with release.json when publishing.
-const gameRelease={build:203,version:'2.0.63',title:'雲端戰場'}
+const gameRelease={build:204,version:'2.0.64',title:'雲端戰場'}
 let latestRelease=null,checkingRelease=false,lastReleaseCheck=0
 function releaseNotes(){
  const next=latestRelease
  show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
+ '<h3>2.0.64 ・ 領地王護衛與靈獸中毒</h3><p>各領地四名護衛氣血提高 20%，額外繼承王的物攻與魔攻 18%、物防與元素抗性 50%。靈獸被毒物咬中也可能中毒。深海吞噬按各角色目前靈力分別扣除。</p>'+
  '<h3>2.0.63 ・ 領地王攻速與氣血</h3><p>鍛骨起，領地王依種類、境界與領地進度決定普攻間隔。鍛骨領地王氣血調整至約 200 萬。</p>'+
  '<h3>2.0.62 ・ 靈獸護主與領地王</h3><p>敵方普攻優先選擇存活靈獸，保留嘲諷。調整領地王普攻及招式倍率。鹿系恢復治療，鯉系暫時提升全隊氣血與靈力上限。</p>'+ 
  '<h3>2.0.61 ・ 領地王與體魄</h3><p>領地王穿戴四件王裝，攻略可查看加成。調整領地王攻速、能力與境界難度，練神境降低攻擊，單人另降低氣血。調整體魄效果，長生仙鹿即時群療改為 3%。</p>'+
@@ -5192,6 +5196,8 @@ function states196(a,k){
  const add=(name,n=0)=>{if(Object.hasOwn(legend196,name)&&!list.some(v=>v[0]===name))list.push([name,n])}
  if(!a){
   list.push(...foeList74(clock89.foe74,now))
+  const venom=b?.venom56?.[3]?.values?.length
+  if(venom)add('中毒',venom)
   if((b||clock89.support196)?.share>now)add('分傷')
   if((b||clock89.support196)?.protect>now)add('霸體')
   if(clock89.toxic46)add('毒盾')
@@ -5271,6 +5277,12 @@ function badges196(){
   const list=node.hidden||!h?[]:states196(null)
   flags196(node,list,true);controlFX51(node,list,h)
   if(list.length)active.push({node,list})
+ }
+ const lord69=lord128()
+ for(const pet of document.querySelectorAll('.mine93 .pet93[data-unit]')){
+  const j=+pet.dataset.unit,u=team[j]
+  const poisoned=!!(u?.hp&&!value29(u,'immune')&&(u.foe74?.poison?.values?.length||lord69?.bad?.毒>clock89.ms||lord69?.venom56?.[j]?.values?.length))
+  if(poisoned!==pet.hasAttribute('data-poison69'))pet.toggleAttribute('data-poison69',poisoned)
  }
  statusFX197(active)
 }
@@ -5593,9 +5605,19 @@ async function advanceTime89(until,guest=false){
  while(partyAlive()&&t>=0){
   let key=null
   for(const k of Object.keys(actors))if(c.due[k]<=until&&(!key||c.due[k]<c.due[key]||k==='sync'&&c.due[k]===c.due[key]))key=k
-  const poisonAt=guest?Infinity:Math.min(h?foeDue74(c.foe74):Infinity,...en.flatMap(a=>a.v?a.dot124?.poison55?.next47||[]:[]))
+  const poisonAt=guest?Infinity:Math.min(h?foeDue74(c.foe74):Infinity,...team.slice(1,3).map(u=>u?.hp?foeDue74(u.foe74):Infinity),...en.flatMap(a=>a.v?a.dot124?.poison55?.next47||[]:[]))
   if(poisonAt<=until&&(!key||poisonAt<=c.due[key])){
    advanceLeech47(c,poisonAt);c.ms=poisonAt;expireCarp62(c)
+   for(const u of team.slice(1,3)){
+    if(!u)continue
+    if(!u.hp||c.clean29>c.ms||value29(u,'immune'))delete u.foe74
+    if(foeDue74(u.foe74)>c.ms)continue
+    const x={hp:u.hp,max:u.max,shield:0,monster:{poisonRes47:mod('toxinRes47')+(u.toxinWard73>c.ms?10:0)}}
+    foeTick74(u.foe74,c.ms,x,(_,n)=>{
+     const loss=petAbsorb50(u,n);u.hp-=loss
+     logHit('異常','中毒',u.name||'靈獸',loss)
+    })
+   }
    if(c.clean29>c.ms)delete c.foe74
    if(h&&foeDue74(c.foe74)<=c.ms){
     const x={hp:h,max:hpMax(),shield:shield45||0,monster:{def:20*reduction188(false),res47:{火:resPlayer47('火')},poisonRes47:mod('toxinRes47')+(c.toxinWard73>c.ms?10:0)}}
@@ -8085,6 +8107,8 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  for(const ix of id===337?en.map((_,j)=>j):[k])if(en[ix].v){const crit=rollCrit(0);deal45(ix,Math.round(n*(crit?critMultiplier(0):1)),rules73[id].name,data.name,{physical:!rules73[id].el,element:rules73[id].el,crit,show:true})}
  })
  clock89.taken50=(clock89.taken50||0)+d
+ if((j===1||j===2)&&!evade&&id<0&&team[j].hp>d&&foeKind74(a.n,name)==='poison')foeApply74(team[j],a.n,name,power,clock89.ms,R,boost31('異抗')+mod('status57'),
+  value29(team[j],'immune')||clock89.clean29>clock89.ms||b?.protect>clock89.ms||clock89.support196?.protect>clock89.ms,monster51)
  if(j===3&&!evade&&id<0&&h>d)foeApply74(clock89,a.n,name,power,clock89.ms,R,boost31('異抗')+mod('status57'),
   value29(clock89,'immune')||clock89.clean29>clock89.ms||live188('pure')||b?.protect>clock89.ms||clock89.support196?.protect>clock89.ms,monster51,()=>{charge84=Math.max(0,charge84-1)})
  logHit(a.n,name||'普攻',j===3?data.name:team[j].name,d)
@@ -8845,7 +8869,7 @@ function formation(){
  }
  const names=[battle===2?areas[z][4]:battle===3?kings[z>>4]:'守境長老','護衛','弓手','咒師','近衛']
  en=names.slice(0,battle===2?5:battle===3?4:3).map((name,k)=>{
- const hp=k?245:battle===2?boss201(z).baseHp:battle===3?1100:920
+ const hp=k?(battle===2?294:245):battle===2?boss201(z).baseHp:battle===3?1100:920
  return {n:name,v:hp,max:hp,cell:[4,7,6,8,1][k],locked:false,bleed:0}
  })
 }
@@ -12749,6 +12773,13 @@ function monster44(zone,realm,slot,special,k,count,name){
  const stats={pen47,poisonRes47:Math.min(75,2*r+quality+(lateLord47?5:0)),base,str:Math.round((base+3*type)*atk*attack47),int:Math.round((base-3*type)*atk*attack47),
   def:lateLord47?Math.round(baseDef47*1.2):baseDef47,allRes47:elemental47,res47:Object.fromEntries(["空間","風","雷","金","木","水","火","土"].map((el,j)=>[el,Math.min(75,elemental47+(j===(z+k)%8?8:0))])),
   gear,agi,dex:Math.round((r*4+quality*2)*aim),guard:initial.guard,dodge:agi/1000}
+ if(slot===6&&k>0&&k<=4&&['護衛','弓手','咒師','近衛'].includes(name)){
+  const owner=monster44(zone,realm,6,false,0,count,'')
+  for(const key of ['str','int'])stats[key]+=Math.round(owner[key]*.18)
+  stats.def+=owner.def*.5
+  stats.allRes47+=owner.allRes47*.5
+  for(const key in stats.res47)stats.res47[key]+=owner.res47[key]*.5
+ }
  if(lord||(!slot&&!special)){
   for(const key of ['str','int','def','agi','dex','guard','allRes47','poisonRes47'])stats[key]*=1.05
   stats.dodge=stats.agi/1000
@@ -13969,7 +14000,7 @@ const rites128=[
  ['蛇蛻重生',2600,1.16,1,'噬咬，回復 4% 氣血。','蛻皮｜首次低於半血時清除毒、火、流血並回復 12%。','在半血前下禁療，蛻皮後再疊傷。',155],
  ['幻影狼群',2400,.56,0,'召喚兩隻繼承本體 30% 氣血的分身，最多兩隻。','幻步｜每個分身使直擊落空率提高 20%。','用群攻先清分身，持續傷害必中。',200],
  ['玄海迴旋',2000,.60,0,'旋轉五秒，每秒攻擊全隊並回復 2%，旋轉中抗性 +65 點。截命毒蛛王每段回復 0.25%，旋轉中抗性 +25 點。','萬年玄甲｜物理減傷 30%，領地王硬控時間 50%。','失神、冰凍或封招可打斷詠唱和旋轉。中毒無視龜甲。',236],
- ['深海吞噬',2600,.85,0,'吸收隊長目前靈力的 20%（萬劍龍蛟王 10%）。','鯨飲｜每吸取一點靈力回復最大氣血 0.12%，最多 8%。','低耗速攻搭配禁療。',146],
+ ['深海吞噬',2600,.85,0,'吸收每位存活角色目前靈力的 20%（萬劍龍蛟王 10%）。','鯨飲｜每吸取一點靈力回復最大氣血 0.12%，最多 8%。','低耗速攻搭配禁療。',146],
  ['震魂鐘鳴',4200,.91,0,'鐘聲震盪，使角色封招四秒。','功法｜依主修功法生效。','可打斷封招。',130],
  ['天火滅世',4000,2.8,0,'長詠唱後重創全隊。','涅槃｜首次致死後復活 40%（赤陽、太玄神凰王 20%），攻擊提高 50%。','把控制排在第三次普攻附近，復活後再打斷。',237],
  ['金剛法印',2600,1.2,1,'重擊並獲得 10% 護盾。','功法｜依主修功法生效。','打斷施法或破盾。',129],
@@ -14071,7 +14102,7 @@ function guideRule48(z,id,field){
  
  if([29,33].includes(zone)&&id===5&&field===5)return '獵毒｜中毒期間直擊傷害提高 15%。'
  if([29,33].includes(zone)&&id===5&&field===4)return '有機會使全隊中毒，最多 3 層。'
- if([29,33].includes(zone)&&id===11&&field===4)return '抽取目前靈力的 10%。'
+ if([29,33].includes(zone)&&id===11&&field===4)return '各自抽取每位存活角色目前靈力的 10%。'
  if((zone===25||zone===31)&&id===0&&field===5)return '每損失 10% 氣血，傷害提高 6%。'
  if(zone===34&&id===7&&field===5)return '荊棘反震｜反彈物理直擊的 15%，單次最多反彈攻擊者最大氣血的 3～8%。'
  if(zone===34&&id===17&&field===5)return '護衛存活時，傷害提高 10%。'

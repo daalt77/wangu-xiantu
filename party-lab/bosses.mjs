@@ -1,3 +1,4 @@
+import {foeKind74,foeApply74} from './foe74.mjs'
 import {lordInterval67,rite65,basic79,shield79,lord77,race77,speed77,charge77} from './lord77.mjs'
 import {add44,cap44,value44,schedulePoison47,pulsePoison47} from './dot44.mjs'
 import {pathFactor44} from './path44.mjs'
@@ -208,7 +209,7 @@ function units(r){
  return r.players.map((p,i)=>({p,i,slot:-1,max:p.build.maxHP})).concat(
  r.players.flatMap((x,i)=>x.pets.map(p=>({p,i,slot:p.slot,max:p.max})))).filter(x=>x.p.hp)
 }
-function petHit64(r,e,{p,i,slot},d,name,all,rng,mitigate){
+function petHit64(r,e,{p,i,slot},d,name,all,rng,mitigate,id=-1){
  const now=r.battleMs
  let landed56=false
   if(!e.daze||rng()>=.4){
@@ -225,6 +226,8 @@ function petHit64(r,e,{p,i,slot},d,name,all,rng,mitigate){
     p.absorbed50=Math.min(loss,p.shield31||0)
     loss=Math.min(p.hp,shield79(petAbsorb50(p,shield79(loss,monster51?.rank77)),monster51?.rank77,true))
     p.hp-=loss
+    if(p.hp&&id<0&&foeKind74(e.title,name)==='poison')foeApply74(p,e.title,name,d,now,rng,(c.kit31?.stats?.異抗||0)+(c.gear?.mods?.status57||0),
+     petBonus50(p,'immune',now)||owner.clean29>now||r.fight.boss?.protect>now,monster51)
     e.hp=Math.max(0,e.hp-Math.round(loss*petBonus50(p,'reflect',now)))
    }
   }
@@ -280,7 +283,7 @@ function volley(r,name,raw,all,emit,id=-1,rng=()=>.5,mitigate){
   p.absorbed50=0
   let landed56=false
   if(slot===-1)landed56=defend37(e,p,d,rng,ev=>emit(ev,i),name,mitigate,!all,id,b.protect)!==false
-  else landed56=petHit64(r,e,{p,i,slot},d,name,all,rng,mitigate)
+  else landed56=petHit64(r,e,{p,i,slot},d,name,all,rng,mitigate,id)
   if(landed56&&!(b.protect>now)&&!(p.clean29>now)&&!(p.buff29?.immune?.end>now))bookHit56(b,id,i+'_'+slot,now,d,rng,slot<0?p.build?.gear?.mods?.short59:0)
   hits.push({i,slot,...(!landed56?{defense56:'閃避'}:hp===p.hp&&!p.absorbed50&&p.guard31!=='格'?{defense56:'抵消'}:{}),damage:Math.max(0,hp-p.hp),...(p.absorbed50?{absorbed50:p.absorbed50}:{})})
   if(slot>=0&&!p.hp&&p.id===22&&!p.reborn){p.hp=Math.ceil(max*.3);p.reborn=true}
@@ -306,7 +309,11 @@ function effect(r,id,power,rng){
  case 5:case 21:bane('poison',12000,[29,33].includes(r.zone)?3:5);if(id===21)bane('curse',6000);break
  case 6:bane('cuts',10000,8);break
  case 9:summon(r,'幻影',.3,2);break
- case 11:{const p=r.players[0],loss=Math.ceil(p.mp*([13,29,33].includes(r.zone)?.1:.2));p.mp-=loss
+ case 11:{let loss=0
+ for(const p of r.players)if(p.hp>0){
+  const amount=Math.ceil(p.mp*([13,29,33].includes(r.zone)?.1:.2))
+  p.mp-=amount;loss+=amount
+ }
  if(b.traits.includes(11))heal(b,e,e.max*Math.min(.08,loss*.0012),now);break}
  case 12:case 28:bane('seal',id===12?4000:5000);break
  case 14:case 29:shield(b,e,id===14?.1:.08);break

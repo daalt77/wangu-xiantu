@@ -33,9 +33,11 @@ test('first wins only, solo and per-character cloud, retries and migrated clears
 test('phoenix, drain and turtle scoped to target territories only',()=>{
  const apply=new Function(part(server,'function healBudget53(','function summon(')+part(server,'function effect(','function erosion(')+';return effect')()
  for(let zone=1;zone<=112;zone++){
- const e={hp:0,max:1000},p={mp:100},r={zone,battleMs:10,players:[p],fight:{enemies:[e],boss:{zone48:zone,lord:true,phase:1,traits:[13]}}}
+ const e={hp:0,max:1000},p={hp:10,mp:100},q={hp:1,mp:127},dead={hp:0,mp:50},r={zone,battleMs:10,players:[p,q,dead],fight:{enemies:[e],boss:{zone48:zone,lord:true,phase:1,traits:[13]}}}
  checkPhase(r);assert.equal(e.hp,zone<=34?200:zone===64?250:400)
  apply(r,11);assert.equal(p.mp,[13,29,33].includes(zone)?90:80)
+ assert.equal(q.mp,[13,29,33].includes(zone)?114:101)
+ assert.equal(dead.mp,50)
  e.hp=100;for(let j=0;j<3;j++)apply(r,15)
  assert.equal(e.hp,[27,32].includes(zone)?109:zone<=34?130:190)
  }

@@ -332,6 +332,8 @@ function taunt37(arena,v,api,now){
  })
  order.forEach((p,j)=>{
   const card=arena.children[2].children[j],list=statusList43(p,v.fight.boss,now,true)
+  const venom=v.fight.boss?.venom56?.[v.party.indexOf(p)+'_-1']?.values?.length
+  if(p.hp&&venom&&!list.some(x=>x.name==='中毒'))list.push({name:'中毒',count:venom,detail:'功法附毒'})
   badges43(card,list,p.identity?.name||'角色');api.controlFX51?.(card,list,p.hp)
  })
  order.forEach((p,j)=>api.tankMark37?.(arena.children[2].children[j],...(holders.get(p)||[0,0])))
@@ -454,7 +456,10 @@ function draw26(root,arena,v,api){
   ;[100*p.hp/p.maxHP,100*p.mp/p.maxMP,stat?.pct||0].forEach((pct,j)=>labels[j+1].style.setProperty('--fill',pct+'%'))
   n.querySelectorAll('.pet26').forEach((pet,j)=>{
    const u=p.pets[j],hp=pet.querySelector('.hp35'),charge=pet.querySelector('.charge35')
-   const token51=i+'pet'+j,prev51=arena.totals51[token51]||0
+   const boss69=v.fight.boss
+   const poisoned=!!(u.hp&&!(u.buff29?.immune?.end>v.battleMs)&&(u.foe74?.poison?.values?.length||boss69?.bad?.poison?.until>v.battleMs||boss69?.venom56?.[v.party.indexOf(p)+'_'+u.slot]?.values?.length))
+   if(poisoned!==pet.hasAttribute('data-poison69'))pet.toggleAttribute('data-poison69',poisoned)
+   const token51=i+'pet' +j,prev51=arena.totals51[token51]||0
    if(serial!==Infinity&&u.regen51>prev51)api.healPop50?.(pet,u.regen51-prev51,'回血')
    arena.totals51[token51]=u.regen51||0
    api.shieldBar50?.(hp,u.shield31,u.max,u.hp)
