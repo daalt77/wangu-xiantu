@@ -1,4 +1,4 @@
-import {lord77} from './lord77.mjs'
+import {lordLife66} from './lord77.mjs'
 import {reference} from './reference.mjs'
 import {encounter} from './encounter.mjs'
 import route from './route.mjs'
@@ -11,7 +11,7 @@ for(let rank=0;rank<=10;rank++) for(const pets of (slot?[0]:[0,1,2])) {
  const pass=slot?slot-1:0
  const input=[n,slot,rank,paired,pets,pass]
  const ref=check(...input), actual=encounter(...input)
- const foes=actual.enemies.map(({max,force,basic},k)=>[slot===6&&k===0?Math.round(max*lord77(actual.realm,paired).hp):max,force,basic])
+ const foes=actual.enemies.map(({max,force,basic},k)=>[slot===6&&k===0?lordLife66(max,actual.realm,paired):max,force,basic])
  assert.deepEqual(foes,structuredClone(ref.foes),JSON.stringify(input))
  for(const field of ['realm','xp'])assert.equal(field==='xp'&&rank>=1?Math.max(1,Math.round(actual.xp*.22)):actual[field],ref[field])
  assert.equal(Math.floor(actual.stones*4/3),ref.stones)

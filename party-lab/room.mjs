@@ -1,4 +1,4 @@
-import {lord77,stats77} from './lord77.mjs'
+import {lordLife66,stats77} from './lord77.mjs'
 import {foeDue74,foeList74,foeTick74} from './foe74.mjs'
 import {revivePet73,enemyTick73,tickArt73,pen73} from './skills73.mjs'
 import {qi59} from './rules37.mjs'
@@ -116,7 +116,7 @@ export function nextWave(r) {
   r.fight=encounter(r.zone,slot,r.advanced?r.players[0].build.rank:realm(r.zone),r.players.length===2,r.players[0].build.companions?.length||0,r.pass,size,mode)
   if(slot===6&&r.advanced){
     const e=r.fight.enemies[0]
-    e.hp=e.max=Math.round(e.max*lord77(r.fight.realm,r.players.length===2).hp)
+    e.hp=e.max=lordLife66(e.max,r.fight.realm,r.players.length===2)
   }
   if(slot&&r.advanced)r.fight.boss=chiefState(r)
   r.wave++

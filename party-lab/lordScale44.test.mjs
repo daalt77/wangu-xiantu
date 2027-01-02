@@ -32,10 +32,10 @@ test('projected skill attack includes its own gear bonus once and leaves the bas
  assert.equal(stats(c,a).base,c.attack+30+a.power)
 })
 import {intervalBoss44,chiefTurn} from './bosses.mjs'
-test('lord trial shortens only attack periods, including rush',()=>{
+test('lord uses opening interval before rush',()=>{
  assert.equal(intervalBoss44({lord:false}),875)
  for(const id of [2,10])for(const rush of [0,3]){
-  assert.equal(intervalBoss44({lord:true,id,rush,phase:0}),Math.round((id===10?1550:2250)/2/1.1025/1.1/1.05/(1+.08*rush)))
+  assert.equal(intervalBoss44({lord:true,id,rush,phase:0,t:3}),Math.round(1450/(1+.08*rush)))
  }
 })
 test('lord poison and basic attack increase once before defense',()=>{

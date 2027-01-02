@@ -39,10 +39,10 @@ test('112 rotations valid, both phones agree across reload mid-cast and pulses',
  }
 })
 test('wolf summon capped and interrupted cast cannot replay',()=>{
- const r=sync(fight(),3500),e=r.fight.enemies[0]
+ const fresh=fight(),castTime=fresh.fight.enemies[0].period*3+1,r=sync(fresh,castTime),e=r.fight.enemies[0]
  assert.equal(r.fight.boss.cast,0)
  reply(r,0,arts.get(2),{hits:[{cell:e.cell}]})
- assert.equal(sync(r,6000).fight.enemies.length,5)
+ assert.equal(sync(r,castTime+2500).fight.enemies.length,5)
  let a=fight()
  for(let t=10000;t<=50000;t+=10000)a=sync(a,t)
  assert.equal(a.fight.enemies.length,9)

@@ -43,10 +43,10 @@ test('preserve active room counters and terminal settlement on retry',()=>{
  const end={zone:4,progress:{16:6},stones:587};resume(end);resume(end)
  assert.equal(end.progress[3],6);assert.equal(end.stones,587)
 })
-test('all lord phases and minor bosses halve basic attack intervals',()=>{
+test('lord phases modify the realm opening interval, minor bosses stay unchanged',()=>{
  assert.equal(intervalBoss44({lord:false}),875)
  for(const id of [0,10])for(const phase of [0,1,2])for(const rush of [0,3]){
- const old=(id===10?1550:2250)/1.1025/1.1/1.05/(1+.08*rush+(id===10&&phase?.25:0)+(phase===2?.2:0))
- assert.ok(Math.abs(intervalBoss44({lord:true,id,phase,rush})*2-old)<=1)
+ const old=1500/(1+.08*rush+(id===10&&phase?.25:0)+(phase===2?.2:0))
+ assert.ok(Math.abs(intervalBoss44({lord:true,id,phase,rush,t:2})-old)<=1)
  }
 })

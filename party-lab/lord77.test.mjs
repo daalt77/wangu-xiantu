@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {lord77,race77,traits77,speed77,charge77,stats77,pierce77} from './lord77.mjs'
+import {lordLife66,lord77,race77,traits77,speed77,charge77,stats77,pierce77} from './lord77.mjs'
 import {checkPhase} from './bosses.mjs'
 import {step,nextWave} from './room.mjs'
 import {encounter} from './encounter.mjs'
@@ -17,8 +17,14 @@ test('112 lord encounters per mode preserve base rewards and guard HP',()=>{
   for(let zone=1;zone<=112;zone++){
    Object.assign(r,{zone,push:true,pass:5});nextWave(r)
    const f=r.fight,b=f.boss,e=f.enemies[0],base=encounter(zone,6,r.players[0].build.rank,paired,r.players[0].build.companions?.length||0,5)
-   assert.equal(e.max,Math.round(base.enemies[0].max*lord77(b.t,paired).hp))
+   assert.equal(e.max,lordLife66(base.enemies[0].max,b.t,paired))
    assert.equal(e.hp,e.max)
+   if(b.t>=2){
+    assert.equal(b.kind68,race77(e.title))
+    assert.ok(Math.abs(e.wait-(1500-50*(b.t-2)))<=115)
+    if(b.t===2)assert.equal(e.wait,[1545,1578,1582,1515,1503,1482,1445,1498,1437,1455][zone-25])
+   }
+   if(b.t===2){assert.ok(e.max>=178000&&e.max<=232000);if(zone===29)assert.equal(e.max,200000)}
    assert.equal(f.xp,base.xp);assert.equal(f.stones,base.stones)
    assert.deepEqual(f.enemies.slice(1).map(x=>x.max),base.enemies.slice(1).map(x=>x.max))
    e.hp=Math.floor(e.max/2);checkPhase(r)
@@ -40,7 +46,7 @@ test('rank scaling and species apply only once, penetration cannot exceed positi
  assert.equal(pierce77(m,'火',true,60),12*1.05)
  assert.equal(pierce77(m,'火',true,4),4)
  assert.equal(pierce77(m,'普攻',false,-2),0)
- assert.equal(speed77({...b,active77:'迅'}),1.05*1.1*1.05*1.15)
+ assert.equal(speed77({...b,active77:'迅'}),1.15)
  assert.equal(charge77({...b,active77:'人'}),2)
  assert.equal(charge77({...b,active77:'人',phase:1,id:10}),1)
 })
@@ -53,7 +59,7 @@ test('領地王普攻試調及原有攻速',()=>{
   const damage=(duo?[.90,.64,.224,.204,.178,.19,.114,.135,.12]:[1,.70,.246,.225,.196,.21,.125,.149,.152])[r-2]??1
   assert.ok(Math.abs(x.hp-1.05*(r===3&&!duo?.85:1)*health*life[r]*(duo?1.1:1)*(r>=2&&r<=6?1.4:r===10&&duo?1.2:1))<1e-8)
   assert.ok(Math.abs(x.atk-(r===3?.9:1)*damage*power[r]*(duo?1.05:1))<1e-8)
-  assert.equal(x.speed,[1,1,1.03*1.3,1.05,1.05,1.05,1.08,1.08,1.05,1.05,1.05][r]*1.1*1.05)
+  assert.equal(x.speed,1)
  }
 })
 
