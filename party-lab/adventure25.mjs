@@ -561,7 +561,7 @@ export function connect(api){
  }
  function lobby(){
   delete actions.dataset.controls;delete arena.dataset.match;actions.replaceChildren();arena.replaceChildren()
-  note.textContent=(api.oldReceipt?'已退出舊隊伍，已領收益保留。最後對帳會在返回單人後重試。':'')+'建房即可獨自掛機，好友可稍後加入。換裝於同步後下一場生效，取代原冒險，收益存入角色。'
+  note.textContent='建房即可獨自掛機，好友可稍後加入。換裝於同步後下一場生效，取代原冒險，收益存入角色。'
   button('建立雲端隊伍',()=>send('create'))
   const input=document.createElement('input')
   input.placeholder='貼上好友的 W- 邀請碼'
