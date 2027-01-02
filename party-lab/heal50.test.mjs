@@ -6,9 +6,9 @@ for(const missing of [0,30,500])test('春雷生息 '+missing,()=>{
  const a={build},b={build};reset(a);reset(b);b.swings=3;b.hp-=missing;a.hp-=120
  const old=a.hp,start=b.hp
  const e=act(b,[a,b],[{cell:4,hp:100000}],()=>.3)
- assert.equal(e.id,12);assert.equal(a.hp,old)
- assert.deepEqual(e.heals50,[{i:1,amount:b.hp-start}])
- assert.equal(b.hp-start,Math.min(missing,80))
+ assert.equal(e.id,12);const extra=Math.round(build.maxHP*.08);assert.equal(a.hp,old+extra)
+ assert.deepEqual(e.heals50,[{i:1,amount:Math.min(missing,80)}])
+ assert.equal(b.hp-start,Math.min(missing,80+extra))
 })
 import fs from 'node:fs'
 import vm from 'node:vm'
@@ -91,5 +91,5 @@ for(const id of [12,18,26])test('招式群療 '+id,()=>{
  const party=[0,1].map(()=>{const p={build:profile({...sample(0),moves:[id],unlocked:[id]})};reset(p);p.swings=3;p.pets=[{hp:10,max:500,slot:0,id:1},{hp:0,max:500,slot:1,id:2}];return p})
  const event=act(party[0],party,[{cell:4,hp:100000}],()=>.3)
  assert.equal(event.id,id)
- for(const p of party)assert.deepEqual(p.pets.map(x=>x.hp),[id===12?10:id===26?50:75,0])
+ for(const p of party)assert.deepEqual(p.pets.map(x=>x.hp),[id===12?50:id===26?50:75,0])
 })

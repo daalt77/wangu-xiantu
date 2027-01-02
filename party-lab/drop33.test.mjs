@@ -18,7 +18,7 @@ function setup(){
 }
 test('one draw per win, all 10000 outcomes',()=>{
  const x=setup()
- for(const [kind,want] of Object.entries({normal:[300,30,0,0],elite:[500,100,5,0],elder:[1000,500,30,0],stage:[1500,1000,100,0],king:[1500,1200,200,0],lord:[4500,3500,1900,100]})){
+ for(const [kind,want] of Object.entries({normal:[500,100,0,0],elite:[800,250,5,0],elder:[1400,800,30,0],stage:[2000,1400,100,0],king:[2000,1600,200,0],lord:[4500,3500,1900,100]})){
   const counts=[0,0,0,0]
   for(let i=0;i<10000;i++){const g=x.manualGrade33(kind,(i+.5)/10000);if(g>=0)counts[g]++}
   assert.deepEqual(counts,want)

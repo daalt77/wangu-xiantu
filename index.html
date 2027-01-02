@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.54</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.55</title><style>
 #foes.hasMiniD{position:relative}
 #foes.hasMiniD::before{content:"";position:absolute;inset:1% 16% 33.6%;background:var(--miniD) center bottom/contain no-repeat;pointer-events:none;z-index:1;filter:drop-shadow(0 4px 4px #080811cc) drop-shadow(0 0 6px #ffc46270);animation:miniBreathD 3.6s ease-in-out infinite;transform-origin:bottom center;transition:opacity .35s}
 #foes.hasMiniD.downMiniD::before{opacity:0}
@@ -2793,13 +2793,14 @@ function eraseConfirmed(n){
 }
 
 // Keep this release identifier in sync with release.json when publishing.
-const gameRelease={build:194,version:'2.0.54',title:'雲端戰場'}
+const gameRelease={build:195,version:'2.0.55',title:'雲端戰場'}
 let latestRelease=null,checkingRelease=false,lastReleaseCheck=0
 function releaseNotes(){
  const next=latestRelease
  show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
+ '<h3>2.0.55 ・ 萬火歸燼</h3><p>七焰合擊，提升黃品與玄品功法掉率。改善裝備比較、掉落明細、上次過關結算與同行介面。靈獸進化提示只計專屬碎片。</p>'+
  '<h3>2.0.54 ・ 狻猊雷擊</h3><p>角色卡回正。神骨觸發時顯示招名，攻擊者身上出現雷光與實際傷害。</p>'+
  '<h3>2.0.53 ・ 招式新編</h3><p>武器流派與元素分開，杖法轉為棍法。新增 39 招可直接配置，共 303 招。冒險右上角可查看每分鐘收益與入帳明細。</p>'+
  '<h3>2.0.52 ・ 裝備與掛機對帳</h3><p>裝備依境界成長、評分排序並區分品質。雲端同行返回遊戲後先核對收益再顯示本次報告，背包與彈窗不停止收益同步。</p>' +

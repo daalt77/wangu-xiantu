@@ -12,7 +12,7 @@ function setup(){
   crypto:{randomUUID:()=>'id'},sessionStorage:{removeItem(){},setItem(){}},location:{reload(){ctx.reload=true}},
   localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)},db:{},
   step:(_,fn)=>fn(),F:{doc(){},getDocFromServer:async()=>({data:()=>ctx.remote})}}
- vm.runInNewContext(part(' function check(x,hint',' function reason(')+part(' function noRollback(',' function verifyRoom(')+part(' function samePayload21',' async function enter(u,read)'),ctx)
+ vm.runInNewContext(part(' function retireRooms55(',' function active25(')+part(' function check(x,hint',' function reason(')+part(' function noRollback(',' function verifyRoom(')+part(' function samePayload21',' async function enter(u,read)'),ctx)
  const local={created:true,name:'雲',xp:50,g:10,items:[],base248:4,commit248:'old',room248:'',dirty248:true}
  const cloud={...local,base248:5,commit248:'new',dirty248:false}
  const open=()=>{
@@ -102,7 +102,15 @@ test('cloud ahead: backup exact old slot before reload, no prompt',async()=>{
  assert.equal(store.get(k+'.auto24'),raw)
  assert.deepEqual(JSON.parse(store.get(k)),cloud)
 })
-for(const [mode,code] of Object.entries({quota:'backup-failed',silent:'backup-failed',race:'revision-changed',pending:'revision-conflict',higher:'revision-conflict'})){
+test('retired room receipt remains in exact backup, newer cloud state loads once',async()=>{
+ const {ctx,store,k,raw,cloud}=await login24('pending')
+ assert.equal(ctx.error,undefined)
+ assert.ok(ctx.reloaded&&!ctx.prompted)
+ assert.equal(store.get(k+'.auto24'),raw)
+ assert.deepEqual(JSON.parse(raw).pendingSettlement,[{id:1}])
+ assert.deepEqual(JSON.parse(store.get(k)),cloud)
+})
+for(const [mode,code] of Object.entries({quota:'backup-failed',silent:'backup-failed',race:'revision-changed',higher:'revision-conflict'})){
  test('automatic login preserves phone on '+mode,async()=>{
   const {ctx,store,k,raw}=await login24(mode)
   assert.equal(ctx.error,code)

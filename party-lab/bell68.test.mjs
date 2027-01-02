@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs'
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8')
 test('金身鎮岳 uses one bell per caster and retains enemy hit timing',()=>{
  const layers=[],ctx={document:{body:{},createElement:()=>({style:{},remove(){this.removed=true}})},current:0,offline45:false,atGate:false,D:{open:false},reduced:{matches:false},contact28:{skill:1100},pose226:(...p)=>({p}),layer226:(...a)=>{layers.push(a);a[8].motion28=a;return a[8]},point226:()=>[200,100],banner226(){},schoolBase40:()=> '拳法',school226:()=> '拳法',element41:()=>'',moveElement:()=> '土',range226:()=> '單體',palette226:{},pictures226:new Map(),schools226:['拳法'],setTimeout:()=>{}}
- vm.runInNewContext(html.slice(html.indexOf('const motifs64='),html.indexOf('function signal226(')),ctx)
+ vm.runInNewContext(html.slice(html.indexOf('function legacyFx72('),html.indexOf('function schoolBase40('))+html.slice(html.indexOf('const motifs64='),html.indexOf('function signal226(')),ctx)
  const cards=[0,180].map(left=>({offsetWidth:150,getBoundingClientRect:()=>({width:150,height:260,left,top:300})}))
  for(const [i,src] of cards.entries()){
   const f={}

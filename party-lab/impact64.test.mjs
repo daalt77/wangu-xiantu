@@ -5,7 +5,7 @@ import vm from 'node:vm'
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8')
 test('six elemental effects preserve weapon contact and reduced motion',()=>{
  const shots=[],motion={},ctx={document:{body:{},createElement:()=>({style:{}})},reduced:{matches:false},contact28:{skill:900},point226:()=>[42,58],pose226:(...p)=>({p}),layer226:(...p)=>shots.push(p),weapon226:()=>motion,schoolBase40:()=> '劍法',school226:()=> '劍法',range226:()=> '單體',banner226(){},element41:()=>'',palette226:{},pictures226:new Map(),schools226:['劍法']}
- vm.runInNewContext(html.slice(html.indexOf('const motifs64='),html.indexOf('function signal226(')),ctx)
+ vm.runInNewContext(html.slice(html.indexOf('function legacyFx72('),html.indexOf('function schoolBase40('))+html.slice(html.indexOf('const motifs64='),html.indexOf('function signal226(')),ctx)
  const art=new Set()
  for(const el of ['金','木','水','土','風','空間']){
   for(const school of [null,'劍法']){

@@ -26,7 +26,7 @@ test('all skill presentation routes in local and party modes',()=>{
  const html65=readFileSync(new URL('../index.html',import.meta.url),'utf8')
  const shots=[],ctx2={shots,current:0,atGate:false,offline45:false,D:{open:false},setTimeout:f=>f(),document:{body:{},createElement:()=>({style:{}})},reduced:{matches:false},contact28:{skill:1100},point226:()=>[20,50],pose226:(...p)=>({p}),layer226:(...args)=>{shots.push(args);return {motion28:args}},schoolBase40:i=>vm.runInContext('schoolBase40('+i+')',ctx),range226:()=> '單體',banner226(){},element41:()=>'',palette226:{},pictures226:new Map(),schools226:['琴法'],moveElement:()=> '木'}
  ctx2.school226=ctx2.schoolBase40
- vm.runInNewContext(html65.slice(html65.indexOf('const motifs64='),html65.indexOf('function signal226(')),ctx2)
+ vm.runInNewContext(html65.slice(html65.indexOf('function legacyFx72('),html65.indexOf('function schoolBase40('))+html65.slice(html65.indexOf('const motifs64='),html65.indexOf('function signal226(')),ctx2)
  for(const id of [52,77,107,146,214,194,242,5,109,110,12,303]){
   for(const event of [null,ctx2.schoolBase40(id)]){
    shots.length=0
