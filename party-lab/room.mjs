@@ -16,8 +16,8 @@ import {monster44,foeRating44,foePierce44,charged44,drain44,hard44,resistance44,
 import {pulsePoison47,context44,tick44,bossRes47} from './dot44.mjs'
 import {foeDefense37} from './rules37.mjs'
 import {teamPeriod33} from './encounter.mjs'
-import {incoming,chiefState,chiefTurn,checkPhase,field,reply,cancel,intervalBoss44} from './bosses.mjs'
-import {boost29,enemyTurn,petAct,petTempo21} from './battle-effects.mjs?pets=1'
+import {patrolPet64,incoming,chiefState,chiefTurn,checkPhase,field,reply,cancel,intervalBoss44} from './bosses.mjs'
+import {expireCarp62,boost29,enemyTurn,petAct,petTempo21} from './battle-effects.mjs?pets=1'
 // The adapter supplies authenticated identity and server time. No player save writes.
 const DAY = 86400000
 const LEASE = 15000
@@ -107,6 +107,7 @@ function sandRoll41(type,n,rand){
  return total
 }
 export function nextWave(r) {
+  for(const p of r.players)expireCarp62(p,Infinity)
   for(const p of r.players)if(p.nextBuild){p.build=p.nextBuild;delete p.nextBuild}
   const slot=r.push?r.pass+1:0
   const size=r.zone===1&&!r.pass&&r.players.length===2?3:6
@@ -370,6 +371,8 @@ function attack(r) {
     const handler=b&&e===chief?(...args)=>chiefTurn(r,rand,emit,...args,mitigate):null
     const previousHP=r.players[target].hp,prior=r.players.map(x=>x.hp)
     r.players[target].absorbed50=0
+    const forced64=(e.rage29>r.battleMs&&r.players[e.tank29]?.hp)||(e.taunt>r.battleMs&&r.players[e.tank]?.hp)
+    mitigate.petFirst64=forced64?null:d=>patrolPet64(r,e,d,rand,emit,mitigate)
     enemyTurn(e,r.players[target],rand,event=>emit(event.counter?event:{...event,victim:target},event.counter?target:null),handler,!!handler&&b.cast!==null,mitigate)
     if(!(b&&e===chief&&b.cast!==null)){
       e.wait=Math.max(1,Math.round(e.wait/speed44(e,r.battleMs)/(e.slow73?1-(e.slowPct73||.15):1)))
@@ -475,6 +478,7 @@ export function advance(r, now) {
      if(gain&&p.hp)clampHeal(p,gain,false,'drain51')
     }
     r.battleMs+=delay
+    for(const p of r.players)expireCarp62(p,r.battleMs)
     for(const p of r.players)if(p.build.spring46)ward46(p,p.build.maxHP,r.battleMs)
     if(actors.some(p=>!p.wait)||due46.includes(delay))attack(r)
   }

@@ -19,10 +19,11 @@ function lord77(rank,paired=false,gear=lordGear44(rank)){
  const pen=weapon?.pierce||0
  const [basic,skill,magic]=[[2,6,2],[3,8,3],[4,9,5],[4,11,6],[5,13,7]][Math.min(4,Math.floor((rank||0)/2))]
  const life81=rank>=2&&rank<=6?1.4:rank===10&&paired?1.2:1
- // Territory lords only. Rows follow 鍛骨, 練神, 金丹, 元嬰, 大成.
- const [hp82,atk82]=(paired
-  ? [[5,12],[3,4.65],[1.25,2.35],[1.25,1.65],[1.1,2.7]]
-  : [[4,7.5],[3,2.5],[1,1.55],[1,1.27],[1,2.55]])[rank-2]||[1,1]
+ // Separate solo and paired lord attack tuning. HP, speed and gear stay independent.
+ const hp82=(paired?[5,3,1.25,1.25,1.1]:[4,3,1,1,1])[rank-2]??1
+ const atk82=(paired
+  ? [.90,.64,.224,.204,.178,.19,.114,.135,.12]
+  : [1,.70,.246,.225,.196,.21,.125,.149,.152])[rank-2]??1
  return {hp:hp*1.05*(paired?1.1:1)*life81*hp82*(rank===3&&!paired?.85:1),atk:atk*(paired?1.05:1)*atk82*(rank===3?.90:1),speed:(1+speed/100)*(rank===2?1.3:1)*1.10*1.05,basic:basic+pen,skill:skill+pen,magic:magic+pen}
 }
 function race77(name){
@@ -47,6 +48,13 @@ function basic79(rank,name,paired=false){
  if(name&&name!=='普攻')return 1
  return rank>=2&&rank<=6?1.2*1.3:rank===10&&paired?1.15:1
 }
+// Lord direct damage budget per target, before defenses, traits and book modifiers.
+function rite65(id,phase=0){
+ const single=[0,2,3,6,8,14,17,18,19,26,29].includes(id)
+ const total=single?2.5:[1,5,12,20,21,28].includes(id)?1.2:[7,13].includes(id)?2:1.5
+ const hits=({2:phase?4:3,3:3,6:2,10:5,15:3,17:5,18:2})[id]||1
+ return {single,total,hits,rate:total/hits}
+}
 function shield79(d,rank,restore=false){
  return rank>=2?Math.round(restore?d*10/13:d*13/10):d
 }
@@ -64,6 +72,6 @@ function pierce77(m,name,magic,resistance){
  const extra=magic?cfg.magic:(name&&name!=='普攻'?cfg.skill:cfg.basic)+(m.active77==='力'?10:0)
  return Math.min(Math.max(0,resistance||0),75,((m.pen47||0)+extra)*1.05)
 }
-export {basic79,shield79,lord77,race77,traits77,speed77,charge77,stats77,pierce77}
+export {rite65,basic79,shield79,lord77,race77,traits77,speed77,charge77,stats77,pierce77}
 
 import {lordGear44} from './encounter.mjs'

@@ -51,7 +51,7 @@ for(const stage of [0,1,2])test('雙人靈獸 '+stage,()=>{
  const [a,b]=r.players;a.pets[0].hp=0;b.pets[0].hp=999
  const u=b.pets[1];u.wait=1;u.charge=3
  send('a','sync',100)
- const gain=stage?Math.round((stage===2?30:120)+u.heal*u.scale):0
+ const gain=stage?Math.round(120+u.heal*u.scale):0
  for(const uid of ['a','b']){
   const v=view(r,uid),e=v.events.find(x=>x.pet===2)
   assert.deepEqual(v.party.flatMap(p=>p.pets.map(u=>u.hp)),[0,100+gain,stage?1000:999,100+gain])
@@ -67,7 +67,7 @@ for(const stage of [0,1,2])test('單人靈獸 '+stage,()=>{
  const team=[{hp:0},{hp:100,max:1000,pet:2,stage29:stage},{hp:990,max:1000,pet:23}]
  const c={team,en:[{v:100}],clock89:{ms:100},h:100,hpMax:()=>1000,heal46:()=>{},petHeal57:n=>n,offline45:true,echo86:false,healPop50:()=>{},$:()=>{},titles29:{2:['春泉','靈泉甘霖','長生雨露']},report:[],combat31:()=>{},R:Math.random}
  vm.runInNewContext(html.slice(html.indexOf('function cast29(c){'),html.indexOf('function cast29(c){')+html.split('function cast29(c){')[1].indexOf('\n}')+21)+'\n'+html.slice(html.indexOf('function healDeer50('),html.indexOf('function petSlots('))+'\ncastLocal29(team[1],[0]);tickDeer50()',c)
- assert.equal(team[1].hp,[100,220,155][stage]);assert.equal(team[2].hp,stage?1000:990)
+ assert.equal(team[1].hp,[100,220,245][stage]);assert.equal(team[2].hp,stage?1000:990)
 })
 import {petAct} from './battle-effects.mjs'
 import {petBonus50,petAbsorb50} from './beast29.mjs'

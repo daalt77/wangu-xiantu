@@ -9,7 +9,7 @@ test('release file matches page, build and Worker',()=>{
  assert.ok(html.includes("const gameRelease={build:"+build+",version:'"+version+"'"))
  assert.ok(html.includes(version+'</title>'))
  const worker=read('./cloud/cloud-worker.mjs')
- const expected=build===201&&version==='2.0.61'?'2.0.60-team1':build===199&&version==='2.0.59'?'2.0.58-team1':version+'-team1'
+ const expected=build===202&&version==='2.0.62'?'2.0.60-team1':build===199&&version==='2.0.59'?'2.0.58-team1':version+'-team1'
  assert.equal(workerRelease??version+'-team1',expected)
  assert.ok(worker.includes('version:25,adventure:26,release:"'+expected+'"'))
 })

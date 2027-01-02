@@ -5,21 +5,21 @@ export const titles29=[
 export const effects29=[
 '單體，主人回靈15%|攻擊三敵，全隊回靈20%|全體攻擊，全隊回靈30%，下次蓄力減一',
 '全隊身法+10%六秒|全隊身法+20%八秒|全隊身法+30%、閃避+10%十秒',
-'治療氣血比例最低的存活角色（最大氣血20%）|治療全隊存活角色及靈獸各自最大氣血12%|治療全隊存活角色及靈獸各自最大氣血3%，8秒內每次主人行動回復各自2.5%最大氣血',
+'治療氣血比例最低的存活角色（最大氣血20%）|治療全隊存活角色及靈獸各自最大氣血12%|治療全隊存活角色及靈獸各自最大氣血12%，8秒內每次主人行動回復各自2.5%最大氣血',
 '兩敵30%感電|四擊40%感電|六擊50%感電，對感電增傷40%',
 '單體點燃2層|三敵點燃3層|全體點燃4層，燃燒增傷30%八秒',
 '主人嘲諷8秒，敵傷+10%、防禦−15%|主人嘲諷12秒，敵傷+10%、防禦−25%|主人嘲諷16秒，敵傷+10%、防禦−35%',
 '主人淨化一項|全隊淨化一項|全隊淨化，免疫異常三秒',
 '單體易傷|三敵易傷|全體易傷','二連斬，主人暴擊+10%六秒|四連斬，主人暴擊+15%八秒|六連斬，暴擊+20%、暴傷+30%十秒',
 '主人15%護盾|全隊20%護盾|全隊25%護盾，反傷15%',
-'吸血治療主人|吸血治療全隊|吸血治療，復活隊友一次',
+'傷害80%治療主人|傷害80%治療全隊|傷害80%治療全隊，復活隊友一次（30%氣血）',
 '單體失神|雙體失神|全體50%失神','單體衰弱|三敵衰弱|全體衰弱與衰老',
 '雙體攻擊|雙體，全隊命中+15%|雙體，命中及暴擊+15%',
 '全體攻擊|全體降低命中|降低命中且全隊閃避+10%',
 '單體感電|附雷霆印記|引爆雷霆印記並麻痺一次','直排雷擊|跳躍三次|雷擊傳導至感電目標',
 '單體禁錮|全體50%禁錮|全體禁錮及破甲','流血一層|流血三層|引爆流血',
 '中毒2層|三敵中毒3層、禁錮2秒|全體中毒4層，每層毒治療全隊各自最大氣血1%，最多12%',
-'治療血量比例最低者最大氣血20%|治療最大氣血20%並附加持續治療|治療最大氣血20%、持續治療及免死一次',
+'全隊氣血與靈力上限提高5%，持續8秒|全隊氣血與靈力上限提高8%，持續8秒|全隊氣血與靈力上限提高10%，持續8秒，氣血比例最低者可免死一次',
 '單體寒氣2層|三敵寒氣3層|全體寒氣4層，霜印6秒，冰凍時增傷30%',
 '全體點燃|擴散點燃|引爆點燃','主人減傷|全隊減傷|全隊減傷及格擋',
 '傷害吸血30%|全體吸血20%，擊殺疊攻|全體吞噬護盾，擊殺疊攻至30%',
@@ -80,7 +80,7 @@ export function cast29(c){
  case 0:many(k);(l?party:[p]).forEach(x=>mp(x,[.15,.2,.3][l],l===2));if(l===2)c.petBuff50?.('fast',1,Infinity);break
  case 1:group('wind',.1*(l+1),sec);if(l===2)group('dodge',.1,sec);break
  case 2:{
-  const rate=[.20,.12,.03][l]
+  const rate=[.20,.12,.12][l]
   const targets=l?party:[lowest()]
   targets.forEach(x=>heal(x,c.max(x)*rate))
   if(l)c.deer50?.(rate,l===2?now+8000:0)
@@ -103,7 +103,7 @@ export function cast29(c){
  case 6:(l?party:[p]).forEach(x=>c.clean(x,l===2));if(l===2)group('immune',1,3000);break
  case 7:each(x=>{attack(x,60);status(x,'weak',5000)});break
  case 9:group('shield',.15+.05*l,10000,l?party:[p]);if(l===2)group('reflect',.15);break
- case 10:{const d=attack(a,60);(l?party:[p]).forEach(x=>heal(x,d*.8,true));if(l)c.petGroup50?.(Math.round(d*.8));if(l===2)revive();break}
+ case 10:{const d=attack(a,60)*.8;(l?party:[p]).forEach(x=>heal(x,d,true));if(l)c.petGroup50?.(Math.round(d));if(l===2)revive();break}
  case 11:f.slice(0,l===2?f.length:l+1).forEach(x=>{attack(x);if(l<2||rng()<.5)status(x,'daze',2000)});break
  case 12:each(x=>{attack(x);status(x,'frail',5000);if(l===2)status(x,'age',6000)});break
  case 13:many(2);if(l)group('aim',.15);if(l===2)group('crit',.15);break
@@ -116,7 +116,7 @@ export function cast29(c){
   f.slice(0,i===18?1:f.length).forEach(x=>{attack(x,32);dot(x,key,l===1?(i===18?3:spread):1);if(l===2){attack(x,30*layers(x,key));clear(x,key)}});break}
  case 19:each(x=>{attack(x,38);dot(x,'poison',n);if(l===1)status(x,'bind',2000)})
   if(l===2){const rate=Math.min(12,f.reduce((s,y)=>s+layers(y,'poison'),0))/100;if(rate){party.forEach(x=>heal(x,c.max(x)*rate));c.petGroup50?.(rate,false)}}break
- case 20:{const x=lowest();heal(x,c.max(x)*.20);if(l)group('regen',.04,8000,[x]);if(l===2)group('rescue',1,Infinity,[x]);break}
+ case 20:{const x=lowest();party.forEach(y=>c.carp(y,[5,8,10][l],now));if(l===2)group('rescue',1,Infinity,[x]);break}
  case 21:each(x=>{attack(x,44);x.cold29=(x.coldEnd29>now?x.cold29:0)+n;x.coldEnd29=now+8000
   if(l===2)x.frost29=now+6000
   if(x.cold29>=5){x.cold29=0;status(x,'ice',2000)}});break

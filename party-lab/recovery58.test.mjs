@@ -24,9 +24,9 @@ for(const size of [1000,10000,100000])test('境界成長與各自上限 '+size,(
  for(const i of [15,60,223])assert.equal(cast(i)[2],size*.05)
  for(const n of [1,3,6])assert.equal(cast(27,n)[2],size*Math.min(5,n)*.02)
  const party=[{max:size},{max:2*size}]
- for(const [id,l,expected] of [[2,0,[.4]],[2,1,[.12,.24]],[20,2,[.4]]]){
+ for(const [id,l,expected] of [[2,0,[.4]],[2,1,[.12,.24]],[20,2,[]]]){
   const gains=[]
-  cast29({id,l,party,max:x=>x.max,foes:[{}],ratio:x=>size/x.max,heal:(x,d)=>gains.push(d/size),buff(){}})
+  cast29({id,l,party,max:x=>x.max,foes:[{}],ratio:x=>size/x.max,carp(x,pct){assert.equal(pct,10)},heal:(x,d)=>gains.push(d/size),buff(){}})
   assert.deepEqual(gains,expected)
  }
 })

@@ -38,7 +38,7 @@ test('only selected lords in either mode takes the outgoing multiplier',()=>{
  const s=html.match(/if\(boss&&battle===2&&routeIndex101.*\n if.*$/m)[0]
  const local=new Function('boss','battle','zone','raw','basic','const k=0,data={zone},routeIndex101=z=>z-1;'+s+';return raw')
  const b=fs.readFileSync(new URL('./bosses.mjs',import.meta.url),'utf8')
- const remote=new Function('r','b','outgoing','name','return '+b.match(/teamAttack28\((b.lord&&.*?:outgoing),r.players/)[1])
+ const remote=new Function('r','b','outgoing','ref','return '+b.match(/teamAttack28\((b.lord&&.*?:outgoing),r.players/)[1])
  for(let z=1;z<=112;z++)for(const lord of [true,false]){
  const want=lord&&[14,21,23,25,29,31,33,34].includes(z)?(z===25?560:[14,34].includes(z)?700:z===31?750:850):1000
  if(lord&&z===31){assert.equal(local(true,2,z,1000,true),600);assert.equal(remote({zone:z},{lord},1000,'普攻'),600)}

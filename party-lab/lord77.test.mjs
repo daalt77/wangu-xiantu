@@ -44,15 +44,27 @@ test('rank scaling and species apply only once, penetration cannot exceed positi
  assert.equal(charge77({...b,active77:'人'}),2)
  assert.equal(charge77({...b,active77:'人',phase:1,id:10}),1)
 })
-test('第六輪單雙人倍率與鍛骨攻速',()=>{
+test('領地王普攻試調及原有攻速',()=>{
  const life=[1.155,1.21,1.38,1.44,1.5625,1.625,1.62,1.62,1.30,1.08,.9775]
  const power=[1.05,1.1025,1.21,1.265,1.38,1.38,1.32,1.265,1.10,.945,.8]
  for(const duo of [false,true])for(let r=0;r<11;r++){
   const x=lord77(r,duo)
   const health=(duo?[5,3,1.25,1.25,1.1]:[4,3,1,1,1])[r-2]??1
-  const damage=(duo?[12,4.65,2.35,1.65,2.7]:[7.5,2.5,1.55,1.27,2.55])[r-2]??1
+  const damage=(duo?[.90,.64,.224,.204,.178,.19,.114,.135,.12]:[1,.70,.246,.225,.196,.21,.125,.149,.152])[r-2]??1
   assert.ok(Math.abs(x.hp-1.05*(r===3&&!duo?.85:1)*health*life[r]*(duo?1.1:1)*(r>=2&&r<=6?1.4:r===10&&duo?1.2:1))<1e-8)
   assert.ok(Math.abs(x.atk-(r===3?.9:1)*damage*power[r]*(duo?1.05:1))<1e-8)
   assert.equal(x.speed,[1,1,1.03*1.3,1.05,1.05,1.05,1.08,1.08,1.05,1.05,1.05][r]*1.1*1.05)
+ }
+})
+
+import {rite65} from './lord77.mjs'
+import rites65 from './rites.mjs'
+test('30 項領地王招式按整招倍率分段，範圍依招式定義',()=>{
+ for(const [id,def] of rites65.entries())for(const phase of [0,1,2]){
+  const {single,hits,rate}=rite65(id,phase)
+  assert.equal(single,def[3]>0)
+  assert.equal(hits,id===10?5:id===15?3:id===2&&phase?4:def[3]||1)
+  const expected=single?2.5:[1,5,12,20,21,28].includes(id)?1.2:[7,13].includes(id)?2:1.5
+  assert.ok(Math.abs(rate*hits-expected)<1e-10)
  }
 })
