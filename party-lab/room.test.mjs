@@ -17,9 +17,10 @@ test('both members syncing at the same instant causes one attack',()=>{
   const hp=view(r,'a').hp
   r=send(r,'b','sync',6000)
   assert.equal(view(r,'b').hp,hp)
+  assert.equal(r.players[0].foe74.daze,2)
   assert.equal(view(r,'a').party[1].swings,3)
   r=send(JSON.parse(JSON.stringify(r)),'b','resume',12000)
-  assert.equal(hp,343) // 同境小關王血量增加 12%，同步仍只結算一次
+  assert.equal(hp,493) // 裂牙山豬的震波造成失神，固定種子少命中一次
   assert.equal(r.pass,1)
   assert.equal(r.fight.slot,2)
   assert.equal(r.players[0].xp,8)

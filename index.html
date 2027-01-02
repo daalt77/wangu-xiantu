@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.59</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.60</title><style>
 #foes.hasMiniD{position:relative}
 #foes.hasMiniD::before{content:"";position:absolute;inset:1% 16% 33.6%;background:var(--miniD) center bottom/contain no-repeat;pointer-events:none;z-index:1;filter:drop-shadow(0 4px 4px #080811cc) drop-shadow(0 0 6px #ffc46270);animation:miniBreathD 3.6s ease-in-out infinite;transform-origin:bottom center;transition:opacity .35s}
 #foes.hasMiniD.downMiniD::before{opacity:0}
@@ -1791,7 +1791,7 @@ const Party246=(()=>{
   if($('live25'))return
   loadingAdventure=true
   try{
-   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=foe62'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
+   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=foe74'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
    const info=await health.json()
    if(!health.ok||info.service!=='wangu-beta'||info.version!==25||info.adventure!==26)throw Error('server')
    if(uid!==who||atGate||rid)return
@@ -2793,13 +2793,14 @@ function eraseConfirmed(n){
 }
 
 // Keep this release identifier in sync with release.json when publishing.
-const gameRelease={build:199,version:'2.0.59',title:'雲端戰場'}
+const gameRelease={build:200,version:'2.0.60',title:'雲端戰場'}
 let latestRelease=null,checkingRelease=false,lastReleaseCheck=0
 function releaseNotes(){
  const next=latestRelease
  show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
+ '<h3>2.0.60 ・ 妖獸異常</h3><p>星斑蛛等妖獸命中後可附加中毒、流血、燃燒、感電或失神。點角色狀態圖示查看層數與剩餘時間。</p>'+
  '<h3>2.0.59 ・ 戰鬥特效</h3><p>抓擊改為三道弧形衝擊波，移除特效金框，加強首領、角色與靈獸的命中粒子。燃燒持續傷害改為餘燼，傷害與穿透數值不變。</p>'+
  '<h3>2.0.58 ・ 首領出招</h3><p>獸形首領依種類施展羽襲、爪擊、撕咬或震波，人形首領依武器出招。小關王普攻與物理招式分別增加 2、4 個百分點物理穿透，領地王增加 3、7 個百分點。只對當次攻擊生效。</p>'+
  '<h3>2.0.57 ・ 被動管理</h3><p>修煉頁整合體魄、天賦神通與功法被動。體魄及天賦神通不占圓滿傳承六格。換裝試算只列變動項目，包含對王增傷及器靈效果。鍛骨境起敵方普攻提高 10%，招式不變。</p>'+
@@ -4749,7 +4750,7 @@ const style73=soloTurn73(i,state73);clock89.art73=style73
 if(i){state73.rebate=0;if(artSchool(i)==='琴法')state73.music=false}
  clock89.true73=state73.trueBow&&artSchool(i)==='弓法';if(clock89.true73)state73.trueBow=false
  const mpHit44=m,attack=artAttack(i)
-if(attack)startD(i);casting=i;critical=attack&&(state73.guarantee||i===94&&state73.basics>=2||i===325&&state73.evaded||i&&pD(3)&&stateD().s%5===0||i&&buffs188().guarantee||rollCrit(i));if(i){buffs188().doubled=!!buffs188().guarantee;buffs188().guarantee=false}
+if(attack)startD(i);casting=i;critical=attack&&!clock89.foe74?.daze&&(state73.guarantee||i===94&&state73.basics>=2||i===325&&state73.evaded||i&&pD(3)&&stateD().s%5===0||i&&buffs188().guarantee||rollCrit(i));if(i){buffs188().doubled=!!buffs188().guarantee;buffs188().guarantee=false}
 state73.guarantee=false;state73.critChance=0;signMessage=''
 const triggered=awakenSign(i===0?'普攻':i===5?'防禦':'施招',i,t)
 const boneProc=isBoneSkill(i)?awakenSign('寶術',i,t):''
@@ -4766,7 +4767,7 @@ const baseHits=[40,83].includes(i)?2:[96,117].includes(i)?3:i>=308?hits73(i,char
 const passes=(repeat&&i!==247?2:1)*baseHits+earthHits(i)-1
 for(let pass=0;pass<passes;pass++){
  clock89.pass73=pass;if((i>=308||[40,83,96,117].includes(i))&&pass)critical=rollCrit(i)
- if(i===247){bladeHit=pass%3+1;if(pass){critical=!!(pD(3)&&stateD().s%5===0)||rollCrit(i);if(critical){critFlow79=true;awakenSign('暴擊',i,t)}}}
+ if(i===247){bladeHit=pass%3+1;if(pass){critical=!clock89.foe74?.daze&&!!(pD(3)&&stateD().s%5===0)||rollCrit(i);if(critical){critFlow79=true;awakenSign('暴擊',i,t)}}}
  if(pass&&!en[t]?.v){const next=en.findIndex(a=>a.v);if(next<0)break;t=next}
  picked55=choose55(i)
  if(i&&!pass)answer128(i,undefined,attack?en.map((a,k)=>a.v&&hit45(i,k)?k:-1).filter(k=>k>=0):[t])
@@ -5085,7 +5086,7 @@ function chip49(name,count,time='',fresh=false,compact=false){
  if(name==='封靈')name='封招'
  const fill=['重傷','感電','燃燒','流血','無敵','反制','暈眩','破甲'].includes(name)
  const svg='<svg aria-hidden="true" viewBox="0 0 20 20" fill="'+(fill?'currentColor':'none')+'" fill-rule="evenodd" stroke="currentColor" stroke-width="'+(fill?1:2.1)+'" stroke-linejoin="round" stroke-linecap="round"><path d="'+glyph49[name]+'"/></svg>'
- return '<b class="chip49'+(fresh?' enter49':'')+(compact?' icon49':'')+'" data-state="'+name+'" aria-label="'+name+(count?' '+count+' 層':'')+'"'+(compact&&count>1?' data-stack="'+count+'"':'')+' style="--ink49:'+tone49(name)+'">'+svg+(compact?'':name+(count?'×'+count:time?' '+time:''))+'</b>'
+ return '<b class="chip49'+(fresh?' enter49':'')+(compact?' icon49':'')+'" data-state="'+name+'" aria-label="'+name+(count?' '+count+' 層':'')+'"'+(compact&&count>1?' data-stack="'+count+'"':'')+' style="--ink49:'+tone49(name)+'">'+svg+(compact?(time?'<small style="position:absolute;top:-3px;left:-2px;color:white;background:#121820de;border-radius:2px;font:700 9px/10px sans-serif">'+parseInt(time,10)+(time.endsWith('回合')?'回':'s')+'</small>':''):name+(count?'×'+count:time?' '+time:''))+'</b>'
 }
 function endFlash50(node,list,alive){
  const dazed=list.some(x=>(x.name||x[0])==='失神')
@@ -5104,9 +5105,9 @@ function strip49(bar,items,width){
  const list=items.slice().sort((a,b)=>Number(b.name==='嘲諷')-Number(a.name==='嘲諷'))
  const slots=Math.max(1,Math.floor(width/20))
  const n=list.length>slots?slots-1:list.length
- const key=JSON.stringify([n,list.map(x=>[x.name,x.count])])
+ const key=JSON.stringify([n,list.map(x=>[x.name,x.count,x.time])])
  if(bar.render49===key)return
- bar.innerHTML=list.slice(0,n).map(x=>chip49(x.name,x.count,'',!before.includes(x.name),true)).join('')+(n<list.length?'<b class="more49">+'+(list.length-n)+'</b>':'')
+ bar.innerHTML=list.slice(0,n).map(x=>chip49(x.name,x.count,x.time,!before.includes(x.name),true)).join('')+(n<list.length?'<b class="more49">+'+(list.length-n)+'</b>':'')
  bar.render49=key;bar.names49=list.map(x=>x.name)
 }
 const legend196={
@@ -5120,10 +5121,73 @@ const legend196={
  霸體:['霸','#397065','免疫新異常。'],分傷:['援','#247273','施招者分擔隊友的直擊傷害。'],反制:['反','#77471e','抵銷下一次敵方招式並反擊。'],
  沉默:['默','#653d7e','打斷施招並沉默 2 秒。'],禁療:['禁','#8d3742','6 秒內無法回復氣血。'],重傷:['重','#953231','8 秒內治療效果減半。'],強力破甲:['破','#e9954f','防禦降低 70%，同類取最高值。'],破甲:['破','#86532d','防禦降低 40%，強力破甲降低 70%，取最高值。'],嘲諷:['嘲','#a14320','單體攻擊優先攻擊嘲諷者。'],護盾:['盾','#28638c','優先抵消傷害。'],詛咒:['咒','#5d3967','招式回血效果降低 70%。'],物抗:['物','#585436','物理直擊減傷 80%，每 8 秒切換。'],法抗:['法','#53529b','法術直擊減傷 80%，每 8 秒切換。']
 }
+function foeKind74(title='',name=''){
+ // Weapon users retain the actual move's effect, including neutral moves.
+ if(name==='燎原血契')return 'bleed'
+ if(name==='十里紅霧'||name==='赤狐燃尾'||name==='狐火燎原')return 'fire'
+ if(name==='紫霄雷落'||name==='天鼓震魂')return 'volt'
+ if(bossWeapon51(title)||/術士|祭司|都尉|神將|侍女|長老|守門人|道人|戰士|狼騎|凰衛/.test(title))return ''
+ if(/蛛|蛇|虺|蜈|蠍|蟒|毒龍|毒蟲/.test(title))return 'poison'
+ if(/雷|電|霆/.test(title))return 'volt'
+ if(/火|焰|炎|燼|熔岩/.test(title))return 'fire'
+ if(/震波|衝擊波|萬岳崩/.test(name)||/龜|夔牛|犀|鯨|山豬|魔猿|巨猿|岩獸|石獸|傀儡|巨人|巨牛|巨象|石人|神像|石俑|甲獸|骨獸|野牛|山牛|巨獸/.test(title))return 'daze'
+ if(/狼|虎|豹|獅|凰|鳳|鵬|鷹|隼|雀|鶴|雁$|鴞|鴉|雕|鷲|鳥|鷺|鴛|鷗|燕$/.test(title)||/羽襲|飛翎|裂喉/.test(name))return 'bleed'
+ return ''
+}
+function foeApply74(unit,title,name,base,now,rng,resist,immune,stats,drain){
+ const key=foeKind74(title,name)
+ if(!key||immune)return
+ const mind=stats?.mind||0
+ const rate=Math.min(.95,stats?.status42??(.45+(stats?.kit31?.stats?.異常命中||0)/100+.1*Number(!!stats?.focus)+mind/(300+mind)*.35))
+ if(rng()>=rate*(1-Math.max(0,resist||0)/100))return
+ const s=unit.foe74??={}
+ if(key==='volt'){addVolt44(s,now,/紫霄雷落|天鼓震魂/.test(name)?2:1);return}
+ if(key==='daze'){if(!s.daze)drain?.();s.daze=3;return}
+ const d=s[key]??={values:[],next:now+1000}
+ add44(d,key,cap44(key,0,-1),1,value44(key,base,0,false,0,0),-1)
+ if(key==='poison')schedulePoison47(d,now,0)
+}
+function foeDue74(s){
+ return Math.min(s?.fire?.next??Infinity,s?.bleed?.next??Infinity,...(s?.poison?.next47||[]))
+}
+function foeTick74(s,now,x,send){
+ if(!s)return
+ x.shred=0;x.now=now;x.volt=charged44(s,now)
+ for(const key of ['poison','fire','bleed']){
+  const d=s[key]
+  if(!x.hp||!d)continue
+  const shield=x.shield
+  let loss
+  if(key==='poison')loss=pulsePoison47(d,now,x)
+  else{
+   if(d.next>now)continue
+   const hit=tick44(key,d,x)
+   loss=hit.damage;x.shield=hit.shield
+   d.next+=1000;d.left--
+  }
+  if(!d.left)delete s[key]
+  x.hp-=loss
+  if(loss||shield>x.shield)send(key,loss,shield-x.shield)
+ }
+}
+function foeList74(s,now){
+ const list=[]
+ if(!s)return list
+ for(const [k,label] of [['poison','中毒'],['fire','燃燒'],['bleed','流血']]){
+  const d=s[k]
+  if(!d)continue
+  const until=k==='poison'?Math.max(...d.next47.map((t,i)=>t+1000*(d.ttl47[i]-1))):d.next+1000*(d.left-1)
+  list.push([label,d.values.length,Math.ceil((until-now)/1000)+'秒'])
+ }
+ if(charged44(s,now))list.push(['感電',s.volt44,Math.ceil((s.voltEnd44-now)/1000)+'秒'])
+ if(s.daze)list.push(['失神',0,s.daze+'回合'])
+ return list
+}
 function states196(a,k){
  const list=[],now=clock89.ms,b=lord128()
  const add=(name,n=0)=>{if(Object.hasOwn(legend196,name)&&!list.some(v=>v[0]===name))list.push([name,n])}
  if(!a){
+  list.push(...foeList74(clock89.foe74,now))
   if((b||clock89.support196)?.share>now)add('分傷')
   if((b||clock89.support196)?.protect>now)add('霸體')
   if(clock89.toxic46)add('毒盾')
@@ -5172,13 +5236,13 @@ function flags196(node,list,hero,foe,left=0){
  const key=JSON.stringify([width,list,left,foe?.dot124])
  if(box.dataset.key===key)return
  box.dataset.key=key
- strip49(box,list.map(([name,count])=>({name,count:name==='失神'?0:count,time:name==='嘲諷'&&left>0?left+'秒':''})),width)
+ strip49(box,list.map(([name,count,duration])=>({name,count:name==='失神'?0:count,time:duration||(name==='嘲諷'&&left>0?left+'秒':'')})),width)
  if(!hero)node.style.setProperty('--statusWidth',box.offsetWidth+3+'px')
  box.title=list.map(x=>x[0]+(x[1]&&x[0]!=='失神'?' '+x[1]+' 層':'')).join('、')
  box.setAttribute('aria-label',box.title)
  box.onclick=e=>{
   e.preventDefault();e.stopPropagation()
-  show('<h2>戰鬥狀態</h2>'+list.map(([name,n])=>'<p>'+chip49(name,name==='失神'?0:n)+(name==='嘲諷'?' 剩餘 '+left+' 秒':'')+'　'+(hero&&['燃燒','中毒','流血'].includes(name)?'持續扣除氣血。':legend196[name][2])+(hero&&lord128()?.bad?.[({封招:'封',緩速:'緩',詛咒:'咒',中毒:'毒',燃燒:'火',流血:'血'})[name]]>clock89.ms?' 剩餘 '+Math.ceil((lord128().bad[({封招:'封',緩速:'緩',詛咒:'咒',中毒:'毒',燃燒:'火',流血:'血'})[name]]-clock89.ms)/1000)+' 秒。':'')+(foe?.dot124?.[({燃燒:'fire',中毒:'poison55',流血:'bleed'})[name]]?' 剩餘 '+foe.dot124[({燃燒:'fire',中毒:'poison55',流血:'bleed'})[name]].left+' 次。':'')+'</p>').join(''))
+  show('<h2>戰鬥狀態</h2>'+list.map(([name,n,duration])=>'<p>'+chip49(name,name==='失神'?0:n)+(duration?' 剩餘 '+duration:'')+(name==='嘲諷'?' 剩餘 '+left+' 秒':'')+'　'+(hero&&['燃燒','中毒','流血'].includes(name)?'持續扣除氣血。':legend196[name][2])+(hero&&lord128()?.bad?.[({封招:'封',緩速:'緩',詛咒:'咒',中毒:'毒',燃燒:'火',流血:'血'})[name]]>clock89.ms?' 剩餘 '+Math.ceil((lord128().bad[({封招:'封',緩速:'緩',詛咒:'咒',中毒:'毒',燃燒:'火',流血:'血'})[name]]-clock89.ms)/1000)+' 秒。':'')+(foe?.dot124?.[({燃燒:'fire',中毒:'poison55',流血:'bleed'})[name]]?' 剩餘 '+foe.dot124[({燃燒:'fire',中毒:'poison55',流血:'bleed'})[name]].left+' 次。':'')+'</p>').join(''))
  }
 }
 function badges196(){
@@ -5525,9 +5589,19 @@ async function advanceTime89(until,guest=false){
  while(partyAlive()&&t>=0){
   let key=null
   for(const k of Object.keys(actors))if(c.due[k]<=until&&(!key||c.due[k]<c.due[key]||k==='sync'&&c.due[k]===c.due[key]))key=k
-  const poisonAt=guest?Infinity:Math.min(...en.flatMap(a=>a.v?a.dot124?.poison55?.next47||[]:[]))
+  const poisonAt=guest?Infinity:Math.min(h?foeDue74(c.foe74):Infinity,...en.flatMap(a=>a.v?a.dot124?.poison55?.next47||[]:[]))
   if(poisonAt<=until&&(!key||poisonAt<=c.due[key])){
    advanceLeech47(c,poisonAt);c.ms=poisonAt
+   if(c.clean29>c.ms)delete c.foe74
+   if(h&&foeDue74(c.foe74)<=c.ms){
+    const x={hp:h,max:hpMax(),shield:shield45||0,monster:{def:20*reduction188(false),res47:{火:resPlayer47('火')},poisonRes47:mod('toxinRes47')+(c.toxinWard73>c.ms?10:0)}}
+    foeTick74(c.foe74,c.ms,x,(key,d,blocked)=>{
+     c.taken50=(c.taken50||0)+d;c.blocked50=(c.blocked50||0)+blocked
+     logHit('異常',({fire:'燃燒',poison:'中毒',bleed:'流血'})[key],data.name,d)
+     if(d)incoming175(3,'−'+d,d,null,null)
+    })
+    h=x.hp;shield45=x.shield;check46()
+   }
    en.forEach((a,k)=>{
     const d=a.dot124?.poison55
     if(!a.v||!d?.next47?.includes(c.ms))return
@@ -5560,6 +5634,7 @@ async function advanceTime89(until,guest=false){
    c.fx=true;report=[]
    try{
     await action89(key)
+    if(key==='u3'&&c.foe74?.daze)c.foe74.daze--
    }finally{c.fx=false;$('msg').style.visibility='visible'}
   }
   checkBreak128();if(!en[t]?.v)t=en.findIndex(x=>x.v)
@@ -7921,7 +7996,7 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  }
  const book54=b?.book54??(!k&&a.pass74?manual54(0,a.pass74):0)
  const bonus54=book54?chiefBook54(book54,name,j===3?h:team[j].hp,j===3?hpMax():team[j].max,b,id):1
- const power=Math.round(raw*bonus54*(b?boost128(b,j):1)*(a.rage29>clock89.ms?1.1:1))
+ const power=Math.round((j===3&&clock89.foe74?1+.05*charged44(clock89.foe74,clock89.ms):1)*raw*bonus54*(b?boost128(b,j):1)*(a.rage29>clock89.ms?1.1:1))
  let target=j===3?$('self93'):j===0?$('peer93'):$('front').querySelector('[data-unit="'+j+'"]')
  if(!target)target=$('self93')
  if(name)hits108.push(j)
@@ -7932,7 +8007,7 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  const slot51=k?0:battle===2?6:a.pass74||0
  const monster51=defenseTarget44(k)
  const evade51=v=>slot51?Math.max(0,v-bossAim51(slot51,monster51)):foeEvade44(v,monster51)
- const dodge44=j===3?(clock89.s73?.dodge?.08:0)+(a.miss73?a.missPct73:0)+dodgeChance(false,bossAim51(slot51,monster51)):0
+ const dodge44=j===3?(clock89.s73?.dodge?.08:0)+(a.miss73?a.missPct73:0)+Math.max(0,dodgeChance(false,bossAim51(slot51,monster51))-(clock89.foe74?.daze?.2:0)):0
  let firstRoll44
  const rolled37=j===3&&!blindMiss42?guardCheck37(baseGuard37(),spellHits188.has(name),(clock89.s73?.guardTurns?clock89.s73.guardBonus:0)+(clock89.s73?.guard?10:0)+giftBuff44(clock89,'guard',clock89?.ms)+(live188('block')?20:0)+100*value29(clock89,'block'),guaranteed,miss44(a,clock89.ms,dodge44),()=>{const x=R();firstRoll44??=x;return x},slot51,monster51):''
  let evade=blindMiss42||rolled37==='完全閃避'
@@ -7994,6 +8069,8 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  for(const ix of id===337?en.map((_,j)=>j):[k])if(en[ix].v){const crit=rollCrit(0);deal45(ix,Math.round(n*(crit?critMultiplier(0):1)),rules73[id].name,data.name,{physical:!rules73[id].el,element:rules73[id].el,crit,show:true})}
  })
  clock89.taken50=(clock89.taken50||0)+d
+ if(j===3&&!evade&&id<0&&h>d)foeApply74(clock89,a.n,name,power,clock89.ms,R,boost31('異抗')+mod('status57'),
+  value29(clock89,'immune')||clock89.clean29>clock89.ms||live188('pure')||b?.protect>clock89.ms||clock89.support196?.protect>clock89.ms,monster51,()=>{charge84=Math.max(0,charge84-1)})
  logHit(a.n,name||'普攻',j===3?data.name:team[j].name,d)
  let label=guardSign==='格擋'?'格擋':evade?'閃避':d?'−'+d:outcome.text||'抵消'
  if(guardSign==='格擋'){
@@ -9102,7 +9179,7 @@ function castLocal29(unit,live){
  buff:(x,k,v,end)=>{if(k==='shield'&&x===owner)shield45+=Math.round(max(x)*v*(1+mod("ward57")/100));else (x.buff29??={})[k]={v,end}},
  status:(x,k,d)=>{if(k==='shock')addVolt44(x,now);else if(k==='paralyze')x.paralysis55=1;else if(k==='daze')daze44(x,voidTurns44(id49()));else if(k==='age')x.age=3;else if(k==='frail')x.frail55=2;else if(k==='weak')x.weak=Math.max(x.weak||0,2);else x[k+'29']=now+d;if(k==='bind')x.bound177=now+d},
  taunt:(x,d,v)=>{x.tank=echo86?0:3;x.taunt=x.rage29=now+d;x.shred29=v;const b=lord128();if(b){b.tank=x.tank;b.taunt=x.taunt}},
- clean:(x,all)=>{const bad=lord128()?.bad;if(bad)for(const k of Object.keys(bad))if(bad[k]>now){delete bad[k];if(!all)break}},
+ clean:(x,all)=>{delete clock89.foe74;const bad=lord128()?.bad;if(bad)for(const k of Object.keys(bad))if(bad[k]>now){delete bad[k];if(!all)break}},
  revive:()=>{if(!owner.revived29&&other&&!other.empty&&!other.hp&&other.max>1){other.hp=Math.ceil(other.max*.3);owner.revived29=true}},
  leech:d=>{const old=unit.hp;unit.hp=Math.min(unit.max,old+Math.round(d));if(unit.hp>old)gain51($('front').querySelector('[data-unit="'+team.indexOf(unit)+'"]'),unit.hp-old,'吸血')},grow:()=>unit.growth29=Math.min(.3,(unit.growth29||0)+.05),
  steal:x=>{const b=x===en[0]&&lord128();if(b){shield45+=Number(b.shield)||0;b.shield=0}}
@@ -10852,7 +10929,7 @@ function combat31(type,i=0,a=en[t],d=0){
   charge84=Math.min(3,charge84+o.charge)
   if(o.speed)state.fast=4
   if(o.evade)state.dodge=4
-  if(o.clean){clock89.clean29=clock89.ms+3000;const b=lord128();if(b)b.bad={}}
+  if(o.clean){delete clock89.foe74;clock89.clean29=clock89.ms+3000;const b=lord128();if(b)b.bad={}}
  }
  const others=team.filter(x=>x?.hp).sort((a,b)=>a.hp/a.max-b.hp/b.max)
  for(const x of others){
@@ -11569,7 +11646,7 @@ function heal46(n,kind='回血'){
 function check46(){
  if(awake46(24))h=rescue46(clock89,h,hpMax(),()=>{
   const boss=lord128();if(boss)boss.bad={}
-  clock89.clean29=clock89.ms+3000;weakUntil=0
+  delete clock89.foe74;clock89.clean29=clock89.ms+3000;weakUntil=0
  })
 }
 function expire46(){
@@ -11665,7 +11742,7 @@ function deal45(k,d,skill,who=data.name,meta){
 }
 function extra45(i,k,v){
  const a=en[k];if(!a.v)return
- if(!clock89.true73&&i!==324&&R()>=(clock89.art73?.accuracy||0)+(a.avoid73?a.avoidPct73:0)+(i===308?.30:0)+aim44(hitRate188(),a,defenseTarget44(k).dodge)){damage120(a.cell,0,false,false,'MISS');return false}
+ if(!clock89.true73&&i!==324&&R()>=Math.max(clock89.foe74?.daze?.1:0,(clock89.art73?.accuracy||0)+(a.avoid73?a.avoidPct73:0)+(i===308?.30:0)+aim44(hitRate188(),a,defenseTarget44(k).dodge)-(clock89.foe74?.daze?.4:0))){damage120(a.cell,0,false,false,'MISS');return false}
  if(testGuard(k,i))return false
  if(i===9||bookKind(i)===13)applyBleed(a,4,data.name,v)
  if(mod('dotChance47')>0&&R()*100<mod('dotChance47'))stack124(a,'poison55',1,3,data.name,0,true)
@@ -11980,7 +12057,7 @@ function showTrip45(){
 let weakUntil=0,bladeHit=0
 function bladeCrit(i){return artSchool(i)==='刀法'&&hasP(129)?15:0}
 function actualCrit(i){return Math.min(80,(i?path44(id49()).crit||0:0)+100*value29(clock89,"crit")+critRate()+bladeCrit(i)+mod(physicalAffix57(i)?'physCrit57':'eleCrit57')+(augment(i,3)?12:0))}
-function rollCrit(i){return !!echoTimers.s31?.crit||(!echoTimers.s31?.started&&load31().levels.裂雲長弓>=3)||R()*100<actualCrit(i)+(i===30&&h===hpMax()?12:i===121&&en.filter(e=>e.v).length===1?15:0)+(clock89.s73?.critChance||0)}
+function rollCrit(i){if(clock89?.foe74?.daze)return false;return !!echoTimers.s31?.crit||(!echoTimers.s31?.started&&load31().levels.裂雲長弓>=3)||R()*100<actualCrit(i)+(i===30&&h===hpMax()?12:i===121&&en.filter(e=>e.v).length===1?15:0)+(clock89.s73?.critChance||0)}
 function weakness(){return Math.min(2,Math.max(0,weakUntil-turn+1))}
 
 // First life, in travel order. Each entry is a memory and its consequence.
@@ -14044,14 +14121,14 @@ function answer128(i,actor=echo86?0:3,targets=[t]){
  const a=en[k]
  if(!friendly&&!a?.v)continue
  const b=friendly?(lord||(clock89.support196??={bad:{}})):k===0&&lord?lord:a
- const fire226=key==='打斷'?b.cast!=null||a.charge84>0:key==='破盾'?b.shield>0:key==='驅散'?b.shield||b.rush||b.sword||b.inv:key==='淨化'?b.poison||b.burn||b.cuts197||Object.values(b.bad||{}).some(v=>v>now):true
+ const fire226=key==='打斷'?b.cast!=null||a.charge84>0:key==='破盾'?b.shield>0:key==='驅散'?b.shield||b.rush||b.sword||b.inv:key==='淨化'?foeList74(clock89.foe74,now).length||b.poison||b.burn||b.cuts197||Object.values(b.bad||{}).some(v=>v>now):true
  switch(key){
  case '打斷':case '沉默':
   if(key==='沉默')b.silence=now+2000
   if(b===lord&&b.cast!=null)cancel128(b)
   else if(a.charge84>0)a.charge84=0
   break
- case '淨化':b.bad={};b.poison=b.burn=b.cuts197=0;break
+ case '淨化':delete clock89.foe74;b.bad={};b.poison=b.burn=b.cuts197=0;break
  case '驅散':b.shield=b.rush=b.sword=b.inv=0;break
  case '破盾':b.shield=0;break
  case '禁療':b.stop=now+6000;break
