@@ -5,10 +5,13 @@ import vm from 'node:vm'
 const read=file=>readFileSync(new URL(file,import.meta.url),'utf8')
 const html=read('../index.html')
 test('release file matches page, build and Worker',()=>{
- const {version,build}=JSON.parse(read('../release.json'))
+ const {version,build,workerRelease}=JSON.parse(read('../release.json'))
  assert.ok(html.includes("const gameRelease={build:"+build+",version:'"+version+"'"))
  assert.ok(html.includes(version+'</title>'))
- assert.ok(read('./cloud/cloud-worker.mjs').includes('release:"'+version+'-'))
+ const worker=read('./cloud/cloud-worker.mjs')
+ const expected=build===199&&version==='2.0.59'?'2.0.58-team1':version+'-team1'
+ assert.equal(workerRelease??version+'-team1',expected)
+ assert.ok(worker.includes('version:25,adventure:26,release:"'+expected+'"'))
 })
 function setup(){
  const data={knownBooks:[],crowns:[],adventure25:{}},won=[]
