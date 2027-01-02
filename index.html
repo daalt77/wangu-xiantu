@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.58</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.59</title><style>
 #foes.hasMiniD{position:relative}
 #foes.hasMiniD::before{content:"";position:absolute;inset:1% 16% 33.6%;background:var(--miniD) center bottom/contain no-repeat;pointer-events:none;z-index:1;filter:drop-shadow(0 4px 4px #080811cc) drop-shadow(0 0 6px #ffc46270);animation:miniBreathD 3.6s ease-in-out infinite;transform-origin:bottom center;transition:opacity .35s}
 #foes.hasMiniD.downMiniD::before{opacity:0}
@@ -2793,13 +2793,14 @@ function eraseConfirmed(n){
 }
 
 // Keep this release identifier in sync with release.json when publishing.
-const gameRelease={build:198,version:'2.0.58',title:'雲端戰場'}
+const gameRelease={build:199,version:'2.0.59',title:'雲端戰場'}
 let latestRelease=null,checkingRelease=false,lastReleaseCheck=0
 function releaseNotes(){
  const next=latestRelease
  show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
+ '<h3>2.0.59 ・ 戰鬥特效</h3><p>抓擊改為三道弧形衝擊波，移除特效金框，加強首領、角色與靈獸的命中粒子。燃燒持續傷害改為餘燼，傷害與穿透數值不變。</p>'+
  '<h3>2.0.58 ・ 首領出招</h3><p>獸形首領依種類施展羽襲、爪擊、撕咬或震波，人形首領依武器出招。小關王普攻與物理招式分別增加 2、4 個百分點物理穿透，領地王增加 3、7 個百分點。只對當次攻擊生效。</p>'+
  '<h3>2.0.57 ・ 被動管理</h3><p>修煉頁整合體魄、天賦神通與功法被動。體魄及天賦神通不占圓滿傳承六格。換裝試算只列變動項目，包含對王增傷及器靈效果。鍛骨境起敵方普攻提高 10%，招式不變。</p>'+
  '<h3>2.0.56 ・ 萬火引爆</h3><p>萬火歸燼改為全體引爆。普攻回復最大靈力 8%，招式與靈獸治療依受療者上限成長。新增批次出售、蓄力條和格擋提示，調整一般怪及小關王強度。</p>'+
@@ -6756,7 +6757,7 @@ function render(now,shot){
    if(lotus)for(let l=0;l<12;l++){c.rotate(tau/12);ring(0,-20,4,15,'#ffca3f')}
    if(k===6){
     for(let l=-1;l<=1;l++){c.save();c.translate(l*9,0);sparks(6,t,15,'#e8deff',true);c.restore()}
-   }else sparks(k===2?32:13,t,k===2?65:38,base,k===3)
+   }else sparks(k===2?36:20,t,k===2?68:45,base,k===3)
    c.globalAlpha=1
    if(!mix&&(e||root))elements189.paint(c,e||root,t,true,0,X)
    if(!mix&&root===7&&e&&e!==root)elements189.paint(c,7,t,true,0,X)
@@ -6767,7 +6768,7 @@ function render(now,shot){
  for(let j=0;j<n;j++){
   const age=p-first-j*delay
   if(!wind&&!reduced.matches&&j&&delay&&age>=0&&age<.18){
-   c.save();c.translate(X,Y);c.scale(size,size);c.globalAlpha=1-age/.18;sparks(7,age/.18,30,base);c.restore()
+   c.save();c.translate(X,Y);c.scale(size,size);c.globalAlpha=1-age/.18;sparks(11,age/.18,35,base);c.restore()
   }
  if(!shot.visualOnly62&&!shot.surface&&(!shot.boss212||(!reduced.matches&&$('beast201')))&&!shot.style&&shot.clock212===clock89&&age>=0&&!(shot.shown212&(1<<j))){
   shot.shown212=(shot.shown212||0)|(1<<j)
@@ -7062,6 +7063,7 @@ function trail27(from,to,pet){
  const motion=paint('width:54px;height:8px;margin:-4px 0 0 -54px;transform-origin:right center;background:linear-gradient(90deg,transparent,'+color+',white);filter:drop-shadow(0 0 4px '+color+')',frames,contact28.pet)
  const end='translate('+dx+'px,'+dy+'px)'
  paint('width:24px;height:24px;margin:-12px;border:2px solid '+color+';box-shadow:0 0 10px '+color+',inset 0 0 7px white',[{opacity:0,transform:end+' scale(.2)'},{opacity:0,offset:.55},{opacity:1,offset:.65},{opacity:0,transform:end+' scale(1.8)'}],820)
+ burst64(to,color,contact28.pet,true)
  return flight28(contact28.pet,motion)
 }
 function replay27(type,other,payload){
@@ -7191,7 +7193,11 @@ function cloudFx26(actor,target,p,event,damage,name,targets,spirit31){
   if(damage)setTimeout(()=>{if(target.isConnected&&target.offsetWidth&&!document.hidden&&!current&&!D.open)number212(target.getBoundingClientRect(),(event.shock37?'反震 −':event.crit?'暴擊反擊 −':'反擊 −')+points10(damage),'#ffe191',!!event.crit,document.body,false)},260)
   return
  }
- if(event.dot){
+ const tick63=!p&&event.foeName51&&({burn:'燃燒',cuts:'流血',poison:'中毒'})[event.name]
+ if(tick63){
+  if(event.name==='burn'&&damage&&!reduced.matches&&!offline45&&target.animate)beastImpact62('ember',target,target,false)
+  float(null,tick63+' ',dots28[tick63])
+ }else if(event.dot){
   const label=({fire:'燃燒',poison:'中毒',bleed:'流血'})[event.dot]
   if(label)float(null,label+' ',dots28[label])
  }else if(!p||pet){
@@ -11344,7 +11350,7 @@ function foeFX51(src,target,title,name,actor){
  const el=element41(school),c=el==='雷'?'#a8cbff':'#ffbd70'
  const kind=move&&move.fx===school&&style65(move.id,school)
  const anim=kind?play65(document.body,kind,src,target,true,false,c):el?castElement41(document.body,el,src,target,c,3):weapon226(document.body,school,src,target,c,24)
- if(anim)return flight28(contact28.skill*1.25,anim)
+ if(anim){burst64(target,c,contact28.skill*1.25);return flight28(contact28.skill*1.25,anim)}
 }
 // Presentation only. Never consume battle RNG for a visual choice.
 function foeStyle62(title='',name='',actor){
@@ -11382,31 +11388,62 @@ function foeStyle62(title='',name='',actor){
  /舵手|鉤客|執法者|督$/.test(title)?'刀法':
  /使|侍|弟子|主$|掌門|俠|武師|劍客|人皇|侯|帝師|尊者|護法|攝政王|天王/.test(title)?'劍法':'')
 }
-function beastImpact62(kind,src,target,strong){
+function burst64(target,color,delay,compact=false){
+ if(!target?.isConnected||!target.offsetWidth||!target.animate||reduced.matches||document.hidden||current||offline45||atGate||D.open)return
+ if(document.getElementsByClassName('contactBurst64').length>=12)return
+ beastImpact62('contact',target,target,!compact,color,delay)
+}
+function beastImpact62(kind,src,target,strong,tint,delay64=0){
  const [x,y]=point226(src),[u,v]=point226(target)
  const angle=Math.atan2(v-y,u-x)*180/Math.PI-90
  const ms=strong?475:contact28.enemy
- const color=({feather:'#6df5ff',bite:'#dba0ff',claw:'#ff755c',wave:'#ffd87a',quake:'#ffb539',slam:'#ffdf91',rend:'#ff304d',foxFire:'#ff6526'})[kind]
+ const color=tint||({feather:'#22eaff',bite:'#c15aff',ember:'#ff7619',claw:'#ff481b',wave:'#ffc429',quake:'#ff9810',slam:'#ffdd36',rend:'#ff304d',foxFire:'#ff4815'})[kind]
+ const light=({feather:'#89ffff',bite:'#ff9efa',foxFire:'#ffb317',quake:'#fff07a',slam:'#fff8a6',wave:'#fffca1',contact:'#ffffff'})[kind]||'#ffbc22'
  const size=Math.max(68,Math.min(strong?156:118,target.getBoundingClientRect().width*1.3))
  const pose=(a,b,r,s,o)=>({transform:'translate('+a+'px,'+b+'px) rotate('+r+'deg) scale('+s+')',opacity:o})
  const draw=(art,frames,time,delay=0)=>{
   const node=document.createElement('div')
-  node.setAttribute('aria-hidden','true');node.className='beastImpact62'
+  node.setAttribute('aria-hidden','true');node.className=kind==='contact'?'beastImpact62 contactBurst64':'beastImpact62'
   node.style.cssText='pointer-events:none;position:fixed;z-index:943;width:'+size+'px;height:'+size+'px;left:'+(u-size/2)+'px;top:'+(v-size/2)+'px;color:'+color+';filter:drop-shadow(0 0 4px currentColor)'
-  node.innerHTML='<svg width="100%" height="100%" viewBox="-60 -60 120 120" fill="currentColor">'+art+'</svg>'
+  node.innerHTML='<svg style="display:block;width:100%;height:100%;margin:0;background:none;border:0;border-radius:0;stroke:none;stroke-width:1;fill:currentColor;filter:none;overflow:visible" viewBox="-60 -60 120 120">'+art+'</svg>'
   document.body.append(node)
   const anim=node.animate(frames,{duration:time,delay,fill:'both',easing:'linear'})
   anim.onfinish=anim.oncancel=()=>node.remove()
   return anim
  }
  const ring='<ellipse rx="47" ry="23" stroke="currentColor" stroke-width="3" fill="none"/><path fill="#fff9da" d="M-49 0Q-22 36 49 0Q5 47 -49 0"/>'
- const claw=[-16,0,16].map(j=>'<path transform="translate('+j+' 0)" d="M-36 -49Q7 -28 34 48Q0 -14 -36 -37Z" stroke="#fff1bc" stroke-width="1"/>').join('')
+ // Keep particles in a single layer per burst, independent of combat randomness.
+ const sparks=(count,ember=false)=>Array.from({length:count},(_,i)=>{
+  const r=17+i*19%30,len=4+i*7%11
+  const ink=[color,light,color,'#fffde7'][i%4]
+  const angle=ember?(i*53%112)-56:i*137.508
+  return '<path transform="rotate('+angle+')" fill="'+ink+'" d="M0 -'+r+'l-1.8 -3L0 -'+(r+len)+'l1.8 '+(len-3)+'Z"/>'
+ }).join('')
+ if(kind==='contact'){
+  draw(sparks(strong?22:12)+ring,[pose(0,0,0,.16,0),{...pose(0,0,0,.57,1),offset:.2},pose(0,4,8,strong?1.24:.98,0)],strong?330:255,delay64)
+  return
+ }
+ if(kind==='ember'){
+  draw(sparks(13,true),[pose(0,12,0,.36,0),pose(0,6,4,.75,1),pose(0,-14,-7,1.14,0)],380)
+  return
+ }
+ const slash=kind==='claw'||kind==='rend'
+ const claw=[-19,0,19].map((j,i)=>'<g transform="translate(0 '+j+') scale('+(1-i*.085)+')">'+
+  '<path fill="currentColor" stroke="#b22019" stroke-width="1.6" d="M-58 -23Q0 23 58 -23Q0 53 -58 -23Z"/>'+
+  '<path fill="#ffbf20" d="M-55 -20Q0 26 55 -20Q0 44 -55 -20Z"/>'+
+  '<path fill="#fffde9" d="M-51 -15Q0 28 51 -15Q0 36 -51 -15Z"/></g>').join('')
+ if(slash){
+  const motion=draw(claw,[pose(x-u,y-v,angle-22,.16,0),{...pose((x-u)*.86,(y-v)*.86,angle-12,.53,1),offset:.2},pose(0,0,angle,1,1)],ms)
+  draw(sparks(strong?26:18),[pose(0,0,angle,.18,0),{...pose(0,0,angle+6,.68,1),offset:.23},pose(0,10,angle+11,1.45,0)],340,ms)
+  draw(ring,[pose(0,0,angle,.22,1),pose(0,0,angle,1,.9),pose(0,0,angle,1.5,0)],280,ms)
+  return flight28(ms,motion)
+ }
  const fang='<path d="M-48 -28Q0 -58 48 -28L36 -10 31 -23 21 9 14 -18 6 -5 0 -18 -8 -6 -15 -18 -24 9 -31 -23 -37 -11Z" stroke="#fff5db" stroke-width="1.5"/>'
  const plume='<path d="M0 42Q-21 15 -12 -4L-6 2 -12 -13Q-10 -26 5 -46L4 -24 10 -30Q18 -15 8 3L15 -3Q13 21 0 42Z"/><path fill="white" d="M0 46L-2 7 3 -30 2 8Z"/>'
  const flame='<path d="M0 40Q-31 22 -18 -13L-10 1Q-16 -19 4 -47Q-3 -21 17 -10L22 -18Q33 18 0 40"/><path fill="#fff9b5" d="M0 38Q-17 18 0 -6Q21 15 0 38"/>'
  const hammer='<path d="M-4 -55H4V-9H-4Z M-29 -14H29L35 -5V11L29 17H-29L-35 11V-5Z" stroke="#fff4c6" stroke-width="2"/><path fill="#743523" d="M-23 -11H-18V14H-23Z M18 -11H23V14H18Z M0 -9L10 1 0 12 -10 1Z"/>'
  const shock=['wave','quake','slam'].includes(kind)
- const art=kind==='feather'?plume:kind==='foxFire'?flame:kind==='wave'?ring:shock?hammer:kind==='bite'?fang+ '<g transform="rotate(180)">'+fang+'</g>':claw
+ const art=kind==='feather'?plume:kind==='foxFire'?flame:kind==='wave'?ring:shock?hammer:kind==='bite'?fang+ '<g transform="rotate(180)">'+fang+'</g>':ring
  const rotation=kind==='feather'||kind==='foxFire'?angle:0
  const motion=draw(art,[pose(x-u,y-v,rotation,.18,0),{...pose((x-u)*.9,(y-v)*.9,rotation,.48,1),offset:.18},{...pose(0,0,rotation,.86,1),offset:1}],ms)
  if(kind==='feather'||kind==='foxFire'){
@@ -11415,7 +11452,9 @@ function beastImpact62(kind,src,target,strong){
   for(const side of [-1,1])draw(fang,[pose(0,side*24,side>0?180:0,1,0),{...pose(0,side*15,side>0?180:0,1,1),offset:.34},pose(0,-side*9,side>0?180:0,.84,0)],240,ms-110)
  }
  const cracks='<path fill="none" stroke="#fff6c4" stroke-width="2" d="M0 0L-19 6 -15 12 -52 28M0 0L13 8 27 6 49 21M0 0L-4 17 5 26 -6 48M0 0L22 -12 32 -8 52 -19"/>'
- draw(shock?ring+cracks:kind==='rend'||kind==='claw'?claw:ring,[pose(0,0,0,.26,1),pose(0,0,0,1,.85),pose(0,0,0,1.35,0)],260,ms)
+ // Reuse the impact layer even for simultaneous multi-target hits.
+ const burst=sparks(strong?26:18)
+ draw(burst+ring+(shock?cracks:''),[pose(0,0,0,.26,1),pose(0,0,0,1,.85),pose(0,0,0,1.35,0)],260,ms)
  return flight28(ms,motion)
 }
 function bossCue50(source,name,left=0,duration=1,casting=false,pulsing=false){
@@ -11423,7 +11462,7 @@ function bossCue50(source,name,left=0,duration=1,casting=false,pulsing=false){
  const r=source.getBoundingClientRect()
  if(!r.width)return
  const basic=name==='普攻'
- if(!name)return
+ if(!name||['burn','cuts','poison'].includes(name))return
  const now=Date.now()
  let tag=$('bossCue50')
  if(tag?.source69===source&&tag.until69>now&&(basic||casting&&!tag.charging69))return
@@ -18543,6 +18582,7 @@ function flash66(host,node,spec,at=0,rank=-1,minor=false){
  const [a,b,d]=tracks66[action],lead=Math.min(at,275),tail=minor?290:rank<0?410:560
  const frames=[pose226(...a,0),{...pose226(...b,.95),offset:lead?lead/(lead+tail):.29},pose226(...d,0)]
  const fx=layer226(host,'sigil66',x,y,tint66[tone],frames,lead+tail,Math.max(0,at-lead),icon)
+ if(rank>=0&&node.isConnected&&host===document.body)burst64(node,tint66[tone],at*1.25)
  running66.add(fx)
  setTimeout(()=>running66.delete(fx),Math.ceil((at+tail)*1.25)+50)
  return fx
@@ -18614,6 +18654,10 @@ function cast226(i,src,targets,label,k,host=document.body,override='',flight=nul
  const fx72=element41(legacyFx72(i)),scope=range226(i),element=override||moveElement(i)||fx72,[c,hue]=palette226[element]||['#ffe6a5',42]
  banner226(src,label,[element,school,scope],c,host)
  if(reduced.matches)return
+ if(host===document.body){
+  const recipients=[319,334,335,336,337,338].includes(i)||!targets.length?[src]:targets
+  for(const node of new Set(recipients.slice(0,6)))if(node?.isConnected)burst64(node,c,contact28.skill*1.25,recipients.length>1)
+ }
  if(i>=308&&icons73[i]){
  const node=document.createElement('img'),[x,y]=point226(src),[u,v]=point226([319,334,335,336,337,338].includes(i)?src:targets[0]||src)
  node.src=sprite(i);node.className='technique73'
@@ -20228,6 +20272,9 @@ body main #battleB #party93 > :is(#self93,#peer93):not([hidden])::before{backgro
 body main #battleB :is(#party93,#live25.play26 .hero21) .paintingB,
 body main #battleB :is(#party93,#live25.play26 .hero21) .sceneC{background:transparent!important}
 /* Battle sprites must not inherit the square inventory icon theme. */
+body :is(.slash94,.hit95,.spiritHit31,.suanni54Bolt)>svg{margin:0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:none!important;overflow:visible!important}
+body :is(.spiritHit31,.suanni54Bolt)>svg{width:100%!important;height:100%!important;fill:none;stroke:none}
+body .slash94>svg{width:130px;height:120px}
 body .fx226>svg{display:block!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;background:transparent!important;border:none!important;border-radius:0!important;box-shadow:none!important;outline:none!important;filter:none!important;overflow:visible!important}
 body .fx226.element41>svg{stroke:none;stroke-width:1}
 body .fx226.sigil66>svg,body .fx226.score65>svg,body .fx226.bell68>svg{stroke-width:1.1}

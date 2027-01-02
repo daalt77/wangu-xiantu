@@ -53,3 +53,49 @@ test('beast animation contact, cleanup and reduced motion',()=>{
  assert.equal(play(card(120),card(480),'狐'),undefined)
  assert.equal(nodes.size,0)
 })
+test('無框三弧爪波與命中粒子，燃燒不觸發爪擊',()=>{
+ const layers=[]
+ const document={body:{append:n=>layers.push(n)},createElement:()=>({
+  style:{},setAttribute(){},animate(frames,opts){return this.anim=opts}
+ })}
+ const impact=Function('document','const point226=()=>[100,100],contact28={enemy:355},flight28=ms=>ms;'+section('beastImpact62','bossCue50')+'return beastImpact62')(document)
+ const card={getBoundingClientRect:()=>({width:86})}
+ for(const strong of [true,false]){
+  layers.length=0
+  const ms=impact(strong?'rend':'claw',card,card,strong)
+  assert.equal(layers.length,3)
+  for(const n of layers)assert.match(n.innerHTML,/width:100%;height:100%;margin:0;background:none;border:0/)
+  assert.equal(layers[0].innerHTML.match(/<g /g).length,3)
+  assert.equal(layers[1].innerHTML.match(/<path /g).length,strong?26:18)
+  assert.equal(layers[1].anim.delay,ms)
+  assert.equal(layers[2].anim.delay,ms)
+ }
+ layers.length=0
+ impact('ember',card,card,false)
+ assert.equal(layers.length,1)
+ assert.equal(layers[0].innerHTML.includes('<g '),false)
+})
+test('羽襲、咬擊、震波與狐火共用無框粒子，限制同屏附加動畫',()=>{
+ const layers=[],reduced={matches:false}
+ const document={body:{append:n=>layers.push(n)},getElementsByClassName:()=>layers,createElement:()=>({
+  style:{},setAttribute(){},animate(frames,opts){return this.anim=opts}
+ })}
+ const {impact,burst}=Function('document','reduced','const current=0,offline45=false,atGate=false,D={},point226=()=>[100,100],contact28={enemy:355},flight28=ms=>ms;'+section('burst64','bossCue50')+'return {impact:beastImpact62,burst:burst64}')(document,reduced)
+ const card={offsetWidth:88,isConnected:true,animate(){},getBoundingClientRect:()=>({width:88})}
+ for(const kind of ['feather','bite','wave','foxFire','quake','slam']){
+  layers.length=0
+  const ms=impact(kind,card,card,true)
+  assert.equal(layers.at(-1).anim.delay,ms)
+  assert.equal(layers.at(-1).innerHTML.match(/<path transform="rotate/g).length,26)
+  assert.ok(layers.every(n=>n.innerHTML.includes('background:none;border:0')))
+ }
+ layers.length=0
+ reduced.matches=true
+ burst(card,'#ff0000',560,true)
+ assert.equal(layers.length,0)
+ reduced.matches=false
+ for(let i=0;i<16;i++)burst(card,'#42ffcf',560,true)
+ assert.equal(layers.length,12)
+ assert.equal(layers[0].anim.delay,560)
+ assert.equal(layers[0].innerHTML.match(/<path transform="rotate/g).length,12)
+})
