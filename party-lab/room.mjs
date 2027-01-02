@@ -232,10 +232,10 @@ function attack(r) {
     for(const u of p.pets||[]){
       if(!u.hp||p.clean29>p.time29||petBonus50(u,'immune',p.time29))delete u.foe74
       if(foeDue74(u.foe74)>p.time29)continue
-      const x={hp:u.hp,max:u.max,shield:0,monster:{poisonRes47:(p.build.toxinRes47||0)+(u.toxinWard73>p.time29?10:0)}}
+      const x={hp:u.hp,max:u.max,shield:0,monster:{res47:{火:(p.build.res47?.火||0)*.5},def:10*(p.build.guard37?.physical||0),poisonRes47:(p.build.toxinRes47||0)+(u.toxinWard73>p.time29?10:0)}}
       foeTick74(u.foe74,p.time29,x,(dot,n)=>{
         const damage=petAbsorb50(u,n);u.hp-=damage
-        emit({dot,name:'中毒',incoming:[{i:r.players.indexOf(p),slot:u.slot,damage,absorbed50:n-damage}]},null)
+        emit({dot,name:({fire:'燃燒',bleed:'流血',poison:'中毒'})[dot],incoming:[{i:r.players.indexOf(p),slot:u.slot,damage,absorbed50:n-damage}]},null)
       })
     }
     if(p.clean29>p.time29||!p.hp)delete p.foe74

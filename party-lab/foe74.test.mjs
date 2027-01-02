@@ -14,11 +14,11 @@ test('solo shares cloud implementation and maps weapon skills and species',()=>{
  assert.equal(foeKind74('扇客','十里紅霧'),'fire')
 })
 const bite=(p,t=0,r=0,immune=false,res=0)=>foeApply74(p,'星斑蛛','普攻',100,t,()=>r,res,immune)
-test('player proc boundary, protection, immunity, independent clocks, poison resistance',()=>{
+test('guaranteed native poison, protection, immunity, independent clocks, poison resistance',()=>{
  const p={}
- bite(p,0,.45);bite(p,0,0,true);bite(p,0,0,false,100)
+ bite(p,0,0,true)
  assert.equal(p.foe74,undefined)
- bite(p,0,.449);bite(p,500)
+ bite(p,0,.999,false,100);bite(p,500)
  const x={hp:1000,max:1000,shield:300,monster:{poisonRes47:50}}
  for(const t of [1000,1500,2000,2500,3000,3500]){
   assert.equal(foeDue74(p.foe74),t)

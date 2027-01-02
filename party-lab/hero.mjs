@@ -217,12 +217,10 @@ function act40(p,party,enemies,rand,mitigate,a){
   else if(id===3)style73.cure(max=>Math.round((max*.20+spring+(c.gear?.mods?.jadeHeal30||0)+(c.gear?.mods?.jadeBonus58||0))*healRate58))
   else if(id===133)heal(p,c.maxHP*.30)
   else {
-    // Mirror the independent area status roll in solo before direct damage.
     const bleedTurns=id===28?4:id===20||kind===9&&![66,67,68,69,110,132].includes(id)?3:0
 
     const scatter=scope==='隨機五連擊'
     const raw=scatter?Math.round(base*(id===171?.54:.48)):base
-    if(bleedTurns)for(const foe of enemies)if(foe.hp)stack(c,foe,'bleed',rand,raw)
     const rankFactor=1.23**c.rank*(c.rank>=1&&!id?1.05:1)*(c.rank>=6&&id?1.1:1)*(c.rank>=7?1.12:1)
     const amount=(raw*mult*rankFactor*(scope==='全體轉單體'?1.5:1)*(p.aura?1.25:1))
     const passes=([40,83].includes(id)?2:[96,117].includes(id)?3:id>=308?hits73(id,charged44(enemies.find(e=>e.hp>0)||{},p.time29)):scatter?5:id===247?3:1)+extraBook44(id&&ctx.attack&&id!==5&&c.extraBook44,rand)
@@ -240,8 +238,7 @@ function act40(p,party,enemies,rand,mitigate,a){
           const rate=bypass?0:opposed52(guard,style73.cut(foe)+(id===314?30:0)+Math.min(50,dexBreak52(c.wisdom)+(c.rates42?.[0]?.cut||0))+Math.max(0,(rates?.cut||0)-(c.rates42?.[0]?.cut||0)),75);bypass=false
           if(rand()*100<rate){if(foe.lessGuard73){weakBlock73=true;foe.lessGuard73=false}else{(event.misses42??=[]).push({cell:foe.cell,guard:true});continue}}
         }
-        if(id===9||kind===13)stack(c,foe,'bleed',rand,raw)
-        if(c.gear?.mods?.dotChance47>0&&rand()*100<c.gear.mods.dotChance47)stack(c,foe,'poison',rand,0,1,3,true)
+        if(bleedTurns||id===9||kind===13)stack(c,foe,'bleed',rand,raw)
         if(id&&c.physique===25&&!poisonTargets47.has(foe)){poisonTargets47.add(foe);foe.poisonLoss47=Math.min(20,(foe.poisonLoss47||0)+5)}
         if(id&&(c.gu45||c.toxin46)&&!guTargets45.has(foe)){guTargets45.add(foe);stack(c,foe,'poison',rand,raw,Number(!!c.gu45)+Number(!!c.toxin46),5,true)}
         const book45=(kind===1&&foe.hp<=foe.max/2?1.5:1)*(c.gu45&&(id===109||effects[id]?.[1]==="中毒")?1.25:1)*(id&&c.river45?1.2:1)*(id&&kind===6&&c.guard37?.strong?1.5:1)*(c.fan45&&(id===247||scatter)?1.12:1)*(c.flame45&&(foe.chief||foe.special45)?1.25:1)
@@ -273,12 +270,10 @@ function act40(p,party,enemies,rand,mitigate,a){
             foe.hp-=extra;event.hits.push({cell:foe.cell,damage:extra,spirit31:'雷霆引爆'})
           }
         }
-        onHit(c,a,foe,raw,rand,i===0,p.time29,enemies,!!burst44)
+        onHit(c,a,foe,raw,rand,i===0,p.time29,enemies,!!burst44,proc46.has(foe)?{}:sig)
         event.hits.push({cell:foe.cell,damage})
         if(foe.hp&&!proc46.has(foe)){
           proc46.add(foe)
-          if(sig.burn&&rand()*100<sig.burn)stack(c,foe,'fire',rand,raw,1,3,true)
-          if(sig.shock&&rand()*100<sig.shock)addVolt44(foe,p.time29)
           if(id===87&&rand()<Math.min(.95,.25+(c.control46||0)+(c.chess46?.2:0)+(sig.control||0)/100))foe.confuse188=Math.max(foe.confuse188||0,(p.time29||0)+(foe.chief||foe.special45?2000:4000))
         }
         if(c.toxin46&&foe.hp&&foe.full46!=null){

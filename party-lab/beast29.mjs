@@ -95,7 +95,7 @@ export function cast29(c){
    const x=i===8||i===25&&!l?live[0]:!l?f[j]:live[Math.floor(rng()*live.length)]
    if(!x)break
    attack(x,i===3&&l===2&&c.stunned(x)?30:21)
-   if(i===3&&rng()<.3+.1*l)status(x,'shock',2000)
+   if(i===3&&rng()<Math.min(1,.3+.1*l+(c.statusBonus||0)))status(x,'shock',2000)
    if(i===25&&l===2)status(x,'break',6000)
   }break
  case 4:each(x=>{attack(x);dot(x,'fire',n);if(l===2)x.flame29=now+8000});break

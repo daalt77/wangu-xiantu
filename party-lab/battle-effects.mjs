@@ -1,4 +1,5 @@
 import {shield79,pierce77} from './lord77.mjs'
+import {ailment72,bonus72} from './ailment72.mjs'
 import {foeApply74} from './foe74.mjs'
 import {replyTargets73,resetShortest73,saveArt73,blockArt73,guardArt73,petPower73,rules73,respond73,enemy73} from './skills73.mjs'
 import {leechHit47,spellElement47,resist47} from './elements47.mjs'
@@ -59,7 +60,7 @@ export function factor(p,a,e){
  return frostHit44(b,e,p.time29)*voidDamage44(b,e.daze)*(i&&c.skill37?1.05:1)*(c.daze37&&(e.daze||e.daze29>p.time29)?1.35:1)*body*pet*(active(p,8)&&a.school==='劍法'?1.1:1)*(1+keys.reduce((v,k)=>v+mod(c,k),0)/100)
 }
 export function stack(c,e,key,rng,base=c.attack+(c.gear?.attack||0)||0,count=1,left=3,forced=false){
- if(!e.hp||!forced&&!proc(c,rng))return
+ if(!e.hp)return
  if(key==='poison')base=(c.physBase47??base)+mod(c,'toxinFlat47')/10+(c.physique===12?(c.maxHP||0)*.05:0)
  const bonus=({fire:(path44(c.physique).cap||0)+(c.dao42?.includes(112)?1:0),bleed:c.bleedStyle||0,poison:Math.floor(mod(c,'venom184'))})[key]+(c.extraCap?.[key]||0)
  const d=(e.dots??={})[key]??={values:[]}
@@ -67,32 +68,33 @@ export function stack(c,e,key,rng,base=c.attack+(c.gear?.attack||0)||0,count=1,l
  if(key==='poison'&&e.now47!=null)schedulePoison47(d,e.now47,mod(c,'toxinCut47'),mod(c,'dotLife47'))
  if(c.toxin46&&key==='poison'&&d.values.length>=d.cap)e.full46=c.owner44??0
 }
-export function onHit(c,a,e,v,rng,first=true,now=0,others=[],discharged=false){
+export function onHit(c,a,e,v,rng,first=true,now=0,others=[],discharged=false,sig={}){
  if(!e.hp)return
  const i=a.id,[el,type]=effects[i],n=c.strongDot?2:1,rates=c.rates42?.[i]
 
  const ctrl=(c.control46||0)+(c.signatures46?.[i]?.control||0)/100
  if(type==='燃燒')stack(c,e,'fire',rng,v,n)
  else if(type==='中毒')stack(c,e,'poison',rng,v,n*(i===132?3:1))
- else if(!discharged&&type==='感電'&&proc(c,rng,el==='雷'&&c.dao42?.includes(0)?.15:0))electric44(e,i,now,others)
+ else if(!discharged&&type==='感電')electric44(e,i,now,others)
  else if(type==='冰凍'&&proc(c,rng,ctrl))e.ice=1
- else if(type==='衰弱'&&proc(c,rng))e.frail=2
+ else if(type==='衰弱')e.frail=2
  else if(type==='禁錮'&&proc(c,rng,ctrl))e.bind=2
  if(c.fist37&&a.school==='拳法'&&proc(c,rng,ctrl)&&rng()<.25)e.stun37=1
  if(c.finger37&&a.school==='指法'&&proc(c,rng,ctrl)&&rng()<.25)e.bind=2
- if(i&&c.venom45&&rng()<(c.venomChance46??.3))stack(c,e,'poison',rng,v,n)
- if(i&&(c.ignite43||c.fireRune&&rng()<.3))stack(c,e,'fire',rng,v,n)
+ const plus=bonus72(c)
+ if(ailment72(rng,plus,i&&c.venom45?(c.venomChance46??.3):0,(c.gear?.mods?.dotChance47||0)/100,first?rates?.dart/100:0))stack(c,e,'poison',rng,v,i&&c.venom45?n:1)
+ if(ailment72(rng,plus,sig.shock/100))addVolt44(e,now)
+ if(i&&ailment72(rng,plus,c.ignite43?1:c.fireRune?.3:0,sig.burn/100))stack(c,e,'fire',rng,v,n)
  const bonus=(c.control46||0)+(c.chess46?.2:0)+(c.signatures46?.[i]?.control||0)/100
  if(c.music43&&a.school==='琴法'||c.dazeRune&&rng()<Math.min(.95,c.dazeRune/100+bonus)||
     c.sword43&&(a.school==='劍法'||i&&c.skill37)&&rng()<Math.min(.95,.25+bonus)||
     (type==='失神'||a.kind===8&&el==='空間')&&proc(c,rng,bonus))daze44(e,c.long43?4:voidTurns44(c.physique))
  if(c.age43)e.age=3
  if(first){
-  if(rates?.dart&&rng()*100<rates.dart)stack(c,e,'poison',rng,v)
-  if(rates?.cutDot&&rng()*100<rates.cutDot)stack(c,e,'bleed',rng,v)
+  if(ailment72(rng,plus,rates?.cutDot/100))stack(c,e,'bleed',rng,v)
   if(rates?.expose&&rng()*100<rates.expose)e.weak=Math.max(e.weak||0,2)
   const turns=i===233||i===22?3:a.kind===2||i===6||i===14?2:0
-  if(turns&&proc(c,rng))e.weak=Math.max(e.weak||0,turns)
+  if(turns)e.weak=Math.max(e.weak||0,turns)
  }
 }
 const petHeal=(u,v)=>Math.round(v+u.heal*u.scale)
@@ -197,7 +199,7 @@ export function petAct(p,u,enemies,rng,mitigate,party=[p],now=0){
   clampHeal(x,flat?Math.round(d):petHeal(u,d),false,null)
   ;(event.heals50??=[]).push({i:party.indexOf(x),amount:x.hp-before})
  }
- cast29({id,l,foes:live,p,party:party.filter(x=>x.hp),now,rng,
+ cast29({statusBonus:bonus72(p.build),id,l,foes:live,p,party:party.filter(x=>x.hp),now,rng,
   hit:(x,d)=>{if(!x.hp)return 0;const before=x.hp;hit(x,Math.round(d*(1+(u.growth29||0))),true);return before-x.hp},
   max:x=>x.build.maxHP,heal,carp,petBuff50:(k,v,end)=>partyPets50(party,event,0,pet=>petBuff50(pet,k,v,end)),
   petGroup50:(n,flat=true)=>partyPets50(party,event,flat?n:x=>petHeal(u,x.max*n)),

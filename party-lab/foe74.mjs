@@ -20,7 +20,7 @@ function foeApply74(unit,title,name,base,now,rng,resist,immune,stats,drain){
  if(!key||immune)return
  const mind=stats?.mind||0
  const rate=Math.min(.95,stats?.status42??(.45+(stats?.kit31?.stats?.異常命中||0)/100+.1*Number(!!stats?.focus)+mind/(300+mind)*.35))
- if(rng()>=rate*(1-Math.max(0,resist||0)/100))return
+ if(key==='daze'&&rng()>=rate*(1-Math.max(0,resist||0)/100))return
  const s=unit.foe74??={}
  if(key==='volt'){addVolt44(s,now,/紫霄雷落|天鼓震魂/.test(name)?2:1);return}
  if(key==='daze'){if(!s.daze)drain?.();s.daze=3;return}

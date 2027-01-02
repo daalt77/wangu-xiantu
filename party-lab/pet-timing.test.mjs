@@ -42,8 +42,8 @@ test('pet numbers are smaller and fade faster than player attacks',()=>{
 test('third basic releases a skill immediately without extra reward',()=>{
  let r=step(null,'a',{action:'create',seq:1},0,true)
  for(const e of r.fight.enemies){e.hp=e.max=100000;e.basic=1}
- r=step(r,'a',{action:'sync',seq:2},3*petTempo21(3)[0])
- const hits=r.events.filter(e=>e.pet===3)
+ const hits=[] // The rolling log retains only 20 events including monster DoT ticks.
+ for(let turn=1;turn<=3;turn++){r.events=[];r=step(r,'a',{action:'sync',seq:turn+1},turn*petTempo21(3)[0]);hits.push(...r.events.filter(e=>e.pet===3))}
  assert.deepEqual(hits.map(e=>e.name),['普攻','普攻','普攻','紫電穿梭'])
  assert.equal(r.players[0].xp,0)
 })

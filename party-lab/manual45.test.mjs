@@ -133,7 +133,7 @@ test('雙人棋局第三次施招，王三秒與普通六秒，暫停後精確�
 })
 test('毒經保證層、毒爆倍率與五秒冷卻，不耗層數',()=>{
  const e=foe(),c={toxin46:true,gu45:true,extraCap:{poison:10},status42:0}
- cast(66,c,e,.6);assert.equal(e.dots.poison.values.length,2);assert.equal(e.dots.poison.cap,25)
+ cast(66,c,e,.6);assert.equal(e.dots.poison.values.length,3);assert.equal(e.dots.poison.cap,25)
  assert.equal(e.dots.bleed,undefined)
  const d=e.dots.poison;d.values=Array(25).fill(80)
  assert.equal(venomBurst46(e,d,0),6000);assert.equal(venomBurst46(e,d,4999),0)

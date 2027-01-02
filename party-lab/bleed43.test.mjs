@@ -25,7 +25,7 @@ test('燎原血契 rolls per foe, ticks four times, then expires on boss and gua
 })
 test('resist, stack refresh, linked 赤潮斬, 赤羽焚野 and shared room',()=>{
  const e=foe(4)
- cast(28,[e],.9);assert.equal(e.dots?.bleed,undefined)
+ const native=foe(4);cast(28,[native],.9);assert.equal(native.dots.bleed.values.length,1)
  // 赤潮斬 consumes up to three stacks and heals 2% max HP per stack.
  for(const linked of [false,true]){
   cast(28,[e]);cast(20,[e]);assert.equal(e.dots.bleed.left,4)
