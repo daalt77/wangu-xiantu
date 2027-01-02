@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.65</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.66</title><style>
 .pet93[data-poison69]::before,#live25 .pet26[data-poison69]::before{content:"毒"!important;position:absolute!important;top:0!important;left:0!important;background:#18351e!important;color:#cbff8b!important;border:1px solid #93d965;border-radius:50%;font:bold 12px/16px sans-serif!important;text-align:center;width:16px!important;height:16px!important;z-index:8;pointer-events:none}
 #live25 .pet26[data-poison69]{position:relative}
 
@@ -2796,13 +2796,14 @@ function eraseConfirmed(n){
 }
 
 // Keep this release identifier in sync with release.json when publishing.
-const gameRelease={build:205,version:'2.0.65',title:'雲端戰場'}
+const gameRelease={build:206,version:'2.0.66',title:'雲端戰場'}
 let latestRelease=null,checkingRelease=false,lastReleaseCheck=0
 function releaseNotes(){
  const next=latestRelease
  show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
+ '<h3>2.0.66 ・ 王戰平衡</h3><p>鍛骨起小關王與領地王直接傷害提高 10%，普攻減傷前另加 560 點，物防、悟性、基礎命中、破格與穿透提高 5%。王補齊六維，神識影響附毒與控制。領地王轉階後仍需蓄力三次。</p>'+
  '<h3>2.0.65 ・ 異常判定與護衛</h3><p>領地王四名護衛氣血提高 75%。角色、靈獸與敵人的中毒、燃燒、流血、感電招式命中即附加，明示機率及控制效果另計。功法、裝備同類附加機率與神識加成合計，最高 100%。</p>'+
  '<h3>2.0.64 ・ 領地王護衛與靈獸中毒</h3><p>各領地四名護衛氣血提高 20%，額外繼承王的物攻與魔攻 18%、物防與元素抗性 50%。靈獸被毒物咬中也可能中毒。深海吞噬按各角色目前靈力分別扣除。</p>'+
  '<h3>2.0.63 ・ 領地王攻速與氣血</h3><p>鍛骨起，領地王依種類、境界與領地進度決定普攻間隔。鍛骨領地王氣血調整至約 200 萬。</p>'+
@@ -7955,21 +7956,21 @@ function bossAim51(slot,m={}){
  const lord=slot===6
  const pts=(lord?3+(m.gear?.find(g=>g.slot==='ring')?.aim||0):1)+Math.max(0,(m.level51||1)-1)*(lord?.007:.005)+dexAim52(m.dex)*100+(m.agi||0)*.015
  const extra79=lord&&m.rank77>=2?(m.rank77<=3?10:m.rank77<=6?15:5):0
- return (Math.min(lord?16:10,pts)+extra79)/100
+ return (Math.min(lord?16:10,pts*(m.bossScale73||1))+extra79)/100
 }
-function bossPierce62(slot,name,magic,physical,existing=0){
+function bossPierce62(slot,name,magic,physical,existing=0,scale=1){
  // Only bypass positive physical protection on this hit. Preserve existing late lord penetration.
  if(!slot||magic)return existing
  const skill=!!name&&name!=='普攻'
  const extra=slot===6?(skill?7:3):(skill?4:2)
- return existing+Math.min(extra,Math.max(0,(physical||0)-existing))
+ return existing+Math.min(extra*scale,Math.max(0,(physical||0)-existing))
 }
 function bossBreak51(slot,m={}){
  if(!slot)return dexBreak52(m.dex)
  const lord=slot===6
  const force=Math.max(0,(m.str||0)+(m.int||0)-200)*.008
  const armor=(m.def||0)*.00015+(m.allRes47||0)*.025
- return Math.min(lord?23:14,(lord?5+(m.gear?.find(g=>g.slot==='ring')?.guardBreak||0):2)+Math.max(0,(m.level51||1)-1)*(lord?.008:.007)+dexBreak52(m.dex)+force+armor)
+ return Math.min(lord?23:14,(m.bossScale73||1)*((lord?5+(m.gear?.find(g=>g.slot==='ring')?.guardBreak||0):2)+Math.max(0,(m.level51||1)-1)*(lord?.008:.007)+dexBreak52(m.dex)+force+armor))
 }
 function guardCheck37(g,magic,bonus,forced,dodge,rng,slot=0,m){
  if(forced&&!g.disabled)return '格擋'
@@ -8042,7 +8043,7 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  }
  const book54=b?.book54??(!k&&a.pass74?manual54(0,a.pass74):0)
  const bonus54=book54?chiefBook54(book54,name,j===3?h:team[j].hp,j===3?hpMax():team[j].max,b,id):1
- const power=Math.round((1+.05*charged44((j===3?clock89:team[j])?.foe74||{},clock89.ms))*raw*bonus54*(b?boost128(b,j,name)*lord77(b.r,pair109()).atk*basic79(b.r,rite?"普攻":name,pair109()):1)*(a.rage29>clock89.ms?1.1:1))
+ const power=basicBonus206(tier(data.zone),k?0:battle===2?6:a.pass74||0,id,name)+Math.round((1+.05*charged44((j===3?clock89:team[j])?.foe74||{},clock89.ms))*raw*bonus54*(b?boost128(b,j,name)*lord77(b.r,pair109()).atk*basic79(b.r,rite?"普攻":name,pair109()):1)*(a.rage29>clock89.ms?1.1:1))
  let target=j===3?$('self93'):j===0?$('peer93'):$('front').querySelector('[data-unit="'+j+'"]')
  if(!target)target=$('self93')
  if(name)hits108.push(j)
@@ -8052,6 +8053,7 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  const blindMiss42=j!==3&&miss44(a,clock89.ms)>0&&R()<miss44(a,clock89.ms)
  const slot51=k?0:battle===2?6:a.pass74||0
  const monster51=defenseTarget44(k)
+ if(b&&k===0)b.mind=monster51.mind
  const evade51=v=>slot51?Math.max(0,v-bossAim51(slot51,monster51)):foeEvade44(v,monster51)
  const dodge44=j===3?(clock89.s73?.dodge?.08:0)+(a.miss73?a.missPct73:0)+Math.max(0,dodgeChance(false,bossAim51(slot51,monster51))-(clock89.foe74?.daze?.2:0)):0
  let firstRoll44
@@ -8072,12 +8074,12 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  }
  const stance47=bookKind(i)===4?25:i===29?35:i===21&&j===3?40:i===5?70:(i===4||i===13)?25:0
  const timing47=(guardSign==='減半'?50:0)+stance47
- let d=evade?0:Math.round(power*(wave&&(j===1||j===2)?.75:1)*(1-resist47(timing47+100*value29(team[j],"armor")+(j!==3&&team[j]?.pet===23?30:0)+((j===1||j===2)?.5*(spellHits188.has(name)?resPlayer47(spellElement47(name)):reduction188(false)):0),0,bossPierce62(slot51,name,spellHits188.has(name),.5*reduction188(false)+(team[j]?.pet===23?30:0),monster51?.pen47))/100))
+ let d=evade?0:Math.round(power*(wave&&(j===1||j===2)?.75:1)*(1-resist47(timing47+100*value29(team[j],"armor")+(j!==3&&team[j]?.pet===23?30:0)+((j===1||j===2)?.5*(spellHits188.has(name)?resPlayer47(spellElement47(name)):reduction188(false)):0),0,bossPierce62(slot51,name,spellHits188.has(name),.5*reduction188(false)+(team[j]?.pet===23?30:0),monster51?.pen47,monster51?.bossScale73))/100))
  if(j===3||j===0){
  const x=j===3?clock89:team[0]
  const raw47=j===3?(spellHits188.has(name)?resPlayer47(spellElement47(name)):reduction188(false)):100*(1-defenseFactor188(j,name,1))
  const bonus47=j===3?(clock89.s73?.earthGuard&&!spellHits188.has(name)?8:0)+(path44(id49()).dr||0)+boost31('減傷')+(echoTimers.s31?.guard?10:0):0
- if(!evade)d=resisted47(power,raw47+timing47+bonus47+100*value29(x,'armor'),j===3?id49():-1,h,hpMax(),clock89.thunderEnd44>clock89.ms,monster51?.rank77!=null?pierce77(monster51,name,spellHits188.has(name),raw47+timing47+bonus47+100*value29(x,'armor')):bossPierce62(slot51,name,spellHits188.has(name),raw47,monster51?.pen47))
+ if(!evade)d=resisted47(power,raw47+timing47+bonus47+100*value29(x,'armor'),j===3?id49():-1,h,hpMax(),clock89.thunderEnd44>clock89.ms,monster51?.rank77!=null?pierce77(monster51,name,spellHits188.has(name),raw47+timing47+bonus47+100*value29(x,'armor')):bossPierce62(slot51,name,spellHits188.has(name),raw47,monster51?.pen47,monster51?.bossScale73))
  if(guardSign==='格擋')d=guardedDamage42(d)
  if(d&&value29(x,'reflect'))strike(k,Math.round(d*.15),'白骨反震')
  if(j===3&&d>=h&&value29(x,'rescue')&&!x.rescued29){d=Math.max(0,h-1);x.rescued29=true}
@@ -12793,6 +12795,12 @@ function monster44(zone,realm,slot,special,k,count,name){
   stats.dodge=stats.agi/1000
   for(const key in stats.res47)stats.res47[key]=Math.min(75,stats.res47[key]*1.05)
  }
+ stats.mind=chief?4*r+quality*2:0
+ if(chief&&!special&&slot>=1&&slot<=6&&r>=2){
+  stats.bossScale73=1.05
+  stats.def*=stats.bossScale73
+  stats.int*=stats.bossScale73
+ }
  return stats
 }
 function enemyBasic59(power,realm,name){
@@ -12800,7 +12808,7 @@ function enemyBasic59(power,realm,name){
 }
 function foePower44(d,m,magic){
  // Map scaling already includes level and class. Apply specialization and the intrinsic lord multiplier once.
- return m?Math.round(d*(magic?m.int:m.str)/m.base):d
+ return m?Math.round(d*(magic?m.int:m.str)/m.base*(m.bossScale73?1.10:1)):d
 }
 function foeEvade44(dodge,m){return opposed52(dodge,dexAim52(m?.dex),1)}
 function foePierce44(physical,base,typed,body){
@@ -14221,7 +14229,7 @@ function race77(name){
  if(/猿|熊|犀|牛/.test(name))return '力'
  return '人'
 }
-const traits77={甲:'獲得最大氣血10%護盾一次',龍:'屬性招式傷害提高20%',毒:'中毒上限增加1層',羽:'迴避增加10個百分點',靈:'異常命中增加15個百分點',迅:'攻速提高15%',力:'物理穿透增加10個百分點',人:'蓄力需求減少1次，最低1次'}
+const traits77={甲:'獲得最大氣血10%護盾一次',龍:'屬性招式傷害提高20%',毒:'中毒上限增加1層',羽:'迴避增加10個百分點',靈:'異常命中增加15個百分點',迅:'攻速提高15%',力:'物理穿透增加10個百分點',人:'練皮、健體蓄力減少1次，鍛骨起固定3次'}
 function lordInterval67(b){
  const rank=b.t??b.r??2
  if(rank<2)return (b.id===10?1550:2250)/2/1.1025/1.10/1.05
@@ -14235,8 +14243,13 @@ function speed77(b){
  return b.active77==='迅'?1.15:1
 }
 function charge77(b){
+ if((b.t??b.r)>=2)return 3
  const need=b.phase&&(b.id===10||(b.t??b.r)<4)?2:3
  return Math.max(1,need-Number(b.active77==='人'))
+}
+// One combat unit is ten displayed points. Apply once before target defenses.
+function basicBonus206(rank,slot,id,name){
+ return rank>=2&&slot>=1&&slot<=6&&id===-1&&(!name||name==='普攻')?56:0
 }
 function basic79(rank,name,paired=false){
  if(name&&name!=='普攻')return 1
@@ -14264,7 +14277,9 @@ function stats77(m,b){
 function pierce77(m,name,magic,resistance){
  const cfg=lord77(m.rank77,false,m.gear)
  const extra=magic?cfg.magic:(name&&name!=='普攻'?cfg.skill:cfg.basic)+(m.active77==='力'?10:0)
- return Math.min(Math.max(0,resistance||0),75,((m.pen47||0)+extra)*1.05)
+ // Keep the weapon contribution independent of the realm adjustment.
+ const weapon=m.gear?.find(g=>g.slot==='weapon')?.pierce||0
+ return Math.min(Math.max(0,resistance||0),75,(((m.pen47||0)+extra-weapon)*(m.bossScale73||1)+weapon)*1.05)
 }
 function needLord128(b){return charge77(b)}
 function interval128(b){return (en[0]?.slow73?1/(1-(en[0].slowPct73||.15)):1)* (en[0]?.slow188>clock89.ms?1/.7:1)*lordInterval67(b)/speed77(b)/(1+b.rush*.08+(b.id===10&&b.phase?.25:0)+(b.phase===2?.2:0))}
@@ -14423,7 +14438,7 @@ function share128(b,j,d){
 function castEffect128(b,id,power){
  const a=en[0],now=clock89.ms
  function bane(key,duration){
-  if(value29(clock89,'immune')||clock89.clean29>now||live188('pure')||b.protect>now||!['毒','火','血'].includes(key)&&(R()>=(b.active77==='靈'?.60:.45)||R()*100<(boost31('異抗')+mod('status57'))))return false
+  if(value29(clock89,'immune')||clock89.clean29>now||live188('pure')||b.protect>now||!['毒','火','血'].includes(key)&&(R()>=Math.min(.95,(b.active77==='靈'?.60:.45)+bonus72(b))||R()*100<(boost31('異抗')+mod('status57'))))return false
   if(["毒","火","血"].includes(key))(b.starts59??={})[key]=now
   b.bad[key]=now+duration*(id49()===33&&['緩','封'].includes(key)?.5:1)
   return true
@@ -15908,7 +15923,7 @@ function elementSpirit(e){
 function elementBone(e){return data.body.some(x=>forms[x]?.[2]===e)?.15*pD(32):0}
 function abilityPage(){
  const num=x=>+x.toFixed(2),pct=x=>num(x)+'%',add=x=>'+'+pct(x)
- const pair=([a,b])=>'<div class="aPair"><span>'+a+'</span><b>'+b+'</b></div>'
+ const pair=([a,b])=>'<div class="aPair"><span>'+a+'</span><b>'+(typeof b==='number'?num(b):b)+'</b></div>'
  const grid=rows=>'<div class="aGrid">'+rows.map(pair).join('')+'</div>'
  const head=name=>'<h3>'+name+'</h3>',note=text=>'<p>'+text+'</p>'
  const k=en[t]?.v?t:en.findIndex(a=>a.v),base=base122(0,46,0)
@@ -15939,7 +15954,7 @@ function abilityPage(){
  head('元素抗性・上限 75%')+grid(atlasElements.map(el=>[el+'抗性',pct(resPlayer47(el))]))+head('毒素')+grid([['毒素抗性',pct(Math.min(75,mod('toxinRes47')))],['毒抗消減',pct(mod('toxinCut47'))],['毒素基礎',mod('toxinFlat47')],['裝備中毒增傷',mod('dotAmp47')+'%'],['命中施毒',Math.min(100,mod('dotChance47'))+'%'],['中毒秒數',mod('dotLife47')?4:3]])+head('直擊吸血')+grid([['裝備吸血',pct(mod('leech47'))],['每秒回復上限',pct(id49()===38?8:id49()===43?10:12)]])+note('每次吸血最多儲存氣血上限 10%，每秒回復 2%，可疊加，滿血清空。持續傷害無法吸血。')+head('八系增傷')+'<div class="aGrid">'+Object.keys(colors).map(element).join('')+'</div>'+
  note('點選屬性查看來源。僅試算各系專屬倍率，通用和條件增傷另計。')+
  head('攻擊與暴擊')+grid([['普攻間隔',(2.07/speed84()).toFixed(2)+' 秒'],['普攻暴擊率',pct(actualCrit(0))],['暴擊倍率',pct(critMultiplier(0)*100)],['招式威力下限',pct(stability188()*100)],['物攻加值',points10(Math.round(stat('力量')*1.6)+swiftAttack188(0))],['悟性術法加值',pct(Math.max(0,stat('靈力'))/5)],['單體附傷',points10(mod('hunt'))],['範圍附傷',points10(mod('cleave'))],['武器攻擊',points10(gear188(0))],['通用透甲',pct(Math.min(100,mod('pierce')))],['物理穿透',pct(mod('physPen'))],['元素穿透',pct(mod('magicPen'))],['普攻增傷',add(mod('basic79'))],['招式增傷',add(mod('art79'))],['震嶽・格擋反擊',add(mod('staffCounter73'))],['元素增傷',add(gear188(3)*2)],['全傷裝備',add(gear188(5)+gear188(6))],['首領增傷',add(mod('boss79'))],['高血增傷',add(mod('opening79'))],['半血增傷',add(mod('finish'))],['虛弱增傷',add(mod('weak79'))],['異常機率',pct(chance188()*100)]])+
- (k<0?'':head('對戰試算・'+plain73(en[k].n))+grid([['力量 STR',defenseTarget44(k).str],['智力 INT',defenseTarget44(k).int],['物防 DEF',defenseTarget44(k).def],['物抗基礎',pct(resist47(defenseTarget44(k).def/20))],['有效毒抗',pct(effectivePoison47(defenseTarget44(k),en[k].poisonLoss47,mod('toxinCut47')))],...atlasElements.map(el=>[el+'抗性',pct(resist47(defenseTarget44(k).res47?.[el],el==='木'?en[k].woodLoss47||0:0))]),['身法 AGI',defenseTarget44(k).agi],['靈巧 DEX',defenseTarget44(k).dex],['普攻傷害',preview(false)],['暴擊傷害',preview(true)],['敵方迴避',pct(100*evade44(en[k],defenseTarget44(k).dodge))],['實際命中',pct(100*aim44(hitRate188(),en[k],defenseTarget44(k).dodge))],['敵方格擋',pct(enemy)],['破擋後',pct(guardAfterBreak(enemy,cut))],['敵方額外命中',pct(100*aim52)],['敵方破擋',pct(cut52)],['我方有效迴避',pct(100*dodgeChance(false,aim52))],['我方直擊格擋',pct(block188(false,cut52))]])+note('依目前狀態試算單次普攻，未扣敵方減傷，不含追擊。')+(moves.length?head('出戰招式・單擊傷害')+moves.map(moveRow).join('')+note('以目前目標試算非暴擊單段範圍，未扣減傷，不含持續傷害與後續連擊。'):''))+
+ (k<0?'':head('對戰試算・'+plain73(en[k].n))+grid([['力量 STR',defenseTarget44(k).str],['身法 AGI',defenseTarget44(k).agi],['防禦 VIT',defenseTarget44(k).def],['悟性 INT',defenseTarget44(k).int],['靈巧 DEX',defenseTarget44(k).dex],['神識 LUK',defenseTarget44(k).mind],['物抗基礎',pct(resist47(defenseTarget44(k).def/20))],['有效毒抗',pct(effectivePoison47(defenseTarget44(k),en[k].poisonLoss47,mod('toxinCut47')))],...atlasElements.map(el=>[el+'抗性',pct(resist47(defenseTarget44(k).res47?.[el],el==='木'?en[k].woodLoss47||0:0))]),['普攻傷害',preview(false)],['暴擊傷害',preview(true)],['敵方迴避',pct(100*evade44(en[k],defenseTarget44(k).dodge))],['實際命中',pct(100*aim44(hitRate188(),en[k],defenseTarget44(k).dodge))],['敵方格擋',pct(enemy)],['破擋後',pct(guardAfterBreak(enemy,cut))],['敵方額外命中',pct(100*aim52)],['敵方破擋',pct(cut52)],['我方有效迴避',pct(100*dodgeChance(false,aim52))],['我方直擊格擋',pct(block188(false,cut52))]])+note('依目前狀態試算單次普攻，未扣敵方減傷，不含追擊。')+(moves.length?head('出戰招式・單擊傷害')+moves.map(moveRow).join('')+note('以目前目標試算非暴擊單段範圍，未扣減傷，不含持續傷害與後續連擊。'):''))+
  head('破擋')+grid([['常駐破擋',pct(cut)],['靈巧破擋',pct(dexBreak52(stat('悟性')))],['常駐上限','50%'],['武器',pct(mod('weaponBreak'))],['指環',pct(mod('ringBreak'))],['破軍',pct(mod('break57'))],['功法',pct(breakFromBooks())],['上蒼之手',pD(2)?'20%':'未啟用']])+
  moves.filter(breakSkill).map(i=>pair([plain73(skills[i][0])+'・本招破擋',add(breakSkill(i))])).join('')+
  note('命中基準 100%，每 10 靈巧增加 0.5 點命中、0.6 點破擋。雙方先扣除額外命中與破擋，再套用迴避和格擋上限。實際命中最高 100%。上蒼之手觸發時可無視一次格擋。')+

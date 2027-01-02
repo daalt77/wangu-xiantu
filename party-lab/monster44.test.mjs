@@ -8,7 +8,7 @@ import {tick44} from './dot44.mjs'
 test('六維依境界和位置生成，物防八抗獨立，命中不突破零迴避',()=>{
  for(let z=1;z<=112;z++)for(const slot of [0,3,6])for(let i=0;i<6;i++){
   const m=monster44(z,8,slot,false,i,6,'狼')
-  for(const k of ['str','int','def','allRes47','agi','dex'])assert.ok(Number.isFinite(m[k])&&m[k]>=0)
+  for(const k of ['str','int','def','allRes47','agi','dex','mind'])assert.ok(Number.isFinite(m[k])&&m[k]>=0)
   assert.equal(m.agi/1000,m.dodge)
   assert.equal(foeEvade44(0,m),0)
   assert.ok(foeEvade44(.5,m)<.5)
@@ -44,7 +44,7 @@ test('天外行藏錄與御靈增傷觸發條件',()=>{
 })
 test('領地王合道六維，護衛額外繼承攻擊與雙抗',()=>{
  const m=monster44(93,8,6,false,0,5,'王')
- assert.deepEqual([m.str,m.int,m.def,m.allRes47,m.agi,m.dex],[306,321,467,35,60,80].map(v=>v*1.05))
+ assert.deepEqual([m.str,m.int,m.def,m.allRes47,m.agi,m.dex],[306,321,467,35,60,80].map((v,i)=>v*1.05*([1,2].includes(i)?1.05:1)))
  const g=monster44(93,8,6,false,1,5,'護衛')
  assert.deepEqual([g.str,g.int,g.def,g.allRes47,g.agi,g.dex],[116+Math.round(.18*m.str),116+Math.round(.18*m.int),160+m.def/2,16+m.allRes47/2,20,32])
  assert.equal(g.res47.火,24+m.res47.火/2)
