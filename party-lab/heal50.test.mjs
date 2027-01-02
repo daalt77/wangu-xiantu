@@ -65,7 +65,7 @@ for(const stage of [0,1,2])test('雙人靈獸 '+stage,()=>{
 })
 for(const stage of [0,1,2])test('單人靈獸 '+stage,()=>{
  const team=[{hp:0},{hp:100,max:1000,pet:2,stage29:stage},{hp:990,max:1000,pet:23}]
- const c={team,en:[{v:100}],clock89:{ms:100},h:100,hpMax:()=>1000,heal46:()=>{},petHeal57:n=>n,offline45:true,echo86:false,healPop50:()=>{},$:()=>{},titles29:{2:['春泉','靈泉甘霖','長生雨露']},report:[],combat31:()=>{},R:Math.random}
+ const c={plus72:()=>0,team,en:[{v:100}],clock89:{ms:100},h:100,hpMax:()=>1000,heal46:()=>{},petHeal57:n=>n,offline45:true,echo86:false,healPop50:()=>{},$:()=>{},titles29:{2:['春泉','靈泉甘霖','長生雨露']},report:[],combat31:()=>{},R:Math.random}
  vm.runInNewContext(html.slice(html.indexOf('function cast29(c){'),html.indexOf('function cast29(c){')+html.split('function cast29(c){')[1].indexOf('\n}')+21)+'\n'+html.slice(html.indexOf('function healDeer50('),html.indexOf('function petSlots('))+'\ncastLocal29(team[1],[0]);tickDeer50()',c)
  assert.equal(team[1].hp,[100,220,245][stage]);assert.equal(team[2].hp,stage?1000:990)
 })

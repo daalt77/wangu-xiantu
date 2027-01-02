@@ -1,3 +1,4 @@
+import {ailment72,bonus72} from './ailment72.mjs'
 import {foeKind74,foeApply74} from './foe74.mjs'
 import {lordInterval67,rite65,basic79,shield79,lord77,race77,speed77,charge77} from './lord77.mjs'
 import {add44,cap44,value44,schedulePoison47,pulsePoison47} from './dot44.mjs'
@@ -7,7 +8,7 @@ import {bossPierce62,bossAim51,bossBreak51,spellHits188} from './rules37.mjs'
 import {weakHit44} from './path44.mjs'
 const weak44=["火","水","雷","火","劍","雷","劍","水","劍","土","水","土","雷","木","空間","風","風","劍","風","水","火","風","土","風","火","雷","木","水","風","水","火","木","火","木","土","木","土","木","水","木","木","風","劍","風","木","土","風","空間","雷","木","土","雷","雷","水","土","雷","水","木","雷","木","土","雷","雷","土","空間","水","木","空間","雷","空間","空間","劍","火","空間","空間","劍","劍","雷","劍","木","空間","火","風","空間","火","木","火","風","火","風","火","空間","火","空間","土","火","劍","雷","劍","土","風","劍","水","土","劍","土","雷","水","劍","土","水","雷"]
 import {path44} from './path44.mjs'
-import {enemyBasic59,foePower44,drain44,break44,shred44} from './control44.mjs'
+import {charged44,enemyBasic59,foePower44,drain44,break44,shred44} from './control44.mjs'
 import {armor44,ward44} from './dot44.mjs'
 import {teamPeriod33} from './encounter.mjs'
 import {petBonus50,petAbsorb50} from './beast29.mjs'
@@ -41,12 +42,12 @@ function runeRole56(basic,low,yellow,mystic,earth){
 function runeGrade56(g){return 3+3*g}
 function bookHit56(b,id,target,now,base,rng,short=0){
  if(!b?.books55||id<0||id>=30||!(base>0))return
- const gu=b.books55.includes(82),venom=b.books55.some(x=>x===40||x===41)
+ const gu=b.books55.includes(82),venom=b.books55.filter(x=>x===40||x===41).length
  if(!gu&&!venom)return
  const state=(b.venom56??={})[target]??={values:[]}
  let n=0
  if(gu&&state.cast56!==b.cast56){state.cast56=b.cast56;n++}
- if(venom&&rng()<.30&&rng()<.45)n++
+ if(venom&&ailment72(rng,bonus72(b),.30*venom))n++
  if(!n)return
  const value=Math.round(value44('poison',base,0,false,0,0)*poison55(b)*(b.lord===false?1:b.zone48===101?.55:[88,90].includes(b.zone48)?.65:1))
  const prior59=state.values.length
@@ -220,13 +221,13 @@ function petHit64(r,e,{p,i,slot},d,name,all,rng,mitigate,id=-1){
    const inherited=(spellHits188.has(name)?c.res47?.[spellElement47(name)]:c.guard37?.physical)||0
    if(rng()>=Math.max(0,dodge-bossAim51(r.fight.slot,monster51))){
     landed56=true;const armor=100*petBonus50(p,'armor',now)
-    let loss=Math.round(d*(all?.75:1)*(1-Math.max(-100,Math.min(75,inherited*.5+armor+(p.id===23?30:0)+(owner.guarded46===true?25:owner.guarded46||0))-bossPierce62(r.fight.slot,name,spellHits188.has(name),inherited*.5+(p.id===23?30:0),monster51?.pen47))/100))
+    let loss=Math.round(d*(1+.05*charged44(p.foe74||{},now))*(all?.75:1)*(1-Math.max(-100,Math.min(75,inherited*.5+armor+(p.id===23?30:0)+(owner.guarded46===true?25:owner.guarded46||0))-bossPierce62(r.fight.slot,name,spellHits188.has(name),inherited*.5+(p.id===23?30:0),monster51?.pen47))/100))
     const block=Math.max(0,petBonus50(p,'block',now)-bossBreak51(r.fight.slot,monster51)/100)
     if(block&&rng()<block)loss=Math.round(loss/5)
     p.absorbed50=Math.min(loss,p.shield31||0)
     loss=Math.min(p.hp,shield79(petAbsorb50(p,shield79(loss,monster51?.rank77)),monster51?.rank77,true))
     p.hp-=loss
-    if(p.hp&&id<0&&foeKind74(e.title,name)==='poison')foeApply74(p,e.title,name,d,now,rng,(c.kit31?.stats?.異抗||0)+(c.gear?.mods?.status57||0),
+    if(p.hp&&id<0&&foeKind74(e.title,name)!=='daze')foeApply74(p,e.title,name,d,now,rng,(c.kit31?.stats?.異抗||0)+(c.gear?.mods?.status57||0),
      petBonus50(p,'immune',now)||owner.clean29>now||r.fight.boss?.protect>now,monster51)
     e.hp=Math.max(0,e.hp-Math.round(loss*petBonus50(p,'reflect',now)))
    }
@@ -295,7 +296,7 @@ function effect(r,id,power,rng){
  const bane=(key,ms,cap=1)=>{
    if(b.protect>now||r.players.some(p=>p.hp&&(p.buff29?.immune?.end>now||p.clean29>now)) )return
    const toxic=key==='poison'&&b.books55?.includes(82)
-   const miss=rng()>=(b.active77==='靈'?.60:.45)*(1-Math.max(0,...r.players.map(p=>(p.build.kit31?.stats.異抗||0)+(p.build.gear?.mods?.status57||0)))/100)
+   const miss=!['burn','cuts','poison'].includes(key)&&rng()>=(b.active77==='靈'?.60:.45)*(1-Math.max(0,...r.players.map(p=>(p.build.kit31?.stats.異抗||0)+(p.build.gear?.mods?.status57||0)))/100)
    if(miss)return
    if(toxic)cap+=5
    if(key==='poison'&&b.active77==='毒')cap++
