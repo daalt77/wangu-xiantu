@@ -10137,7 +10137,7 @@ function pool187(grade,fresh=false){
 }
 // One mutually exclusive draw per won encounter, in basis points.
 const skyPool33=[82,137,141,145,149,153,157,161]
-const rates33={normal:[300,30,0,0],elite:[500,100,5,0],elder:[1000,500,30,0],stage:[1500,1000,100,0],king:[1500,1200,200,0],lord:[4500,3500,1900,100]}
+const rates33={normal:[500,100,0,0],elite:[800,250,5,0],elder:[1400,800,30,0],stage:[2000,1400,100,0],king:[2000,1600,200,0],lord:[4500,3500,1900,100]}
 function manualGrade33(kind,r){
  let n=Math.floor(r*10000)
  return rates33[kind].findIndex(weight=>(n-=weight)<0)
@@ -19898,6 +19898,7 @@ body main header #atlas46{cursor:pointer;display:flex;align-items:center;justify
 body main header strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body main header #friends33,body main header #drops33{display:block;flex:none;width:auto;min-width:42px;position:static;padding:4px 6px;font-size:14px;color:#ffe4a2;background:#342821;border:1px solid #c39753;border-radius:8px}
 body #battleB #dropPanel33{position:absolute;right:6px;top:6px;z-index:190;pointer-events:auto;width:min(79%,310px);padding:10px;box-sizing:border-box;border:1px solid #ba9859;border-radius:12px;color:#fff0cf;background:#101622f5;box-shadow:0 5px 16px #0009;font-size:14px;line-height:1.5;text-align:left}
+body #battleB #dropPanel33 #dropRows33>button{display:block;position:static;width:100%;box-sizing:border-box;min-height:44px;padding:8px;margin:4px 0 8px;border:1px solid #dfbb76;border-radius:8px;background:#38271c;color:#fff1bf;-webkit-text-fill-color:currentColor;font-size:16px;font-weight:700;line-height:1.4;text-align:center;text-shadow:none}
 #dropRows33{max-height:30dvh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
 #dropRows33>div,#dropPanel33 .title33{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #ffffff24;padding:5px 0}
 #dropPanel33 b{color:#ffda84;white-space:nowrap}
