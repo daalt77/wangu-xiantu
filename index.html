@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.56</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.57</title><style>
 #foes.hasMiniD{position:relative}
 #foes.hasMiniD::before{content:"";position:absolute;inset:1% 16% 33.6%;background:var(--miniD) center bottom/contain no-repeat;pointer-events:none;z-index:1;filter:drop-shadow(0 4px 4px #080811cc) drop-shadow(0 0 6px #ffc46270);animation:miniBreathD 3.6s ease-in-out infinite;transform-origin:bottom center;transition:opacity .35s}
 #foes.hasMiniD.downMiniD::before{opacity:0}
@@ -1791,7 +1791,7 @@ const Party246=(()=>{
   if($('live25'))return
   loadingAdventure=true
   try{
-   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=restore58'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
+   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=197'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
    const info=await health.json()
    if(!health.ok||info.service!=='wangu-beta'||info.version!==25||info.adventure!==26)throw Error('server')
    if(uid!==who||atGate||rid)return
@@ -2793,13 +2793,14 @@ function eraseConfirmed(n){
 }
 
 // Keep this release identifier in sync with release.json when publishing.
-const gameRelease={build:196,version:'2.0.56',title:'雲端戰場'}
+const gameRelease={build:197,version:'2.0.57',title:'雲端戰場'}
 let latestRelease=null,checkingRelease=false,lastReleaseCheck=0
 function releaseNotes(){
  const next=latestRelease
  show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
+ '<h3>2.0.57 ・ 被動管理</h3><p>修煉頁整合體魄、天賦神通與功法被動。體魄及天賦神通不占圓滿傳承六格。換裝試算只列變動項目，包含對王增傷及器靈效果。鍛骨境起敵方普攻提高 10%，招式不變。</p>'+
  '<h3>2.0.56 ・ 萬火引爆</h3><p>萬火歸燼改為全體引爆。普攻回復最大靈力 8%，招式與靈獸治療依受療者上限成長。新增批次出售、蓄力條和格擋提示，調整一般怪及小關王強度。</p>'+
  '<h3>2.0.55 ・ 萬火歸燼</h3><p>七焰合擊，提升黃品與玄品功法掉率。改善裝備比較、掉落明細、上次過關結算與同行介面。靈獸進化提示只計專屬碎片。</p>'+
  '<h3>2.0.54 ・ 狻猊雷擊</h3><p>角色卡回正。神骨觸發時顯示招名，攻擊者身上出現雷光與實際傷害。</p>'+
@@ -10122,7 +10123,7 @@ function bookPanel(){
  return '<div class="daoHeading">道　府</div>'+studyBook(data.master,0)+'<div class="sideBooks">'+data.support.map((i,j)=>studyBook(i,j+1)).join('')+'</div>'
 }
 function studyTools(){
- return '<div class="ribbon">'+btn('更換功法','changeManual()')+btn('配置一般招式','loadout()')+'</div><div class="ribbon">'+btn('功法被動・'+activePassives71().length,'passiveMenu()')+btn('自動順序','sequenceMenu()')+'</div>'
+ return '<div class="ribbon">'+btn('更換功法','changeManual()')+btn('配置一般招式','loadout()')+'</div><div class="ribbon">'+btn('被動管理・'+passiveState61().total,'passiveMenu()')+btn('自動順序','sequenceMenu()')+'</div>'
 }
 function bookSlots(s){
  const arr=data.pendingMoves||data.moves
@@ -12175,7 +12176,7 @@ function manage30(){
  const chosen=inherited30(),max=capacity30(),equipped=activeVolumes45()
  const list=data.knownBooks.filter(i=>library[i]&&!equipped.includes(i)&&!chosen.includes(i)&&bookStage(i)>=6)
  const entry=(i,label,fn)=>btn('<b>'+library[i].name+'　'+label+'</b><br><small>'+passive2(i)+'</small>',fn,'gearline')
- show(btn('‹ 功法被動','passiveMenu()')+'<h2>圓滿傳承　'+chosen.length+' / '+max+'</h2><p>每升一境開放一格，大成開滿六格。僅傳承被動，免費更換。</p>'+
+ show(btn('‹ 被動管理','passiveMenu()')+'<h2>圓滿傳承　'+chosen.length+' / '+max+'</h2><p>每升一境開放一格，大成開滿六格。僅傳承被動，免費更換。</p>'+
  chosen.map(i=>entry(i,'卸下','setLegacy30('+i+')')).join('')+
  '<h3>可選功法</h3>'+(!max?'健體境開放第一格':list.map(i=>entry(i,chosen.length===max?'替換':'啟用','setLegacy30('+i+')')).join('')||'尚無其他圓滿功法')+
  '<details><summary>未圓滿</summary>'+data.knownBooks.filter(i=>library[i]&&!equipped.includes(i)&&bookStage(i)<6).map(i=>'<p>'+library[i].name+' ・ '+steps[bookStage(i)]+'</p>').join('')+'</details>')
@@ -12190,11 +12191,32 @@ function setLegacy30(i,replace){
  else return show('<h2>以'+library[i].name+'替換哪一項？</h2>'+ids.map(k=>btn(library[k].name,'setLegacy30('+i+','+k+')','gearline')).join('')+btn('取消','manage30()'))
  data.inherit30=ids;release57();save();Party246.refreshGear();manage30()
 }
+function passiveState61(){
+ const books=activePassives71(),body=active49(),gifts=validD(data).filter(id=>pD(id)>0)
+ return {books,body,gifts,total:books.length+Number(!!body)+gifts.length}
+}
+function passiveBody61(a){
+ const title='<h3>體魄被動 ・ '+Number(!!a)+'</h3>'
+ if(!a)return title+'<p>目前為凡體，選定體魄後生效。</p>'+btn('選擇基礎功法書','select49()','action')
+ const bonus=Math.round((boosts49[a.tier]-1)*100)
+ return title+'<div class="shape"><b>'+a.name+' ・ '+steps49[a.tier]+'</b><p>'+a.desc+'</p><small>全屬性 ＋'+bonus+'% ・ 隨體魄生效</small></div>'+
+ btn(a.tier<4?'體魄進化':'查看體魄','select49()','action')
+}
+function passiveGifts61(ids){
+ const rows=ids.map(id=>{
+  const level=levelsD[data.passiveD.indexOf(id)][rank()]
+  const [name,desc]=giftsD[id]
+  return '<div class="shape"><b>'+name+' ・ 第 '+level+' 重</b><p>'+desc+'</p><small>一重基值 ・ 目前效果 ×'+pD(id).toFixed(2)+'</small></div>'
+ }).join('')
+ const n=validD(data).length
+ const next=n===3?'已全部覺醒':levelsD[n][rank()]?'可覺醒下一項':['鍛骨','元嬰','洞虛'][n]+'境開放第 '+(n+1)+' 項'
+ return '<h3>天賦神通被動 ・ '+ids.length+' / 3</h3>'+rows+'<p>'+clans188[clan188()]+'神骨 ・ '+next+'</p>'+btn('管理天賦神通','chooseGift188()','action')
+}
 function passiveMenu(){
- const ids=activePassives71()
+ const {books:ids,body,gifts,total}=passiveState61()
  const rows=ids.map(i=>btn('<div class="band23"><b>'+library[i].name+'</b><span style="color:'+(data.master===i?'#ffda80':inherited30().includes(i)?'#dfa2ff':'#9acdff')+'">'+passiveStatus(i)+'・'+atlasGrades[grade2(i)]+'</span></div><small>'+passive2(i)+'</small>','passiveInfo('+i+')','row23')).join('')
  const caps=Object.entries(dots124).map(([key,[,,,name]],j)=>'<span style="color:'+['#abe798','#ff9b94','#ffbf72'][j]+'">'+name+' '+limit124(key)+' 層</span>').join('')
- show(detailStyle23()+'<div class="ink23"><h2>功法被動　'+ids.length+' / '+(3+capacity30())+'</h2>'+btn('管理圓滿傳承　'+inherited30().length+' / '+capacity30(),'manage30()','gold action')+(rows||'<p>暫無生效被動，入門後設為主修或輔修即可啟用。</p>')+
+ show(detailStyle23()+'<div class="ink23"><h2>被動管理 ・ '+total+'</h2><p>生效中的被動，不占招式欄。體魄按一套計算。</p>'+passiveBody61(body)+passiveGifts61(gifts)+'<h3>功法被動 ・ '+ids.length+' / '+(3+capacity30())+'</h3>'+btn('管理圓滿傳承　'+inherited30().length+' / '+capacity30(),'manage30()','gold action')+(rows||'<p>暫無生效的功法被動，入門後設為主修或輔修即可啟用。</p>')+
  '<b>每名敵人的疊層上限</b><div class="chips23">'+caps+'</div>'+btn('更換功法','changeManual()','action')+
  '<details><summary>傷害與持續時間</summary><p>中毒　每層每戰鬥秒造成（物攻基礎＋毒素基礎）30%，各自持續 3 秒（腐化延長至 4 秒）。穿盾，毒抗獨立，純陰可降低 20 點。</p><p>流血　基礎傷害 10%＋最大氣血 0.3%（王 0.08%，每回合比例合計至多 1.5%），4 回合。易傷增傷 20%，破甲增傷 25%。</p><p>燃燒　基礎傷害 25%，3 回合，滿層強火取代弱火。</p><p>一回合按目標的一次正常行動計算，追加攻擊與吟唱不另扣回合。戰鬥時間按 75% 推進。寒氣每層減速 5%，8 戰鬥秒內疊滿 5 層轉冰凍。同類一起刷新，同行取較高上限。燃燒、中毒、流血最多 15、30、20 層，純陰道體中毒最高40層。</p></details></div>')
 }
@@ -15698,7 +15720,7 @@ function chooseGift188(pick){
  Party246.urgent();panel(1,true);return chooseGift188()
  }
  const row=(id,l)=>'<b style="color:#f3d078">'+giftsD[id][0]+' ・ 第 '+l+' 重</b><br>'+giftsD[id][1]+'<br><small>效果倍率 ×'+(1+.05*(l-1)).toFixed(2)+'</small>'
- show('<h2>'+clans188[clan188()]+'・神骨</h2><p>'+titleD()+'</p>'+a.map((id,j)=>'<div class="box sheet">'+row(id,levelsD[j][r])+'</div>').join('')+(ready?'<h3>點選一項永久覺醒</h3>'+data.offersD.map(id=>btn(row(id,levelsD[n][r]),'chooseGift188('+id+')','gearline')).join(''):'')+'<p>列出一重基值。每重提高 5% 效果，觸發次數固定。附傷類提升傷害，純機率類提升機率。神通不占招式欄。</p><details><summary>查看本族六種神通</summary>'+giftsD.slice(clan188()*6,clan188()*6+6).map(([k,v])=>'<p><b>'+k+'</b> ・ '+v+'</p>').join('')+'</details>'+(data.archiveD!=null&&!n?'<p>舊版神通已封存，請重新選擇被動。</p>':''))
+ show(btn('‹ 被動管理','passiveMenu()')+'<h2>'+clans188[clan188()]+'・神骨</h2><p>'+titleD()+'</p>'+a.map((id,j)=>'<div class="box sheet">'+row(id,levelsD[j][r])+'</div>').join('')+(ready?'<h3>點選一項永久覺醒</h3>'+data.offersD.map(id=>btn(row(id,levelsD[n][r]),'chooseGift188('+id+')','gearline')).join(''):'')+'<p>列出一重基值。每重提高 5% 效果，觸發次數固定。附傷類提升傷害，純機率類提升機率。神通不占招式欄。</p><details><summary>查看本族六種神通</summary>'+giftsD.slice(clan188()*6,clan188()*6+6).map(([k,v])=>'<p><b>'+k+'</b> ・ '+v+'</p>').join('')+'</details>'+(data.archiveD!=null&&!n?'<p>舊版神通已封存，請重新選擇被動。</p>':''))
 }
 function stateD(){return buffs188().passiveD??={b:0,s:0,last:null}}
 function startD(i){
