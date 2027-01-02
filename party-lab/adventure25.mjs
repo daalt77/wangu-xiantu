@@ -3,8 +3,10 @@ import rites50 from './rites.mjs'
 import {divine44} from './divine44.mjs'
 import {defenses44,evade44} from './control44.mjs'
 import {css} from './online21.mjs?v=25'
-import {arts} from './hero.mjs?pets=1'
+import {arts} from './hero.mjs?restore=58'
 const layout=`
+body main #battleB #live25.play26 .hero21 article>.castGauge56{display:block!important;position:relative!important;flex:none!important;height:14px!important;width:100%!important;font:700 11px/14px system-ui!important;text-align:center;color:#fff6ca!important;text-shadow:0 1px 2px black,0 0 3px black;border-radius:6px;pointer-events:none;background:linear-gradient(90deg,#ab6717,#e7a12b var(--power56),#261d13 var(--power56))!important}
+
 #live25.play26{display:flex;flex-direction:column;gap:4px;min-height:0;background-size:cover!important;background-position:center!important}
 #live25.play26 h2{display:none}
 #live25.play26 .notify21{font-size:13px;margin:0;background:#101925dd;border-radius:7px;padding:3px}
@@ -442,6 +444,11 @@ function draw26(root,arena,v,api){
   update38(labels[1],'textContent','氣血 '+api.points10(p.hp)+'/'+api.points10(p.maxHP)+(p.shield?' 盾'+api.points10(p.shield):''))
   api.shieldBar50?.(labels[1],p.shield,p.maxHP,p.hp)
   update38(labels[2],'textContent','靈力 '+p.mp+'/'+p.maxMP)
+  let gauge=n.querySelector('.castGauge56')
+  if(!gauge){gauge=document.createElement('div');gauge.className='castGauge56';labels[3].after(gauge)}
+  const goal=p.goal56||3,charge=p.hp&&!p.basicOnlyG?Math.min(goal,p.swings||0):0
+  update38(gauge,'textContent',p.basicOnlyG?'僅普攻':'蓄力 '+charge+'/'+goal)
+  gauge.style.setProperty('--power56',100*charge/goal+'%')
   update38(labels[3],'textContent',stat?.label||'同行經驗 +'+(p.earned32||0))
   ;[100*p.hp/p.maxHP,100*p.mp/p.maxMP,stat?.pct||0].forEach((pct,j)=>labels[j+1].style.setProperty('--fill',pct+'%'))
   n.querySelectorAll('.pet26').forEach((pet,j)=>{
@@ -464,7 +471,7 @@ function draw26(root,arena,v,api){
   const p=v.party[e.actor],card=arena.children[2].children[order.indexOf(p)]
   if(v.fight.slot&&e.enemy===chief&&e.incoming&&e.name!=='功法中毒')
    api.bossCue50?.(dest(chief),e.name||rites50[e.rite]?.[0]||'普攻')
-  if(p&&card&&e.guard37)api.pulse37?.(card,dest(e.hits.at(-1)?.cell),true)
+  if(p&&card&&e.guard37)api.pulse37?.(card,dest(e.hits.at(-1)?.cell),true,e.zero56)
   if(p&&card&&(e.reply==='嘲諷'||e.pet===5&&e.name!=='普攻'))api.pulse37?.(card)
   const name=e.name||arts.get(e.id)?.name
   if(p&&card&&e.pet!=null&&name&&name!=='普攻')api.petLabel29?.(card.querySelectorAll('.pet26')[e.slot],name,p.pets[e.slot]?.stage29)
@@ -489,6 +496,7 @@ function draw26(root,arena,v,api){
    if(e.dot)api.fx(null,dest(hit.cell),null,view,hit.damage)
    else if(p&&card){
     const src=e.pet!=null?card.querySelectorAll('.pet26')[e.slot]||card:card
+    view.ignite57=!!hit.ignite57
     api.fx(src,dest(hit.cell),p,e.divine44||e.guard37?{...view,crit:hit.crit,shock37:hit.shock37}:view,hit.damage,name,targets,hit.spirit31)
    }
   }
@@ -503,7 +511,7 @@ function draw26(root,arena,v,api){
    const target=victim&&(hit.slot>=0?victim.querySelectorAll('.pet26')[hit.slot]:victim)
    if(target){
     if(hit.absorbed50)api.shieldHit50?.(target,hit.absorbed50)
-    api.fx(source,target,null,{...e,foeName51:v.fight.enemies.find(x=>x.cell===e.enemy)?.title},hit.damage)
+    api.fx(source,target,null,{...e,defense56:hit.defense56,foeName51:v.fight.enemies.find(x=>x.cell===e.enemy)?.title},hit.damage)
    }
   }
  },i*gap))

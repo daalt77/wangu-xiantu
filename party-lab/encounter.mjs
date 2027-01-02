@@ -86,8 +86,10 @@ export function encounter(zone,slot,rank,paired,pets,pass,size=6,special41=0){
       max=chief&&boss?hp47(zone,teamHealth37(paired,true)):Math.round(max*pressure)
     }
     if(chief&&slot&&!boss)max=stageHP50(max,slot,hp47(zone,1)*teamHealth37(paired,true))
+    const normal56=!slot&&!special41&&!elite,stage56=chief&&slot&&!boss&&r>=rank
+    if(normal56||stage56)max=Math.round(max*(normal56?1.10:1.12))
     const scale=boss||special41?(k?.54:.94):slot?(k?.62:1.08):.51*6/Math.max(5,size)
-    const force=(chief&&boss?lordScale44(r)[1]:1)*(chief?1:difficulty)*scale*(1+.27*d)*(elite?1.2:1)
+    const force=(chief&&boss?lordScale44(r)[1]:1)*(chief?1:difficulty)*scale*(1+.27*d)*(elite?1.2:1)*(normal56?1.05:stage56?1.06:1)
     const basic=2*Math.round((15+k*3+(boss?12+depth(zone,1)*1.5:0))*force)
     return {title,cell,max,hp:max,force,basic:teamAttack28(basic,paired,slot||special41)}
   })

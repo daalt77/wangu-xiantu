@@ -67,6 +67,10 @@ export function tick44(key,d,x){
  if(fire&&d.owners44)d.pureLoss44=Math.min(Math.round(piercing),Math.max(0,hp-normal+lost))
  return {damage:Math.min(hp,normal-lost+Math.round(piercing)),shield:shield-lost}
 }
+export function detonate57(d,state){
+ // Roll remaining fire into a single hit. Apply current resistance and barrier once.
+ return tick44('fire',{...d,values:d.values.map(n=>n*d.left*.5)},state)
+}
 export function context44(e,b,now,realm,king){
  const broken=shred44(e,b,now)
  return {poisonLoss47:(e.poisonLoss47||0)+(e.venomSkill73>now?10:0)+(e.venom73?e.venomPct73||10:0),max:e.max,hp:e.hp??e.v,shield:b?.shield??e.barrier??0,king,b,now,realm,broken,

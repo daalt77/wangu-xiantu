@@ -1,4 +1,5 @@
-import {wardSplit73,discount73,artTurn73,rules73,turns73,life73,hits73,damage73,hit73,finish73,scale73,pen73} from './skills73.mjs'
+import {detonate57,context44} from './dot44.mjs'
+import {self58,mana58,wardSplit73,discount73,artTurn73,rules73,turns73,life73,hits73,damage73,hit73,finish73,scale73,pen73} from './skills73.mjs'
 import {daze44} from './control44.mjs'
 import {dexBreak52,opposed52} from './rules37.mjs'
 import {leechHit47} from './elements47.mjs'
@@ -123,7 +124,7 @@ function targets(live,scope,rand) {
     }
   })
 }
-export const basicMana=c=>20+(c.spirit||0)
+export const basicMana=c=>mana58(c.maxMP,8)+(c.spirit??c.gear?.mods?.spirit??0)
 export function act(p,party,enemies,rand,mitigate){
   if(p.hp<=0||!enemies.some(e=>e.hp>0))return null
   const owner=p.build,a=select(p)
@@ -142,9 +143,15 @@ function cloudTurn73(id,st,p,c,party,enemies,event,rand,mitigate,paid,over){
  const mana=(n,x=p)=>x.mp=Math.max(0,Math.min(x.build.maxMP,x.mp+Math.round(n)))
  return artTurn73(id,st,{self:unit(p),team:party.flatMap(x=>[unit(x),...(x.pets||[]).map(u=>unit(u,true))]),foes:enemies,now:p.time29||0,mana,paid,
   def:c.guard37?.def||0,agi:c.agility||0,atk:c.attack+(c.gear?.attack||0),rand,
+  ignite57(e,d){
+   const state=mitigate?.dot44?.(e)??context44(e,null,p.time29||0,0,e.chief)
+   const {damage,shield}=detonate57(d,state)
+   e.barrier=shield;e.hp-=damage
+   if(damage)event.hits.push({cell:e.cell,damage,ignite57:true})
+  },
   hit(e,n){const damage=absorb(e,mitigate?mitigate(e,n,p,arts.get(id),event.hits):n);e.hp-=damage;event.hits.push({cell:e.cell,damage,extra73:true})},
   dot:(e,key,n,v)=>stack(c,e,key,rand,v,n,3,true),volt:e=>addVolt44(e,p.time29||0),daze:daze44,
-  restore:n=>mana(n,party.filter(x=>x.hp).sort((a,b)=>a.mp-b.mp)[0]),over,haste:()=>party.forEach(x=>x.wait=Math.max(0,(x.wait||0)-165)),bar:e=>e.barrier||0,drain:(e,n)=>{e.barrier=(e.barrier||0)-n;return n}})
+  restore:n=>{const x=party.filter(x=>x.hp).sort((a,b)=>a.mp-b.mp)[0]||p;mana(mana58(x.build.maxMP,n),x)},over,haste:()=>party.forEach(x=>x.wait=Math.max(0,(x.wait||0)-165)),bar:e=>e.barrier||0,drain:(e,n)=>{e.barrier=(e.barrier||0)-n;return n}})
 }
 function act40(p,party,enemies,rand,mitigate,a){
   const c=p.build,{id,kind}=a
@@ -186,12 +193,12 @@ function act40(p,party,enemies,rand,mitigate,a){
     p.pos++;p.swings=0;(p.cooldown73??={})[id]=3
     p.fast=rand()<Math.min(.95,(c.haste79||0)/100)||kind===14||id===23
   }else {for(const k in p.cooldown73)if(p.cooldown73[k]>0)p.cooldown73[k]--;p.swings+=st.charge?2:1;st.charge=false}
-  const spring=c.gear?.mods?.heal||0
+  const spring=c.gear?.mods?.heal||0,healRate58=(1+(c.gear?.mods?.healBonus58||0)/100)*(1+(kit?.stats.治療||0)/100)*(1+(card.heal||0)/100)
   let activeHeal=false
   const heal=(target,value)=>{
     if(target.hp>0){
      if(target===p)activeHeal=true
-     const value46=Math.round((value+spring)*(1+(kit?.stats.治療||0)/100)*(1+(card.heal||0)/100))
+     const value46=Math.round((value+spring)*healRate58)
      const before50=target.hp
      const excess=clampHeal(target,value46,c.spring46,null)
      ;(event.heals50??=[]).push({i:party.indexOf(target),amount:target.hp-before50})
@@ -206,7 +213,7 @@ function act40(p,party,enemies,rand,mitigate,a){
   if(id===129)p.guardTurns37=3
   if(id===265||id===254)p[id===265?'blockUntil37':'eyesUntil37']=(p.time29||0)+10000*(1+.05*((c.levels?.[id]||1)-1))
   if(id===8)p.aura=3
-  else if(id===3)style73.cure(Math.round((135+spring+(c.gear?.mods?.jadeHeal30||0))*(1+(kit?.stats.治療||0)/100)*(1+(card.heal||0)/100)*(c.spring46?1.3:1)))
+  else if(id===3)style73.cure(max=>Math.round((max*.20+spring+(c.gear?.mods?.jadeHeal30||0)+(c.gear?.mods?.jadeBonus58||0))*healRate58))
   else if(id===133)heal(p,c.maxHP*.30)
   else {
     // Mirror the independent area status roll in solo before direct damage.
@@ -289,12 +296,12 @@ function act40(p,party,enemies,rand,mitigate,a){
     }
     if(p.aura)p.aura--
   }
-  if(kind===5||id===15||id===60)p.mp=Math.min(c.maxMP,p.mp+(id===15?8:id===60?12:10))
+  if(kind===5&&id!==50||id===15||id===60)p.mp=Math.min(c.maxMP,p.mp+mana58(c.maxMP,5))
   if(id===26||kind===11||id===18)for(const ally of party)if(ally.hp>0)
-    heal(ally,id===26?(ally===p?90:40):65)
-  if(id===26||kind===11||id===18)partyPets50(party,event,Math.round(((id===26?40:65)+spring)*(1+(kit?.stats.治療||0)/100)*(1+(card.heal||0)/100)*(c.spring46?1.3:1)))
-  if(kind===10&&id!==133||id===19)heal(p,75)
-  if(id===10||id===12)heal(p,id===10?45:80)
+    heal(ally,ally.build.maxHP*.03)
+  if(id===26||kind===11||id===18)partyPets50(party,event,u=>Math.round((u.max*.03+spring)*healRate58*(c.spring46?1.3:1)))
+  if(kind===10&&id!==133||id===19)heal(p,self58(id,c.maxHP))
+  if(id===10||id===12)heal(p,self58(id,c.maxHP)+(id===10?c.gear?.mods?.linkHeal58||0:0))
   p.mp=Math.min(c.maxMP,p.mp+daoMana42(has42,id,school,low42))
   if(id===51)clampHeal(p,Math.round(c.maxHP*.05))
   if(sig.life)clampHeal(p,Math.round(c.maxHP*sig.life/100))

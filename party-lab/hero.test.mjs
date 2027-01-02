@@ -33,7 +33,7 @@ test('rows, columns, focus, triple attack and empty hand',()=>{
 test('resource lock, seal and fast cast',()=>{
  const low=cast(38,{},{mp:0})
  assert.equal(low.event.id,0)
- assert.equal(low.p.mp,20)
+ assert.equal(low.p.mp,Math.round(low.p.build.maxMP*.08))
  assert.equal(low.p.pos,0)
  assert.equal(cast(130,{},{hp:27}).event.id,0)
  assert.equal(cast(38,{},{sealed:true}).event.id,0)

@@ -7,8 +7,8 @@ for(const missing of [0,30,500])test('春雷生息 '+missing,()=>{
  const old=a.hp,start=b.hp
  const e=act(b,[a,b],[{cell:4,hp:100000}],()=>.3)
  assert.equal(e.id,12);const extra=Math.round(build.maxHP*.08);assert.equal(a.hp,old+extra)
- assert.deepEqual(e.heals50,[{i:1,amount:Math.min(missing,80)}])
- assert.equal(b.hp-start,Math.min(missing,80+extra))
+ assert.deepEqual(e.heals50,[{i:1,amount:Math.min(missing,Math.round(build.maxHP*.05))}])
+ assert.equal(b.hp-start,Math.min(missing,Math.round(build.maxHP*.05)+extra))
 })
 import fs from 'node:fs'
 import vm from 'node:vm'
@@ -16,10 +16,10 @@ const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8')
 const lines=html.split('\n')
 for(const d of [0,30,500])test('單人治療浮字 '+d,()=>{
  let label
- const c={points10:eval('('+lines.find(x=>x.startsWith('function points10('))+')'),h:13160-d,i:12,clock89:{over49:0},offline45:false,hpMax:()=>13160,awake46:()=>false,boost31:()=>0,mod:()=>0,hasP:()=>false,path44:()=>({}),id49:()=>0,$:()=>({offsetWidth:100,getBoundingClientRect:()=>({top:10,left:0,width:100,height:180})}),document:{createElement:()=>({style:{}}),body:{append:e=>label=e.textContent}},setTimeout:()=>{}}
+ const c={pass:0,self58:(i,max)=>max*.05,points10:eval('('+lines.find(x=>x.startsWith('function points10('))+')'),h:13160-d,i:12,clock89:{over49:0},offline45:false,hpMax:()=>13160,awake46:()=>false,boost31:()=>0,mod:()=>0,hasP:()=>false,path44:()=>({}),id49:()=>0,$:()=>({offsetWidth:100,getBoundingClientRect:()=>({top:10,left:0,width:100,height:180})}),document:{createElement:()=>({style:{}}),body:{append:e=>label=e.textContent}},setTimeout:()=>{}}
  vm.runInNewContext([html.slice(html.indexOf('function healPop50('),html.indexOf('function heal46(')),lines.find(x=>x.startsWith('const heal56=(n,self')),lines.find(x=>x.startsWith('if(i===12)h=Math.min'))].join('\n'),c)
- assert.equal(c.h,13160-d+Math.min(d,80))
- assert.equal(label,d?'✚ +'+(10*Math.min(d,80)):'✚ 已滿血')
+ assert.equal(c.h,13160-d+Math.min(d,658))
+ assert.equal(label,d?'✚ +'+(10*Math.min(d,658)):'✚ 已滿血')
 })
 import {step,view} from './room.mjs'
 import {startPets} from './battle-effects.mjs'
@@ -51,7 +51,7 @@ for(const stage of [0,1,2])test('雙人靈獸 '+stage,()=>{
  const [a,b]=r.players;a.pets[0].hp=0;b.pets[0].hp=999
  const u=b.pets[1];u.wait=1;u.charge=3
  send('a','sync',100)
- const gain=stage?Math.round((56+u.heal)*u.scale):0
+ const gain=stage?Math.round(120+u.heal*u.scale):0
  for(const uid of ['a','b']){
   const v=view(r,uid),e=v.events.find(x=>x.pet===2)
   assert.deepEqual(v.party.flatMap(p=>p.pets.map(u=>u.hp)),[0,100+gain,stage?1000:999,100+gain])
@@ -91,5 +91,5 @@ for(const id of [12,18,26])test('招式群療 '+id,()=>{
  const party=[0,1].map(()=>{const p={build:profile({...sample(0),moves:[id],unlocked:[id]})};reset(p);p.swings=3;p.pets=[{hp:10,max:500,slot:0,id:1},{hp:0,max:500,slot:1,id:2}];return p})
  const event=act(party[0],party,[{cell:4,hp:100000}],()=>.3)
  assert.equal(event.id,id)
- for(const p of party)assert.deepEqual(p.pets.map(x=>x.hp),[id===12?50:id===26?50:75,0])
+ for(const p of party)assert.deepEqual(p.pets.map(x=>x.hp),[id===12?50:25,0])
 })
