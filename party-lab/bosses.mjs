@@ -1,7 +1,7 @@
 import {add44,cap44,value44,schedulePoison47,pulsePoison47} from './dot44.mjs'
 import {pathFactor44} from './path44.mjs'
 import {spellElement47} from './elements47.mjs'
-import {bossAim51,bossBreak51,spellHits188} from './rules37.mjs'
+import {bossPierce62,bossAim51,bossBreak51,spellHits188} from './rules37.mjs'
 import {weakHit44} from './path44.mjs'
 const weak44=["火","水","雷","火","劍","雷","劍","水","劍","土","水","土","雷","木","空間","風","風","劍","風","水","火","風","土","風","火","雷","木","水","風","水","火","木","火","木","土","木","土","木","水","木","木","風","劍","風","木","土","風","空間","雷","木","土","雷","雷","水","土","雷","水","木","雷","木","土","雷","雷","土","空間","水","木","空間","雷","空間","空間","劍","火","空間","空間","劍","劍","雷","劍","木","空間","火","風","空間","火","木","火","風","火","風","火","空間","火","空間","土","火","劍","雷","劍","土","風","劍","水","土","劍","土","雷","水","劍","土","水","雷"]
 import {path44} from './path44.mjs'
@@ -241,7 +241,7 @@ function volley(r,name,raw,all,emit,id=-1,rng=()=>.5,mitigate){
    const inherited=(spellHits188.has(name)?c.res47?.[spellElement47(name)]:c.guard37?.physical)||0
    if(rng()>=Math.max(0,dodge-bossAim51(r.fight.slot,monster51))){
     landed56=true;const armor=100*petBonus50(p,'armor',now)
-    let loss=Math.round(d*(all?.75:1)*(1-Math.max(-100,Math.min(75,inherited*.5+armor+(p.id===23?30:0)+(owner.guarded46===true?25:owner.guarded46||0))-(monster51?.pen47||0))/100))
+    let loss=Math.round(d*(all?.75:1)*(1-Math.max(-100,Math.min(75,inherited*.5+armor+(p.id===23?30:0)+(owner.guarded46===true?25:owner.guarded46||0))-bossPierce62(r.fight.slot,name,spellHits188.has(name),inherited*.5+(p.id===23?30:0),monster51?.pen47))/100))
     const block=Math.max(0,petBonus50(p,'block',now)-bossBreak51(r.fight.slot,monster51)/100)
     if(block&&rng()<block)loss=Math.round(loss/5)
     p.absorbed50=Math.min(loss,p.shield31||0)

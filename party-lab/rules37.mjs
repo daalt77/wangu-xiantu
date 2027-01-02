@@ -65,6 +65,13 @@ function bossAim51(slot,m={}){
  const pts=(lord?3:1)+Math.max(0,(m.level51||1)-1)*(lord?.007:.005)+dexAim52(m.dex)*100+(m.agi||0)*.015
  return Math.min(lord?16:10,pts)/100
 }
+function bossPierce62(slot,name,magic,physical,existing=0){
+ // Only bypass positive physical protection on this hit. Preserve existing late lord penetration.
+ if(!slot||magic)return existing
+ const skill=!!name&&name!=='普攻'
+ const extra=slot===6?(skill?7:3):(skill?4:2)
+ return existing+Math.min(extra,Math.max(0,(physical||0)-existing))
+}
 function bossBreak51(slot,m={}){
  if(!slot)return dexBreak52(m.dex)
  const lord=slot===6
@@ -80,4 +87,4 @@ function guardCheck37(g,magic,bonus,forced,dodge,rng,slot=0,m){
 }
 function teamPower37(raw,paired,boss){return paired?Math.round(raw*(boss?1.05:1.26)):raw}
 function teamHealth37(paired,boss){return paired?(boss?1.65:2.376):1}
-export {qi59,armor59,unload59,dexAim52,dexBreak52,opposed52,bossMove51,bossWeapon51,bossAim51,bossBreak51,guardedDamage42,foeDefense37,shock37,guardCheck37,spellHits188,guardRate37,counter37,teamPower37,teamHealth37}
+export {bossPierce62,qi59,armor59,unload59,dexAim52,dexBreak52,opposed52,bossMove51,bossWeapon51,bossAim51,bossBreak51,guardedDamage42,foeDefense37,shock37,guardCheck37,spellHits188,guardRate37,counter37,teamPower37,teamHealth37}

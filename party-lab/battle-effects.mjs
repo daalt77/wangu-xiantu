@@ -27,7 +27,7 @@ export function low46(p){
 }
 const mana=(p,v)=>{p.mp=Math.min(p.build.maxMP,p.mp+v)}
 const proc=(c,rng,bonus=0)=>rng()<Math.min(.95,bonus+(c.status42??(.45+(c.kit31?.stats.異常命中||0)/100+.1*Number(!!c.focus)+(c.mind||0)/(300+(c.mind||0))*.35)))
-import {armor59,unload59} from './rules37.mjs'
+import {bossPierce62,armor59,unload59} from './rules37.mjs'
 export function startPets(p){
  p.armor59={}
  const c=p.build,wis=42+(c.wisdom||0)
@@ -264,7 +264,7 @@ export function defend37(e,p,d,rng,emit,name='',mitigate,single=true){
  let incoming
  if(g){
   const pts=(p.windWard73>now&&spellElement47(name)==="風"?5:0)+(state73.earthGuard&&!magic?8:0)+(magic?p.build.res47?.[spellElement47(name)]||0:(g.physical||0)*(state73.defence?1.2:1))+(path44(p.build.physique).dr||0)+100*boost29(p,'armor')+(stats.減傷||0)+(p.spirit31?.guard?10:0)+(p.guarded46===true?25:p.guarded46||0)
-  incoming=resisted47(power,pts,p.build.physique,p.hp,p.build.maxHP,p.thunderEnd44>now,monster51?.pen47||0)
+  incoming=resisted47(power,pts,p.build.physique,p.hp,p.build.maxHP,p.thunderEnd44>now,bossPierce62(slot51,name,magic,g.physical,monster51?.pen47))
  }else incoming=protect29(e,p,Math.round(d*(1-(p.guarded46||0)/100)),rng,true)
  if(state73.reduceTurns){incoming=Math.round(incoming*(1-state73.reduce));state73.reduceTurns=0}
  const before=p.hp

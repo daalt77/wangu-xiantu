@@ -511,7 +511,8 @@ function draw26(root,arena,v,api){
    const target=victim&&(hit.slot>=0?victim.querySelectorAll('.pet26')[hit.slot]:victim)
    if(target){
     if(hit.absorbed50)api.shieldHit50?.(target,hit.absorbed50)
-    api.fx(source,target,null,{...e,defense56:hit.defense56,foeName51:v.fight.enemies.find(x=>x.cell===e.enemy)?.title},hit.damage)
+    const foe62=v.fight.enemies.find(x=>x.cell===e.enemy)
+    api.fx(source,target,null,{...e,defense56:hit.defense56,foe62,foeName51:foe62?.title},hit.damage)
    }
   }
  },i*gap))
