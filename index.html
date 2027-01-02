@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.55</title><style>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>萬古仙途・雲端戰場 2.0.56</title><style>
 #foes.hasMiniD{position:relative}
 #foes.hasMiniD::before{content:"";position:absolute;inset:1% 16% 33.6%;background:var(--miniD) center bottom/contain no-repeat;pointer-events:none;z-index:1;filter:drop-shadow(0 4px 4px #080811cc) drop-shadow(0 0 6px #ffc46270);animation:miniBreathD 3.6s ease-in-out infinite;transform-origin:bottom center;transition:opacity .35s}
 #foes.hasMiniD.downMiniD::before{opacity:0}
@@ -1624,7 +1624,7 @@ const Party246=(()=>{
    other40:Object.fromEntries(keys.map(k=>[k,Math.max(0,mod(k,true))])),guard37:projectedGuard37(),bleedStyle:style188(1),status43:{venom45:venom45(),fireRune:rune(9),dazeRune:rune(3),poisonGift:pD(9)*.25,fireGift:pD(14)*.30},rates42:Object.fromEntries([0,...b.skills.map(x=>x[0])].map(i=>[i,skillScope40(i,()=>({
     rune44:runeFactor44(i,false),finishRune44:rune(1)+(role45(1)?6:0),training44:trainingFactor44(i),attack44:Math.max(0,atk(i)),dart:Math.max(0,mod('dart184')),cutDot:Math.max(0,mod('cut184')),expose:Math.max(0,mod('break184')),linked9:i===9&&!!linked(i),hit:1,reserve44:Math.min(.08,Math.max(0,boost31("命中")/100)),cut:gearBreak52()+breakSkill(i),bypass:!!(i&&pD(2)),crit:Math.min(80,critRate(true)+bladeCrit(i)+mod(physicalAffix57(i)?'physCrit57':'eleCrit57')+(augment(i,3)?12:0)),mult:critMultiplier(i),status:.45+boost31('異常命中')/100+.10*pD(45)+stat('神識')/(300+stat('神識'))*.35
    }))])),unlocked:b.skills.map(x=>x[0]),bloodLevel:b.skills.find(x=>x[0]>=14&&x[0]<=21)?.[1]||1,
-   stages:Object.fromEntries(books.map(i=>[i,bookStage(i)])),mods:{...Object.fromEntries(keys.map(k=>[k,Math.max(0,mod(k))]).filter(([,v])=>v>0)),openPct57:10*(+hasP(0)+ +hasP(113))+5*style188(2)+(rank()>=4?5:0)}}
+   stages:Object.fromEntries(books.map(i=>[i,bookStage(i)])),mods:{...Object.fromEntries(keys.map(k=>[k,Math.max(0,mod(k))]).filter(([,v])=>v>0)),spirit:basicMana()-mana58(mpMax(),8),healBonus58:hasP(107)?10:0,jadeBonus58:bonus(3)+(hasP(123)?65:0),linkHeal58:linked(10)?30:0,openPct57:10*(+hasP(0)+ +hasP(113))+5*style188(2)+(rank()>=4?5:0)}}
  }
  let stop25,loadingAdventure=false
  async function apply25(v,delta){
@@ -1791,7 +1791,7 @@ const Party246=(()=>{
   if($('live25'))return
   loadingAdventure=true
   try{
-   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=defense56'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
+   const [client,health]=await Promise.all([import('./party-lab/adventure25.mjs?v=restore58'),fetch(server23+'/health',{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)})])
    const info=await health.json()
    if(!health.ok||info.service!=='wangu-beta'||info.version!==25||info.adventure!==26)throw Error('server')
    if(uid!==who||atGate||rid)return
@@ -2793,13 +2793,14 @@ function eraseConfirmed(n){
 }
 
 // Keep this release identifier in sync with release.json when publishing.
-const gameRelease={build:195,version:'2.0.55',title:'雲端戰場'}
+const gameRelease={build:196,version:'2.0.56',title:'雲端戰場'}
 let latestRelease=null,checkingRelease=false,lastReleaseCheck=0
 function releaseNotes(){
  const next=latestRelease
  show('<h2>仙途公告</h2><p>目前版本 v'+gameRelease.version+'・'+gameRelease.title+'</p>'+
  (next?'<div class="shape"><b>新版 v'+next.version+' 已推出</b><p>更新會結束本場戰鬥。已建立的角色會先存檔。</p>'+btn('儲存並重新載入','applyRelease()','gold action')+'</div>':'')+
  '<div id="releaseStatus" role="status"></div>'+btn('檢查更新','checkRelease(true)','action')+
+ '<h3>2.0.56 ・ 萬火引爆</h3><p>萬火歸燼改為全體引爆。普攻回復最大靈力 8%，招式與靈獸治療依受療者上限成長。新增批次出售、蓄力條和格擋提示，調整一般怪及小關王強度。</p>'+
  '<h3>2.0.55 ・ 萬火歸燼</h3><p>七焰合擊，提升黃品與玄品功法掉率。改善裝備比較、掉落明細、上次過關結算與同行介面。靈獸進化提示只計專屬碎片。</p>'+
  '<h3>2.0.54 ・ 狻猊雷擊</h3><p>角色卡回正。神骨觸發時顯示招名，攻擊者身上出現雷光與實際傷害。</p>'+
  '<h3>2.0.53 ・ 招式新編</h3><p>武器流派與元素分開，杖法轉為棍法。新增 39 招可直接配置，共 303 招。冒險右上角可查看每分鐘收益與入帳明細。</p>'+
@@ -3160,7 +3161,7 @@ const rules73={
 136:{"name":"群星封野","school":"暗器","el":"金","scope":"全體","p":109,"hits":1,"cost":64.0,"blood":0},
 137:{"name":"逆轉乾元","school":"掌法","el":"空間","scope":"十字","p":171,"hits":1,"cost":40.0,"blood":0},
 138:{"name":"太白橫空","school":"劍法","el":"金","scope":"全體","p":104,"hits":1,"cost":63.0,"blood":0},
-139:{"name":"萬火歸燼","school":"純術法","el":"火","scope":"2～3體","p":195,"hits":1,"cost":42.0,"blood":0},
+139:{"name":"萬火歸燼","school":"純術法","el":"火","scope":"全體","p":195,"hits":1,"cost":42.0,"blood":0},
 140:{"name":"太初回生","school":"純術法","el":"木","scope":"單體","p":210,"hits":1,"cost":27.0,"blood":0},
 141:{"name":"無極劍雨","school":"劍法","el":"金","scope":"全體","p":112,"hits":1,"cost":65.0,"blood":0},
 142:{"name":"九劫金身","school":"拳法","el":"土","scope":"十字","p":205,"hits":1,"cost":43.0,"blood":0},
@@ -3328,7 +3329,7 @@ const rules73={
 345:{"name":"幽冥血指","school":"指法","el":"毒素","scope":"單體","p":250,"hits":1,"cost":0,"blood":8,"text":"中毒5層，消減毒抗10點兩回合"},
 346:{"name":"生死輪迴","school":"純術法","el":"木","scope":"全體","p":350,"hits":1,"cost":0,"blood":25,"text":"每命中一人回復3%氣血，上限15%"}
 }
-function scale73(i,all){return all?(rules73[i]?.p>=140?1.35:1.1):.9}
+function scale73(i,all){return all&&i!==139?(rules73[i]?.p>=140?1.35:1.1):.9}
 function life73(i,max){return Math.ceil((rules73[i]?.blood||0)*max/100)}
 function turns73(s){
  for(const key of ['defence','earthGuard','guardTurns','sight','pierceTurns','thunderTurns','reduceTurns','wall','guard','riposte','monk','tai','blade','blocked','evaded','spear','dodge'])if(s[key]>0)s[key]--
@@ -3395,6 +3396,9 @@ function layers73(e,key,take=0){
  }
  return take?Math.min(n,take):n
 }
+// Recovery uses recipient limits. Keep paid-cost refunds and damage leech separate.
+function mana58(max,percent){return Math.round(max*percent/100)}
+function self58(i,max){return max*(rules73[i]?.scope==='單體'?.05:.03)}
 function artTurn73(i,s,io){
  const {self,team,foes,now,mana,paid,def,agi,atk,rand,hit,dot,volt,daze}=io
  const max=self.max,alive=e=>(e.hp??e.v)>0,life=e=>(e.hp??e.v)/e.max
@@ -3405,6 +3409,11 @@ function artTurn73(i,s,io){
  const clean=(x,key)=>{for(const k of key?[key]:['daze','stun37','stun56','ice','ice55','sealed','bind','bind55','weak','age','cold29','blind29','frail','frail55'])if(x.state[k]>0){x.state[k]=0;return 1}return 0}
  const all=(pct,limit=Infinity)=>{const factor=s.betterHeal?1.15:1;s.betterHeal=false;team.filter(alive).forEach(x=>x.heal(Math.min(limit,x.max*pct*factor)))}
  const shield=n=>self.shield(n),heal=n=>self.heal(n)
+ // Only fire already active before this cast can detonate. Never spend stacks.
+ const embers57=i===139?new Map(live.map(e=>{
+  const d=e.dots?.fire||e.dot124?.fire,values=e.layers125?.fire||d?.values
+  return [e,d?.left>0&&values?.length?{left:d.left,values:values.slice(),bypass:d.bypass?.slice()}:null]
+ })):null
  const shockedCount=live.filter(shocked).length
  const bonus=(i?s.sword||0:0)*.06+(rules73[i]?.school==='劍法'?(s.stars||0)*.3:0)
  const dots=(e,k,n)=>dot(e,k,n,atk)
@@ -3421,7 +3430,7 @@ function artTurn73(i,s,io){
  const marks=new Set()
  let loss=0,kills=0,bleeders=0,scorched=0,first=true
  return {
- cure(n){const x=low(),over=Math.max(0,x.hp+n-x.max);x.heal(n);if(over)x.shield(.3*over)},
+ cure(amount){const x=low(),n=amount(x.max),over=Math.max(0,x.hp+n-x.max);x.heal(n);if(over)x.shield(.3*over)},
  accuracy:(i===48&&self.hp===max?.20:0)+(s.sight?.08:0),
  cut(e){return (i===35&&first||i===280&&life(e)===1||i===178&&io.bar(e)?20:i===56&&self.ward?18:i===116?Math.min(12,pets.length*6):i===232&&e===target?25:0)+(s.pierceTurns?s.pierce:0)},
  power(e,n,crit,pass){
@@ -3551,8 +3560,12 @@ function artTurn73(i,s,io){
   if(i===122&&e!==target&&layers73(target,'fire'))dots(e,'fire',1)
   if(i===126&&e.chief)e.weak=1
   if(i===131&&io.bar(e)){io.drain(e,io.bar(e));daze(e,1)}
-  if(i===139&&fire&&next)dots(next,'fire',layers73(e,'fire',2))
-  if(i===149&&io.bar(e)){io.drain(e,io.bar(e));mana(12)}
+  if(embers57?.has(e)){
+   const burn=embers57.get(e)
+   embers57.delete(e)
+   if(burn&&alive(e))io.ignite57(e,burn)
+  }
+  if(i===149&&io.bar(e)){io.drain(e,io.bar(e));mana(mana58(self.mpMax,5))}
   if(i===161&&(e.weak||e.frail)){e.crack73=2;e.crackPct73=8}
   if(i===166&&shocked(e)&&next)volt(next)
   if(i===170&&broken)e.stun37=e.stun56=1
@@ -3568,7 +3581,7 @@ function artTurn73(i,s,io){
   if(i===220&&shocked(e)){shot(next,.25);e.volt44=0}
   if(i===221&&bleed)heal(d*.1)
   if(i===228&&rand()<Math.min(.2,.05*marks.size))dots(e,'poison',1)
-  if(i===231&&!alive(e))mana(20)
+  if(i===231&&!alive(e))mana(mana58(self.mpMax,5))
   if(i===282&&shocked(e))shot(other,.55)
   if(i===288&&fire)dots(e,'fire',1)
   if(i===293)dots(e,'fire',e===target?2:1)
@@ -3603,7 +3616,7 @@ function artTurn73(i,s,io){
  if(i===15){const x=live.filter(alive).sort((a,b)=>life(a)-life(b))[0];if(x)x.mark73=true}
  if(i===16)s.petMana=true
  if(i===18)s.vine=true
- if(i===19)mana(Math.min(5,team.reduce((v,x)=>v+clean(x,'fire'),0))*3)
+ if(i===19)mana(mana58(self.mpMax,Math.min(5,team.reduce((v,x)=>v+clean(x,'fire'),0))*2))
  if(i===26)s.parasite=2
  else if(s.parasite){const x=low();x.heal(x.max*.03);s.parasite--}
  if(i===27){shield(Math.min(4,self.state.cold29||0)*.02*max);clean(self,'cold29')}
@@ -3611,14 +3624,14 @@ function artTurn73(i,s,io){
  if(i===32)s.stars=Math.min(2,(s.stars||0)+1)
  if(i===47&&s.evaded)mana(paid*.4)
  if(i===49)s.evadePoison=true
- if(i===50)mana(Math.min(18,6*n))
+ if(i===50||i===27)mana(mana58(self.mpMax,Math.min(10,2*n)))
  if(i===51&&self.hp<max*.3)heal(max*.05)
  if(i===52)s.betterHeal=true
  if(i===53){s.dew=now+3000;s.dewCount=0}
  if(i===60&&clean(self,'daze'))s.sight=2
  if(i===70)mana((self.mpMax-self.mp)*.12)
  if(i===74)team.forEach(x=>clean(x,'poison'))
- if(i===75||i===159)s.evadeMana=i===75?20:10
+ if(i===75||i===159)s.evadeMana=mana58(self.mpMax,i===75?5:3)
  if(i===77){const x=low();if(clean(x))x.heal(.06*x.max)}
  if(i===78)s.petBoost=true
  if(i===80)pets.forEach(x=>x.charge())
@@ -3634,7 +3647,7 @@ function artTurn73(i,s,io){
  if(i===107){const x=live.filter(alive).sort((a,b)=>life(a)-life(b))[0];if(x)x.confuse188=now+2000}
  if(i===111)heal(.03*max*Math.min(4,bleeders))
  if(i===113)team.forEach(x=>{if(clean(x))x.shield(x.max*.06)})
- if(i===114)low().shield(.05*max)
+ if(i===114){const x=low();x.shield(.05*x.max)}
  if(i===115)team.forEach(x=>x.state.petBasic73=true)
  if(i===120)s.reflect=true
  if(i===128)team.forEach(x=>x.shield(extra))
@@ -3644,12 +3657,12 @@ function artTurn73(i,s,io){
  if(i===135)s.petTime=now+3000
  if(i===137)s.cleanGuard=true
  if(i===140&&!s.lampUsed){s.lampUsed=true;low().state.lamp73=true}
- if(i===145||i===199){if(clean(self))mana(15)}
+ if(i===145||i===199){if(clean(self))mana(mana58(self.mpMax,5))}
  if(i===150)s.thinMirror=true
- if(i===158)io.restore(15)
+ if(i===158)io.restore(5)
  if(i===162)s.petFollow=true
  if(i===163)s.evadeCrit=true
- if(i===167)mana(Math.min(20,4*live.filter(shocked).length))
+ if(i===167)mana(mana58(self.mpMax,2*Math.min(5,live.filter(shocked).length)))
  if(i===168)s.burst=true
  if(i===176){clean(self,'poison');heal(.04*max)}
  if(i===177)s.gold=true
@@ -3666,7 +3679,7 @@ function artTurn73(i,s,io){
  if(i===212)low().heal(def*1.2)
  if(i===213)s.rock=true
  if(i===222)team.filter(x=>!x.pet).forEach(x=>(x.state.s73??={}).chillBlock=3)
- if(i===225)mana(team.reduce((v,x)=>v+clean(x)*3,0))
+ if(i===225)mana(mana58(self.mpMax,Math.min(10,team.reduce((v,x)=>v+clean(x)*2,0))))
  if(i===226&&n>=2)mana(paid*.2)
  if(i===250)pets.forEach(x=>x.heal(x.max*.05))
  if(i===251)all(.08,loss*.08)
@@ -3708,20 +3721,20 @@ function guardArt73(s,evade,block,loss,absorbed,atk,def,max,now,io){
   if(s.chillBlock){s.chillBlock--;io.cold()}
  }
  if(s.burst&&absorbed&&!io.shield){io.send(168,atk*1.1);s.burst=false}
- if(s.auraMana){s.auraMana=false;io.mana(15)}
+ if(s.auraMana){s.auraMana=false;io.mana(mana58(io.mpMax,5))}
  if(s.rock){io.send(213,def*3.5);s.rock=false}
  if(s.thinMirror&&loss){s.thinMirror=false;io.send(150,Math.min(loss*.3,max*.1))}
  if(s.fireBack){io.send(204,atk*1.2);io.dot('fire',1);s.fireBack=false}
  if(s.refund>now){io.heal(max*.05);s.refund=0}
 }
-function petPower73(s,e,n,ready,now,atk,mana){
+function petPower73(s,e,n,ready,now,atk,mana,mpMax){
  if(!s)return n
  if(ready&&s.petBoost){s.petBoost=false;n*=1.2}
  if(!ready&&s.petWood){s.petWood=false;n+=atk*.3}
  if(s.petTime>now)n*=1.12
  if(e.mark73){e.mark73=false;n*=1.5}
  if(s.petFollow){s.petFollow=false;n+=atk*.6}
- if(s.petMana&&e.voltEnd44>now&&e.volt44){s.petMana=false;mana(18)}
+ if(s.petMana&&e.voltEnd44>now&&e.volt44){s.petMana=false;mana(mana58(mpMax,5))}
  return Math.round(n)
 }
 function tickArt73(x,now,heal,ward,clear){
@@ -4684,7 +4697,7 @@ function powerAt(k,v){return directPower(k,v,casting,critical)}
 function directPower(k,v,casting,critical,stability,prior42){return Math.round(v*frostHit44(id49(),en[k],clock89.ms)*voidDamage44(id49(),prior42?.[0]??en[k].daze)*factor49(casting,critical)*factor188(casting,k,critical,stability,prior42)*passive94(casting,k,critical)*strikeFactor79(casting,k)*earthFactor(casting)*mult45(casting,k)*(branchChoice(casting)===1?1.2:1)*setFactor(casting)*(clan188()===6&&en[k].v<=en[k].max/2?1.12:1)*(bookKind(casting)===1&&en[k].v<=en[k].max/2?1.5:beastSkill44(bookKind(casting),beast56()))*factor221(casting)*(casting===25&&(en[k].weak||en[k].bleed)?1.5:1)*(casting===17&&en[k].v<=en[k].max/2?1.5:1)*(casting===1&&linked(1)&&en[k].v<=en[k].max/2?1.25:1)*(critical?critMultiplier(casting):1)*(en[k].v<=en[k].max/2?1+mod('finish')/100:1)*(aura?1.25:1))}
 function powerPerHit(i,v,scatter){return scatter?Math.round(v*(i===171?.54:.48)):v}
 function attackHeal(){return trait(9)+(data.race===6?5:0)+(innate(4)?8:0)+mod("drain")+(hasP(122)?12:0)}
-function basicMana(){return 20+trait(10)+(data.race===11?8:0)+(innate(5)?8:0)+mod("spirit")+(hasP(121)?8:0)}
+function basicMana(){return mana58(mpMax(),8)+trait(10)+(data.race===11?8:0)+(innate(5)?8:0)+mod("spirit")+(hasP(121)?8:0)}
 function powerForArt(i){return i>=30?combatArt(i).power:i>=22?bonePower(i):i>=14?bloodPower(i):[46,72,138,0,50,0,74,0,0,104,58,175,90,85][i]}
 function castSteps86(i){
  const it=rawCast40(i)
@@ -4700,8 +4713,21 @@ function soloTurn73(i,s){
   charge:()=>x.charge107=Math.min(3,(x.charge107||0)+1),revive:()=>x.hp=Math.ceil(x.max*.2)}:null).filter(Boolean)]
  const bar=e=>e===en[0]&&lord128()||null
  return artTurn73(i,s,{self,team:units,foes:[en[t],...en.filter((_,k)=>k!==t)].filter(Boolean),now:clock89.ms,mana,paid:echoTimers.paid31,def:defenseRating188(false),agi:stat('身法'),atk:atk(0),rand:R,
+ ignite57(e,d){
+  const k=en.indexOf(e),b=k===0&&lord128()||null
+  const state=context44(e,b,clock89.ms,battle<4?tier(data.zone):0,!!(isBoss102(e,k)||king177(k)))
+  if(battle<4)state.monster=defenseTarget44(k)
+  state.guards47=b?minions128().length:0
+  const {damage,shield}=detonate57(d,state)
+  if(b)b.shield=shield
+  else if(e.barrier)e.barrier=shield
+  if(damage){
+   deal45(k,damage,'燃燒引爆',data.name,{resolved44:true})
+   damage120(e.cell,damage,false,false,'引爆')
+  }
+ },
  hit:(e,n)=>strike(en.indexOf(e),n,skills[i][0]+'・追擊'),dot:(e,key,n,v)=>stack124(e,key==='poison'?'poison55':key,n,3,data.name,v,true),
- volt:e=>addVolt44(e,clock89.ms),daze:daze44,restore:mana,
+ volt:e=>addVolt44(e,clock89.ms),daze:daze44,restore:n=>mana(mana58(mpMax(),n)),
  over:()=>clock89.over49||0,haste:()=>{for(const key of Object.keys(clock89.due))if(key[0]==='u')clock89.due[key]=Math.max(clock89.ms,clock89.due[key]-165)},bar:e=>bar(e)?.shield||e.barrier||0,drain:(e,n)=>{const b=bar(e);if(b)b.shield-=n;else e.barrier=(e.barrier||0)-n;return n}})
 }
 function* rawCast40(i){if(i>=252&&i<280)return {again:false,aim:t};
@@ -4727,9 +4753,9 @@ const boneProc=isBoneSkill(i)?awakenSign('寶術',i,t):''
 if(critical)awakenSign('暴擊',i,t)
 let critFlow79=critical
 const potency=powerForArt(i)
-let v=attack?base122(i,potency,(i&&hasP(128)?Math.floor(m*.3):0)):i===3?Math.round(135+bonus(3)+mod("jadeHeal30")+(hasP(123)?65:0)):0
+let v=attack?base122(i,potency,(i&&hasP(128)?Math.floor(m*.3):0)):i===3?Math.round(bonus(3)+mod("jadeHeal30")+(hasP(123)?65:0)):0
 const heal56=(n,self=true)=>{const value=Math.round((awake46(24)?1.3:1)*(1+boost31("治療")/100)*(n+mod("heal"))*(hasP(107)?1.1:1)*(1+(path44(id49()).heal||0)/100));if(self){if(i!==3&&i!==133)healPop50($('self93'),Math.min(value,hpMax()-h));clock89.activeHeal44=true;clock89.over49+=Math.max(0,h+value-hpMax())}return value}
-if(i===133)v=Math.min(hpMax()-h,heal56(hpMax()*.30));if(i===3){style73.cure(heal56(v,false));v=0}
+if(i===133)v=Math.min(hpMax()-h,heal56(hpMax()*.30));if(i===3){style73.cure(max=>heal56(max*.20+v,false));v=0}
 if(i===129){guard56=4;skyNotice(102,'必定格擋三回合・抵擋 80%')}
 const repeat=triggered==='雙擊'||boneProc==='再施放'
 const scatter=pattern55(i)==='隨機五連擊'
@@ -4748,7 +4774,7 @@ for(let pass=0;pass<passes;pass++){
  const k=picked55[0];if(k==null)break
  extra45(i,k,hitPower);continue
  }
- if(i===60)m=Math.min(mpMax(),m+12)
+ 
 if(i===48||effect55(i)==='護盾')shield45=Math.max(shield45,Math.min(Math.round(hpMax()*.4),shield45+Math.round(hpMax()*.12*(1+mod("ward57")/100))))
 if((i===247||i>=308||[40,83,96,117].includes(i))&&pass||pass>=baseHits*(repeat?2:1)){en.forEach((a,k)=>{if(hit45(i,k)){extra45(i,k,hitPower)}});continue}
 if(attack)heal46(attackHeal())
@@ -4761,18 +4787,15 @@ const sig=clock89.sig46
 if(sig.life)heal46(Math.round(hpMax()*sig.life/100))
 if(sig.mana)m=Math.min(mpMax(),m+sig.mana)
 if(sig.shield)shield45=daoShield42(shield45,hpMax(),hpMax()*sig.shield/100*(1+mod("ward57")/100))
-if(i===51)heal46(Math.round(hpMax()*.05))
-if(bk===5)m=Math.min(mpMax(),m+10)
+if(i===51&&!pass)heal46(Math.round(hpMax()*.05))
+if(!pass&&(bk===5&&i!==50||i===60||i===15))m=Math.min(mpMax(),m+mana58(mpMax(),5))
 if(bk===14||i===23)buffs188().fast=true
-if(i===26){h=Math.min(hpMax(),h+heal56(90));team.forEach(a=>{if(a.hp){if(team.indexOf(a)>0)healDeer50(a,heal56(40,false),team.indexOf(a));else a.hp=Math.min(a.max,a.hp+heal56(40,false))}})}
-if(i===27)m=Math.min(mpMax(),m+Math.min(20,5*en.filter(a=>a.v).length))
 if(i===28)en.forEach(a=>{applyBleed(a,4,data.name,hitPower)})
-if(i===15)m=Math.min(mpMax(),m+8)
-if(bk===11||i===18&&!art102(data.body[0]).vine){h=Math.min(hpMax(),h+heal56(65));team.forEach(a=>{if(a.hp){if(team.indexOf(a)>0)healDeer50(a,heal56(65,false),team.indexOf(a));else a.hp=Math.min(a.max,a.hp+heal56(65,false))}})}
-if(bk===10&&i!==133||i===19)h=Math.min(hpMax(),h+heal56(75))
+if(!pass&&(i===26||bk===11||i===18)){h=Math.min(hpMax(),h+heal56(hpMax()*.03));team.forEach(a=>{if(a.hp){if(team.indexOf(a)>0)healDeer50(a,heal56(a.max*.03,false),team.indexOf(a));else a.hp=Math.min(a.max,a.hp+heal56(a.max*.03,false))}})}
+if(!pass&&(bk===10&&i!==133||i===19))h=Math.min(hpMax(),h+heal56(self58(i,hpMax())))
 if(bk===9&&![66,67,68,69,110,132].includes(i)||i===20)en.forEach(a=>{applyBleed(a,4,data.name,hitPower)})
-if(i===12)h=Math.min(hpMax(),h+heal56(80))
-if(i===10)h=Math.min(hpMax(),h+heal56(45+(linked(i)?30:0)))
+if(i===12)h=Math.min(hpMax(),h+(pass?0:heal56(self58(i,hpMax()))))
+if(i===10&&!pass)h=Math.min(hpMax(),h+heal56(self58(i,hpMax())+(linked(i)?30:0)))
 if(linked(i)&&(i===3||i===4))m=Math.min(mpMax(),m+(i===3?12:8))
 en.forEach((a,k)=>{
 if(attack&&hit45(i,k)&&extra45(i,k,hitPower)===false)return
@@ -5238,7 +5261,7 @@ function makeFriend86(f){
   withFriend86(a,()=>{
    team.push(summonUnit(1),summonUnit(2))
    a.speed89=speed84();h=a.max=hpMax();m=a.maxMP=mpMax()
-   shield45=Math.round(mod('shield79')+h*.1*(+hasP(0)+ +hasP(113)))+(spirit57(14)?petHeal57(60,14):0)
+   shield45=Math.round(mod('shield79')+h*.1*(+hasP(0)+ +hasP(113)))+(spirit57(14)?petHeal57(hpMax()*.05,14):0)
    clearRelicSlots()
   })
   if(!Number.isFinite(a.max+a.maxMP+a.def))return vacant()
@@ -7177,6 +7200,7 @@ function cloudFx26(actor,target,p,event,damage,name,targets,spirit31){
     event.flight28=flight28(contact28.skill*1.25)
     cast226(event.id,actor,targets||[target],name||skills[event.id][0],k,document.body,'',event.flight28,event.school)
    }
+   if(event.ignite57)return float(event.flight28,'引爆 ','#ff9942')
    float(event.flight28,event.crit?'暴擊 ':'','#ffdb57',!!event.crit)
    }else{
     if(event.id===0&&!event.counter&&!event.reply)legend66(actor,target,p.legend66,combat98.visualTiming(k).first*1000)
@@ -7187,7 +7211,7 @@ function cloudFx26(actor,target,p,event,damage,name,targets,spirit31){
 }
 function damage120(cell,value,crit=false,remote=false,status=''){
  const kind31=typeof status==='string'&&status.startsWith('器靈')?status.slice(2):''
- if(!Object.hasOwn(spiritInk31,kind31)&&!['','靈獸','流血','中毒','燃燒','冰凍','暈眩','失神','封招','麻痺','禁錮','衰弱','易傷','格擋','破擋'].includes(status))return
+ if(!Object.hasOwn(spiritInk31,kind31)&&!['','靈獸','流血','中毒','燃燒','引爆','冰凍','暈眩','失神','封招','麻痺','禁錮','衰弱','易傷','格擋','破擋'].includes(status))return
  if(!Number.isInteger(cell)||cell<0||cell>8||!Number.isFinite(value)||value<0||(!value&&!status))return
  if(!remote&&status==='靈獸')Party246.recordFX(2,[cell,value])
  if(!remote&&duo68&&!echo86)(clock89.numbers120??=[]).push([cell,value,crit?1:0,status])
@@ -7195,7 +7219,7 @@ function damage120(cell,value,crit=false,remote=false,status=''){
  if(current||D.open||document.hidden||atGate||offline45)return
  const pet=status==='靈獸',peer=!!(remote||echo86)
  const f=clock89.flights28?.[Number(peer)+':'+Number(pet)+':'+cell]
- const flight=(!status||pet||kind31)&&f&&(remote?performance.now()-f.start<350:f.tick===clock89.ms)?f:null
+ const flight=(!status||status==='引爆'||pet||kind31)&&f&&(remote?performance.now()-f.start<350:f.tick===clock89.ms)?f:null
  if(flight?.ms&&value&&!remote){
   const due=flight.start+flight.ms
   if(due>performance.now()){
@@ -7207,7 +7231,7 @@ function damage120(cell,value,crit=false,remote=false,status=''){
   const target=foe27(cell)
   if(!target?.offsetWidth)return
   if(kind31)spark31(target,kind31,peer)
-  const color=kind31?spiritInk31[kind31][1]:pet?'#76ffde':dots28[status]||(flight?'#ffdb57':'#ffffff')
+  const color=kind31?spiritInk31[kind31][1]:pet?'#76ffde':status==='引爆'?'#ff9942':dots28[status]||(flight?'#ffdb57':'#ffffff')
   if(!status&&battle===2&&cell===en[0]?.cell&&value){impact201(value,crit,1,color);return}
   if(pet)shine(target,'#76ffde')
   const b=target.getBoundingClientRect()
@@ -7946,7 +7970,7 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  if(a.weakWard73&&a.frail55)shield45+=Math.round(hpMax()*.01)
  }
  if(j===3&&clock89.s73)guardArt73(clock89.s73,evade,guardSign==='格擋',d,Math.max(0,shield73-shield45),atk(0),defenseRating188(false),hpMax(),clock89.ms,{
-   shield:shield45,reset:()=>resetShortest73(cd),send:(id,n)=>{for(const x of replyTargets73(id,a,en))strike(en.indexOf(x),Math.round(n),rules73[id].name)},heal:n=>{if(h)h=Math.min(hpMax(),h+Math.round(n))},mana:n=>m=Math.min(mpMax(),m+n),dot:(key,n)=>stack124(a,key==='poison'?'poison55':key,n,3,data.name,atk(0),true),cold:()=>{a.cold29=Math.min(5,(a.coldEnd29>clock89.ms?a.cold29:0)+1);a.coldEnd29=clock89.ms+8000}
+   mpMax:mpMax(),shield:shield45,reset:()=>resetShortest73(cd),send:(id,n)=>{for(const x of replyTargets73(id,a,en))strike(en.indexOf(x),Math.round(n),rules73[id].name)},heal:n=>{if(h)h=Math.min(hpMax(),h+Math.round(n))},mana:n=>m=Math.min(mpMax(),m+n),dot:(key,n)=>stack124(a,key==='poison'?'poison55':key,n,3,data.name,atk(0),true),cold:()=>{a.cold29=Math.min(5,(a.coldEnd29>clock89.ms?a.cold29:0)+1);a.coldEnd29=clock89.ms+8000}
  })
  if(j===3&&clock89.s73)respond73(clock89.s73,evade,guardSign==='格擋',d,atk(0),defenseRating188(false),hpMax(),shield73>0&&!shield45,(id,n)=>{
  if(id===336)a.confuse188=clock89.ms+2000
@@ -9019,7 +9043,7 @@ function value29(x,key,now=clock89.ms){const b=x?.buff29?.[key];return b?.end>no
 function groupPets50(n,extra){
  for(let j=1;j<=2;j++){
   const pet=team[j];if(!pet?.hp||pet.empty)continue
-  if(n>0)healDeer50(pet,n,j)
+  const amount=typeof n==="function"?n(pet):n;if(amount>0)healDeer50(pet,amount,j)
   extra?.(pet)
  }
 }
@@ -9047,11 +9071,11 @@ function castLocal29(unit,live){
  const heal=(x,d,flat)=>{if(!health(x))return;const old50=health(x);const v=Math.min(max(x),health(x)+(flat?Math.round(d):petHeal57(d,id)));if(x===owner)heal46(flat?Math.round(d):petHeal57(d,id),null);else x.hp=v
  healPop50($((x===owner)!==!!echo86?'self93':'peer93'),health(x)-old50)}
  const hit=(x,v)=>{if(!x.v)return 0;const k=en.indexOf(x),old=x.v;deal45(k,Math.round(petDmg57(id,k,v,true)*(1+(unit.growth29||0))),title,unit.name,{petFX:true,element:petEl44[id]});return old-x.v}
- cast29({id,l,foes,party,p:owner,now,rng:R,hit,heal,petBuff50:(k,v,end)=>groupPets50(0,x=>petBuff50(x,k,v,end)),
- petGroup50:(n,flat=true)=>groupPets50(flat?n:petHeal57(n,id)),deer50:(base,end)=>{
+ cast29({id,l,foes,party,max,p:owner,now,rng:R,hit,heal,petBuff50:(k,v,end)=>groupPets50(0,x=>petBuff50(x,k,v,end)),
+ petGroup50:(n,flat=true)=>groupPets50(flat?n:x=>petHeal57(x.max*n,id)),deer50:(base,end)=>{
   for(let j=1;j<=2;j++){
    const pet=team[j];if(!pet?.hp||pet.empty)continue
-   healDeer50(pet,petHeal57(base,id),j)
+   healDeer50(pet,petHeal57(pet.max*base,id),j)
    if(end)pet.deerUntil50=end
   }
  },ratio:x=>health(x)/max(x),alive:x=>x.v>0,stunned:x=>charged44(x,now),boss:x=>x===en[0]&&!!battle,
@@ -9641,6 +9665,7 @@ function raiseBone(j,lv){
  const el=atlasElements[boneElement(j)]
  if(lv<1||lv>=3||lv!==data.boneLevels[j]||!(data.bones[el]>=lv*3))return
  data.bones[el]-=lv*3;data.boneLevels[j]++;if(j<8)syncBone(j);else syncExtra(j)
+ describe10([skills[boneSkill(j)]])
  save();panel(current,true);boneDetail(j)
 }
 
@@ -9655,7 +9680,7 @@ function native123(i){
  if([36,40,55,74,91,93,96,101,111,229,128,144,236,239].includes(i))return '橫排'
  if([35,39,43,52,56,75,102,103,106,122,230,125,241,243,237].includes(i))return '直排'
  if([41,62,71,86,95,104,113,120,232,134,137,142,234,240,242].includes(i))return '十字'
- if([50,63,64,76,87,89,90,107,108,114,119,228,231,150,117,139,145,244].includes(i))return '2～3體'
+ if([50,63,64,76,87,89,90,107,108,114,119,228,231,150,117,145,244].includes(i))return '2～3體'
  if(i===124)return '十字'
  if(i===126)return '直排'
  if([148,166,184,202].includes(i))return '十字'
@@ -11077,7 +11102,7 @@ const vaultMoves=['返照萬象','江河倒轉','焚日成金','分海一線','�
 const passiveText={0:'雷盾吸收生命上限 10%，受擊落雷反震，雷招追擊九霄天罰',2:'出招 25% 追加普攻',64:'全體攻擊集中為單體，傷害 +50%',80:'對失神敵人傷害 +35%',96:'劍招 25% 失神，雷招追擊雷劍天河',106:'溢出傷害波及相鄰八格',112:'出招疊燃燒，亡者留下三回合灰燼灼燒周圍',113:'體魄屬性 +5%，體招 +10%，開場氣盾 10%',114:'召喚劍心，所有招式化劍，劍招 +5%',115:'反擊加入最大氣血 3% 且增傷 30%，每戰復活一次回復 20%，其後格擋轉攻',116:'失神延長一回合，20% 免傷，受擊使對方失神',117:'琴招失神，暴擊奏鎮天曲，專修水體全能力 +10%',118:'冷卻減一，命中使敵衰老一回合，全能力 −10%',119:'靈獸能力 +50%，主角減傷 10%，至寶技 +50%',120:'全能力 +5',122:'命中回血 12，擊殺時波及十字鄰格',123:'回合恢復氣血 10%、靈力 5%，青木回春 +65',128:'敵招 15% 吸為靈力，另有 15% 反彈，招式附加目前靈力 30%'}
 const modes=['劍氣・攻擊增傷','破軍・殘血增傷','拳意・普攻增傷','截脈・命中失神機率','踏風・閃避率','聚靈・每回合回靈','鐵壁・格擋','引雷・雷招增傷','明鏡・暴擊率','腐骨・30% 點燃，燃燒增傷','汲血・命中回血','慈心・每回合回血','馭獸・召喚獸增傷','精準・單體增傷','陣勢・群攻增傷']
 function prepareVolumes(){
- Object.assign(library[112],{name:'焚訣',move:'萬火歸燼',element:6})
+ Object.assign(library[112],{name:'焚訣',move:'萬火歸燼',element:6,area:true})
  library[116].name='虛空藏道典'
  Object.assign(library[117],{name:'萬籟鎮天譜',branch:'琴音',move:'滄浪琴心',element:5})
  sagas.forEach((s,j)=>{
@@ -11217,7 +11242,7 @@ function newFight(){
  $('skyNotice').hidden=true
  weakUntil=bladeHit=0;syncVitals();h=hpMax();m=mpMax();half45=revived45=false;embers=[];rows45=[]
  if(awake46(24))ward46(clock89,hpMax(),clock89.ms)
- shield45=Math.round((1+mod("ward57")/100)*(mod("shield79")+h*(.1*(+hasP(0)+ +hasP(113))+.05*style188(2)+(rank()>=4?.05:0))))+(spirit57(14)?petHeal57(60,14):0)
+ shield45=Math.round((1+mod("ward57")/100)*(mod("shield79")+h*(.1*(+hasP(0)+ +hasP(113))+.05*style188(2)+(rank()>=4?.05:0))))+(spirit57(14)?petHeal57(hpMax()*.05,14):0)
 
  en.forEach((a,k)=>{a.v=a.max=health101(a,k)})
  initLord128()
@@ -11258,8 +11283,8 @@ function describe46(){
   const i=b.skill,x=skills[i]
   if(!x)continue
   if([66,67,68,69,110].includes(i))x[2]=(i===110?'火':'木')+'系・全體 '+(10*b.power)+'，命中判定'+(i===110?'燃燒 3 次':'中毒 5 次')
-  if(i===51)x[2]='木系・單體 '+(10*b.power)+'，恢復自身最大氣血 5%、靈力 10 點'
-  if(i===87)x[2]='空間系・2～3 體，基礎 25% 混亂 4 秒（王 2 秒），下次蓄力減一'
+  if(i===51)x[2]='木系・單體 '+(10*b.power)+'，恢復自身最大氣血 5%、回復最大靈力 5%'
+  if(i===87)x[2]='空間系・2～3體 '+points10(b.power)+'，基礎 25% 混亂 4 秒（王 2 秒），下次蓄力減一'
   
   x[2]=x[2].replace(/。$/,'')+'。本書被動啟用時，'+sigText46(b)
  }
@@ -11550,7 +11575,7 @@ function extra45(i,k,v){
  const landed44=Math.max(0,oldD-a.v)
  clock89.art73?.land(a,landed44,critical,beforeShield73,clock89.pass73)
  if(clock89.echoDiv44&&a.v)deal45(k,Math.round(amount98/2),'神行百變',data.name,hitMeta128(i,critical,true))
- const uD=stateD(),actualD=Math.max(0,oldD-a.v)
+ const uD=stateD(),actualD=i===139?landed44:Math.max(0,oldD-a.v)
  if(a.v&&effect55(i)==='感電'){
   if(i===11&&charged44(a,clock89.ms))strike(k,discharge44(a,clock89.ms,atk(0)),'雷霆引爆')
   else apply55(i,a,v)
@@ -12332,6 +12357,7 @@ function earthBooks(){
 }
 function tune56(){
  Object.assign(skills[124],{2:'水系刀法・十字攻擊 176，冰凍一回合，半血以下增傷 50%'})
+ skills[139][2]='火系・全體 195，自身回血 75。命中時引爆目標施招前已有的燃燒，追加剩餘燃燒傷害的 50%，不消耗層數。每個目標每次施招限一次。'
  skills[126][2]='雷系指法・攻擊同一直排 171，命中感電'
  skills[129][2]='單體 161，接下來三個敵方回合格擋並反擊每一擊'
  skills[130][2]='雷系・全體基礎傷害 304，消耗 27 氣血，命中感電'
@@ -12577,6 +12603,10 @@ function tick44(key,d,x){
  if(fire&&d.owners44)d.pureLoss44=Math.min(Math.round(piercing),Math.max(0,hp-normal+lost))
  return {damage:Math.min(hp,normal-lost+Math.round(piercing)),shield:shield-lost}
 }
+function detonate57(d,state){
+ // Roll remaining fire into a single hit. Apply current resistance and barrier once.
+ return tick44('fire',{...d,values:d.values.map(n=>n*d.left*.5)},state)
+}
 function context44(e,b,now,realm,king){
  const broken=shred44(e,b,now)
  return {poisonLoss47:(e.poisonLoss47||0)+(e.venomSkill73>now?10:0)+(e.venom73?e.venomPct73||10:0),max:e.max,hp:e.hp??e.v,shield:b?.shield??e.barrier??0,king,b,now,realm,broken,
@@ -12709,7 +12739,7 @@ const titles29=[
 const effects29=[
 '單體，主人回靈15%|攻擊三敵，全隊回靈20%|全體攻擊，全隊回靈30%，下次蓄力減一',
 '全隊身法+10%六秒|全隊身法+20%八秒|全隊身法+30%、閃避+10%十秒',
-'治療氣血比例最低的存活角色|治療全隊存活角色及靈獸|治療全隊存活角色及靈獸，8秒內每次主人行動回復各自2.5%最大氣血',
+'治療氣血比例最低的存活角色（最大氣血20%）|治療全隊存活角色及靈獸各自最大氣血12%|治療全隊存活角色及靈獸各自最大氣血12%，8秒內每次主人行動回復各自2.5%最大氣血',
 '兩敵30%感電|四擊40%感電|六擊50%感電，對感電增傷40%',
 '單體點燃2層|三敵點燃3層|全體點燃4層，燃燒增傷30%八秒',
 '主人嘲諷8秒，敵傷+10%、防禦−15%|主人嘲諷12秒，敵傷+10%、防禦−25%|主人嘲諷16秒，敵傷+10%、防禦−35%',
@@ -12722,8 +12752,8 @@ const effects29=[
 '全體攻擊|全體降低命中|降低命中且全隊閃避+10%',
 '單體感電|附雷霆印記|引爆雷霆印記並麻痺一次','直排雷擊|跳躍三次|雷擊傳導至感電目標',
 '單體禁錮|全體50%禁錮|全體禁錮及破甲','流血一層|流血三層|引爆流血',
-'中毒2層|三敵中毒3層、禁錮2秒|全體中毒4層，依毒層治療全隊',
-'治療最低血量目標|附加持續治療|持續治療及免死一次',
+'中毒2層|三敵中毒3層、禁錮2秒|全體中毒4層，每層毒治療全隊各自最大氣血1%，最多12%',
+'治療血量比例最低者最大氣血20%|治療最大氣血20%並附加持續治療|治療最大氣血20%、持續治療及免死一次',
 '單體寒氣2層|三敵寒氣3層|全體寒氣4層，霜印6秒，冰凍時增傷30%',
 '全體點燃|擴散點燃|引爆點燃','主人減傷|全隊減傷|全隊減傷及格擋',
 '傷害吸血30%|全體吸血20%，擊殺疊攻|全體吞噬護盾，擊殺疊攻至30%',
@@ -12783,7 +12813,7 @@ function cast29(c){
  switch(i){
  case 0:many(k);(l?party:[p]).forEach(x=>mp(x,[.15,.2,.3][l],l===2));if(l===2)c.petBuff50?.('fast',1,Infinity);break
  case 1:group('wind',.1*(l+1),sec);if(l===2)group('dodge',.1,sec);break
- case 2:(l?party:[lowest()]).forEach(x=>heal(x,56));if(l)c.deer50?.(56,l===2?now+8000:0);if(l===2)group('regen',.025);break
+ case 2:(l?party:[lowest()]).forEach(x=>heal(x,c.max(x)*(l?.12:.20)));if(l)c.deer50?.(.12,l===2?now+8000:0);if(l===2)group('regen',.025);break
  case 3:case 8:case 25:
   if(i===8)group('crit',.1+.05*l,sec,[p])
   if(i===8&&l===2)group('critical',.3,sec,[p])
@@ -12812,8 +12842,8 @@ function cast29(c){
   const key=i===18?'bleed':'fire',spread=Math.max(1,...f.map(x=>layers(x,key)))
   f.slice(0,i===18?1:f.length).forEach(x=>{attack(x,32);dot(x,key,l===1?(i===18?3:spread):1);if(l===2){attack(x,30*layers(x,key));clear(x,key)}});break}
  case 19:each(x=>{attack(x,38);dot(x,'poison',n);if(l===1)status(x,'bind',2000)})
-  if(l===2){const base=8*f.reduce((s,y)=>s+layers(y,'poison'),0);party.forEach(x=>heal(x,base));c.petGroup50?.(base,false)}break
- case 20:{const x=lowest();heal(x,70);if(l)group('regen',.04,8000,[x]);if(l===2)group('rescue',1,Infinity,[x]);break}
+  if(l===2){const rate=Math.min(12,f.reduce((s,y)=>s+layers(y,'poison'),0))/100;if(rate){party.forEach(x=>heal(x,c.max(x)*rate));c.petGroup50?.(rate,false)}}break
+ case 20:{const x=lowest();heal(x,c.max(x)*.20);if(l)group('regen',.04,8000,[x]);if(l===2)group('rescue',1,Infinity,[x]);break}
  case 21:each(x=>{attack(x,44);x.cold29=(x.coldEnd29>now?x.cold29:0)+n;x.coldEnd29=now+8000
   if(l===2)x.frost29=now+6000
   if(x.cold29>=5){x.cold29=0;status(x,'ice',2000)}});break
@@ -12847,7 +12877,7 @@ const beasts57=[
  ['磐岩熊','山嶽熊','撼地神熊','地裂',52,'目標周圍敵人各受 30 傷害']
 ]
 beasts57.forEach(([a,b,c,s,v,d])=>familiars.push([[a,b,c],s,'單體 '+v+'，'+d,4,'',v]))
-const gifts57=['潮汐・每回合為主角回靈 3','嗜獵・對半血以下敵人增傷 20%','靈芽・每回合主角回血 12','引雷・自身命中有 20% 機率感電一層','餘燼・自身命中燃燒敵人增傷 25%','護主・替主角承擔 20% 傷害','雲息・主角靈力低於一半時每回合回靈 6','背襲・自身攻擊易傷敵人增傷 30%','劍鳴・主角劍法增傷 10%','死守・替主角承擔 30% 傷害','招魂・每回合回復自身與幽骨將各 20 氣血','幻身・主角閃避率加 5 個百分點','暗翼・主角空間招式增傷 10%','掠影・獵風雙翼主目標增傷 50%','靈羽・開場為主角增加 60 護盾','雷威・主角雷招增傷 10%','導電・對感電敵人增傷 40%','獅心・主角暴擊率加 5 個百分點','割裂・自身命中有 25% 機率追加一層流血','蛇吻・對中毒目標增傷 35%','活泉・每回合為存活前排回血 10','寒潮・主角水系招式增傷 10%','浴火・每戰首次倒下回復自身 30% 氣血','岩甲・自身承傷減少 30%']
+const gifts57=['潮汐・每回合為主角回復最大靈力 1%','嗜獵・對半血以下敵人增傷 20%','靈芽・每回合回復主角最大氣血 1%','引雷・自身命中有 20% 機率感電一層','餘燼・自身命中燃燒敵人增傷 25%','護主・替主角承擔 20% 傷害','雲息・主角靈力低於一半時每回合回復最大靈力 2%','背襲・自身攻擊易傷敵人增傷 30%','劍鳴・主角劍法增傷 10%','死守・替主角承擔 30% 傷害','招魂・每回合回復自身與幽骨將各自最大氣血 2%','幻身・主角閃避率加 5 個百分點','暗翼・主角空間招式增傷 10%','掠影・獵風雙翼主目標增傷 50%','靈羽・開場為主角增加最大氣血 5% 的護盾','雷威・主角雷招增傷 10%','導電・對感電敵人增傷 40%','獅心・主角暴擊率加 5 個百分點','割裂・自身命中有 25% 機率追加一層流血','蛇吻・對中毒目標增傷 35%','活泉・每回合回復存活靈獸各自最大氣血 1%','寒潮・主角水系招式增傷 10%','浴火・每戰首次倒下回復自身 30% 氣血','岩甲・自身承傷減少 30%']
 for(let i=0;i<26;i++){
  familiars[i]??=[routes29[i],titles29[i][0],effects29[i][0],4,'',40]
  familiars[i][0]=routes29[i];familiars[i][1]=titles29[i][0]
@@ -12870,19 +12900,19 @@ function petStats57(){
 function petDmg57(id,k,v,skill=false){
  const a=en[k],bonus=id===1&&a.v<=a.max/2?1.2:id===4&&a.fire?1.25:id===7&&a.weak?1.3:id===13&&skill==="primary"?1.5:id===16&&charged44(a,clock89.ms)?1.4:id===19&&a.poison55?1.35:1
  const rate50=value29(spirit57(id),'crit')
- return petPower73(clock89.s73,a,Math.round((rate50&&R()<rate50?1.5:1)*1.5*petScale44(id,rank())*(v+petStats57().atk)*(1+boost31('靈獸攻擊')/100)*bonus*scale57(id)*(1+.08*style188(3)+(rank()>=5?.1:0))*(hasP(108)?1.09:1)*(1+rune(12)/100)),!!skill,clock89.ms,atk(0),n=>m=Math.min(mpMax(),m+n))
+ return petPower73(clock89.s73,a,Math.round((rate50&&R()<rate50?1.5:1)*1.5*petScale44(id,rank())*(v+petStats57().atk)*(1+boost31('靈獸攻擊')/100)*bonus*scale57(id)*(1+.08*style188(3)+(rank()>=5?.1:0))*(hasP(108)?1.09:1)*(1+rune(12)/100)),!!skill,clock89.ms,atk(0),n=>m=Math.min(mpMax(),m+n),mpMax())
 }
-function petHeal57(v,id){return Math.round((v+petStats57().heal)*scale57(id))}
+function petHeal57(v,id){return Math.round(v+petStats57().heal*scale57(id))}
 function restore57(v,all=false){
  heal46(v)
  if(all)groupPets50(v)
 }
 function passive57(){
- if(spirit57(0))m=Math.min(mpMax(),m+3)
- if(spirit57(2))restore57(petHeal57(12,2))
- if(spirit57(6)&&m<mpMax()/2)m=Math.min(mpMax(),m+6)
- if(spirit57(10))for(const id of [9,10]){const a=spirit57(id);if(a)healDeer50(a,petHeal57(20,10),team.indexOf(a))}
- if(spirit57(20))groupPets50(petHeal57(10,20))
+ if(spirit57(0))m=Math.min(mpMax(),m+mana58(mpMax(),1))
+ if(spirit57(2))restore57(petHeal57(hpMax()*.01,2))
+ if(spirit57(6)&&m<mpMax()/2)m=Math.min(mpMax(),m+mana58(mpMax(),2))
+ if(spirit57(10))for(const id of [9,10]){const a=spirit57(id);if(a)healDeer50(a,petHeal57(a.max*.02,10),team.indexOf(a))}
+ if(spirit57(20))groupPets50(x=>petHeal57(x.max*.01,20))
 }
 function petEffect57(id,k,live,unit,strength){
  const a=en[k]
@@ -14157,10 +14187,15 @@ function row10(s,i,v,effect){
 }
 function statUnit10(k,n){return ['drain','cleave','hunt','heal','life79','recover79'].includes(k)?points10(n):n}
 const described10=new WeakMap()
-function describe10(){
- for(const skill of skills){
+function describe10(list=skills){
+ for(const skill of list){
   if(!skill||typeof skill[2]!=='string'||described10.get(skill)===skill[2])continue
-  skill[2]=skill[2].replace(/(基礎傷害|單體|全體|直排|橫排|十字|範圍|各受|回復|恢復|追加|真實傷害|固定傷害)(\s*)(\d+)(?![\d.%％層次秒回合點靈])/g,(_,k,g,n)=>k+g+points10(+n)).replace(/(消耗\s*)(\d+)(\s*氣血)/g,(_,a,n,b)=>a+points10(+n)+b)
+  skill[2]=skill[2].replace(/(基礎傷害|基礎威力|單體|全體|直排|橫排|十字攻擊|十字|周圍|隨機五連擊|2～3體|範圍|各受|回復自身|回復|恢復|回血|至臻再加|補盾|護盾|追加|真實傷害|固定傷害)(\s*)(\d+)(?![\d.%％層次秒回合點靈]|\s*(?:靈力|%|％|秒|層|次|回合))/g,(_,k,g,n)=>k+g+points10(+n)).replace(/(消耗\s*)(\d+)(\s*氣血)/g,(_,a,n,b)=>a+points10(+n)+b)
+  const id=skills.indexOf(skill),pct=rules73[id]?.scope==='單體'?5:3
+  skill[2]=skill[2].replace('回復1350氣血','回復氣血比例最低者最大氣血 20%，溢療的 30% 轉為護盾')
+   .replace(/回復自身 450 氣血|自身回復 (800|750)( 氣血)?|自身回血 750/,'自身回血最大氣血 '+pct+'%')
+   .replace(/主角回復 900 氣血，存活前排各回復 400|全隊存活(成員|者)各回復 650 氣血|自身與存活前排回血 650/,'全隊存活角色及靈獸各回復最大氣血 3%')
+   .replace(/每命中一名敵人回靈 5，最多 20|回靈 (8|10)(?!\d)|靈力 10 點|回復 (12|10) 靈力/,[27,50].includes(id)?'每命中一名敵人回復最大靈力 2%，最多 10%':'回復最大靈力 5%')
   described10.set(skill,skill[2])
  }
 }
@@ -18437,6 +18472,10 @@ function cast226(i,src,targets,label,k,host=document.body,override='',flight=nul
   }else if((!kind||kind.startsWith('琴'))&&j<3)impact64(host,el,element,c,hits.length>1)
   if(!j&&flight)flight.animation=motion
  })
+ if(i===139)for(const el of hits.slice(3)){
+  const [u,v]=point226(el)
+  layer226(host,'ring226',u,v,'#ff8d29',[pose226(0,0,.15,0,0),pose226(0,0,.8),pose226(0,0,1.45,0,0)],380,contact28.skill)
+ }
  const [x,y]=point226(hits[0])
  if(scope==='直排'||scope==='橫排'){
   const vertical=scope==='直排',r=(host===document.body?$('foes'):host.querySelector('.field')).getBoundingClientRect()
@@ -19699,8 +19738,9 @@ initBones()
 prepareVolumes();initLibrary()
 initExtraBones()
 seed94();learnVolumes();initRelics();tune56();setup188()
-for(const [id,text] of Object.entries({48:'自身獲得最大氣血 12% 的護盾，上限 40%',60:'施放回復 12 靈力',84:'額外點燃 3 回合',233:'機率附加易傷 3 回合'}))skills[id][2]+='。'+text
+for(const [id,text] of Object.entries({48:'自身獲得最大氣血 12% 的護盾，上限 40%',60:'施放回復最大靈力 5%',84:'額外點燃 3 回合',233:'機率附加易傷 3 回合'}))skills[id][2]+='。'+text
 describe46()
+for(const s of skills)if(s)described10.set(s,s[2])
 train73()
 skills.forEach(x=>{if(x)x[2]=x[2].replace(/[凡黃玄地天]品[・ ]?/g,'')});syncBody102();for(const z of trail)if(cleared74(z))stageLoot186(z,cleared74(z))
 if(!fresh)grantBasics([],true)

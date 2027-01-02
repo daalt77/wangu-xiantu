@@ -135,7 +135,7 @@ export const rules73={
 136:{"name":"群星封野","school":"暗器","el":"金","scope":"全體","p":109,"hits":1,"cost":64.0,"blood":0},
 137:{"name":"逆轉乾元","school":"掌法","el":"空間","scope":"十字","p":171,"hits":1,"cost":40.0,"blood":0},
 138:{"name":"太白橫空","school":"劍法","el":"金","scope":"全體","p":104,"hits":1,"cost":63.0,"blood":0},
-139:{"name":"萬火歸燼","school":"純術法","el":"火","scope":"2～3體","p":195,"hits":1,"cost":42.0,"blood":0},
+139:{"name":"萬火歸燼","school":"純術法","el":"火","scope":"全體","p":195,"hits":1,"cost":42.0,"blood":0},
 140:{"name":"太初回生","school":"純術法","el":"木","scope":"單體","p":210,"hits":1,"cost":27.0,"blood":0},
 141:{"name":"無極劍雨","school":"劍法","el":"金","scope":"全體","p":112,"hits":1,"cost":65.0,"blood":0},
 142:{"name":"九劫金身","school":"拳法","el":"土","scope":"十字","p":205,"hits":1,"cost":43.0,"blood":0},
@@ -303,7 +303,7 @@ export const rules73={
 345:{"name":"幽冥血指","school":"指法","el":"毒素","scope":"單體","p":250,"hits":1,"cost":0,"blood":8,"text":"中毒5層，消減毒抗10點兩回合"},
 346:{"name":"生死輪迴","school":"純術法","el":"木","scope":"全體","p":350,"hits":1,"cost":0,"blood":25,"text":"每命中一人回復3%氣血，上限15%"}
 }
-export function scale73(i,all){return all?(rules73[i]?.p>=140?1.35:1.1):.9}
+export function scale73(i,all){return all&&i!==139?(rules73[i]?.p>=140?1.35:1.1):.9}
 export function life73(i,max){return Math.ceil((rules73[i]?.blood||0)*max/100)}
 export function turns73(s){
  for(const key of ['defence','earthGuard','guardTurns','sight','pierceTurns','thunderTurns','reduceTurns','wall','guard','riposte','monk','tai','blade','blocked','evaded','spear','dodge'])if(s[key]>0)s[key]--
@@ -370,6 +370,9 @@ export function layers73(e,key,take=0){
  }
  return take?Math.min(n,take):n
 }
+// Recovery uses recipient limits. Keep paid-cost refunds and damage leech separate.
+export function mana58(max,percent){return Math.round(max*percent/100)}
+export function self58(i,max){return max*(rules73[i]?.scope==='單體'?.05:.03)}
 export function artTurn73(i,s,io){
  const {self,team,foes,now,mana,paid,def,agi,atk,rand,hit,dot,volt,daze}=io
  const max=self.max,alive=e=>(e.hp??e.v)>0,life=e=>(e.hp??e.v)/e.max
@@ -380,6 +383,11 @@ export function artTurn73(i,s,io){
  const clean=(x,key)=>{for(const k of key?[key]:['daze','stun37','stun56','ice','ice55','sealed','bind','bind55','weak','age','cold29','blind29','frail','frail55'])if(x.state[k]>0){x.state[k]=0;return 1}return 0}
  const all=(pct,limit=Infinity)=>{const factor=s.betterHeal?1.15:1;s.betterHeal=false;team.filter(alive).forEach(x=>x.heal(Math.min(limit,x.max*pct*factor)))}
  const shield=n=>self.shield(n),heal=n=>self.heal(n)
+ // Only fire already active before this cast can detonate. Never spend stacks.
+ const embers57=i===139?new Map(live.map(e=>{
+  const d=e.dots?.fire||e.dot124?.fire,values=e.layers125?.fire||d?.values
+  return [e,d?.left>0&&values?.length?{left:d.left,values:values.slice(),bypass:d.bypass?.slice()}:null]
+ })):null
  const shockedCount=live.filter(shocked).length
  const bonus=(i?s.sword||0:0)*.06+(rules73[i]?.school==='劍法'?(s.stars||0)*.3:0)
  const dots=(e,k,n)=>dot(e,k,n,atk)
@@ -396,7 +404,7 @@ export function artTurn73(i,s,io){
  const marks=new Set()
  let loss=0,kills=0,bleeders=0,scorched=0,first=true
  return {
- cure(n){const x=low(),over=Math.max(0,x.hp+n-x.max);x.heal(n);if(over)x.shield(.3*over)},
+ cure(amount){const x=low(),n=amount(x.max),over=Math.max(0,x.hp+n-x.max);x.heal(n);if(over)x.shield(.3*over)},
  accuracy:(i===48&&self.hp===max?.20:0)+(s.sight?.08:0),
  cut(e){return (i===35&&first||i===280&&life(e)===1||i===178&&io.bar(e)?20:i===56&&self.ward?18:i===116?Math.min(12,pets.length*6):i===232&&e===target?25:0)+(s.pierceTurns?s.pierce:0)},
  power(e,n,crit,pass){
@@ -526,8 +534,12 @@ export function artTurn73(i,s,io){
   if(i===122&&e!==target&&layers73(target,'fire'))dots(e,'fire',1)
   if(i===126&&e.chief)e.weak=1
   if(i===131&&io.bar(e)){io.drain(e,io.bar(e));daze(e,1)}
-  if(i===139&&fire&&next)dots(next,'fire',layers73(e,'fire',2))
-  if(i===149&&io.bar(e)){io.drain(e,io.bar(e));mana(12)}
+  if(embers57?.has(e)){
+   const burn=embers57.get(e)
+   embers57.delete(e)
+   if(burn&&alive(e))io.ignite57(e,burn)
+  }
+  if(i===149&&io.bar(e)){io.drain(e,io.bar(e));mana(mana58(self.mpMax,5))}
   if(i===161&&(e.weak||e.frail)){e.crack73=2;e.crackPct73=8}
   if(i===166&&shocked(e)&&next)volt(next)
   if(i===170&&broken)e.stun37=e.stun56=1
@@ -543,7 +555,7 @@ export function artTurn73(i,s,io){
   if(i===220&&shocked(e)){shot(next,.25);e.volt44=0}
   if(i===221&&bleed)heal(d*.1)
   if(i===228&&rand()<Math.min(.2,.05*marks.size))dots(e,'poison',1)
-  if(i===231&&!alive(e))mana(20)
+  if(i===231&&!alive(e))mana(mana58(self.mpMax,5))
   if(i===282&&shocked(e))shot(other,.55)
   if(i===288&&fire)dots(e,'fire',1)
   if(i===293)dots(e,'fire',e===target?2:1)
@@ -578,7 +590,7 @@ export function artTurn73(i,s,io){
  if(i===15){const x=live.filter(alive).sort((a,b)=>life(a)-life(b))[0];if(x)x.mark73=true}
  if(i===16)s.petMana=true
  if(i===18)s.vine=true
- if(i===19)mana(Math.min(5,team.reduce((v,x)=>v+clean(x,'fire'),0))*3)
+ if(i===19)mana(mana58(self.mpMax,Math.min(5,team.reduce((v,x)=>v+clean(x,'fire'),0))*2))
  if(i===26)s.parasite=2
  else if(s.parasite){const x=low();x.heal(x.max*.03);s.parasite--}
  if(i===27){shield(Math.min(4,self.state.cold29||0)*.02*max);clean(self,'cold29')}
@@ -586,14 +598,14 @@ export function artTurn73(i,s,io){
  if(i===32)s.stars=Math.min(2,(s.stars||0)+1)
  if(i===47&&s.evaded)mana(paid*.4)
  if(i===49)s.evadePoison=true
- if(i===50)mana(Math.min(18,6*n))
+ if(i===50||i===27)mana(mana58(self.mpMax,Math.min(10,2*n)))
  if(i===51&&self.hp<max*.3)heal(max*.05)
  if(i===52)s.betterHeal=true
  if(i===53){s.dew=now+3000;s.dewCount=0}
  if(i===60&&clean(self,'daze'))s.sight=2
  if(i===70)mana((self.mpMax-self.mp)*.12)
  if(i===74)team.forEach(x=>clean(x,'poison'))
- if(i===75||i===159)s.evadeMana=i===75?20:10
+ if(i===75||i===159)s.evadeMana=mana58(self.mpMax,i===75?5:3)
  if(i===77){const x=low();if(clean(x))x.heal(.06*x.max)}
  if(i===78)s.petBoost=true
  if(i===80)pets.forEach(x=>x.charge())
@@ -609,7 +621,7 @@ export function artTurn73(i,s,io){
  if(i===107){const x=live.filter(alive).sort((a,b)=>life(a)-life(b))[0];if(x)x.confuse188=now+2000}
  if(i===111)heal(.03*max*Math.min(4,bleeders))
  if(i===113)team.forEach(x=>{if(clean(x))x.shield(x.max*.06)})
- if(i===114)low().shield(.05*max)
+ if(i===114){const x=low();x.shield(.05*x.max)}
  if(i===115)team.forEach(x=>x.state.petBasic73=true)
  if(i===120)s.reflect=true
  if(i===128)team.forEach(x=>x.shield(extra))
@@ -619,12 +631,12 @@ export function artTurn73(i,s,io){
  if(i===135)s.petTime=now+3000
  if(i===137)s.cleanGuard=true
  if(i===140&&!s.lampUsed){s.lampUsed=true;low().state.lamp73=true}
- if(i===145||i===199){if(clean(self))mana(15)}
+ if(i===145||i===199){if(clean(self))mana(mana58(self.mpMax,5))}
  if(i===150)s.thinMirror=true
- if(i===158)io.restore(15)
+ if(i===158)io.restore(5)
  if(i===162)s.petFollow=true
  if(i===163)s.evadeCrit=true
- if(i===167)mana(Math.min(20,4*live.filter(shocked).length))
+ if(i===167)mana(mana58(self.mpMax,2*Math.min(5,live.filter(shocked).length)))
  if(i===168)s.burst=true
  if(i===176){clean(self,'poison');heal(.04*max)}
  if(i===177)s.gold=true
@@ -641,7 +653,7 @@ export function artTurn73(i,s,io){
  if(i===212)low().heal(def*1.2)
  if(i===213)s.rock=true
  if(i===222)team.filter(x=>!x.pet).forEach(x=>(x.state.s73??={}).chillBlock=3)
- if(i===225)mana(team.reduce((v,x)=>v+clean(x)*3,0))
+ if(i===225)mana(mana58(self.mpMax,Math.min(10,team.reduce((v,x)=>v+clean(x)*2,0))))
  if(i===226&&n>=2)mana(paid*.2)
  if(i===250)pets.forEach(x=>x.heal(x.max*.05))
  if(i===251)all(.08,loss*.08)
@@ -683,20 +695,20 @@ export function guardArt73(s,evade,block,loss,absorbed,atk,def,max,now,io){
   if(s.chillBlock){s.chillBlock--;io.cold()}
  }
  if(s.burst&&absorbed&&!io.shield){io.send(168,atk*1.1);s.burst=false}
- if(s.auraMana){s.auraMana=false;io.mana(15)}
+ if(s.auraMana){s.auraMana=false;io.mana(mana58(io.mpMax,5))}
  if(s.rock){io.send(213,def*3.5);s.rock=false}
  if(s.thinMirror&&loss){s.thinMirror=false;io.send(150,Math.min(loss*.3,max*.1))}
  if(s.fireBack){io.send(204,atk*1.2);io.dot('fire',1);s.fireBack=false}
  if(s.refund>now){io.heal(max*.05);s.refund=0}
 }
-export function petPower73(s,e,n,ready,now,atk,mana){
+export function petPower73(s,e,n,ready,now,atk,mana,mpMax){
  if(!s)return n
  if(ready&&s.petBoost){s.petBoost=false;n*=1.2}
  if(!ready&&s.petWood){s.petWood=false;n+=atk*.3}
  if(s.petTime>now)n*=1.12
  if(e.mark73){e.mark73=false;n*=1.5}
  if(s.petFollow){s.petFollow=false;n+=atk*.6}
- if(s.petMana&&e.voltEnd44>now&&e.volt44){s.petMana=false;mana(18)}
+ if(s.petMana&&e.voltEnd44>now&&e.volt44){s.petMana=false;mana(mana58(mpMax,5))}
  return Math.round(n)
 }
 export function tickArt73(x,now,heal,ward,clear){

@@ -3,7 +3,7 @@ import rites50 from './rites.mjs'
 import {divine44} from './divine44.mjs'
 import {defenses44,evade44} from './control44.mjs'
 import {css} from './online21.mjs?v=25'
-import {arts} from './hero.mjs?pets=1'
+import {arts} from './hero.mjs?restore=58'
 const layout=`
 body main #battleB #live25.play26 .hero21 article>.castGauge56{display:block!important;position:relative!important;flex:none!important;height:14px!important;width:100%!important;font:700 11px/14px system-ui!important;text-align:center;color:#fff6ca!important;text-shadow:0 1px 2px black,0 0 3px black;border-radius:6px;pointer-events:none;background:linear-gradient(90deg,#ab6717,#e7a12b var(--power56),#261d13 var(--power56))!important}
 
@@ -496,6 +496,7 @@ function draw26(root,arena,v,api){
    if(e.dot)api.fx(null,dest(hit.cell),null,view,hit.damage)
    else if(p&&card){
     const src=e.pet!=null?card.querySelectorAll('.pet26')[e.slot]||card:card
+    view.ignite57=!!hit.ignite57
     api.fx(src,dest(hit.cell),p,e.divine44||e.guard37?{...view,crit:hit.crit,shock37:hit.shock37}:view,hit.damage,name,targets,hit.spirit31)
    }
   }
