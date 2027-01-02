@@ -15411,21 +15411,77 @@ function values30(){
  ['通用招式治療',points10(mod('heal'))],['青木回春專屬',points10(mod('jadeHeal30'))],...old188.map((key,i)=>[fields188[i],[86,73,102,65,42,58][i]+stat(key)]),
  ...atlasElements.map(e=>[e+'系增傷',elementTotal30(elementSources30(e)),'%'])]
 }
+// Gather keys only for the changed slot. Read totals through the combat lookup.
+function swapKeys60(...items){
+ const keys=new Set()
+ for(const a of items){
+  if(!a)continue
+  const add=k=>{if(k)keys.add(k==='heal'&&a.q==='傳說'?'jadeHeal30':key47(k))}
+  for(const [k] of a.mods||[]){if(links57[k])links57[k].forEach(add);else add(k)}
+  for(const x of baseOf(a)?.implicitAffixes||[])add(x.key)
+  add(innate184[a.native184?.[0]]?.[2])
+  add(special78(a)?.[0])
+  if(a.skill&&a.q!=='傳說')add(a.skill===3?'heal':'legacyArt30')
+ }
+ return keys
+}
+function swapMods60(keys){
+ const out=[]
+ for(const k of keys){
+  const native=innate184.find(x=>x[2]===k)
+  const spec=k==='jadeHeal30'?['春生','青木回春專屬治療量','']:k==='legacyArt30'?['舊裝','通用招式威力','']:traits[k]||(native&&[native[0],native[1],'%'])
+  if(!spec)continue
+  const value=mod(k,false)
+  const n=['jadeHeal30','legacyArt30'].includes(k)?points10(value):statUnit10(k,value)
+  out.push([spec[0]+'・'+spec[1],n,spec[2].trim(),false,k])
+ }
+ return out
+}
+function swapEffects60(){
+ const effects=new Set(load31().list.map(([name,m])=>'器靈・'+name+'・'+label31(m)))
+ for(let j=0;j<7;j++){
+  const a=worn(j)
+  if(!a)continue
+  if(a.oldSet188!=null)effects.add(atlasElements[a.oldSet188]+'系套裝・增傷 '+Math.round((elementSetBonus(atlasElements[a.oldSet188])-1)*100)+'%')
+  if(a.q!=='傳說')continue
+  const active=relicArts.find(x=>x.name===legendName(a))
+  if(active)effects.add('專屬主動・'+active.move)
+  if(lotus96(a))effects.add('萬蓮齊放・普攻全體')
+  if(record31(a))continue
+  if(a.proc!==25&&echoes[a.proc])effects.add('傳說追技・'+echoes[a.proc][1])
+  if(a.skill&&skills[a.skill])effects.add(skills[a.skill][0]+(a.skill===3?'治療':'傷害')+' ＋'+points10(linked(a.skill)))
+ }
+ return effects
+}
 function swapSheet30(a,i=gearTarget(a)){
  if(!a||i<0||i>=7||equipped(a)||!gearFits(a,i)||gearTier77(a)>rank())return ''
- const saved=data.worn,before=values30()
+ const saved=data.worn,keys=swapKeys60(worn(i),a)
+ const snapshot=()=>({panel:values30(),mods:swapMods60(keys),effects:swapEffects60()})
+ const before=snapshot()
  let after
- try{data.worn={...saved,[i]:a.id};after=values30()}finally{data.worn=saved}
- const fmt=n=>Number(n.toFixed(2)),rows=[]
- before.forEach(([key,v,unit='',lower],k)=>{
-  if(after[k]?.[0]!==key||!Number.isFinite(v)||!Number.isFinite(after[k][1]))return
-  const x=fmt(v),y=fmt(after[k][1]),d=fmt(y-x)
+ try{data.worn={...saved,[i]:a.id};after=snapshot()}finally{data.worn=saved;cache31.delete(data)}
+ const fmt=n=>Number(n.toFixed(2)),rows=[],mods=[],effects=[]
+ const panelKeys={strength79:'力量',root79:'根骨',speed79:'身法',magic79:'靈力',mind79:'神識',wit79:'悟性',heal:'通用招式治療',jadeHeal30:'青木回春專屬',ele47:'全元素增傷',toxinFlat47:'毒素基礎',toxinRes47:'毒素抗性',toxinCut47:'毒抗消減',dotAmp47:'裝備中毒增傷',dotChance47:'命中施毒',leech47:'裝備吸血'}
+ const compare=(list,next,out)=>list.forEach(([key,v,unit='',lower,k],j)=>{
+  if(next[j]?.[0]!==key||!Number.isFinite(v)||!Number.isFinite(next[j][1]))return
+  const x=fmt(v),y=fmt(next[j][1]),d=fmt(y-x)
   if(!d)return
+  if(k&&panelKeys[k]&&before.panel.some(([name,n],p)=>name===panelKeys[k]&&fmt(n)===x&&fmt(after.panel[p][1])===y))return
   const color=(lower?d<0:d>0)?'#8af4c2':'#ffa29c'
-  rows.push('<div><span>'+key+'</span><span>'+x+unit+' → '+y+unit+'</span><b style="color:'+color+'!important">'+(d>0?'+':'')+d+(unit==='%'?' 點':unit)+'</b></div>')
+  const point=unit==='個百分點',u=point?'%':unit
+  out.push('<div><span>'+plain73(key)+'</span><span>'+x+u+' → '+y+u+'</span><b style="color:'+color+'!important">'+(d>0?'+':'')+d+(point?' 個百分點':u==='%'?(k?'%':' 點'):u)+'</b></div>')
  })
- return '<section class="delta30"><strong>換裝試算 ・ '+slotTitle(i)+' +'+level30(i)+'</strong>'+(rows.join('')||'<p>面板數值不變</p>')+'<small>已套用欄位強化。綠色提升、紅色下降，條件效果請看詞綴。</small></section>'
+ compare(before.panel,after.panel,rows)
+ compare(before.mods,after.mods,mods)
+ for(const [from,to,sign,color] of [[before.effects,after.effects,'失去','#ffa29c'],[after.effects,before.effects,'獲得','#8af4c2']]){
+  for(const label of from)if(!to.has(label))effects.push('<div><span>'+plain73(label)+'</span><b style="color:'+color+'!important">'+sign+'</b></div>')
+ }
+ const section=(name,list)=>list.length?'<strong>'+name+'</strong>'+list.join(''):''
+ if(i===0&&worn(i)?.weaponSchool!==a.weaponSchool)effects.unshift('<div><span>武器流派</span><span>'+plain73(worn(i)?.weaponSchool||'無')+' → '+plain73(a.weaponSchool||'無')+'</span></div>')
+ const changes=rows.join('')+section('裝備詞綴合計',mods)+section('特殊效果',effects)
+ return '<section class="delta30"><strong>換裝試算 ・ '+slotTitle(i)+' +'+level30(i)+'</strong>'+(changes||'<p>無數值或效果變動</p>')+(changes?'<small>面板已套用欄位強化。複合詞綴分項計算，實戰依目標、流派與上限生效。</small>':'')+'</section>'
 }
+
 function abilityEntry(){
  return '<button id="abilityEntry" onclick="abilityBack=tab188;tab188=4;panel(1)"><b>總數值表</b><span>物攻・物防・元素・抗性 ›</span></button>'
 }
@@ -19901,6 +19957,8 @@ body main #battleB #party93.paired93 :is(#self93,#peer93) .identity93 span {font
 #scroll #abilityEntry{display:flex!important;align-items:center;justify-content:space-between;width:100%!important;height:auto!important}
 #pop .delta30{display:block;background:#101f30;color:#f4e5c2;padding:10px;margin:6px 0;border:1px solid #967848;border-radius:8px;font-size:13px;line-height:1.45;text-align:left}
 #pop .delta30>div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;border-top:1px solid #ffffff20;padding:6px 0;align-items:center;font-variant-numeric:tabular-nums}
+#pop .delta30>div>span:first-child{overflow-wrap:anywhere}
+@media(max-width:480px){#pop .delta30>div{grid-template-columns:1fr auto;gap:2px 6px}#pop .delta30>div>span:first-child{grid-column:1/-1}}
 #pop .delta30>strong{display:block;color:#ffda83;margin-bottom:5px}
 #pop .delta30 small{display:block;color:#c5d3dc;font-size:11px}
 body main #scroll #quickStats30{display:grid!important;grid-template-columns:1.55fr repeat(4,1fr);width:100%!important;align-items:center;gap:2px;padding:8px 3px!important;margin:0 0 6px!important;height:auto!important;background:#14273b!important;color:#ffe2a5!important;border:1px solid #bb9559!important;font-size:13px!important;letter-spacing:0!important}
