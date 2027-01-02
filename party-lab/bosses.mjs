@@ -5,7 +5,7 @@ import {bossAim51,bossBreak51,spellHits188} from './rules37.mjs'
 import {weakHit44} from './path44.mjs'
 const weak44=["火","水","雷","火","劍","雷","劍","水","劍","土","水","土","雷","木","空間","風","風","劍","風","水","火","風","土","風","火","雷","木","水","風","水","火","木","火","木","土","木","土","木","水","木","木","風","劍","風","木","土","風","空間","雷","木","土","雷","雷","水","土","雷","水","木","雷","木","土","雷","雷","土","空間","水","木","空間","雷","空間","空間","劍","火","空間","空間","劍","劍","雷","劍","木","空間","火","風","空間","火","木","火","風","火","風","火","空間","火","空間","土","火","劍","雷","劍","土","風","劍","水","土","劍","土","雷","水","劍","土","水","雷"]
 import {path44} from './path44.mjs'
-import {foePower44,drain44,break44,shred44} from './control44.mjs'
+import {enemyBasic59,foePower44,drain44,break44,shred44} from './control44.mjs'
 import {armor44,ward44} from './dot44.mjs'
 import {teamPeriod33} from './encounter.mjs'
 import {petBonus50,petAbsorb50} from './beast29.mjs'
@@ -208,7 +208,7 @@ function volley(r,name,raw,all,emit,id=-1,rng=()=>.5,mitigate){
  const hits=[],rage=now<180000?0:1+Math.floor((now-180000)/10000)
  const scale=Math.min(1,.42+.15*b.t+.09*(b.depth-b.t))*(!b.lord&&r.players[0].build.rank>=b.t+2?.6:1)
  const outgoing=Math.round((b.t<=3?.5:1)*(b.lord?Math.round(Math.round(Math.round(raw*scale)*1.386)*(mitigate?.novice??1)):Math.round(raw*scale)))
- const base=foePower44(teamAttack28(b.lord&&[14,21,23,25,29,31,33,34].includes(r.zone)?Math.round(outgoing*(r.zone===25?.56:[14,34].includes(r.zone)?.7:r.zone===31?(name==="普攻"?.60:.75):.85)):outgoing,r.players.length===2,r.fight.slot),mitigate?.monster?.(e),spellHits188.has(name))
+ const base=enemyBasic59(foePower44(teamAttack28(b.lord&&[14,21,23,25,29,31,33,34].includes(r.zone)?Math.round(outgoing*(r.zone===25?.56:[14,34].includes(r.zone)?.7:r.zone===31?(name==="普攻"?.60:.75):.85)):outgoing,r.players.length===2,r.fight.slot),mitigate?.monster?.(e),spellHits188.has(name)),r.fight.realm,name)
  if(e.confuse188>now){confused44(e,base,ev=>emit(ev,null),mitigate);return}
  for(const {p,i,slot,max} of all?[...list.slice(1),list[0]]:[target]){
   if(!p.hp||!e.hp)continue
