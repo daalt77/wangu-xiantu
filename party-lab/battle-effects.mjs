@@ -3,7 +3,7 @@ import {leechHit47,spellElement47,resist47} from './elements47.mjs'
 import {spring46,toxic46,rescue46} from './path44.mjs'
 import {giftBuff44} from './divine44.mjs'
 import {directGuard47,swiftDelta44,petEl44,petScale44,thorns44,path44,pathFactor44,pathBonus44,bodyHit44,bodyDefense44,goldGuard45,goldAbsorb45,gust44,wind44,wardAbsorb44,frostHit44} from './path44.mjs'
-import {foePower44,discharge44,voidDodge44,voidDamage44,voidTurns44,voidHeal44,voidEvade44,endDaze44,addVolt44,charged44,electric44,daze44,miss44} from './control44.mjs'
+import {enemyBasic59,foePower44,discharge44,voidDodge44,voidDamage44,voidTurns44,voidHeal44,voidEvade44,endDaze44,addVolt44,charged44,electric44,daze44,miss44} from './control44.mjs'
 import {resisted47,schedulePoison47,agePoison47,cap44,add44,value44,context44,tick44} from './dot44.mjs'
 import {opposed52,bossAim51,guardedDamage42,shock37,guardCheck37,counter37,spellHits188} from './rules37.mjs'
 import {petBuff50,petBonus50,growth29,inherit29,cast29,routes29,titles29,level29} from './beast29.mjs'
@@ -379,7 +379,7 @@ export function enemyTurn(e,p,rng,emit,chief=null,casting=false,mitigate){
  const bound=!!e.bind||e.bind29>p.time29,scale=e.frail?.75:1,sealed=!!e.locked
  for(const k of casting?(blocked?['stun37','ice']:[]):['stun37','locked','ice','paralysis','bind','frail','weak'])if(e[k])e[k]--
  if(chief){chief(blocked,bound,scale,sealed);if(!casting)endDaze44(e);return}
- const d=foePower44(Math.round(e.basic*scale*(mitigate?.novice??1)*(mitigate?.earlyBoss48&&(e.special45||e.chief)?.5:1)),mitigate?.monster?.(e),false)
+ const d=enemyBasic59(foePower44(Math.round(e.basic*scale*(mitigate?.novice??1)*(mitigate?.earlyBoss48&&(e.special45||e.chief)?.5:1)),mitigate?.monster?.(e),false),mitigate?.realm59)
  if(!blocked&&e.confuse188>p.time29)confused44(e,d,emit,mitigate)
  else if(!blocked)defend37(e,p,d,rng,emit,"",mitigate)
  endDaze44(e)

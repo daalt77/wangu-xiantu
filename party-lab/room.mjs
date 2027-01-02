@@ -207,7 +207,7 @@ function attack(r) {
     }
     return m
   }
-  mitigate.monster=defense;mitigate.earlyBoss48=r.fight.realm<=3;mitigate.novice=slot===6?novice47(r.zone):1
+  mitigate.realm59=r.fight.realm;mitigate.monster=defense;mitigate.earlyBoss48=r.fight.realm<=3;mitigate.novice=slot===6?novice47(r.zone):1
   mitigate.petAgi44=p=>Math.round((p.build.agility||0)*(1+.05*gust44(p,r.battleMs))*(1+giftBuff44(p,'agi',r.battleMs)))
   for(const e of enemies){
    e.now47=r.battleMs

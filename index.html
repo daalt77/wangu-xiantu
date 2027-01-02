@@ -7879,6 +7879,7 @@ async function volley128(k,i,name,raw,count,id=-1,scale177=1){
  if(boss&&battle===2&&k===0){const z=routeIndex101(data.zone)+1;if([21,23,25,29,31,33,34].includes(z))raw=Math.round(raw*(z===25?.56:z===34?.7:z===31?(basic?.60:.75):.85))}
  if(battle<4)raw=foePower44(raw,defenseTarget44(k),spellHits188.has(name))
  if(battle<4&&pair109())raw=teamPower37(raw,true,battle||en[0]?.pass74)
+ raw=enemyBasic59(raw,battle>=4?vaults[vaultId][1]:tier(data.zone),name)
 
  if(a.frail188>clock89.ms&&scale177===1&&!(id>=0&&a.frail55))raw=Math.round(raw*.75)
  if(a.confuse188>clock89.ms){
@@ -12495,6 +12496,9 @@ function monster44(zone,realm,slot,special,k,count,name){
   for(const key in stats.res47)stats.res47[key]=Math.min(75,stats.res47[key]*1.05)
  }
  return stats
+}
+function enemyBasic59(power,realm,name){
+ return realm>=2&&(!name||name==='普攻')?Math.round(power*1.10):power
 }
 function foePower44(d,m,magic){
  // Map scaling already includes level and class. Apply specialization and the intrinsic lord multiplier once.
